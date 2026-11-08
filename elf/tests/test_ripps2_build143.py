@@ -109,7 +109,7 @@ if 'rows[n].tip = blRom >= 230 ?' not in boot:
 # ---- the boot sound is not read by this BIBLE
 if 'A boot sound beside BIBLE is read first' in boot:
     fail.append('the wait tip no longer says BIBLE reads a boot sound')
-if '"How long BIBLE waits for a button before the Auto path. At 0 ms a button held from power on still works."' not in boot:
+if '"How long BIBLE waits for a button before the Auto path. At 0 ms a button held from power on still works.' not in boot:  # build 158 adds a sentence
     fail.append('the wait tip')
 if 'ripps2BibleArgs' not in (root / 'src/opl.c').read_text(encoding='utf-8'):
     fail.append('RIPPS2 still takes a RAM copy from a card on an older BIBLE')

@@ -11,7 +11,8 @@ From the user's notes on 11/08.
 - **Power-on Wait in Manage** steps through 0, 500, 1000, 2000, 3000, 6000 and 10000 ms with Left and Right. 500 ms is PS2BBL
   Extended's floor; BIBLE allows 0. The confirm button types any other wait: up to seven digits are kept as typed, and a longer
   number becomes 9999999 ms. A typed wait shows with its unit. BIBLE's site offers the same.
-- The six new words are in all 32 translations.
+- The six new words are in all 32 translations. Power-on Wait's tip adds one short sentence (the confirm button types any wait),
+  so it stays within the tip's three lines in every language.
 
 ## Build 157 (beta, v1.5.7-beta): RiptOPL's backend fixes since our last merge
 
