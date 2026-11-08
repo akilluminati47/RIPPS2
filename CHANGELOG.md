@@ -13,6 +13,14 @@ From the user's notes on 11/08.
   number becomes 9999999 ms. A typed wait shows with its unit. BIBLE's site offers the same.
 - The six new words are in all 32 translations. Power-on Wait's tip adds one short sentence (the confirm button types any wait),
   so it stays within the tip's three lines in every language.
+- **Colour boxes line up with the words** (the user: "so the menus words are lined up"). BIBLE's Sky Color shows its value
+  where every other row does; rest on the row and a tip in the Memory Files look opens under it with the sky as BIBLE
+  draws it (top, horizon, floor) and the three colours' hex. It stays up while Left and Right step the themes, so the sky
+  changes in it. Its tip text is two lines now.
+- **Colors and Text and Sweep Colors** draw each colour box where the words of the other rows start, as tall as the
+  letters, in rows as tall as the rest (they stood apart). Rest on one and a tip opens beside it: the colour large, its
+  hex, and a sample line (letters in that colour on the page's background colour; for Background and Plasma Blend, the
+  text colour on it). It shows a change before it is saved.
 
 ## Build 157 (beta, v1.5.7-beta): RiptOPL's backend fixes since our last merge
 

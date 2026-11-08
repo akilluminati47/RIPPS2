@@ -1,3 +1,233 @@
+diff --git a/src/dia.c b/src/dia.c
+index 77a5b991..e44f8f6f 100644
+--- a/src/dia.c
++++ b/src/dia.c
+@@ -994,8 +994,8 @@ static void diaDrawHint(const struct UIItem *item, int rowTop, int rowBot, int r
+ /// renders an ui item (either selected or not)
+ /// sets width and height of the render into the parameters
+ // The height diaRenderItem WOULD set for this item, computed without drawing. Kept byte-for-byte in
+-// step with diaRenderItem's *h logic below: the default is the active spacing, UI_SPACER is 0, UI_COLOUR is
+-// 17, an invisible controllable item is 0 (diaRenderItem early-returns leaving the caller's h=0), and
++// step with diaRenderItem's *h logic below: the default is the active spacing, UI_SPACER is 0, UI_COLOUR is the
++// spacing too (build 158; it was 17), an invisible controllable item is 0 (diaRenderItem early-returns leaving the caller's h=0), and
+ // any non-zero fixedHeight overrides upward (negative = percent of screenHeight). *h never depends on
+ // x/y or the text, so this is exact -- used to advance layout past a row the viewport clip skips (#195
+ // scroll-bleed fix) so the on-screen rows below it keep their true positions.
+@@ -1032,10 +1032,8 @@ static int diaItemHeight(struct UIItem *item, int spacingH)
+ 
+     if (item->type == UI_SPACER)
+         h = 0;
+-    else if (item->type == UI_COLOUR)
+-        h = 17;
+     else
+-        h = spacingH;
++        h = spacingH; // build 158: a colour row is as tall as the rows around it (it was 17)
+     if (item->type == UI_HEADER)
+         h += DIA_HEADER_GAP;
+ 
+@@ -1211,15 +1209,17 @@ static void diaRenderItem(int x, int y, struct UIItem *item, int selected, int h
+         }
+ 
+         case UI_COLOUR: {
++            // RIPPS2 build 158 (the user, 11/08: the colour boxes, "so the menus words are lined up"): the box starts where
++            // the words of the rows around it start (it stood its own width to their left), as tall as their letters and
++            // centred on them as the chosen row's shadow is, and the row is as tall as theirs (it was 17, its rows stood
++            // apart). Resting on it opens its tip (diaColourTip).
++            int cy = y + fntCenterOffset(RIPPS2_DIA_FONT, ALIGN_NONE);
+             *w = rmWideScale(25);
+-            *h = 17;
+-
+-            // Align to the right
+-            x -= *w;
++            *h = spacingH;
+ 
+             // One call, so a dark colour keeps its whole frame on a half-height framebuffer too.
+             u64 dcol = GS_SETREG_RGBA(item->colourvalue.r, item->colourvalue.g, item->colourvalue.b, 0x80);
+-            rmDrawFramedRect(x, y + 3, *w, *h, 2, txtcol, dcol);
++            rmDrawFramedRect(x, cy - 6, *w, 12, 2, txtcol, dcol);
+ 
+             break;
+         }
+@@ -1385,6 +1385,71 @@ static int diaSettingsFitGap(struct UIItem *ui, int spacingH, int top, int visib
+     return gap;
+ }
+ 
++/* RIPPS2 build 158 (the user, 11/08: "any other color box places that can use the preview panel"): resting on a colour row
++   (Colors and Text, Sweep Colors) opens a tip in the Memory Files look beside its box, where those pages are empty: the
++   colour large, its hex, and a sample line. A colour things are filled with (Background, Plasma Blend) fills the line under
++   the text colour; any other colour writes the line over the background colour. The colours are the page's own, as set
++   now, so a change shows there before it is saved. It stays inside the rows the page's hint keeps clear (diaHintY). */
++#define DIA_COLTIP_REST_S 0.42
++static struct UIItem *diaColTipItem;
++static double diaColTipSince;
++
++static const struct UIItem *diaColourOf(const struct UIItem *ui, int id) // the page's own row for a colour, if it has one
++{
++    for (; ui->type != UI_TERMINATOR; ui++)
++        if (ui->type == UI_COLOUR && ui->id == id)
++            return ui;
++    return NULL;
++}
++
++static u64 diaColTipFade(u64 c, float f)
++{
++    return (c & ~(0xFFULL << 24)) | ((u64)(int)(((c >> 24) & 0xFF) * f) << 24);
++}
++
++static void diaColourTip(const struct UIItem *ui, struct UIItem *cur, int x, int rowTop)
++{
++    const struct UIItem *bgItem = diaColourOf(ui, UICFG_BGCOL), *txItem = diaColourOf(ui, UICFG_TXTCOL);
++    int fill = cur->id == UICFG_BGCOL || cur->id == UICFG_PLASCOL;
++    int w = 270, h = 48, bx = x + rmWideScale(25) + 44, cy = rowTop + fntCenterOffset(RIPPS2_DIA_FONT, ALIGN_NONE), by = cy - h / 2;
++    float f;
++    u64 own, bg, tx, line, strip, letters;
++    char hex[12];
++
++    if (cur != diaColTipItem) { // another row: its rest starts
++        diaColTipItem = cur;
++        diaColTipSince = ripps2Seconds();
++        return;
++    }
++    f = (float)((ripps2Seconds() - diaColTipSince - DIA_COLTIP_REST_S) / 0.15);
++    if (f <= 0.0f)
++        return;
++    if (f > 1.0f)
++        f = 1.0f;
++    if (bx + w > screenWidth - 14)
++        bx = screenWidth - 14 - w;
++    if (by < 10)
++        by = 10;
++    own = GS_SETREG_RGBA(cur->colourvalue.r, cur->colourvalue.g, cur->colourvalue.b, 0x80);
++    bg = bgItem != NULL ? GS_SETREG_RGBA(bgItem->colourvalue.r, bgItem->colourvalue.g, bgItem->colourvalue.b, 0x80)
++                        : GS_SETREG_RGBA(gTheme->bgColor[0], gTheme->bgColor[1], gTheme->bgColor[2], 0x80);
++    tx = txItem != NULL ? GS_SETREG_RGBA(txItem->colourvalue.r, txItem->colourvalue.g, txItem->colourvalue.b, 0x80) : gTheme->textColor;
++    strip = fill ? own : bg;
++    letters = fill ? tx : own;
++    line = diaColTipFade(GS_SETREG_RGBAQ(0x4A, 0x72, 0xDC, 0x80, 0x00), f);
++
++    rmDrawRect(bx, by, w, h, diaColTipFade(GS_SETREG_RGBAQ(0x03, 0x08, 0x22, 0x7A, 0x00), f));
++    rmDrawLine(bx, by, bx + w, by, line);
++    rmDrawLine(bx, by + h, bx + w, by + h, line);
++    rmDrawLine(bx, by, bx, by + h, line);
++    rmDrawLine(bx + w, by, bx + w, by + h, line);
++    rmDrawFramedRect(bx + 8, by + 7, 44, h - 14, 1, diaColTipFade(gTheme->textColor, f), diaColTipFade(own, f));
++    snprintf(hex, sizeof(hex), "#%02X%02X%02X", cur->colourvalue.r, cur->colourvalue.g, cur->colourvalue.b);
++    fntRenderString(RIPPS2_DIA_FONT, bx + 62, by + 13, ALIGN_VCENTER, 0, 0, hex, diaColTipFade(gTheme->textColor, f));
++    rmDrawRect(bx + 62, by + 23, w - 70, 18, diaColTipFade(strip, f));
++    fntRenderString(RIPPS2_DIA_FONT, bx + 70, by + 32, ALIGN_VCENTER, 0, 0, "Aa Bb Cc 123", diaColTipFade(letters, f));
++}
++
+ /// renders whole ui screen (for given dialog setup)
+ void diaRenderUI(struct UIItem *ui, short inMenu, struct UIItem *cur, int haveFocus)
+ {
+@@ -1403,6 +1468,7 @@ void diaRenderUI(struct UIItem *ui, short inMenu, struct UIItem *cur, int haveFo
+     struct UIItem *rc = ui;
+     int x = x0, y = y0 - diaScrollOffset, hmax = 0;
+     int curTop = y0, curBot = y0; // rendered extent of the focused row, for cursor-follow scroll
++    int curX = x0;                // build 158: where the focused item starts (a colour row's tip goes beside it)
+     int contentBottom = y0;       // lowest rendered pixel (screen-space), for the maxScroll upper clamp
+     int rowHidden = 0, rowShown = 0; // build 91: a row of hidden controls takes no line (diaRowCollapses)
+     int inHead = 0, afterBreak = 0;  // build 115: the title's standard gaps; the last item was a UI_BREAK
+@@ -1464,6 +1530,7 @@ void diaRenderUI(struct UIItem *ui, short inMenu, struct UIItem *cur, int haveFo
+         if (rc == cur) {
+             curTop = y;
+             curBot = y + h;
++            curX = x;
+         }
+ 
+         if (w > 0)
+@@ -1538,6 +1605,10 @@ void diaRenderUI(struct UIItem *ui, short inMenu, struct UIItem *cur, int haveFo
+     if ((cur != NULL) && (!haveFocus || (cur->type == UI_ENUM && cur->enumHints != NULL)) && (cur->hintId != -1)) {
+         diaDrawHint(cur, curTop, curBot, spacingH + gapH); // RIPPS2 build 108: a row with a hint for each choice keeps it up while the choice changes
+     }
++    if (cur != NULL && !haveFocus && cur->type == UI_COLOUR && !diaPeek)
++        diaColourTip(ui, cur, curX, curTop); // build 158
++    else
++        diaColTipItem = NULL;
+ 
+     /* A focused int accepts Triangle for direct entry, and nothing on screen would otherwise say so:
+        dialogs have no per-item hint row while focused (diaDrawHint above is skipped in that state),
+diff --git a/src/dialogs.c b/src/dialogs.c
+index 4ef39e7a..30f0ee7a 100644
+--- a/src/dialogs.c
++++ b/src/dialogs.c
+@@ -1030,7 +1030,7 @@ struct UIItem diaColorsConfig[] = {
+     // the Color Sweep, five colours the theme fades through, and its page
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Theme Color", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_RIPPS2_PALETTE_COLOR, 1, 1, _STR_HINT_RIPPS2_THEME_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_RIPPS2_PALETTE_COLOR, 1, 1, _STR_HINT_RIPPS2_THEME_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Color Sweep", -1}}},
+@@ -1045,32 +1045,32 @@ struct UIItem diaColorsConfig[] = {
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_TXTCOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_TXTCOL, 1, 1, _STR_HINT_COLORS_TEXT, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_TXTCOL, 1, 1, _STR_HINT_COLORS_TEXT, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_SELCOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_SELCOL, 1, 1, _STR_HINT_COLORS_SELECTED, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_SELCOL, 1, 1, _STR_HINT_COLORS_SELECTED, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_UICOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_UICOL, 1, 1, _STR_HINT_COLORS_DIALOG, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_UICOL, 1, 1, _STR_HINT_COLORS_DIALOG, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_TITLECOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_TITLECOL, 1, 1, _STR_HINT_COLORS_TITLE, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_TITLECOL, 1, 1, _STR_HINT_COLORS_TITLE, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_BGCOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_BGCOL, 1, 1, _STR_HINT_COLORS_BACKGROUND, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_BGCOL, 1, 1, _STR_HINT_COLORS_BACKGROUND, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {NULL, _STR_PLASCOLOR}}},
+     {UI_SPACER},
+-    {UI_COLOUR, UICFG_PLASCOL, 1, 1, _STR_HINT_COLORS_PLASMA, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, UICFG_PLASCOL, 1, 1, _STR_HINT_COLORS_PLASMA, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_BUTTON, UICFG_RESETCOL, 1, 1, _STR_HINT_COLORS_RESET, 0, 0, {.label = {NULL, _STR_RESETCOLOR}}},
+@@ -1096,23 +1096,23 @@ struct UIItem diaSweepConfig[] = {
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"First", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, SWEEP_COLOR0, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, SWEEP_COLOR0, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Second", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, SWEEP_COLOR1, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, SWEEP_COLOR1, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Third", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, SWEEP_COLOR2, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, SWEEP_COLOR2, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Fourth", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, SWEEP_COLOR3, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, SWEEP_COLOR3, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Fifth", -1}}},
+     {UI_SPACER},
+-    {UI_COLOUR, SWEEP_COLOR4, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 17, {.colourvalue = {0, 0}}},
++    {UI_COLOUR, SWEEP_COLOR4, 1, 1, _STR_HINT_RIPPS2_SWEEP_COLOR, -10, 0, {.colourvalue = {0, 0}}},
+     {UI_BREAK},
+ 
+     {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Speed", -1}}},
 diff --git a/src/ripps2about.c b/src/ripps2about.c
 index 2f9cd67b..7479af94 100644
 --- a/src/ripps2about.c
@@ -30,7 +260,7 @@ index 2f9cd67b..7479af94 100644
      {'T', N_("ESR by ffgriever")},
      {'S', N_("started from your own copy (APPS, BOOT or ESR folders)")},
 diff --git a/src/ripps2boot.c b/src/ripps2boot.c
-index 82166ef2..0cb4765d 100644
+index 82166ef2..c6f51af1 100644
 --- a/src/ripps2boot.c
 +++ b/src/ripps2boot.c
 @@ -2549,7 +2549,8 @@ static const blSet_t blSets[] = {
@@ -75,6 +305,15 @@ index 82166ef2..0cb4765d 100644
              n++;
              if (!strcmp(s->key, "BIBLE_BACKGROUND")) { // Sky Color beside it
                  int state = have ? blSkyState(val, sizeof(val)) : -1;
+@@ -3183,7 +3191,7 @@ static void blBibleMenu(int boot, int removed)
+                 kind[n] = BLR_SKY;
+                 rows[n].label = _t("Sky Color");
+                 rows[n].value = own[n];
+-                rows[n].tip = _t("The sky on BIBLE's splash. Left and Right step through the Color Themes. The picker makes your own, top, horizon and floor. Follow Color Theme uses the sky RIPPS2 saves with its settings.");
++                rows[n].tip = _t("The sky on BIBLE's splash. Left and Right step through the Color Themes; the picker makes your own. Follow Color Theme uses RIPPS2's own sky.");
+                 rows[n].confirm = _t("PICK A COLOR"); // build 144
+                 rows[n].steps = 2;
+                 rows[n].sky = sscanf(text, "%6x,%6x,%6x", &sky[0], &sky[1], &sky[2]) == 3 ? sky : NULL;
 @@ -3353,6 +3361,24 @@ static void blBibleMenu(int boot, int removed)
                  blIniFailed();
              continue;
@@ -100,3 +339,124 @@ index 82166ef2..0cb4765d 100644
          {
              const blSet_t *s = &blSets[k];
              j = blIniGet(s->key, val, sizeof(val)) ? blSetIndex(s, val) : s->def;
+diff --git a/src/ripps2edit.c b/src/ripps2edit.c
+index aabdeb16..d0188e19 100644
+--- a/src/ripps2edit.c
++++ b/src/ripps2edit.c
+@@ -825,6 +825,65 @@ static u64 pgRaw(unsigned int c) // as it is: what BIBLE will draw, not turned b
+     return (u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) | ((u64)0x80 << 24);
+ }
+ 
++/* build 158 (the user, 11/08: "for the sky color line would the color box be best as a memory files hint tip on hover so the
++   menus words are lined up"): a row's sky no longer stands beside its value, which kept that value out of line with every
++   other row's. Resting on the row opens a tip in the Memory Files look under it (fbDrawTip's rest, glass and border): the
++   sky as BIBLE draws it, top to horizon to floor, the value's name and the three colours with their hex. It stays up while
++   Left and Right step the row (ripps2Page comes back to the same row), so the sky in it changes as you step. */
++#define PG_TIP_REST_S 0.42
++static int pgTipRow = -1, pgNoTip = 0;
++static const ripps2_page_row_t *pgTipRows;
++static double pgTipSince;
++
++static u64 pgFade(u64 c, float f) // the colour with its alpha scaled, as the tip fades in
++{
++    return (c & ~(0xFFULL << 24)) | ((u64)(int)(((c >> 24) & 0xFF) * f) << 24);
++}
++
++static void pgSkyTip(const ripps2_page_row_t *r, int rowY, int rowH, int bandY)
++{
++    static const char *const parts[3] = {N_("Top"), N_("Horizon"), N_("Floor")};
++    int w = 330, h = 82, x = ED_RIGHT - w, y = rowY + rowH + 2, i, pw = 112, ph = h - 16, px = x + 8, py, hz, tx = px + pw + 12;
++    float f = (float)((ripps2Seconds() - pgTipSince - PG_TIP_REST_S) / 0.15);
++    u64 line, frame, sky[3];
++    char text[48];
++
++    if (r->sky == NULL || pgNoTip || f <= 0.0f)
++        return;
++    if (f > 1.0f)
++        f = 1.0f;
++    if (y + h > bandY - 2) // near the foot: above the row
++        y = rowY - h - 2;
++    py = y + 8;
++    hz = py + ph * 290 / 480;
++    line = pgFade(ED_PRIM(0x4A, 0x72, 0xDC, 0x80), f);
++    frame = pgFade(ED_PRIM(0x6A, 0x9A, 0xFF, 0x50), f);
++    for (i = 0; i < 3; i++)
++        sky[i] = pgFade(pgRaw(r->sky[i]), f);
++    rmDrawRect(x, y, w, h, pgFade(ED_PRIM(0x03, 0x08, 0x22, 0x7A), f));
++    rmDrawLine(x, y, x + w, y, line);
++    rmDrawLine(x, y + h, x + w, y + h, line);
++    rmDrawLine(x, y, x, y + h, line);
++    rmDrawLine(x + w, y, x + w, y + h, line);
++    rmDrawQuadGouraud(px, py, sky[0], px + pw, py, sky[0], px, hz, sky[1], px + pw, hz, sky[1]);
++    rmDrawQuadGouraud(px, hz, sky[1], px + pw, hz, sky[1], px, py + ph, sky[2], px + pw, py + ph, sky[2]);
++    rmDrawLine(px, py, px + pw, py, frame);
++    rmDrawLine(px, py + ph, px + pw, py + ph, frame);
++    rmDrawLine(px, py, px, py + ph, frame);
++    rmDrawLine(px + pw, py, px + pw, py + ph, frame);
++    fntRenderStringFit(RIPPS2_DIA_FONT, tx, y + 15, ALIGN_VCENTER, x + w - tx - 8, r->value != NULL ? r->value : "", pgFade(ED_LIT, f), 0);
++    for (i = 0; i < 3; i++) {
++        int ly = y + 15 + (i + 1) * 18;
++        rmDrawRect(tx, ly - 5, 10, 10, sky[i]);
++        rmDrawLine(tx, ly - 5, tx + 10, ly - 5, frame);
++        rmDrawLine(tx, ly + 5, tx + 10, ly + 5, frame);
++        rmDrawLine(tx, ly - 5, tx, ly + 5, frame);
++        rmDrawLine(tx + 10, ly - 5, tx + 10, ly + 5, frame);
++        snprintf(text, sizeof(text), "%s  #%06X", _t(parts[i]), r->sky[i] & 0xFFFFFF);
++        fntRenderStringFit(RIPPS2_DIA_FONT, tx + 16, ly, ALIGN_VCENTER, x + w - tx - 24, text, pgFade(ED_SOFT, f), 0);
++    }
++}
++
+ static void pgDraw(void)
+ {
+     const ripps2_page_row_t *cur = &pgView.rows[pgView.cursor];
+@@ -862,12 +921,6 @@ static void pgDraw(void)
+         } else
+             lw = ED_RIGHT - lx;
+         fntRenderStringFit(RIPPS2_DIA_FONT, lx, cy, ALIGN_VCENTER, lw, r->label, on ? ED_LIT : ED_SOFT, on);
+-        if (r->sky != NULL) { // the sky, as BIBLE draws it: top to horizon, horizon to floor
+-            int sw = 44, sh = rowH - 6, sx = ED_RIGHT - sw, sy = y + 2, hz = sy + sh * 290 / 480;
+-            rmDrawQuadGouraud(sx, sy, pgRaw(r->sky[0]), sx + sw, sy, pgRaw(r->sky[0]), sx, hz, pgRaw(r->sky[1]), sx + sw, hz, pgRaw(r->sky[1]));
+-            rmDrawQuadGouraud(sx, hz, pgRaw(r->sky[1]), sx + sw, hz, pgRaw(r->sky[1]), sx, sy + sh, pgRaw(r->sky[2]), sx + sw, sy + sh, pgRaw(r->sky[2]));
+-            vRight = sx - 8;
+-        }
+         if (r->value != NULL) {
+             int vw = rmUnScaleX(fntCalcDimensions(RIPPS2_DIA_FONT, r->value)), vRoom = vRight - (lx + lw + 16);
+             int vx = vw > vRoom ? vRight - vRoom : vRight - vw;
+@@ -878,6 +931,7 @@ static void pgDraw(void)
+         int h = visible * rowH, bar = h * visible / pgView.count;
+         rmDrawRect(ED_RIGHT + 10, PG_Y + h * pgTop / pgView.count, 2, bar < 8 ? 8 : bar, ED_PRIM(0x6A, 0x9A, 0xFF, 0x60));
+     }
++    pgSkyTip(cur, PG_Y + (pgView.cursor - pgTop) * rowH, rowH, tipY); // build 158: a sky row's tip, once rested on
+     rmDrawLine(20, tipY, 620, tipY, ED_PRIM(0x4A, 0x72, 0xDC, 0x40));
+     if (cur->tip != NULL)
+         mdTip(cur->tip, ED_X + 4, tipY + 12, ED_RIGHT - ED_X - 8);
+@@ -911,6 +965,11 @@ int ripps2Page(const char *title, const ripps2_page_row_t *rows, int count, int
+         const ripps2_page_row_t *r = &rows[c];
+         readPads();
+         pgView.cursor = c;
++        if (c != pgTipRow || rows != pgTipRows) { // build 158: the sky tip's rest starts again on another row
++            pgTipRow = c;
++            pgTipRows = rows;
++            pgTipSince = ripps2Seconds();
++        }
+         rmStartFrame();
+         pgDraw();
+         rmEndFrame();
+@@ -939,6 +998,7 @@ int ripps2Page(const char *title, const ripps2_page_row_t *rows, int count, int
+         } else if (getKeyOn(backKey)) {
+             sfxPlay(SFX_CANCEL);
+             *cursor = c;
++            pgTipRow = -1; // build 158: coming back to the page rests again
+             return -1;
+         }
+     }
+@@ -950,7 +1010,9 @@ int ripps2PageList(const char *const *items, int count, int start)
+ {
+     int r;
+     edBehind = pgDraw;
++    pgNoTip = 1; // build 158: no sky tip behind the list
+     r = edMenuFrom(items, count, start);
++    pgNoTip = 0;
+     edBehind = NULL;
+     return r;
+ }
