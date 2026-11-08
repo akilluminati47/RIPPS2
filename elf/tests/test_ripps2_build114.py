@@ -128,7 +128,7 @@ if 'ripps2ApaCheck(apaWhy, sizeof(apaWhy))' not in hm or hm.index('ripps2ApaChec
 
 # ---- credits
 ab = rd('src/ripps2about.c')
-need(ab, (('"with rickgaiser\'s Neutrino as its second game core,"', 'the opening names Neutrino'),
+need(ab, (('"supporting Neutrino, POPSTARTER and Ember from your drives,"', 'the opening names Neutrino (build 158: supported, not carried)'),
           ('"BUILT ON RIPTOPL, WITH NEUTRINO"', 'Neutrino beside RiptOPL'), ('"Special thanks to all the YouTube love as well:"', 'the YouTube thanks')), 'ripps2about.c')
 if ab.count('{\'H\', "NEUTRINO"}'):
     fail.append('ripps2about.c: Neutrino\'s old mid-page section went to the closing credits')

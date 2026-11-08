@@ -1,5 +1,18 @@
 # RIPPS2 changelog
 
+## Build 158 (not released): credits, and any Power-on Wait
+
+From the user's notes on 11/08.
+
+- **About says what RIPPS2 supports.** Its opening said "with rickgaiser's Neutrino as its second game core", as if Neutrino came
+  inside. It now says RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives; only BIBLE rides in the ELF.
+- **Who we built with.** The testers gain Berion (the APA check) and Warksmith, and a BUILT WITH section names Warksmith's UDPFS
+  game libraries and in-game return (builds 145 to 154).
+- **Power-on Wait in Manage** steps through 0, 500, 1000, 2000, 3000, 6000 and 10000 ms with Left and Right. 500 ms is PS2BBL
+  Extended's floor; BIBLE allows 0. The confirm button types any other wait: up to seven digits are kept as typed, and a longer
+  number becomes 9999999 ms. A typed wait shows with its unit. BIBLE's site offers the same.
+- The six new words are in all 32 translations.
+
 ## Build 157 (beta, v1.5.7-beta): RiptOPL's backend fixes since our last merge
 
 Picked from RiptOPL (rebuild/main) on 11/08, backend only, as RIPPS2 takes them: drivers, the game cores, compatibility. Nothing of
