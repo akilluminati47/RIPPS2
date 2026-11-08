@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">테마</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">글꼴</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Warksmith는 RIPPS2의 UDPFS 게임 라이브러리와 게임 중 복귀를 우�
 - RIPPS2 마크, 파란 모자를 쓴 죽은 엘프는 오리지널입니다: three.js (MIT)로 `media/deadelf/scene.html`에서 렌더링했으며 (모든 각도와 색은 `media/deadelf`에), 벡터 버전은 `assets/ripps2-deadelf.svg`에 있습니다.
 - 빌드 83 소개 릴과 쇼츠 (YouTube)는 Details (x-Radar Portable, PSP 시스템 음악, Sony), Wii 뉴스 채널의 토타카 카즈미가 만든 Slideshow (Daytime) (Nintendo, 2006), PS2 자신의 Menu 테마 (Sony)에 맞춰 만들었습니다. 빌드 66 소개 릴은 Slideshow (Daytime)에 맞췄습니다. 빌드 55 소개 릴의 음악은 오리지널입니다. 테스트에 보이는 게임 이미지는 커뮤니티의 OPL 이미지 데이터베이스에서 온 것으로 RIPPS2의 일부가 아닙니다.
 
-비공식 팬 프로젝트입니다. PlayStation, PS1, PS2, PlayStation 로고, PS2 로고는 Sony Interactive Entertainment의 상표입니다. 이 프로젝트는 Sony와 제휴하거나 Sony의 승인을 받지 않았습니다.
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+비공식 팬 프로젝트입니다. PlayStation, PS1, PS2, PlayStation 로고, PS2 로고는 Sony Interactive Entertainment의 상표입니다. 이 프로젝트는 Sony와 제휴하거나 Sony의 승인을 받지 않았습니다.
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">테마</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">글꼴</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 

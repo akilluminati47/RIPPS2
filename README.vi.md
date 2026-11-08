@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Giao diện</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Phông chữ</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Warksmith đã cùng chúng tôi xây dựng thư viện game UDPFS và tính n�
 - Biểu tượng RIPPS2, yêu tinh đã chết với chiếc mũ xanh, là nguyên bản: dựng hình bằng three.js (MIT) từ `media/deadelf/scene.html` (mọi góc và màu trong `media/deadelf`), với bản vector ở `assets/ripps2-deadelf.svg`.
 - Video giới thiệu và short bản dựng 83 (trên YouTube) được dựng theo Details (x-Radar Portable, nhạc hệ thống PSP, Sony), Slideshow (Daytime) của Kazumi Totaka từ News Channel của Wii (Nintendo, 2006), và chủ đề Menu của chính PS2 (Sony); video giới thiệu bản dựng 66 theo Slideshow (Daytime); nhạc của video giới thiệu bản dựng 55 là nguyên bản. Ảnh game thấy trong các bài thử đến từ cơ sở dữ liệu ảnh OPL của cộng đồng và không thuộc RIPPS2.
 
-Một dự án không chính thức của người hâm mộ. PlayStation, PS1, PS2, logo PlayStation và logo PS2 là nhãn hiệu của Sony Interactive Entertainment. Dự án này không liên kết với Sony và không được Sony xác nhận.
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+Một dự án không chính thức của người hâm mộ. PlayStation, PS1, PS2, logo PlayStation và logo PS2 là nhãn hiệu của Sony Interactive Entertainment. Dự án này không liên kết với Sony và không được Sony xác nhận.
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Giao diện</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Phông chữ</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 

@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">ທີມ</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">ຟອນ</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Warksmith ໄດ້ສ້າງຄັງເກມ UDPFS ແລະ ການກ�
 - ເຄື່ອງໝາຍ RIPPS2, ເອວຟ໌ທີ່ຕາຍແລ້ວກັບໝວກສີຟ້າຂອງມັນ, ເປັນຕົ້ນສະບັບ: ເຣັນເດີໃນ three.js (MIT) ຈາກ `media/deadelf/scene.html` (ທຸກມຸມ ແລະ ສີຢູ່ໃນ `media/deadelf`), ພ້ອມລຸ້ນເວັກເຕີທີ່ `assets/ripps2-deadelf.svg`.
 - ວິດີໂອແນະນຳ ແລະ Short ບິວ 83 (ໃນ YouTube) ຖືກຕັດຕາມ Details (x-Radar Portable, ເພງລະບົບ PSP, Sony), Slideshow (Daytime) ຂອງ Kazumi Totaka ຈາກ News Channel ຂອງ Wii (Nintendo, 2006), ແລະ ທີມ Menu ຂອງ PS2 ເອງ (Sony); ວິດີໂອແນະນຳບິວ 66 ຕາມ Slideshow (Daytime); ເພງຂອງວິດີໂອແນະນຳບິວ 55 ເປັນຕົ້ນສະບັບ. ຮູບເກມທີ່ເຫັນໃນການທົດສອບມາຈາກຖານຂໍ້ມູນຮູບ OPL ຂອງຊຸມຊົນ ແລະ ບໍ່ແມ່ນສ່ວນໜຶ່ງຂອງ RIPPS2.
 
-ໂຄງການແຟນທີ່ບໍ່ເປັນທາງການ. PlayStation, PS1, PS2, ໂລໂກ້ PlayStation ແລະ ໂລໂກ້ PS2 ແມ່ນເຄື່ອງໝາຍການຄ້າຂອງ Sony Interactive Entertainment. ໂຄງການນີ້ບໍ່ມີສ່ວນກ່ຽວຂ້ອງກັບ Sony ແລະ ບໍ່ໄດ້ຮັບການຮັບຮອງຈາກ Sony.
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+ໂຄງການແຟນທີ່ບໍ່ເປັນທາງການ. PlayStation, PS1, PS2, ໂລໂກ້ PlayStation ແລະ ໂລໂກ້ PS2 ແມ່ນເຄື່ອງໝາຍການຄ້າຂອງ Sony Interactive Entertainment. ໂຄງການນີ້ບໍ່ມີສ່ວນກ່ຽວຂ້ອງກັບ Sony ແລະ ບໍ່ໄດ້ຮັບການຮັບຮອງຈາກ Sony.
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">ທີມ</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">ຟອນ</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 

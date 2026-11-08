@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Mga tema</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Mga font</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Gitukod ni Warksmith uban kanamo ang mga UDPFS game library ug ang pagbalik gika
 - Orihinal ang RIPPS2 mark, ang patay nga duwende nga adunay asul nga kalo: gi-render sa three.js (MIT) gikan sa `media/deadelf/scene.html` (matag anggulo ug kolor sa `media/deadelf`), nga adunay vector nga bersyon sa `assets/ripps2-deadelf.svg`.
 - Gihimo ang build 83 reel ug Short (sa YouTube) uban sa Details (x-Radar Portable, system music sa PSP, Sony), Slideshow (Daytime) ni Kazumi Totaka gikan sa News Channel sa Wii (Nintendo, 2006), ug ang kaugalingong Menu theme sa PS2 (Sony); ang build 66 reel uban sa Slideshow (Daytime); orihinal ang musika sa build 55 reel. Gikan sa OPL art database sa komunidad ang game art nga makita sa mga pagsulay ug dili bahin sa RIPPS2.
 
-Usa ka dili opisyal nga proyekto sa mga fan. Ang PlayStation, PS1, PS2, ang PlayStation logo, ug ang PS2 logo mga trademark sa Sony Interactive Entertainment. Dili konektado sa Sony kining proyekto ug wala usab kini gi-endorso sa Sony.
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+Usa ka dili opisyal nga proyekto sa mga fan. Ang PlayStation, PS1, PS2, ang PlayStation logo, ug ang PS2 logo mga trademark sa Sony Interactive Entertainment. Dili konektado sa Sony kining proyekto ug wala usab kini gi-endorso sa Sony.
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Mga tema</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Mga font</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 

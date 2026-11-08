@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">主題</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">字型</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Warksmith 與我們一起打造了 RIPPS2 的 UDPFS 遊戲庫和遊戲內返回�
 - RIPPS2 標誌，戴著藍帽子的死精靈，是原創的：用 three.js (MIT) 從 `media/deadelf/scene.html` 渲染（所有角度和顏色在 `media/deadelf` 中），向量版本在 `assets/ripps2-deadelf.svg`。
 - 組建 83 的介紹短片和短片（YouTube 上）配合 Details（x-Radar Portable，PSP 系統音樂，Sony）、戶高一生為 Wii 新聞頻道創作的 Slideshow (Daytime)（Nintendo，2006）以及 PS2 自己的 Menu 主題（Sony）剪輯；組建 66 的介紹短片配合 Slideshow (Daytime)；組建 55 介紹短片的音樂是原創的。測試中出現的遊戲圖片來自社群的 OPL 圖片資料庫，不屬於 RIPPS2。
 
-非官方的粉絲專案。PlayStation、PS1、PS2、PlayStation 標誌和 PS2 標誌是 Sony Interactive Entertainment 的商標。本專案與 Sony 無關，也未獲其認可。
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+非官方的粉絲專案。PlayStation、PS1、PS2、PlayStation 標誌和 PS2 標誌是 Sony Interactive Entertainment 的商標。本專案與 Sony 無關，也未獲其認可。
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">主題</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">字型</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 

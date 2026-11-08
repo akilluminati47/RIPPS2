@@ -40,7 +40,7 @@
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Temaer</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Skrifttyper</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
-<p align="center"><img src="media/ripps2-test-me.png" alt="RIPPS2: Rip it, the beta, the dead elf in its blue hat over the towers"></p>
+<p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
@@ -278,9 +278,9 @@ Warksmith byggede RIPPS2's UDPFS-spilbiblioteker og returen fra spillet sammen m
 - RIPPS2-mærket, den døde alf i sin blå hat, er originalt: renderet i three.js (MIT) fra `media/deadelf/scene.html` (hver vinkel og farve i `media/deadelf`), med en vektorversion i `assets/ripps2-deadelf.svg`.
 - Build 83-reelen og Shorten (på YouTube) er sat til Details (x-Radar Portable, PSP-systemmusik, Sony), Slideshow (Daytime) af Kazumi Totaka fra Wii'ens News Channel (Nintendo, 2006) og PS2'ens eget Menu-tema (Sony); build 66-reelen til Slideshow (Daytime); musikken i build 55-reelen er original. Spilbilleder set under test kom fra fællesskabets OPL-billeddatabase og er ikke en del af RIPPS2.
 
-Uofficielt fanprojekt. PlayStation, PS1, PS2, PlayStation-logoet og PS2-logoet er varemærker tilhørende Sony Interactive Entertainment. Dette projekt er hverken tilknyttet eller godkendt af Sony.
+---
 
-<p align="center"><img src="media/deadelf/ripps2-deadelf-top.png" width="140" alt="The dead elf, from above"></p>
+Uofficielt fanprojekt. PlayStation, PS1, PS2, PlayStation-logoet og PS2-logoet er varemærker tilhørende Sony Interactive Entertainment. Dette projekt er hverken tilknyttet eller godkendt af Sony.
 
 <p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &nbsp;&nbsp;|&nbsp;&nbsp; <a href="https://github.com/akilluminati47/RIPPS2-themes">Temaer</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">Skrifttyper</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a></sub></p>
 
