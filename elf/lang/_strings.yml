@@ -2768,6 +2768,7 @@ strings:
 - en: CHECK
   in:
   - ripps2files.c
+  - ripps2update.c
 - en: CHOOSE AN ELF
   in:
   - ripps2files.c
@@ -4088,6 +4089,9 @@ strings:
 - en: '%d sounds from %sAUDIO%s'
   in:
   - ripps2status.c
+- en: '%d themes installed'
+  in:
+  - ripps2status.c
 - en: '%s  MMCE card'
   in:
   - ripps2status.c
@@ -4113,6 +4117,9 @@ strings:
   in:
   - ripps2status.c
 - en: 1 music track
+  in:
+  - ripps2status.c
+- en: 1 theme installed
   in:
   - ripps2status.c
 - en: A boot loader with RIPPS2's lock is on this console.
@@ -4172,6 +4179,7 @@ strings:
 - en: CHECK AGAIN
   in:
   - ripps2status.c
+  - ripps2update.c
 - en: CHECK FOR UPDATES
   in:
   - ripps2status.c
@@ -4199,6 +4207,9 @@ strings:
 - en: 'English only: no LNG folder found. RIPPS2-languages.zip has 32 more.'
   in:
   - ripps2status.c
+- en: 'Every theme on RIPPS2-themes: current, to update or not installed, each installed on its own; and the ones you added by hand.'
+  in:
+  - ripps2status.c
 - en: Fast Cache shows each drive's last game list the moment the drive answers; Trust Cache keeps it until you press SELECT. Both on, with the settings on the memory card RIPPS2 starts from, is the quickest boot.
   in:
   - ripps2status.c
@@ -4218,9 +4229,6 @@ strings:
   in:
   - ripps2status.c
 - en: IP, DHCP, the adapter
-  in:
-  - ripps2status.c
-- en: 'Installed: %s'
   in:
   - ripps2status.c
 - en: 'Internal HDD (APA): %s free of %s'
@@ -4295,7 +4303,7 @@ strings:
 - en: 'Not checked: %s'
   in:
   - ripps2status.c
-- en: Only the themes RIPPS2 carries. The RIPPS2-themes pack adds Adapt and Adapt Rx.
+- en: Only the themes RIPPS2 carries.
   in:
   - ripps2status.c
 - en: 'Opens Audio settings on BIOS Sounds and BIOS Music: rip this console''s own sounds or its menu music into AUDIO.'
@@ -4368,6 +4376,7 @@ strings:
   in:
   - ripps2status.c
   - ripps2ui.c
+  - ripps2update.c
 - en: 'The IGR Path %s is not used: after a game only a memory card file or USB can load, and never RIPPS2 itself'
   in:
   - ripps2status.c
@@ -4432,6 +4441,9 @@ strings:
   in:
   - ripps2status.c
 - en: found where you keep them
+  in:
+  - ripps2status.c
+- en: from GitHub, one by one
   in:
   - ripps2status.c
 - en: internal HDD (exFAT)
@@ -4602,6 +4614,9 @@ strings:
 - en: USB Drive
   in:
   - ripps2ui.c
+- en: '%s Installed in %s'
+  in:
+  - ripps2update.c
 - en: '%s could not be made.'
   in:
   - ripps2update.c
@@ -4611,10 +4626,31 @@ strings:
 - en: '%s has %d KB free, and the new copy needs %d KB beside the one there. Open Memory Files there to make room?'
   in:
   - ripps2update.c
+- en: '%s is installed. Choose it in Settings > Display > Theme.'
+  in:
+  - ripps2update.c
 - en: '%s is not a plain ELF (a KELF, or a packed copy), so it is left to the tool that made it. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases.'
   in:
   - ripps2update.c
+- en: '%s is updated.'
+  in:
+  - ripps2update.c
+- en: '%s was not installed: %s'
+  in:
+  - ripps2update.c
+- en: '%s was not installed: %s would not take it. Nothing was changed.'
+  in:
+  - ripps2update.c
+- en: '%s was not installed: its archive holds something that is not a theme.'
+  in:
+  - ripps2update.c
+- en: '%s was not installed: the download is not the file GitHub''s digest names.'
+  in:
+  - ripps2update.c
 - en: A network game source has the network this boot (UDPFS or UDPBD), so RIPPS2 cannot reach the internet.
+  in:
+  - ripps2update.c
+- en: ADDED BY HAND
   in:
   - ripps2update.c
 - en: Asking GitHub for the file
@@ -4626,13 +4662,25 @@ strings:
 - en: Asking GitHub for the latest release (%s)
   in:
   - ripps2update.c
+- en: Asking GitHub for the themes
+  in:
+  - ripps2update.c
+- en: Asks GitHub for the themes once more.
+  in:
+  - ripps2update.c
 - en: BIBLE's settings file could not be written.
   in:
   - ripps2update.c
 - en: Checking RIPPS2.NEW
   in:
   - ripps2update.c
+- en: Current
+  in:
+  - ripps2update.c
 - en: Downloading %s
+  in:
+  - ripps2update.c
+- en: GitHub gives no size or digest for this theme, so RIPPS2 will not install it.
   in:
   - ripps2update.c
 - en: GitHub said %d.
@@ -4650,16 +4698,40 @@ strings:
 - en: GitHub's answer gives no size or digest for RIPPS2.elf, so the download could not be checked. Nothing was changed.
   in:
   - ripps2update.c
+- en: INSTALL
+  in:
+  - ripps2update.c
+- en: In %s
+  in:
+  - ripps2update.c
+- en: No drive is up to put a theme on. Choose START AND REFRESH EVERY DRIVE first, then try again.
+  in:
+  - ripps2update.c
+- en: Not enough memory for this theme.
+  in:
+  - ripps2update.c
 - en: Not enough memory to ask GitHub.
   in:
   - ripps2update.c
+- en: Not installed, %s
+  in:
+  - ripps2update.c
 - en: Nothing on the card changes until the whole file is in and checked.
+  in:
+  - ripps2update.c
+- en: ON GITHUB
+  in:
+  - ripps2update.c
+- en: Putting the theme in place
   in:
   - ripps2update.c
 - en: RIPPS2 %s is in place of %s. Start it now?
   in:
   - ripps2update.c
 - en: RIPPS2 cannot tell which file it was started from, so it has nothing to replace. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases.
+  in:
+  - ripps2update.c
+- en: 'RIPPS2-themes on GitHub: each theme installs on its own, checked against GitHub''s digest.'
   in:
   - ripps2update.c
 - en: RIPPS2.NEW could not be written. Check the drive and its room.
@@ -4680,10 +4752,16 @@ strings:
 - en: The network did not start. Check the cable, and the IP settings in Settings > Network.
   in:
   - ripps2update.c
+- en: The themes release has no list RIPPS2 can read.
+  in:
+  - ripps2update.c
 - en: 'The update did not finish: %s Nothing was changed.'
   in:
   - ripps2update.c
 - en: The update stopped halfway (%s). RIPPS2 finishes it the next time it starts; until then BIBLE starts a whole copy.
+  in:
+  - ripps2update.c
+- en: Themes you put in a THM folder yourself. RIPPS2 lists them in Settings > Display and leaves them as they are.
   in:
   - ripps2update.c
 - en: 'This RIPPS2 has a sound pack built into it, and the release has none: after the update it plays the sounds in your AUDIO folder, or none. Update anyway?'
@@ -4698,13 +4776,25 @@ strings:
 - en: 'This is a test build. It is not replaced by the release: put the release on the card yourself when the test is done.'
   in:
   - ripps2update.c
+- en: UPDATE
+  in:
+  - ripps2update.c
 - en: UPDATING RIPPS2
   in:
   - ripps2update.c
 - en: Update RIPPS2 to %s? It downloads %s from GitHub, checks it against GitHub's digest, and puts it in place of %s. Keep the console on until it says done.
   in:
   - ripps2update.c
+- en: Update, %s
+  in:
+  - ripps2update.c
 - en: Writing RIPPS2.NEW
+  in:
+  - ripps2update.c
+- en: none
+  in:
+  - ripps2update.c
+- en: not on the release yet
   in:
   - ripps2update.c
 - en: the drive would not take it.
