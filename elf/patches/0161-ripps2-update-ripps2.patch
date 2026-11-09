@@ -1,0 +1,1314 @@
+diff --git a/Makefile b/Makefile
+index 2651faa5..d38fd5ef 100644
+--- a/Makefile
++++ b/Makefile
+@@ -365,6 +365,14 @@ endif
+ ifeq ($(RIPPS2_IO_STALL_TEST),1)
+   EE_CFLAGS += -DRIPPS2_IO_STALL_TEST
+ endif
++# RIPPS2 build 161: the updater's lab builds. RIPPS2_UPDATE_TEST=1 says build 100 and updates mc0:/RIPPS2/RIPPS2.ELF (a test card's
++# copy, never host:); =2 also expects a digest that cannot match. RIPPS2_UPDATE_CUT=<step> stops dead after that step (a power cut)
++ifneq ($(RIPPS2_UPDATE_TEST),)
++  EE_CFLAGS += -DRIPPS2_UPDATE_TEST=$(RIPPS2_UPDATE_TEST)
++endif
++ifneq ($(RIPPS2_UPDATE_CUT),)
++  EE_CFLAGS += -DRIPPS2_UPDATE_CUT=$(RIPPS2_UPDATE_CUT)
++endif
+ # RIPPS2 build 124: a test build (with DEBUG) whose watchdog logs every thread's state every 2 s, to see which thread
+ # runs and which waits in a hang (the full-library freeze of 10/28). Never for a release.
+ ifeq ($(RIPPS2_HANG_WATCH),1)
+diff --git a/include/ripps2.h b/include/ripps2.h
+index 8a58522a..acf54c23 100644
+--- a/include/ripps2.h
++++ b/include/ripps2.h
+@@ -32,6 +32,7 @@ void ripps2DiscRipRender(void); // LAUNCH DISC: the RIPDISC panel over the page
+ int ripps2DiscRipInput(void);   // ...SELECT held on it; 1 when it took the pad
+ int ripps2DiscRipHere(const char *dir, char *made, int size); // Memory Files' PASTE of RIPPED media: 1 done, 2 done (name it), 0 not
+ void ripps2FilesRipped(const char *what, const char *dir);    // ripps2files.c: RIPPED media on the clipboard, the browser on dir
++void ripps2FilesOpenAt(const char *dir);                      // build 161: Memory Files on a folder (the updater's "make room here")
+ void ripps2WriteReadme(const char *base, int media);          // base's AUDIO/README.txt (0) or MEDIA/README.txt (1), when missing
+ void ripps2PillarMusic(int on); // ripps2bg.c: the towers settle and light up to what is playing
+ 
+@@ -47,6 +48,12 @@ int ripps2ExitPathIgnored(void);                  // build 119: an IGR Path is s
+ int ripps2MediaParent(const char *root, char *out, int size); // ripps2disc.c (build 159): the folder a drive's one MEDIA is in
+ void ripps2BootLockPrefetch(void); // build 159: the IO worker reads the cards' BOOT LOCK state ahead of General's first open
+ void ripps2BibleManage(void);               // BOOT LOADER > MANAGE: what each card starts; BIBLE (PS2BBL 1.2.0) to install or repair
++// build 161: the updater's two extra AUTO paths (RIPPS2.NEW, RIPPS2.OLD beside target) in the BIBLE that starts RIPPS2, after its
++// own. apply 0: the file's text goes to saved and its path to ini, 1 when there are lines to add; apply 1: they go in (1), none to
++// add (0: no BIBLE, or RIPPS2 not in its AUTO key), failed (-1)
++int ripps2BibleUpdateLines(const char *target, int apply, char *ini, int iniSize, char *saved, int savedSize);
++// build 161: BIBLE's file as it was (the text saved above), written safely; quiet: no screen (the start's recovery). 1 done
++int ripps2BibleUpdateRestore(const char *ini, const char *saved, int savedLen, int quiet);
+ int ripps2RebootIopWith(const void *ioprp, int size); // opl.c: the IOP rebooted from an IOPRP image, the menu taken down and back
+ int ripps2RebootIopForBind(const void *ioprp, int size); // build 138: the same for BIBLE's bind, with only the card and pad drivers back
+ void ripps2RebootIopAfterBind(void);                     // build 138: the IOP as usual again, the menu back
+diff --git a/include/ripps2update.h b/include/ripps2update.h
+index f6fd3d0f..c8d98898 100644
+--- a/include/ripps2update.h
++++ b/include/ripps2update.h
+@@ -6,6 +6,9 @@
+   RIPPS2 build 159: what the latest release on GitHub is (src/ripps2update.c), asked from STATUS > NETWORK > CHECK FOR
+   UPDATES and shown on the Downloads and Updates page. Nothing is asked until the user chooses it; the answer is kept for
+   the rest of the boot.
++
++  Build 161: UPDATE RIPPS2 downloads the latest RIPPS2.elf, checks it against GitHub's own SHA-256 digest and puts it in the
++  running copy's place, safe against a power cut at any moment (the swap below, and its recovery at the next start).
+ */
+ 
+ #ifndef __RIPPS2UPDATE_H
+@@ -36,6 +39,59 @@ int ripps2UpdateBuildOfTag(const char *tag);
+ // download address, read from the "assets" array (never from the notes' text). 1 = a tag was found
+ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r);
+ 
++// ---- build 161: the swap (pure, host-tested over a fake card that can lose power after any one operation) ----
++// Beside the running copy (its name: the target): the new one is written as RIPPS2.NEW, the old one goes to RIPPS2.OLD for the
++// moment of the swap, and RIPPS2.UPD (the journal) says an update is under way. BIBLE's AUTO key gets RIPPS2.NEW and
++// RIPPS2.OLD as its next paths while the names change, so a power cut while the boot name is missing still starts a whole copy.
++#define RIPPS2_UPD_NEW     "RIPPS2.NEW"
++#define RIPPS2_UPD_OLD     "RIPPS2.OLD"
++#define RIPPS2_UPD_JOURNAL "RIPPS2.UPD"
++
++typedef struct
++{
++    void *ctx;
++    int (*exists)(void *ctx, const char *name);                 // 1 when the name opens
++    long long (*size)(void *ctx, const char *name);             // its bytes, -1 when it does not open
++    int (*rename)(void *ctx, const char *from, const char *to); // 1 done
++    int (*remove)(void *ctx, const char *name);                 // 1 done, or nothing there
++    int (*writeNew)(void *ctx);                                 // RIPPS2.NEW written whole, read back and checked: 1
++    int (*journal)(void *ctx, int stage);                       // 0 begun, 1 whole (sizes, digest, BIBLE's file), -1 removed: 1 done
++    int (*bible)(void *ctx, int in);                            // in 1: the lines in (1 in, 0 nothing to add, -1 failed); in 0: out (1 done)
++    void (*step)(void *ctx, int step);                          // after each step (DIAG.TXT, the lab's cut test); may be NULL
++} ripps2_swap_t;
++
++enum {
++    RIPPS2_SWAP_UNCHANGED = 0, // stopped, and the running copy is as it was (what is left is tidied at the next start)
++    RIPPS2_SWAP_DONE = 1,      // the new copy has the boot name
++    RIPPS2_SWAP_HALF = -1,     // stopped mid-swap: the next start finishes it (BIBLE's extra paths start a whole copy meanwhile)
++};
++
++// The update's steps: 1 journal begun, 2 RIPPS2.NEW whole, 3 journal whole, 4 BIBLE's lines in, 5 target -> RIPPS2.OLD,
++// 6 RIPPS2.NEW -> target, 7 RIPPS2.OLD removed, 8 BIBLE's lines out, 9 journal removed. *step: the last step begun
++int ripps2SwapRun(const ripps2_swap_t *s, const char *target, int *step);
++// The next start's half: whole = the journal was whole (step 3 done), newSize from it, hadBible = it names BIBLE's file. One
++// copy keeps the boot name (the new one from step 6 on), nothing else is left beside it, BIBLE's file is as it was. 1 done
++int ripps2SwapRecover(const ripps2_swap_t *s, const char *target, long long newSize, int whole, int hadBible);
++
++// The journal as text: "begun" (stage 0) names the target; "whole" (stage 1) adds the new and old sizes, the digest, and
++// BIBLE's file with its text before the lines went in (saved, savedLen; ini "" when none). Its length, or -1 when it does not fit
++typedef struct
++{
++    char target[64];
++    long long newSize, oldSize;
++    char sha256[65];
++    char ini[96];
++    const char *saved; // into the text read (ripps2UpdJournalRead) or the caller's (ripps2UpdJournalText)
++    int savedLen;
++} ripps2_upd_journal_t;
++int ripps2UpdJournalText(char *out, int size, const ripps2_upd_journal_t *j, int whole);
++// 1 whole, 0 begun or cut short (target read when it was there), -1 not a journal
++int ripps2UpdJournalRead(const char *text, int len, ripps2_upd_journal_t *j);
++// BIBLE's settings text with RIPPS2.NEW and RIPPS2.OLD beside own (RIPPS2's path as the file writes it) as the AUTO key's next
++// paths after own's; the paths and arguments after it go two further down, every other line as it was. Its length in out; 0 when
++// own is not an AUTO path or two more would push one past the tenth; -1 when out is too small
++int ripps2UpdAutoPaths(const char *text, const char *own, char *out, int outSize);
++
+ #ifndef RIPPS2_UPDATE_HOST_TEST
+ enum { RIPPS2_UPDATE_NONE = 0, RIPPS2_UPDATE_OK = 1, RIPPS2_UPDATE_FAILED = -1 };
+ 
+@@ -47,6 +103,14 @@ int ripps2UpdateNetworkUp(char *err, int errSize);
+ int ripps2UpdateCheck(void);
+ // The last answer this boot: RIPPS2_UPDATE_*; *rel and *err may be NULL
+ int ripps2UpdateState(const ripps2_release_t **rel, const char **err);
++// build 161: the build this copy compares with the release (the lab's update test build says 100, so a release is newer)
++int ripps2UpdateThisBuild(void);
++// build 161: UPDATE RIPPS2 from the Downloads page: the refusals, the download and the swap, and the restart offered after.
++// RIPPS2_UPDATE_FILES: no room, and the user asked for Memory Files on dir (the page closes and opens it)
++enum { RIPPS2_UPDATE_KEPT = 0, RIPPS2_UPDATE_INSTALLED = 1, RIPPS2_UPDATE_FILES = 2 };
++int ripps2UpdateInstall(char *dir, int dirSize);
++// build 161: early at the start, before the menu: a swap a power cut stopped is finished or undone (one open() when none)
++void ripps2UpdateRecover(void);
+ #endif
+ 
+ #endif
+diff --git a/src/opl.c b/src/opl.c
+index e46ed31b..1f83253c 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -58,6 +58,7 @@
+ #include "include/ripps2seance.h" // RIPPS2 build 114: SEANCE, during a launch
+ #include "include/ripps2games.h"  // RIPPS2 build 114: SHROUD (hidden games)
+ #include "include/ripps2shot.h" // RIPPS2 build 108: RIPSHOT's settings
++#include "include/ripps2update.h" // RIPPS2 build 161: an update a power cut stopped, finished at the start
+ #ifdef RETROACHIEVEMENTS
+ #include "include/rabadge.h" // RA: "tracked game" badge in the list
+ #endif
+@@ -6455,6 +6456,7 @@ static void init(void)
+     // No filesystem probes occur later on the rendering or game-list paths.
+     lngInitFallbackFont();
+     lngAddHomeLanguages(); // RIPPS2 build 104: lang_<Name>.lng in RIPPS2's own folder or its LNG
++    ripps2UpdateRecover(); // RIPPS2 build 161: a swap a power cut stopped is finished or undone (one open() on a usual start)
+     guiSetBootStatus(_l(_STR_BOOT_READY));
+     guiRenderGreetingScreen();
+     gBootInProgress = 0;
+diff --git a/src/ripps2boot.c b/src/ripps2boot.c
+index 1e776db4..df31f50e 100644
+--- a/src/ripps2boot.c
++++ b/src/ripps2boot.c
+@@ -65,6 +65,7 @@
+ #include "include/hddsupport.h" // hddCheck: BIBLE on the HDD (build 73)
+ #include "include/ripps2tr.h" // build 104: _t, RIPPS2's words in the chosen language
+ #include "include/ripps2diag.h" // build 115: each BIBLE step into DIAG.TXT
++#include "include/ripps2update.h" // build 161: the updater's names (RIPPS2.NEW, RIPPS2.OLD)
+ #include "include/ripps2biossnd.h" // build 141: Boot Sound in the BIBLE page
+ #include "include/dia.h"         // build 141: the keyboard, for a launch key
+ #include "include/pad.h"         // build 141: readPads
+@@ -2882,15 +2883,16 @@ static void blIniRecover(void)
+ }
+ 
+ // The spec's safe write: a temporary file, read back whole, then it takes the old one's name, so a pulled card leaves BIBLE
+-// a whole file. 1 when the file holds blText
+-static int blIniFlush(void)
++// a whole file. 1 when the file holds blText. Build 161: quiet, for the start's update recovery (no screen yet)
++static int blIniFlushAs(int quiet)
+ {
+     char tmp[104];
+     int n = strlen(blText), waited = 0, fd, got = 0, ok = 0;
+ 
+     if (!blDirty)
+         return 1;
+-    guiRenderTextScreen(_l(_STR_SAVING_SETTINGS));
++    if (!quiet)
++        guiRenderTextScreen(_l(_STR_SAVING_SETTINGS));
+     while (ioWorkPending() && waited++ < 100) // let a settings save or art read finish with the cards first
+         DelayThread(10000);
+     if (!blTmpPath(tmp, sizeof(tmp)))
+@@ -2916,6 +2918,11 @@ static int blIniFlush(void)
+     return ok;
+ }
+ 
++static int blIniFlush(void)
++{
++    return blIniFlushAs(0);
++}
++
+ static void blIniFailed(void)
+ {
+     char msg[400];
+@@ -3577,3 +3584,52 @@ static void blManageCards(int boot, int removed)
+     if (guiMsgBox(msg, 1, NULL) == 1)
+         blInstall();
+ }
++
++// ---- build 161: the updater's two AUTO paths ----
++//
++// While UPDATE RIPPS2 renames the copy BIBLE starts, its name is missing for a moment. RIPPS2.NEW and RIPPS2.OLD beside it go in as
++// the AUTO key's next paths after RIPPS2's own (the paths after it move down two, with their arguments: BIBLE tries a key's paths in
++// order and keeps ten), so a power cut then still starts a whole RIPPS2 (the user, 11/08: "safely and clean"). The file's text
++// before goes into the update's journal; taking the lines out is writing that text back, the same safe way.
++
++int ripps2BibleUpdateLines(const char *target, int apply, char *ini, int iniSize, char *saved, int savedSize)
++{
++    char own[256];
++    int boot, textLen, o;
++
++    blLockWait();
++    boot = blScan();
++    if (!blSettingsFile(boot) || blDialect(blSetPath) != BL_PS2BBL)
++        return 0; // no BIBLE starts RIPPS2 here (FreeMcBoot and OSDMenu get the start's recovery alone)
++    blIniRecover();
++    if ((textLen = blRead(blSetPath)) < 0)
++        return apply ? -1 : 0;
++    if (!blPathFor(blIsExtended(blSetPath, blText), target, ripps2GetBootBdmType(), own, sizeof(own)))
++        return 0;
++    o = ripps2UpdAutoPaths(blText, own, blOut, sizeof(blOut)); // src/ripps2update.c, host-tested
++    if (o <= 0 || o >= BL_MAX)
++        return o == 0 || !apply ? 0 : -1;
++    if (!apply) {
++        if (textLen >= savedSize || snprintf(ini, iniSize, "%s", blSetPath) >= iniSize)
++            return 0;
++        memcpy(saved, blText, textLen + 1);
++        return 1;
++    }
++    memcpy(blText, blOut, o + 1);
++    blDirty = 1;
++    ripps2Diag("bible: %s: %s and %s after RIPPS2's AUTO path, for the update", blSetPath, RIPPS2_UPD_NEW, RIPPS2_UPD_OLD);
++    return blIniFlush() ? 1 : -1;
++}
++
++int ripps2BibleUpdateRestore(const char *ini, const char *saved, int savedLen, int quiet)
++{
++    if (ini == NULL || !ini[0] || saved == NULL || savedLen <= 0)
++        return 1; // nothing went in
++    if (savedLen > BL_MAX || snprintf(blSetPath, sizeof(blSetPath), "%s", ini) >= (int)sizeof(blSetPath))
++        return 0;
++    memcpy(blText, saved, savedLen);
++    blText[savedLen] = '\0';
++    blDirty = 1;
++    ripps2Diag("bible: %s as it was before the update", blSetPath);
++    return blIniFlushAs(quiet);
++}
+diff --git a/src/ripps2files.c b/src/ripps2files.c
+index 163bea08..582f8950 100644
+--- a/src/ripps2files.c
++++ b/src/ripps2files.c
+@@ -1593,6 +1593,15 @@ void ripps2FilesRipped(const char *what, const char *dir)
+     ripps2CategoryFollow(RIPPS2_CAT_MEMORY); // build 156: the browser is Memory Files', wherever it was opened from
+ }
+ 
++// build 161: Memory Files on a folder, from outside (UPDATE RIPPS2 found too little room there)
++void ripps2FilesOpenAt(const char *dir)
++{
++    if (!fbBusy)
++        fbOpenPath(dir, NULL);
++    guiSwitchScreen(GUI_SCREEN_RIPPS2_FILES);
++    ripps2CategoryFollow(RIPPS2_CAT_MEMORY);
++}
++
+ static void fbUp(void)
+ {
+     char parent[256], last[FB_NAME];
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index 152e3df4..9431f45f 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -94,6 +94,7 @@ enum {
+     ACT_DOWNLOADS,     // build 160: CHECK FOR UPDATES, the Downloads and Updates page
+     ACT_DL_REFRESH,    // build 160: START AND REFRESH EVERY DRIVE
+     ACT_DL_CHECK,      // build 160: CHECK AGAIN
++    ACT_DL_UPDATE,     // build 161: UPDATE RIPPS2
+ };
+ 
+ typedef struct
+@@ -106,6 +107,8 @@ typedef struct
+ static int stFromCache = 0; // build 115: STATUS opened from Cache, so CACHE SETTINGS goes back to it
+ static int stPage = 0;      // build 160: 0 STATUS, 1 the Downloads and Updates page (the same look, its own rows)
+ static int stRefreshed = 0; // build 160: START AND REFRESH EVERY DRIVE ran this visit
++static int stLeave = 0;     // build 161: the updater asked for Memory Files (to make room): both pages close, then it opens
++static char stFilesDir[256];
+ 
+ #define ST_ROWS 48 // build 114: DRIVES and LAUNCHERS run longer
+ static st_row_t stRows[ST_ROWS];
+@@ -238,12 +241,16 @@ static void stRipps2Lines(void)
+     else
+         snprintf(line, sizeof(line), _t("%s (build %d)"), RIPPS2_VERSION, RIPPS2_BUILD);
+     stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
+-    if (st == RIPPS2_UPDATE_OK && rel->build > RIPPS2_BUILD) {
++    if (st == RIPPS2_UPDATE_OK && rel->build > ripps2UpdateThisBuild()) {
+         char kb[24];
++        st_row_t *r;
+         ripps2SizeText(rel->elf.size > 0 ? rel->elf.size : 0, kb, sizeof(kb));
+         snprintf(line, sizeof(line), _t("%s is out (build %d), %s"), rel->tag, rel->build, kb);
+         stAdd(ROW_STATUS, ACT_NONE, line, NULL)->gold = 1;
+-        stAdd(ROW_STATUS, ACT_NONE, _t("Get it at github.com/akilluminati47/RIPPS2/releases: RIPPS2 updates itself from a later build."), NULL);
++        // build 161: it updates itself (the swap in src/ripps2update.c)
++        r = stAdd(ROW_ACTION, ACT_DL_UPDATE, _t("UPDATE RIPPS2"), rel->tag);
++        r->gold = 1;
++        r->hint = _t("Downloads RIPPS2.elf from GitHub, checks it against GitHub's own digest, and puts it in place of this copy. Nothing on the card changes until the whole file is in and checked.");
+     } else if (st == RIPPS2_UPDATE_OK) {
+         snprintf(line, sizeof(line), _t("Up to date: %s is the latest release"), rel->tag);
+         stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
+@@ -428,7 +435,7 @@ static void stScan(void)
+     stNetLine();
+     {
+         const ripps2_release_t *rel;
+-        if (ripps2UpdateState(&rel, NULL) == RIPPS2_UPDATE_OK && rel->build > RIPPS2_BUILD) {
++        if (ripps2UpdateState(&rel, NULL) == RIPPS2_UPDATE_OK && rel->build > ripps2UpdateThisBuild()) {
+             char line[224];
+             snprintf(line, sizeof(line), _t("%s is out (build %d)"), rel->tag, rel->build);
+             stAdd(ROW_STATUS, ACT_NONE, line, NULL)->gold = 1;
+@@ -638,7 +645,12 @@ static void stRun(void);
+ void ripps2Status(void)
+ {
+     stPage = 0;
++    stLeave = 0;
+     stRun();
++    if (stLeave) { // build 161: UPDATE RIPPS2 found too little room and the user asked for Memory Files there
++        stLeave = 0;
++        ripps2FilesOpenAt(stFilesDir);
++    }
+ }
+ 
+ // build 160: the Downloads and Updates page, from STATUS's CHECK FOR UPDATES: the check runs as it opens, the first time a boot
+@@ -852,6 +864,12 @@ static void stRun(void)
+                     break;
+                 case ACT_DOWNLOADS: // build 160
+                     stDownloads();
++                    leave = stLeave; // build 161: on to Memory Files
++                    rescan = 1;
++                    break;
++                case ACT_DL_UPDATE: // build 161
++                    if (ripps2UpdateInstall(stFilesDir, sizeof(stFilesDir)) == RIPPS2_UPDATE_FILES)
++                        stLeave = leave = 1;
+                     rescan = 1;
+                     break;
+                 case ACT_DL_REFRESH: // build 160: every drive started, every list read again, the launchers looked for
+diff --git a/src/ripps2update.c b/src/ripps2update.c
+index d3fe1380..f49c42fb 100644
+--- a/src/ripps2update.c
++++ b/src/ripps2update.c
+@@ -298,9 +298,281 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
+     return r->tag[0] != '\0';
+ }
+ 
++
++// ---------------------------------------------------------------- pure: the swap (build 161)
++//
++// The user, 11/08: replace the running copy "safely and clean": no leftover copies, and a power cut at any moment leaves a
++// RIPPS2 that starts. The journal goes first, so a cut before the new copy is whole is undone at the next start; the boot name
++// is missing only between the two renames, while both whole copies exist and BIBLE lists both; whatever is left beside the
++// copy after any cut is tidied by ripps2SwapRecover at the next start.
++
++static void swDone(const ripps2_swap_t *s, int n)
++{
++    if (s->step != NULL)
++        s->step(s->ctx, n);
++}
++
++int ripps2SwapRun(const ripps2_swap_t *s, const char *target, int *step)
++{
++    int bible = 0, tidy = 1;
++
++    *step = 1;
++    if (!s->journal(s->ctx, 0))
++        return RIPPS2_SWAP_UNCHANGED;
++    swDone(s, 1);
++    *step = 2;
++    if (!s->writeNew(s->ctx))
++        goto undo;
++    swDone(s, 2);
++    *step = 3;
++    if (!s->journal(s->ctx, 1))
++        goto undo;
++    swDone(s, 3);
++    *step = 4;
++    if ((bible = s->bible(s->ctx, 1)) < 0)
++        goto undo; // its safe write left the file whole, as it was or with the lines: the journal's copy puts it back
++    swDone(s, 4);
++    *step = 5;
++    if (!s->rename(s->ctx, target, RIPPS2_UPD_OLD))
++        goto undo;
++    swDone(s, 5);
++    *step = 6; // until this rename the boot name is missing: BIBLE's two extra paths start a whole copy meanwhile
++    if (!s->rename(s->ctx, RIPPS2_UPD_NEW, target)) {
++        if (!s->rename(s->ctx, RIPPS2_UPD_OLD, target))
++            return RIPPS2_SWAP_HALF; // the journal stays: the next start gives the name to a whole copy
++        goto undo;
++    }
++    swDone(s, 6);
++    *step = 7;
++    tidy &= s->remove(s->ctx, RIPPS2_UPD_OLD);
++    swDone(s, 7);
++    *step = 8;
++    if (bible > 0)
++        tidy &= s->bible(s->ctx, 0) > 0;
++    swDone(s, 8);
++    *step = 9;
++    if (tidy) // anything not tidied keeps the journal, and the next start finishes it
++        s->journal(s->ctx, -1);
++    swDone(s, 9);
++    return RIPPS2_SWAP_DONE;
++
++undo:
++    s->remove(s->ctx, RIPPS2_UPD_NEW);
++    if (bible != 0 && s->bible(s->ctx, 0) <= 0)
++        return RIPPS2_SWAP_UNCHANGED; // the journal stays: the next start puts BIBLE's file back
++    s->journal(s->ctx, -1);
++    return RIPPS2_SWAP_UNCHANGED;
++}
++
++int ripps2SwapRecover(const ripps2_swap_t *s, const char *target, long long newSize, int whole, int hadBible)
++{
++    if (!whole) // stopped before step 3: the running copy and BIBLE's file were never touched
++        return s->remove(s->ctx, RIPPS2_UPD_NEW) && s->journal(s->ctx, -1);
++    if (s->exists(s->ctx, target)) {
++        // before step 5 the copy is the old one and RIPPS2.NEW a swap that never happened; from step 6 on it is the new one
++        if (!s->remove(s->ctx, RIPPS2_UPD_NEW) || !s->remove(s->ctx, RIPPS2_UPD_OLD))
++            return 0;
++    } else if (newSize > 0 && s->size(s->ctx, RIPPS2_UPD_NEW) == newSize) { // between steps 5 and 6: the new one, whole
++        if (!s->rename(s->ctx, RIPPS2_UPD_NEW, target) || !s->remove(s->ctx, RIPPS2_UPD_OLD))
++            return 0;
++    } else if (s->exists(s->ctx, RIPPS2_UPD_OLD)) {
++        if (!s->rename(s->ctx, RIPPS2_UPD_OLD, target) || !s->remove(s->ctx, RIPPS2_UPD_NEW))
++            return 0;
++    } else
++        return 0; // no whole copy to give the name: left as found, for a person to look at
++    if (hadBible && s->bible(s->ctx, 0) <= 0)
++        return 0;
++    return s->journal(s->ctx, -1);
++}
++
++#define UPD_JOURNAL_HEAD "RIPPS2 UPDATE 1\n"
++
++int ripps2UpdJournalText(char *out, int size, const ripps2_upd_journal_t *j, int whole)
++{
++    int n, m, saved = j->ini[0] && j->saved != NULL ? j->savedLen : 0;
++
++    n = snprintf(out, size, UPD_JOURNAL_HEAD "target=%s\n", j->target);
++    if (n < 0 || n >= size)
++        return -1;
++    if (!whole)
++        return n;
++    m = snprintf(out + n, size - n, "new=%d %s\nold=%d\nini=%s\nsaved=%d\n", (int)j->newSize, j->sha256, (int)j->oldSize,
++                 j->ini[0] ? j->ini : "-", saved);
++    if (m < 0 || m >= size - n || saved < 0 || n + m + saved + 5 > size)
++        return -1;
++    n += m;
++    if (saved > 0)
++        memcpy(out + n, j->saved, saved);
++    n += saved;
++    memcpy(out + n, "\nend\n", 5);
++    return n + 5;
++}
++
++int ripps2UpdJournalRead(const char *text, int len, ripps2_upd_journal_t *j)
++{
++    const char *p, *e = text + len, *nl;
++    int l, head = (int)strlen(UPD_JOURNAL_HEAD);
++
++    memset(j, 0, sizeof(*j));
++    j->newSize = j->oldSize = -1;
++    if (text == NULL || len < head || strncmp(text, UPD_JOURNAL_HEAD, head))
++        return -1;
++    for (p = text + head; p < e; p = nl + 1) {
++        if ((nl = memchr(p, '\n', e - p)) == NULL)
++            return 0; // cut short
++        l = (int)(nl - p);
++        if (l > 7 && !strncmp(p, "target=", 7)) {
++            if (l - 7 >= (int)sizeof(j->target))
++                return -1;
++            memcpy(j->target, p + 7, l - 7);
++            j->target[l - 7] = '\0';
++            if (strchr(j->target, '/') != NULL || strchr(j->target, ':') != NULL || strchr(j->target, '\\') != NULL)
++                return -1; // a name in the folder, never a path
++        } else if (l > 4 && !strncmp(p, "new=", 4)) {
++            const char *sp = memchr(p, ' ', l);
++            j->newSize = atoi(p + 4);
++            if (sp != NULL && nl - (sp + 1) == 64) {
++                memcpy(j->sha256, sp + 1, 64);
++                j->sha256[64] = '\0';
++            }
++        } else if (l > 4 && !strncmp(p, "old=", 4))
++            j->oldSize = atoi(p + 4);
++        else if (l > 4 && !strncmp(p, "ini=", 4)) {
++            if (l - 4 >= (int)sizeof(j->ini))
++                return -1;
++            memcpy(j->ini, p + 4, l - 4);
++            j->ini[l - 4] = '\0';
++            if (!strcmp(j->ini, "-"))
++                j->ini[0] = '\0';
++        } else if (l > 6 && !strncmp(p, "saved=", 6)) {
++            int n = atoi(p + 6);
++            p = nl + 1;
++            if (n < 0 || e - p < n + 5)
++                return 0;
++            j->saved = p;
++            j->savedLen = n;
++            return !strncmp(p + n, "\nend\n", 5) && j->target[0] && j->newSize > 0 ? 1 : 0;
++        }
++    }
++    return 0;
++}
++
++
++// BIBLE's settings, as PS2BBL reads them: "KEY = value", '#' a comment. An AUTO path's or argument's line: its number (LK_AUTO_E<n>,
++// ARG_AUTO_E<n>), *pre the length before the digits, *ks where the key starts, *v..*ve the value; 0 for any other line
++static int updNoCase(const char *a, const char *b, int n)
++{
++    int i;
++    for (i = 0; i < n; i++) {
++        char x = a[i], y = b[i];
++        if (x >= 'a' && x <= 'z')
++            x -= 'a' - 'A';
++        if (y >= 'a' && y <= 'z')
++            y -= 'a' - 'A';
++        if (x != y)
++            return 1;
++    }
++    return 0;
++}
++
++static int updAutoKey(const char *p, int len, int *pre, const char **ks, const char **v, const char **ve)
++{
++    const char *e = p + len;
++    int num = 0;
++    *pre = 0;
++    while (p < e && (*p == ' ' || *p == '\t'))
++        p++;
++    *ks = p;
++    if (e - p > 9 && !updNoCase(p, "LK_AUTO_E", 9))
++        *pre = 9;
++    else if (e - p > 10 && !updNoCase(p, "ARG_AUTO_E", 10))
++        *pre = 10;
++    else
++        return 0;
++    p += *pre;
++    if (*p < '0' || *p > '9')
++        return 0;
++    while (p < e && *p >= '0' && *p <= '9' && num < 1000)
++        num = num * 10 + (*p++ - '0');
++    while (p < e && (*p == ' ' || *p == '\t'))
++        p++;
++    if (p >= e || *p != '=')
++        return 0;
++    p++;
++    while (p < e && (*p == ' ' || *p == '\t'))
++        p++;
++    while (e > p && (e[-1] == '\n' || e[-1] == '\r' || e[-1] == ' ' || e[-1] == '\t'))
++        e--;
++    *v = p;
++    *ve = e;
++    return num;
++}
++
++int ripps2UpdAutoPaths(const char *text, const char *own, char *out, int outSize)
++{
++    const char *p, *e, *ks, *v, *ve, *nl = strstr(text, "\r\n") != NULL ? "\r\n" : "\n", *slash = strrchr(own, '/');
++    char add[600];
++    int len, num, pre, o = 0, at = 0, top = 0, addLen, placed = 0, ownLen = (int)strlen(own);
++
++    if (slash == NULL)
++        return 0;
++    for (p = text; *p; p += len) { // where RIPPS2's own path is, and the AUTO key's last
++        e = strchr(p, '\n');
++        len = e != NULL ? (int)(e - p) + 1 : (int)strlen(p);
++        num = updAutoKey(p, len, &pre, &ks, &v, &ve);
++        if (num > 0 && pre == 9) {
++            if (num > top)
++                top = num;
++            if (!at && ve - v == ownLen && !updNoCase(v, own, ownLen))
++                at = num;
++        }
++    }
++    if (!at || top + 2 > 10)
++        return 0; // RIPPS2 is not in the AUTO key, or two more paths would push one past the tenth BIBLE keeps
++    addLen = snprintf(add, sizeof(add), "LK_AUTO_E%d = %.*s/%s%sLK_AUTO_E%d = %.*s/%s%s", at + 1, (int)(slash - own), own, RIPPS2_UPD_NEW,
++                      nl, at + 2, (int)(slash - own), own, RIPPS2_UPD_OLD, nl);
++    if (addLen >= (int)sizeof(add))
++        return -1;
++    for (p = text; *p; p += len) {
++        e = strchr(p, '\n');
++        len = e != NULL ? (int)(e - p) + 1 : (int)strlen(p);
++        if (o + len + addLen + 16 >= outSize)
++            return -1;
++        num = updAutoKey(p, len, &pre, &ks, &v, &ve);
++        if (num > at) { // a path after RIPPS2's, or its arguments: the same line, two further down
++            const char *rest = ks + pre;
++            while (*rest >= '0' && *rest <= '9')
++                rest++;
++            memcpy(out + o, p, ks - p);
++            o += (int)(ks - p);
++            o += sprintf(out + o, "%.*s%d", pre, ks, num + 2);
++            memcpy(out + o, rest, len - (rest - p));
++            o += len - (int)(rest - p);
++        } else {
++            memcpy(out + o, p, len);
++            o += len;
++        }
++        if (!placed && num == at && pre == 9) { // right after RIPPS2's own line
++            if (out[o - 1] != '\n')
++                o += sprintf(out + o, "%s", nl);
++            memcpy(out + o, add, addLen);
++            o += addLen;
++            placed = 1;
++        }
++    }
++    out[o] = '\0';
++    return placed ? o : 0;
++}
++
+ #ifndef RIPPS2_UPDATE_HOST_TEST
+ 
+ #include <kernel.h>
++#include <fcntl.h>   // build 161: the update's files
++#include <unistd.h>
++#include <strings.h>
++#include <libmc.h>   // build 161: mcRename, the swap on a memory card
++#include <delaythread.h>
++#include <bearssl.h> // build 161: br_sha256, the download's digest
+ #include "include/opl.h"
+ #include "include/gui.h"
+ #include "include/netsupport.h"
+@@ -311,6 +583,10 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
+ #include "include/ripps2tr.h"
+ #include "include/ripps2diag.h"
+ #include "include/ripps2_build.h"
++#include "include/sound.h"     // build 161: SFX_COUNT, a private build's sound pack
++#include "include/pad.h"       // build 161: Stop during the download
++#include "include/system.h"    // build 161: sysLoadELFApp, the new copy started
++#include "include/iosupport.h" // build 161: deinit's modes
+ 
+ #define UPD_JSON_MAX (192 * 1024) // the answer carries the notes: about 13 KB today, room for long ones
+ 
+@@ -386,7 +662,7 @@ int ripps2UpdateCheck(void)
+     free(body);
+     if (updState == RIPPS2_UPDATE_OK)
+         ripps2Diag("update: latest %s (build %d), RIPPS2.elf %d bytes, digest %.16s, this build %d", updRel.tag, updRel.build,
+-                   (int)updRel.elf.size, updRel.elf.sha256, RIPPS2_BUILD);
++                   (int)updRel.elf.size, updRel.elf.sha256, ripps2UpdateThisBuild());
+     else
+         ripps2Diag("update: check failed: %s", updErr);
+     return updState;
+@@ -401,4 +677,662 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
+     return updState;
+ }
+ 
++// ---------------------------------------------------------------- build 161: UPDATE RIPPS2
++//
++// From the Downloads page's RIPPS2 row, when GitHub's latest release is a later build. Refused, with the reason, before anything is
++// written: no running copy RIPPS2 can name, host: (the PC), a KELF or other wrapped copy, a test build, too little room beside it
++// (Memory Files offered there). A copy with a sound pack built in asks first. Then RIPPS2.elf comes over HTTPS (certificates
++// checked), into memory when it fits or straight into RIPPS2.NEW, hashed as it arrives; it must be GitHub's size and digest, a
++// MIPS ELF, and carry the tag's own version string. The swap is ripps2SwapRun above.
++//
++// Lab builds (Makefile): RIPPS2_UPDATE_TEST=1 says build 100 and updates mc0:/RIPPS2/RIPPS2.ELF (a test card's copy, never host:);
++// =2 also expects a wrong digest, so the check must refuse. RIPPS2_UPDATE_CUT=<step> stops dead after that step, for a power cut.
++
++extern const unsigned char *const ripps2SfxPack[SFX_COUNT]; // ripps2sfxpack.c: a private build's sounds (NULL in the release)
++
++#define UPD_ROOM_KB     64 // beyond the new copy: the journal and the card's own entries
++#define UPD_PIECE       (64 * 1024)
++#define UPD_JOURNAL_MAX (40 * 1024)
++#define UPD_SAVED_MAX   (33 * 1024) // BIBLE's file (BL_MAX, 32 KB)
++
++#if defined(RIPPS2_CD_TEST) || defined(RIPPS2_IGR_TEST) || defined(RIPPS2_PERF_HUD) || defined(RIPPS2_GUARD_TEST) ||                   \
++    defined(RIPPS2_IO_STALL_TEST) || defined(RIPPS2_TEST_BIND) || defined(RIPPS2_TEST_ROM) || defined(RIPPS2_HANG_WATCH) || defined(DEBUG)
++#define UPD_TEST_BUILD 1 // a build made with -f flags= for one test: never replaced by the release behind the tester's back
++#endif
++
++int ripps2UpdateThisBuild(void)
++{
++#ifdef RIPPS2_UPDATE_TEST
++    return 100;
++#else
++    return RIPPS2_BUILD;
++#endif
++}
++
++typedef struct
++{
++    char dir[256], target[64]; // the running copy's folder and name
++    const ripps2_release_t *rel;
++    long long size, oldSize;
++    unsigned char *ram;  // the whole download, when memory had room for it
++    unsigned char sha[32];
++    char ini[96];        // BIBLE's file, when its AUTO key gets the two paths
++    char *saved;         // its text before
++    int savedLen, quiet, backKey;
++    char err[240];
++} upd_t;
++
++typedef struct
++{
++    br_sha256_context sha;
++    upd_t *u;
++    unsigned char *ram;
++    int fd;
++    long long got, total;
++    unsigned char head[64];
++    char look[40], carry[40];
++    int lookLen, carryLen, found, failed, stopped;
++    double drawnAt;
++} upd_dl_t;
++
++static upd_dl_t *updDl;
++
++static void updPath(char *out, int size, const char *dir, const char *name)
++{
++    int n = (int)strlen(dir);
++    snprintf(out, size, "%s%s%s", dir, n > 0 && dir[n - 1] != '/' ? "/" : "", name);
++}
++
++// The running copy's folder and name (the lab's update test: a test card's copy, never host:)
++static int updWhere(char *dir, int dirSize, char *name, int nameSize)
++{
++    char boot[256], *cut;
++#ifdef RIPPS2_UPDATE_TEST
++    snprintf(boot, sizeof(boot), "mc0:/RIPPS2/RIPPS2.ELF");
++#else
++    if (!ripps2GetBootPath(boot, sizeof(boot)))
++        return 0;
++#endif
++    if ((cut = strrchr(boot, '/')) == NULL && (cut = strrchr(boot, ':')) == NULL)
++        return 0;
++    if (snprintf(name, nameSize, "%s", cut + 1) >= nameSize || !name[0])
++        return 0;
++    if (*cut == '/')
++        *cut = '\0'; // "mc0:/RIPPS2/RIPPS2.ELF": mc0:/RIPPS2; "mass0:/RIPPS2.ELF": mass0:
++    else
++        cut[1] = '\0';
++    return snprintf(dir, dirSize, "%s", boot) < dirSize;
++}
++
++static int upExists(void *ctx, const char *name)
++{
++    char p[320];
++    int fd;
++    updPath(p, sizeof(p), ((upd_t *)ctx)->dir, name);
++    if ((fd = open(p, O_RDONLY)) < 0) // opened, never stat()ed: on a memory card stat() says yes for a missing file
++        return 0;
++    close(fd);
++    return 1;
++}
++
++static long long upSize(void *ctx, const char *name)
++{
++    char p[320];
++    int fd;
++    long long n;
++    updPath(p, sizeof(p), ((upd_t *)ctx)->dir, name);
++    if ((fd = open(p, O_RDONLY)) < 0)
++        return -1;
++    n = lseek(fd, 0, SEEK_END);
++    close(fd);
++    return n;
++}
++
++// A rename in the folder: mcman's own call on a memory card (it takes the new name alone), rename() elsewhere
++static int upRename(void *ctx, const char *from, const char *to)
++{
++    upd_t *u = ctx;
++    char a[320], b[320];
++    int ok;
++    if (!strncmp(u->dir, "mc", 2) && (u->dir[2] == '0' || u->dir[2] == '1') && u->dir[3] == ':') {
++        int res = -1;
++        updPath(a, sizeof(a), u->dir[4] ? u->dir + 4 : "/", from);
++        ok = mcRename(u->dir[2] - '0', 0, a, to) == 0;
++        if (ok) {
++            mcSync(0, NULL, &res);
++            ok = res == 0;
++        }
++    } else {
++        updPath(a, sizeof(a), u->dir, from);
++        updPath(b, sizeof(b), u->dir, to);
++        ok = rename(a, b) == 0;
++    }
++    ripps2Diag("update: %s -> %s in %s: %s", from, to, u->dir, ok ? "done" : "FAILED");
++    return ok;
++}
++
++static int upRemove(void *ctx, const char *name)
++{
++    char p[320];
++    updPath(p, sizeof(p), ((upd_t *)ctx)->dir, name);
++    if (remove(p) == 0)
++        return 1;
++    return !upExists(ctx, name); // nothing there is done too
++}
++
++static void updDraw(const char *head, const char *name, long long done, long long total, int cancel)
++{
++    ripps2DrawProgress(head, name, done, total, _t("Nothing on the card changes until the whole file is in and checked."), cancel);
++}
++
++// what is the tag's version string doing in these bytes (across the pieces' seams too)
++static int updFind(const unsigned char *h, int hl, const char *s, int sl)
++{
++    int i;
++    for (i = 0; i + sl <= hl; i++)
++        if (h[i] == (unsigned char)s[0] && !memcmp(h + i, s, sl))
++            return 1;
++    return 0;
++}
++
++static void updLook(upd_dl_t *dl, const unsigned char *d, int n)
++{
++    unsigned char seam[80];
++    int l = dl->lookLen, k = n < l - 1 ? n : l - 1, all;
++    if (dl->found || l < 2)
++        return;
++    memcpy(seam, dl->carry, dl->carryLen);
++    memcpy(seam + dl->carryLen, d, k);
++    if (updFind(seam, dl->carryLen + k, dl->look, l) || updFind(d, n, dl->look, l)) {
++        dl->found = 1;
++        return;
++    }
++    if (n >= l - 1) {
++        memcpy(dl->carry, d + n - (l - 1), l - 1);
++        dl->carryLen = l - 1;
++    } else { // a short piece: the last l - 1 bytes of the carry and it
++        all = dl->carryLen + n;
++        k = all < l - 1 ? all : l - 1;
++        memmove(dl->carry, seam + all - k, k);
++        dl->carryLen = k;
++    }
++}
++
++static int updSink(void *ctx, const unsigned char *d, int n, long long total)
++{
++    upd_dl_t *dl = ctx;
++    (void)total;
++    if (dl->got + n > dl->total) { // more than GitHub said the file is
++        dl->failed = 1;
++        return 1;
++    }
++    br_sha256_update(&dl->sha, d, n);
++    if (dl->got < (long long)sizeof(dl->head))
++        memcpy(dl->head + dl->got, d, dl->got + n > (long long)sizeof(dl->head) ? (int)sizeof(dl->head) - (int)dl->got : n);
++    updLook(dl, d, n);
++    if (dl->ram != NULL)
++        memcpy(dl->ram + dl->got, d, n);
++    else if (write(dl->fd, d, n) != n) {
++        dl->failed = 1;
++        return 1;
++    }
++    dl->got += n;
++    if (ripps2Seconds() - dl->drawnAt >= 0.2) {
++        char line[96];
++        dl->drawnAt = ripps2Seconds();
++        snprintf(line, sizeof(line), _t("Downloading %s"), dl->u->rel->tag);
++        updDraw(_t("UPDATING RIPPS2"), line, dl->got, dl->total, 1);
++        readPads();
++        if (getKeyOn(dl->u->backKey)) {
++            dl->stopped = 1;
++            return 1;
++        }
++    }
++    return 0;
++}
++
++static void updDlNote(const char *dialled)
++{
++    if (updDl != NULL)
++        updDraw(_t("UPDATING RIPPS2"), dialled, updDl->got, updDl->total, 0);
++}
++
++static void updHex(const unsigned char *b, char *out)
++{
++    static const char hx[] = "0123456789abcdef";
++    int i;
++    for (i = 0; i < 32; i++) {
++        out[i * 2] = hx[b[i] >> 4];
++        out[i * 2 + 1] = hx[b[i] & 15];
++    }
++    out[64] = '\0';
++}
++
++// a MIPS ELF whose program headers are inside it
++static int updElfOk(const unsigned char *h, long long size)
++{
++    unsigned int phoff = h[28] | h[29] << 8 | h[30] << 16 | (unsigned int)h[31] << 24;
++    int phentsize = h[42] | h[43] << 8, phnum = h[44] | h[45] << 8, machine = h[18] | h[19] << 8;
++    return !memcmp(h, "\x7f" "ELF", 4) && h[4] == 1 && machine == 8 && phnum > 0 && phentsize >= 32 &&
++           (long long)phoff + (long long)phentsize * phnum <= size;
++}
++
++// The download, into dl->ram or dl->fd, and its checks. 1 = GitHub's file, whole and RIPPS2's; 0 = u->err says why
++static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
++{
++    char err[200] = "", want[65], got[65];
++    int status;
++
++    memset(dl, 0, sizeof(*dl));
++    dl->u = u;
++    dl->fd = fd;
++    dl->ram = u->ram;
++    dl->total = u->size;
++    br_sha256_init(&dl->sha);
++    dl->lookLen = snprintf(dl->look, sizeof(dl->look), "%s", u->rel->tag);
++    if (dl->lookLen >= (int)sizeof(dl->look))
++        dl->lookLen = 0;
++    updDl = dl;
++    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitHub for the file"), 0, u->size, 0);
++    status = ripps2HttpsGet(u->rel->elf.url, "application/octet-stream", NULL, 0, NULL, updSink, dl, updDlNote, err, sizeof(err));
++    updDl = NULL;
++    if (dl->stopped) {
++        snprintf(u->err, sizeof(u->err), _t("Stopped."));
++        return 0;
++    }
++    if (dl->failed) {
++        snprintf(u->err, sizeof(u->err), dl->ram != NULL ? _t("GitHub sent more than the file's size.") : _t("RIPPS2.NEW could not be written. Check the drive and its room."));
++        return 0;
++    }
++    if (status != 200) {
++        if (status > 0)
++            snprintf(u->err, sizeof(u->err), _t("GitHub said %d."), status);
++        else
++            snprintf(u->err, sizeof(u->err), "%s", err);
++        return 0;
++    }
++    br_sha256_out(&dl->sha, u->sha);
++    if (dl->got != u->size) {
++        snprintf(u->err, sizeof(u->err), _t("The download stopped at %d of %d bytes."), (int)dl->got, (int)u->size);
++        return 0;
++    }
++    snprintf(want, sizeof(want), "%s", u->rel->elf.sha256);
++#if defined(RIPPS2_UPDATE_TEST) && RIPPS2_UPDATE_TEST == 2
++    want[0] = want[0] == '0' ? '1' : '0'; // the lab's digest test: a digest that cannot match
++#endif
++    updHex(u->sha, got);
++    ripps2Diag("update: downloaded %d bytes, sha256 %.16s, GitHub's %.16s", (int)dl->got, got, want);
++    if (strcmp(got, want)) {
++        snprintf(u->err, sizeof(u->err), _t("The file is not the one GitHub's digest names (it changed on the way). Nothing was written over."));
++        return 0;
++    }
++    if (!updElfOk(dl->head, dl->got)) {
++        snprintf(u->err, sizeof(u->err), _t("The file is not a PS2 ELF."));
++        return 0;
++    }
++    if (dl->lookLen > 0 && !dl->found) {
++        snprintf(u->err, sizeof(u->err), _t("The file does not say it is RIPPS2 %s."), u->rel->tag);
++        return 0;
++    }
++    return 1;
++}
++
++// read it all back and hash it again: what is on the drive is what came
++static int updReadBack(upd_t *u, const char *path)
++{
++    unsigned char *buf, sha[32];
++    br_sha256_context c;
++    long long done = 0;
++    int fd, n;
++
++    if ((buf = malloc(UPD_PIECE)) == NULL)
++        return 0;
++    if ((fd = open(path, O_RDONLY)) < 0) {
++        free(buf);
++        return 0;
++    }
++    br_sha256_init(&c);
++    while ((n = read(fd, buf, UPD_PIECE)) > 0) {
++        br_sha256_update(&c, buf, n);
++        done += n;
++        updDraw(_t("UPDATING RIPPS2"), _t("Checking RIPPS2.NEW"), done, u->size, 0);
++    }
++    close(fd);
++    free(buf);
++    br_sha256_out(&c, sha);
++    return done == u->size && !memcmp(sha, u->sha, 32);
++}
++
++static int upWriteNew(void *ctx)
++{
++    upd_t *u = ctx;
++    upd_dl_t dl;
++    char p[320];
++    long long done = 0;
++    int fd, ok = 1;
++
++    updPath(p, sizeof(p), u->dir, RIPPS2_UPD_NEW);
++    if ((fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0666)) < 0) {
++        snprintf(u->err, sizeof(u->err), _t("%s could not be made."), p);
++        return 0;
++    }
++    if (u->ram != NULL) { // the download is in memory: written in pieces, with the bar
++        while (ok && done < u->size) {
++            int n = u->size - done > UPD_PIECE ? UPD_PIECE : (int)(u->size - done);
++            ok = write(fd, u->ram + done, n) == n;
++            done += n;
++            updDraw(_t("UPDATING RIPPS2"), _t("Writing RIPPS2.NEW"), done, u->size, 0);
++        }
++        ok = close(fd) == 0 && ok;
++        if (!ok)
++            snprintf(u->err, sizeof(u->err), _t("RIPPS2.NEW could not be written. Check the drive and its room."));
++    } else { // no room in memory: the download goes straight into it
++        ok = updDownload(u, &dl, fd);
++        ok = close(fd) == 0 && ok;
++    }
++    if (ok && !updReadBack(u, p)) {
++        snprintf(u->err, sizeof(u->err), _t("RIPPS2.NEW does not read back as it was written. Check the drive."));
++        ok = 0;
++    }
++    return ok;
++}
++
++static int upJournal(void *ctx, int stage)
++{
++    upd_t *u = ctx;
++    ripps2_upd_journal_t j;
++    char p[320], t[320], *text, *back;
++    int n, fd, got = 0, ok = 0;
++
++    updPath(p, sizeof(p), u->dir, RIPPS2_UPD_JOURNAL);
++    if (stage < 0)
++        return upRemove(ctx, RIPPS2_UPD_JOURNAL);
++    memset(&j, 0, sizeof(j));
++    snprintf(j.target, sizeof(j.target), "%s", u->target);
++    j.newSize = u->size;
++    j.oldSize = u->oldSize;
++    updHex(u->sha, j.sha256);
++    if (stage == 1 && u->saved != NULL) { // BIBLE's file as it is now, before its two lines go in
++        u->savedLen = 0;
++        u->ini[0] = '\0';
++        updPath(t, sizeof(t), u->dir, u->target);
++        if (ripps2BibleUpdateLines(t, 0, u->ini, sizeof(u->ini), u->saved, UPD_SAVED_MAX) > 0)
++            u->savedLen = (int)strlen(u->saved);
++        snprintf(j.ini, sizeof(j.ini), "%s", u->ini);
++        j.saved = u->saved;
++        j.savedLen = u->savedLen;
++    }
++    if ((text = malloc(UPD_JOURNAL_MAX * 2)) == NULL)
++        return 0;
++    back = text + UPD_JOURNAL_MAX;
++    if ((n = ripps2UpdJournalText(text, UPD_JOURNAL_MAX, &j, stage)) > 0 && (fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0666)) >= 0) {
++        ok = write(fd, text, n) == n;
++        ok = close(fd) == 0 && ok;
++        if (ok && (fd = open(p, O_RDONLY)) >= 0) {
++            got = read(fd, back, UPD_JOURNAL_MAX);
++            close(fd);
++        }
++        ok = ok && got == n && !memcmp(back, text, n);
++    }
++    free(text);
++    if (!ok)
++        snprintf(u->err, sizeof(u->err), _t("%s could not be written."), p);
++    return ok;
++}
++
++static int upBible(void *ctx, int in)
++{
++    upd_t *u = ctx;
++    char p[320];
++    if (in) {
++        if (!u->ini[0])
++            return 0; // no BIBLE starts this copy: nothing to add
++        updPath(p, sizeof(p), u->dir, u->target);
++        if (ripps2BibleUpdateLines(p, 1, NULL, 0, NULL, 0) > 0)
++            return 1;
++        snprintf(u->err, sizeof(u->err), _t("BIBLE's settings file could not be written."));
++        return -1;
++    }
++    return ripps2BibleUpdateRestore(u->ini, u->saved, u->savedLen, u->quiet);
++}
++
++static void upStep(void *ctx, int step)
++{
++    (void)ctx;
++    ripps2Diag("update: step %d done", step);
++#ifdef RIPPS2_UPDATE_CUT
++    if (step == RIPPS2_UPDATE_CUT) { // the lab's power cut: PCSX2 is killed here
++        char line[96];
++        snprintf(line, sizeof(line), "TEST: stopped after step %d. Close PCSX2 now.", step);
++        while (1) {
++            guiRenderTextScreen(line);
++            DelayThread(100000);
++        }
++    }
++#endif
++}
++
++static void updOps(ripps2_swap_t *s, upd_t *u)
++{
++    memset(s, 0, sizeof(*s));
++    s->ctx = u;
++    s->exists = upExists;
++    s->size = upSize;
++    s->rename = upRename;
++    s->remove = upRemove;
++    s->writeNew = upWriteNew;
++    s->journal = upJournal;
++    s->bible = upBible;
++    s->step = upStep;
++}
++
++static int updPackBaked(void)
++{
++    int i;
++    for (i = 0; i < SFX_COUNT; i++)
++        if (ripps2SfxPack[i] != NULL)
++            return 1;
++    return 0;
++}
++
++// Room for the new copy beside the old: 1, 0 not (needKb, freeKb), -1 the drive cannot say (the write finds out)
++static int updRoom(const char *dir, long long size, int *needKb, int *freeKb)
++{
++    ripps2_vol_t v;
++    char dev[16];
++    const char *colon = strchr(dir, ':');
++
++    *needKb = (int)((size + 1023) / 1024) + UPD_ROOM_KB;
++    *freeKb = 0;
++    if (!strncmp(dir, "mc", 2) && (dir[2] == '0' || dir[2] == '1')) {
++        *freeKb = ripps2CardFreeKb(dir[2] - '0');
++        return *freeKb < 0 ? -1 : *freeKb >= *needKb;
++    }
++    if (colon == NULL || colon - dir >= (int)sizeof(dev) - 1)
++        return -1;
++    snprintf(dev, sizeof(dev), "%.*s", (int)(colon - dir + 1), dir);
++    if (ripps2VolInfo(dev, &v) && v.freeKb > 0) {
++        *freeKb = (int)v.freeKb;
++        return *freeKb >= *needKb;
++    }
++    return -1;
++}
++
++static void updSay(int sfx, const char *msg)
++{
++    guiMsgBoxSound(sfx);
++    guiMsgBox(msg, 0, NULL);
++}
++
++// The new copy started now: loaded the way Memory Files starts an ELF; on the HDD and elsewhere, through the console's own
++// boot (its loader starts RIPPS2 again)
++static void updRestart(const char *path)
++{
++    static char elf[320];
++    char *argv[1];
++    snprintf(elf, sizeof(elf), "%s", path);
++    argv[0] = elf;
++    if (!ripps2LaunchGuard())
++        return;
++    if (!strncmp(elf, "mc", 2) || !strncmp(elf, "mass", 4) || !strncmp(elf, "mmce", 4)) {
++        deinit(UNMOUNT_EXCEPTION, IO_MODE_SELECTED_ALL_SPARE); // keep the drive the ELF is on
++        sysLoadELFApp(elf, NULL, 1, argv, 1, 0);
++        ripps2LaunchAborted();
++        return;
++    }
++    sysExecExit();
++}
++
++int ripps2UpdateInstall(char *filesDir, int filesDirSize)
++{
++    static upd_t u;
++    const ripps2_release_t *rel;
++    ripps2_swap_t s;
++    upd_dl_t dl;
++    char msg[512], path[320], kb[24], err[200];
++    int st = ripps2UpdateState(&rel, NULL), r, step = 0, needKb = 0, freeKb = 0, fd;
++    unsigned char magic[4];
++
++    if (st != RIPPS2_UPDATE_OK || rel->build <= ripps2UpdateThisBuild())
++        return RIPPS2_UPDATE_KEPT;
++    memset(&u, 0, sizeof(u));
++    u.rel = rel;
++    u.size = rel->elf.size;
++    u.backKey = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
++
++    // what is refused, before anything is asked or written
++    if (!updWhere(u.dir, sizeof(u.dir), u.target, sizeof(u.target))) {
++        updSay(SFX_ERROR, _t("RIPPS2 cannot tell which file it was started from, so it has nothing to replace. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases."));
++        return RIPPS2_UPDATE_KEPT;
++    }
++    updPath(path, sizeof(path), u.dir, u.target);
++    ripps2Diag("update: %s (build %d) -> %s (build %d), %d bytes", path, ripps2UpdateThisBuild(), rel->tag, rel->build, (int)u.size);
++    if (!strncmp(u.dir, "host", 4)) {
++        updSay(SFX_ERROR, _t("This RIPPS2 runs from a PC (host:), so there is no copy on the console to replace."));
++        return RIPPS2_UPDATE_KEPT;
++    }
++#ifdef UPD_TEST_BUILD
++    updSay(SFX_ERROR, _t("This is a test build. It is not replaced by the release: put the release on the card yourself when the test is done."));
++    return RIPPS2_UPDATE_KEPT;
++#endif
++    if (!strcasecmp(u.target, RIPPS2_UPD_NEW) || !strcasecmp(u.target, RIPPS2_UPD_OLD) || !strcasecmp(u.target, RIPPS2_UPD_JOURNAL)) {
++        updSay(SFX_ERROR, _t("This copy has a name the update uses for itself. Rename it (RIPPS2.ELF), start it again, then update."));
++        return RIPPS2_UPDATE_KEPT;
++    }
++    if (u.size <= 0 || u.size > 16 * 1024 * 1024 || strlen(rel->elf.sha256) != 64 || !rel->elf.url[0]) {
++        updSay(SFX_ERROR, _t("GitHub's answer gives no size or digest for RIPPS2.elf, so the download could not be checked. Nothing was changed."));
++        return RIPPS2_UPDATE_KEPT;
++    }
++    if ((fd = open(path, O_RDONLY)) < 0) {
++        snprintf(msg, sizeof(msg), _t("%s could not be read, so RIPPS2 cannot replace it. Nothing was changed."), path);
++        updSay(SFX_ERROR, msg);
++        return RIPPS2_UPDATE_KEPT;
++    }
++    memset(magic, 0, sizeof(magic));
++    r = read(fd, magic, 4);
++    u.oldSize = lseek(fd, 0, SEEK_END);
++    close(fd);
++    if (r != 4 || memcmp(magic, "\x7f" "ELF", 4)) {
++        snprintf(msg, sizeof(msg), _t("%s is not a plain ELF (a KELF, or a packed copy), so it is left to the tool that made it. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases."), path);
++        updSay(SFX_ERROR, msg);
++        return RIPPS2_UPDATE_KEPT;
++    }
++    if (updRoom(u.dir, u.size, &needKb, &freeKb) == 0) {
++        snprintf(msg, sizeof(msg), _t("%s has %d KB free, and the new copy needs %d KB beside the one there. Open Memory Files there to make room?"), u.dir, freeKb, needKb);
++        guiMsgBoxSound(SFX_ERROR);
++        if (guiMsgBox(msg, 1, NULL) == 1) {
++            snprintf(filesDir, filesDirSize, "%s", u.dir);
++            return RIPPS2_UPDATE_FILES;
++        }
++        return RIPPS2_UPDATE_KEPT;
++    }
++    if (updPackBaked()) {
++        guiMsgBoxSound(SFX_MESSAGE);
++        if (guiMsgBox(_t("This RIPPS2 has a sound pack built into it, and the release has none: after the update it plays the sounds in your AUDIO folder, or none. Update anyway?"), 1, NULL) != 1)
++            return RIPPS2_UPDATE_KEPT;
++    }
++    ripps2SizeText(u.size, kb, sizeof(kb));
++    snprintf(msg, sizeof(msg), _t("Update RIPPS2 to %s? It downloads %s from GitHub, checks it against GitHub's digest, and puts it in place of %s. Keep the console on until it says done."), rel->tag, kb, path);
++    guiMsgBoxSound(SFX_MESSAGE);
++    if (guiMsgBox(msg, 1, NULL) != 1)
++        return RIPPS2_UPDATE_KEPT;
++    if (!ripps2UpdateNetworkUp(err, sizeof(err))) {
++        updSay(SFX_ERROR, err);
++        return RIPPS2_UPDATE_KEPT;
++    }
++
++    // into memory when it fits (the swap is then quick); else straight into RIPPS2.NEW, inside the swap's step 2
++    u.ram = malloc(u.size);
++    u.saved = malloc(UPD_SAVED_MAX + 1);
++    if (u.saved != NULL)
++        u.saved[0] = '\0';
++    if (u.ram != NULL && !updDownload(&u, &dl, -1)) {
++        snprintf(msg, sizeof(msg), _t("The update did not finish: %s Nothing was changed."), u.err);
++        ripps2Diag("update: download refused: %s", u.err);
++        free(u.ram);
++        free(u.saved);
++        updSay(SFX_ERROR, msg);
++        return RIPPS2_UPDATE_KEPT;
++    }
++    updOps(&s, &u);
++    r = ripps2SwapRun(&s, u.target, &step);
++    ripps2Diag("update: swap %s at step %d%s%s", r == RIPPS2_SWAP_DONE ? "done" : r == RIPPS2_SWAP_HALF ? "HALF" : "undone", step, u.err[0] ? ": " : "", u.err);
++    free(u.ram);
++    free(u.saved);
++    u.ram = NULL;
++    u.saved = NULL;
++    if (r == RIPPS2_SWAP_DONE) {
++        snprintf(msg, sizeof(msg), _t("RIPPS2 %s is in place of %s. Start it now?"), rel->tag, path);
++        guiMsgBoxSound(SFX_SAVE);
++        if (guiMsgBox(msg, 1, NULL) == 1)
++            updRestart(path);
++        return RIPPS2_UPDATE_INSTALLED;
++    }
++    if (r == RIPPS2_SWAP_HALF)
++        snprintf(msg, sizeof(msg), _t("The update stopped halfway (%s). RIPPS2 finishes it the next time it starts; until then BIBLE starts a whole copy."), u.err);
++    else
++        snprintf(msg, sizeof(msg), _t("The update did not finish: %s Nothing was changed."), u.err[0] ? u.err : _t("the drive would not take it."));
++    updSay(SFX_ERROR, msg);
++    return RIPPS2_UPDATE_KEPT;
++}
++
++void ripps2UpdateRecover(void)
++{
++    static upd_t u;
++    ripps2_upd_journal_t j;
++    ripps2_swap_t s;
++    char p[320], running[64], *text;
++    int fd, n, whole, ok;
++
++    memset(&u, 0, sizeof(u));
++    if (!updWhere(u.dir, sizeof(u.dir), running, sizeof(running)) || !strncmp(u.dir, "host", 4))
++        return;
++    updPath(p, sizeof(p), u.dir, RIPPS2_UPD_JOURNAL);
++    if ((fd = open(p, O_RDONLY)) < 0)
++        return; // the usual start: one open, nothing there
++    if ((text = malloc(UPD_JOURNAL_MAX + 1)) == NULL) {
++        close(fd);
++        return;
++    }
++    n = read(fd, text, UPD_JOURNAL_MAX);
++    close(fd);
++    whole = ripps2UpdJournalRead(text, n > 0 ? n : 0, &j);
++    if (whole < 0) {
++        ripps2Diag("update: %s is not a journal RIPPS2 wrote: left as it is", p);
++        free(text);
++        return;
++    }
++    snprintf(u.target, sizeof(u.target), "%s", j.target[0] ? j.target : running);
++    snprintf(u.ini, sizeof(u.ini), "%s", j.ini);
++    u.saved = (char *)j.saved;
++    u.savedLen = j.savedLen;
++    u.quiet = 1;
++    updOps(&s, &u);
++    s.step = NULL;
++    ok = ripps2SwapRecover(&s, u.target, j.newSize, whole == 1, whole == 1 && j.ini[0]);
++    ripps2Diag("update: a stopped update found at the start (%s journal, running %s): %s", whole == 1 ? "whole" : "begun", running,
++               ok ? "tidied" : "NOT tidied");
++    free(text);
++}
++
+ #endif // RIPPS2_UPDATE_HOST_TEST
