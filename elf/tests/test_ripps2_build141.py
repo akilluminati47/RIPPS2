@@ -50,7 +50,8 @@ if 'int cursor = 0' not in menu.replace('cursor = 0', 'int cursor = 0') or 'curs
     fail.append('the cursor is set once, before the page\'s loop')
 
 # written once, through a temporary file
-fl = body(boot, 'static int blIniFlush(void)')
+# build 161: the body is blIniFlushAs(quiet) (the start's update recovery writes without a screen); blIniFlush calls it
+fl = body(boot, 'static int blIniFlushAs(int quiet)') if 'static int blIniFlushAs(int quiet)' in boot else body(boot, 'static int blIniFlush(void)')
 for want in ('blWrite(tmp, blText, n) == 0', '!memcmp(blOut, blText, n)', 'remove(blSetPath);', 'blMcRename(blSetPath[2] - \'0\', tmp + 5, strrchr(blSetPath, \'/\') + 1)'):
     if want not in fl:
         fail.append('the safe write has %s' % want)
