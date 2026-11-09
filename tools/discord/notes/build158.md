@@ -1,8 +1,8 @@
-# v1.5.8 beta: build 158. About says what RIPPS2 supports and who built it with us, Power-on Wait takes any wait, and colour rows line up with their colours in a tip.
+# v1.5.8 beta: build 158. About says what RIPPS2 supports and thanks its newest testers, Power-on Wait takes any wait, and colour rows line up with their colours in a tip.
 
 ## About (158)
 - **RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives**: About no longer says Neutrino comes inside. Only BIBLE rides in the ELF.
-- **Testers**: Berion and Warksmith join the list. **Built with**: Warksmith's UDPFS game libraries and in-game return.
+- **Testers and thanks**: Berion and Warksmith join the testers, with a thanks line for Warksmith's UDPFS and in-game return.
 
 ## Power-on Wait (158)
 - Manage's Power-on Wait steps 0, 500, 1000, 2000, 3000, 6000 and 10000 ms with Left and Right (500 ms is PS2BBL Extended's floor; BIBLE allows 0).
@@ -23,7 +23,7 @@
 - **Sky Color's tip**: rest on the row and step the Color Themes. Is the tip readable on your TV, and does the sky in it match BIBLE's splash?
 - **Colors and Text**: rest on Text Color and Background Color. Does the sample line look like your game list?
 - **Sweep Colors**: the same on the five sweep colours.
-- **About**: scroll to Testers and Built With. Anything cut off on your TV or video mode?
+- **About**: scroll to the testers and thanks. Anything cut off on your TV or video mode?
 - **Your language**: do the newly translated pages (colour picker, Button Map, Other Regions) read right?
 - **BIBLE a060790**: Manage on a card with an older BIBLE. Does the update bind, and does BIBLE start RIPPS2 at the next power on?
 - **A ripped CD track (`.wav`) from an SD2PSX or MemCard PRO 2**: does it play without skips?

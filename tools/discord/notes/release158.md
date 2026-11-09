@@ -4,12 +4,11 @@
 
 **[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.5.8-beta/RIPPS2.elf)** (one file, 2,782 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.5.8-beta/RIPPS2-languages.zip)** has RIPPS2 in 33 languages, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** is unchanged.
 
-One build since [1.5.7](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.5.7-beta): About says what RIPPS2 supports and who built it with us, Power-on Wait takes any wait, colour rows line up with their colours in a tip, and the languages caught up.
+One build since [1.5.7](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.5.7-beta): About says what RIPPS2 supports and thanks its newest testers, Power-on Wait takes any wait, colour rows line up with their colours in a tip, and the languages caught up.
 
-### About: what RIPPS2 supports, and who built it with us
+### About: what RIPPS2 supports, and its testers
 - **RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives.** About said RIPPS2 had Neutrino "as its second game core", as if it came inside. It does not: get [Neutrino](https://github.com/rickgaiser/neutrino/releases), [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and [Ember](https://github.com/Gageformer/Ember/releases) from their own pages, put them on your drive, and RIPPS2 finds them. Only BIBLE rides inside the ELF.
-- **Testers:** Berion (the APA check) and Warksmith join the list.
-- **Built With**, a new section: Warksmith's UDPFS game libraries and in-game return.
+- **Testers and thanks:** Berion (the APA check) and Warksmith join the testers, with a thanks line for Warksmith's UDPFS and in-game return.
 
 <p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/6e932a41303f86a7aafcd4830ec616fbc697151a/media/b158/about-supports-testers.jpg" width="49%" alt="About: RIPPS2 supporting Neutrino, POPSTARTER and Ember from your drives, and the testers with Berion and Warksmith"> <img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/6e932a41303f86a7aafcd4830ec616fbc697151a/media/b158/about-built-with.jpg" width="49%" alt="About: Built With, Warksmith, UDPFS game libraries and the in-game return"></p>
 
@@ -33,7 +32,7 @@ One build since [1.5.7](https://github.com/akilluminati47/RIPPS2/releases/tag/v1
 #### What was tested
 | What | Where | Result |
 |---|---|---|
-| Build 158 starts; About shows v1.5.8-beta, the supports line, Berion and Warksmith, Built With | PCSX2 lab, NTSC | Pass |
+| Build 158 starts; About shows v1.5.8-beta, the supports line, Berion and Warksmith with the testers and Warksmith's thanks | PCSX2 lab, NTSC | Pass |
 | Power-on Wait: Left and Right step the waits, 500 ms among them; the confirm button opens the keyboard | PCSX2 lab | Pass |
 | Typed waits: 6000111 and 1234567 kept as typed; 60001111 became 9999999 ms on screen and on the card | PCSX2 lab | Pass |
 | Sky Color's tip under the row, changing as the themes step; it closes on the next row | PCSX2 lab | Pass |
