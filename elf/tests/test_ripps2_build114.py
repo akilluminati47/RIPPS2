@@ -84,7 +84,8 @@ if raw('src/cuesupport.c').count('seanceHook') or 'seanceHook' in body(raw('src/
 
 # ---- STATUS and Cache
 st = rd('src/ripps2status.c')
-if st.index('"DRIVES"') > st.index('"LAUNCHERS"') or st.index('"LAUNCHERS"') > st.index('"BIBLE"'):
+scan = st[st.index('static void stScan(void)'):]  # build 160: the Downloads page's own LAUNCHERS comes earlier in the file
+if scan.index('"DRIVES"') > scan.index('"LAUNCHERS"') or scan.index('"LAUNCHERS"') > scan.index('"BIBLE"'):
     fail.append('STATUS: DRIVES first, then LAUNCHERS, then BIBLE')
 need(st, (('"Internal HDD (APA): %s free of %s"', 'the APA drive\'s space'), ('"Memory card %d: %d KB free"', 'the cards\' space'),
           ('ACT_START_DRIVES', 'START EVERY DRIVE'), ('ACT_SEANCE_SEARCH', 'LOOK FOR THEM')), 'ripps2status.c')

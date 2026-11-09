@@ -1,0 +1,1816 @@
+diff --git a/Makefile b/Makefile
+index be7c5469..2651faa5 100644
+--- a/Makefile
++++ b/Makefile
+@@ -140,7 +140,7 @@ ifneq ($(GIT_TAG),latest)
+ endif
+ endif
+ 
+-FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
++FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
+ 		dia.o ioman.o texcache.o themes.o supportbase.o bdmsupport.o netsupport.o ethsupport.o httpcatalog.o httpsupport.o udpfssupport.o udpfslist.o hddsupport.o zso.o lz4.o launchdiag.o \
+ 		appsupport.o mmcesupport.o artindex.o vcdsupport.o cuesupport.o libview.o retrogem.o folderbrowse.o gui.o guigame.o vmcrebuild.o vmc_groups.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o tar.o saveicon.o cfgtitle.o
+ 
+diff --git a/include/ripps2https.h b/include/ripps2https.h
+new file mode 100644
+index 00000000..009a66dc
+--- /dev/null
++++ b/include/ripps2https.h
+@@ -0,0 +1,56 @@
++/*
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  RIPPS2 build 159: the PS2's own HTTPS, shared (src/ripps2https.c). BearSSL with the trust anchors of
++  include/ripps2art_ta.h, one session at a time, reads that give up after RIPPS2_HTTPS_TIMEOUT_MS of silence.
++  The cover art download keeps one session for all its covers; the Downloads and Updates page asks GitHub with
++  ripps2HttpsGet, which follows a release download's redirect to the host that serves it.
++*/
++
++#ifndef __RIPPS2HTTPS_H
++#define __RIPPS2HTTPS_H
++
++#define RIPPS2_HTTPS_URL_MAX    1024 // a release asset's redirect carries a long signed query (about 800 bytes)
++#define RIPPS2_HTTPS_TIMEOUT_MS 8000 // a read with nothing for this long gives up (lwIP's SO_RCVTIMEO is not to be trusted)
++#define RIPPS2_HTTPS_HOPS       3    // redirects followed
++
++typedef struct
++{
++    int status;                            // HTTP status (200, 302...), 0 when there was no status line
++    long long length;                      // Content-Length, -1 when the answer gives none
++    int chunked;                           // Transfer-Encoding: chunked
++    char location[RIPPS2_HTTPS_URL_MAX];   // a redirect's target
++} ripps2_http_head_t;
++
++// what a request is doing, for the page to show (the address dialled, the stage); may be NULL
++typedef void (*ripps2_https_note_t)(const char *line);
++// a body as it comes: nonzero stops the download. total: the whole body's length, -1 when unknown
++typedef int (*ripps2_https_sink_t)(void *ctx, const unsigned char *data, int len, long long total);
++
++// ---- pure (host-tested) ----
++// "https://host/path?query" into its parts. 1 = done; 0 = not an https URL, or a part too long for its buffer
++int ripps2UrlSplit(const char *url, char *host, int hostSize, char *path, int pathSize);
++// an answer's status line and headers (the text before the blank line) into *h. 1 = it was HTTP
++int ripps2HttpParseHead(const char *text, ripps2_http_head_t *h);
++
++#ifndef RIPPS2_HTTPS_HOST_TEST
++// One TLS session to host:443. fallback: dotted IPv4 addresses tried after DNS (NULL, 0 for none). 1 = open; 0 = err says why
++int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback, ripps2_https_note_t note, char *err, int errSize);
++void ripps2HttpsClose(void);
++int ripps2HttpsWrite(const void *data, int len); // 0 sent, -1 the session is lost
++int ripps2HttpsRead(void *buf, int len);         // bytes (> 0); 0 the server closed; -1 lost, or nothing for 8 s
++int ripps2HttpsLastError(void);                  // BearSSL's code for the last failure (0 none)
++int ripps2HttpsTimedOut(void);                   // the last failure was the silence, not the session
++// the answer's head on the open session, a byte at a time out of BearSSL's buffer. 1 = read, 0 = err says why
++int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize);
++
++// GET url over HTTP/1.0 (no chunked answers, the end is the length or the close), following up to RIPPS2_HTTPS_HOPS
++// redirects, each host its own session. accept: the Accept header (NULL: */*). The body goes to sink, or with sink NULL
++// into buf (at most bufSize bytes, *got of them; one longer is refused). Returns the final status, or -1 with err set.
++int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int bufSize, int *got,
++                   ripps2_https_sink_t sink, void *ctx, ripps2_https_note_t note, char *err, int errSize);
++#endif
++
++#endif
+diff --git a/include/ripps2update.h b/include/ripps2update.h
+new file mode 100644
+index 00000000..f6fd3d0f
+--- /dev/null
++++ b/include/ripps2update.h
+@@ -0,0 +1,52 @@
++/*
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  RIPPS2 build 159: what the latest release on GitHub is (src/ripps2update.c), asked from STATUS > NETWORK > CHECK FOR
++  UPDATES and shown on the Downloads and Updates page. Nothing is asked until the user chooses it; the answer is kept for
++  the rest of the boot.
++*/
++
++#ifndef __RIPPS2UPDATE_H
++#define __RIPPS2UPDATE_H
++
++#define RIPPS2_UPDATE_API "https://api.github.com/repos/akilluminati47/RIPPS2/releases/latest"
++
++typedef struct
++{
++    char name[48];
++    long long size;  // bytes, -1 unknown
++    char sha256[65]; // GitHub's digest of the file, 64 lowercase hex digits ("" when the release gives none)
++    char url[320];   // browser_download_url
++} ripps2_asset_t;
++
++typedef struct
++{
++    char tag[32];        // "v1.5.9-beta"
++    int build;           // 159 (0: a tag RIPPS2's rule cannot read)
++    ripps2_asset_t elf;  // RIPPS2.elf
++    ripps2_asset_t lang; // RIPPS2-languages.zip
++} ripps2_release_t;
++
++// ---- pure (host-tested) ----
++// The build a tag names, by elf/build.sh's rule (v1.5.8-beta = 158: major * 100 + minor * 10 + patch); 0 when it is not one
++int ripps2UpdateBuildOfTag(const char *tag);
++// GitHub's answer for a release (JSON) into *r: its tag, and RIPPS2.elf's and RIPPS2-languages.zip's size, digest and
++// download address, read from the "assets" array (never from the notes' text). 1 = a tag was found
++int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r);
++
++#ifndef RIPPS2_UPDATE_HOST_TEST
++enum { RIPPS2_UPDATE_NONE = 0, RIPPS2_UPDATE_OK = 1, RIPPS2_UPDATE_FAILED = -1 };
++
++// 1 when a network game source owns the network adapter (UDPBD, UDPFS), so the internet is not RIPPS2's this boot
++int ripps2UpdateNicReserved(void);
++// Start the network if it is not up (as COVER ART does). 1 = up; 0 = err says why
++int ripps2UpdateNetworkUp(char *err, int errSize);
++// Ask GitHub now (the network up first), on the screen's "checking" line. The state after it
++int ripps2UpdateCheck(void);
++// The last answer this boot: RIPPS2_UPDATE_*; *rel and *err may be NULL
++int ripps2UpdateState(const ripps2_release_t **rel, const char **err);
++#endif
++
++#endif
+diff --git a/src/opl.c b/src/opl.c
+index 129123fb..e46ed31b 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -1231,30 +1231,48 @@ int oplIsBootInProgress(void)
+ 
+ static void pageCacheAll(void); // build 116: below, beside menuDeferredUpdate
+ 
++// build 160 (the user, 11/09: with the HDD on Auto the menu came up 40 s into the boot, on Manual at once; "maybe there is room
++// for improving the hdd loading driver"): each source's start that takes longer than a moment goes in DIAG.TXT, so a console's
++// log says which one the boot waits on
++static void initStepDiag(const char *what, clock_t from)
++{
++    int ms = (int)((clock() - from) / (CLOCKS_PER_SEC / 1000));
++    if (ms >= 150)
++        ripps2Diag("boot: %s took %d ms", what, ms);
++}
++
+ static void initAllSupport(int force_reinit)
+ {
++    clock_t step = clock();
+     // Keep support probing in its established order. GUI page order is handled independently by
+     // menuAppendItem(), so visual tab placement does not change device initialization timing.
+     guiSetBootStatus(_l(_STR_BOOT_SCANNING_BDM));
+     if (gBootInProgress)
+         guiRenderGreetingScreen();
+     bdmEnumerateDevices();
++    initStepDiag("the USB, iLink, MX4SIO and exFAT HDD drives", step);
+ 
+     guiSetBootStatus(_l(_STR_BOOT_SCANNING_NET));
+     if (gBootInProgress)
+         guiRenderGreetingScreen();
++    step = clock();
+     initSupport(ethGetObject(0), ETH_MODE, force_reinit || (gNetworkStartup >= ERROR_ETH_SMB_CONN));
++    initStepDiag("SMB", step);
++    step = clock();
+     // UDPFS filesystem shares the single NIC with SMB/UDPBD; its start-mode gate (initSupport) is live
+     // only when gNetworkProtocol == NET_PROTO_UDPFS, so exactly one network tab is ever enabled.
+     initSupport(udpfsGetObject(0), UDPFS_MODE, force_reinit);
+     // HTTP shares that same NIC and the same one-tab-at-a-time rule: its start-mode gate is live
+     // only when gNetworkProtocol == NET_PROTO_HTTP.
+     initSupport(httpGetObject(0), HTTP_MODE, force_reinit);
++    initStepDiag("UDPFS and HTTP", step);
+ 
+     guiSetBootStatus(_l(_STR_BOOT_SCANNING_HDD));
+     if (gBootInProgress)
+         guiRenderGreetingScreen();
++    step = clock();
+     initSupport(hddGetObject(0), HDD_MODE, force_reinit);
++    initStepDiag("the internal HDD (APA)", step);
+     initSupport(appGetObject(0), APP_MODE, force_reinit);
+     initSupport(favGetObject(0), FAV_MODE, force_reinit);
+ 
+@@ -1262,7 +1280,9 @@ static void initAllSupport(int force_reinit)
+     if (gBootInProgress)
+         guiRenderGreetingScreen();
+     LOG("BOOT scan: MMCE initSupport begin\n");
++    step = clock();
+     initSupport(mmceGetObject(0), MMCE_MODE, force_reinit);
++    initStepDiag("MMCE", step);
+     LOG("BOOT scan: MMCE initSupport done\n");
+     initSupport(mixGetObject(0), MIX_MODE, force_reinit); // RIPPS2: All Games, after every source
+     initSupport(recentGetObject(0), RECENT_MODE, force_reinit); // build 115: Recent Games, beside it
+diff --git a/src/ripps2art.c b/src/ripps2art.c
+index b8993ef5..6944eb0b 100644
+--- a/src/ripps2art.c
++++ b/src/ripps2art.c
+@@ -13,7 +13,8 @@
+   the path the source would try (texSetProbe), so every drive type, HDD and network included, gets
+   the folder it really reads from.
+ 
+-  TLS is BearSSL 0.6 by Thomas Pornin (MIT), built by RIPPS2's build.sh from elf/bearssl. The trust
++  Build 159: the TLS half below moved to src/ripps2https.c, shared with the Downloads and Updates page; its reads now give
++  up after eight seconds of silence. TLS is BearSSL 0.6 by Thomas Pornin (MIT), built by RIPPS2's build.sh from elf/bearssl. The trust
+   anchors (include/ripps2art_ta.h) are the root CAs GitHub's content host has been seen to chain to.
+   The certificate's dates are checked against the console's clock, or this build's date when the
+   clock is behind it (a dead clock battery reads 2000).
+@@ -60,8 +61,7 @@
+ #include "include/artindex.h"
+ #include "include/ripps2.h"
+ 
+-#include <bearssl.h>
+-#include "include/ripps2art_ta.h"
++#include "include/ripps2https.h" // build 159: the session, the anchors and BearSSL live there
+ #include "include/ripps2tint.h" // RIPPSettings Color Theme: last, so every colour below goes through it
+ #include "include/ripps2tr.h" // build 104: _t, RIPPS2's words in the chosen language
+ #include "include/ripps2artpack.h" // build 118: a fetched cover is new to the ART Pack
+@@ -70,7 +70,6 @@
+ #define ART_URI       "/xlenore/ps2-covers/main/covers/default/%s.jpg"
+ #define ART_MAX_BYTES (1024 * 1024) // a cover is ~200 KB
+ #define ART_MAX_GAMES 512
+-#define ART_RECV_MAX  960 // the IOP side moves 1024 bytes a call (ranet.c rule 3)
+ 
+ #define AR_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
+ #define AR_SOFT GS_SETREG_RGBA(0x67, 0x6C, 0x7A, 0x80)
+@@ -189,227 +188,46 @@ static void artCollect(void)
+     }
+ }
+ 
+-// ---------------------------------------------------------------- TLS
+-static br_ssl_client_context sc;
+-static br_x509_minimal_context xc;
+-static unsigned char artIo[BR_SSL_BUFSIZE_BIDI];
+-static br_sslio_context ioc;
+-static int artSock = -1;
+-static unsigned char artBounce[ART_RECV_MAX] __attribute__((aligned(64)));
++// ---------------------------------------------------------------- the session (build 159: src/ripps2https.c)
++static const char *const artFallback[] = {"185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133"};
+ 
+-static int artSockRead(void *ctx, unsigned char *buf, size_t len)
++static void artNote(const char *dialled) // the address being dialled, on the page, so a photo of a failure says where it went
+ {
+-    int ask = (int)(len < ART_RECV_MAX ? len : ART_RECV_MAX);
+-    if (ask >= 64)
+-        ask &= ~63; // whole 64-byte blocks: the DMA path, not the side path
+-    int n = recv(*(int *)ctx, artBounce, ask, 0);
+-    if (n <= 0)
+-        return -1;
+-    memcpy(buf, artBounce, n);
+-    return n;
+-}
+-
+-static int artSockWrite(void *ctx, const unsigned char *buf, size_t len)
+-{
+-    int n = send(*(int *)ctx, (void *)buf, len, 0);
+-    return n <= 0 ? -1 : n;
+-}
+-
+-// days since 1 January of year 0 (proleptic Gregorian), what BearSSL's certificate check takes
+-static unsigned int artDays(int y, int m, int d)
+-{
+-    y -= m <= 2;
+-    int era = (y >= 0 ? y : y - 399) / 400;
+-    unsigned int yoe = (unsigned int)(y - era * 400);
+-    unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+-    unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+-    return (unsigned int)(era * 146097 + (int)doe - 719468) + 719528;
+-}
+-
+-static int bcd(unsigned char v)
+-{
+-    return (v >> 4) * 10 + (v & 0x0F);
+-}
+-
+-static void artClock(unsigned int *days, unsigned int *secs)
+-{
+-    static const char *const mon = "JanFebMarAprMayJunJulAugSepOctNovDec";
+-    const char *b = __DATE__; // "Oct  5 2026": this build's own date
+-    int bm = (int)((strstr(mon, (char[]){b[0], b[1], b[2], 0}) - mon) / 3) + 1;
+-    unsigned int built = artDays(atoi(b + 7), bm, atoi(b + 4));
+-    sceCdCLOCK c;
+-    *days = built;
+-    *secs = 12 * 3600;
+-    if (sceCdReadClock(&c)) {
+-        unsigned int now = artDays(2000 + bcd(c.year), bcd(c.month & 0x1F), bcd(c.day));
+-        if (now >= built) { // a clock behind this build is a dead battery, not the date
+-            *days = now;
+-            *secs = bcd(c.hour) * 3600 + bcd(c.minute) * 60 + bcd(c.second);
+-        }
+-    }
+-}
+-
+-// The session's randomness: the 64-bit timer, the CPU's cycle counter between sleeps of uneven
+-// length, the clock and the pads, all through SHA-256. It keys a download of public pictures.
+-static void artSeed(unsigned char seed[32])
+-{
+-    br_sha256_context h;
+-    int i;
+-    br_sha256_init(&h);
+-    for (i = 0; i < 64; i++) {
+-        u64 t = GetTimerSystemTime();
+-        u32 c;
+-        asm volatile("mfc0 %0, $9" : "=r"(c));
+-        br_sha256_update(&h, &t, sizeof(t));
+-        br_sha256_update(&h, &c, sizeof(c));
+-        DelayThread(97 + (c & 0x3FF));
+-    }
+-    sceCdCLOCK clk;
+-    if (sceCdReadClock(&clk))
+-        br_sha256_update(&h, &clk, sizeof(clk));
+-    int sx = 0, sy = 0;
+-    padGetRightStick(&sx, &sy);
+-    br_sha256_update(&h, &sx, sizeof(sx));
+-    br_sha256_update(&h, &sy, sizeof(sy));
+-    br_sha256_out(&h, seed);
+-}
+-
+-// "185.199.108.133" as an address in network order
+-static unsigned int artIp(const char *s)
+-{
+-    unsigned int v[4] = {0, 0, 0, 0};
+-    sscanf(s, "%u.%u.%u.%u", &v[0], &v[1], &v[2], &v[3]);
+-    return htonl((v[0] << 24) | (v[1] << 16) | (v[2] << 8) | v[3]);
+-}
+-
+-// The host's address, asked of ps2ips.irx directly, in network order (0: no answer). ps2sdk's EE
+-// gethostbyname never sees the address: tcpip.h's "#define h_addr h_addr_list[0]" turns the reply's
+-// address member into a zero-length array, so the wrapper asks for an 8-byte reply and reads what
+-// was left past it. Same server and call, with room for the address (offset 8).
+-static unsigned int artLookup(const char *host)
+-{
+-    static SifRpcClientData_t cd;
+-    static unsigned char buf[256] __attribute__((aligned(64)));
+-    unsigned int v;
+-    int k;
+-
+-    for (k = 0; cd.server == NULL && k < 100; k++) {
+-        if (sceSifBindRpc(&cd, PS2IP_IRX, 0) < 0)
+-            return 0;
+-        if (cd.server == NULL)
+-            nopdelay();
+-    }
+-    if (cd.server == NULL)
+-        return 0;
+-    memset(buf, 0, sizeof(buf));
+-    snprintf((char *)buf, sizeof(buf), "%s", host);
+-    if (sceSifCallRpc(&cd, PS2IPS_ID_GETHOSTBYNAME, 0, buf, sizeof(buf), buf, 16, NULL, NULL) < 0)
+-        return 0;
+-    memcpy(&k, buf, sizeof(k)); // result: 0 = found
+-    memcpy(&v, buf + 8, sizeof(v));
+-    if (k != 0 || buf[4] != AF_INET) // h_addrtype, little-endian s16
+-        return 0;
+-    k = ntohl(v) >> 24;
+-    return (k == 0 || k == 127 || k >= 224) ? 0 : v; // nothing a public host cannot be
++    snprintf(artLine2, sizeof(artLine2), "%s", dialled);
++    artDraw();
+ }
+ 
+ static void artClose(void)
+ {
+-    if (artSock >= 0) {
+-        disconnect(artSock);
+-        artSock = -1;
+-    }
++    ripps2HttpsClose();
+ }
+ 
+-// One TLS session to the host, kept for the whole run (each cover is one request on it)
++// One TLS session to the host, kept for the whole run (each cover is one request on it). DNS first, then GitHub's content
++// addresses (the same four for years)
+ static int artOpen(char *err, int errSize)
+ {
+-    static const char *const fallback[] = {"185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133"};
+-    static int tries = 0;
+-    struct sockaddr_in a;
+-    unsigned char seed[32];
+-    unsigned int days, secs;
+-
+-    // the addresses to try: what DNS says, then GitHub's content addresses (the same four for years),
+-    // each shown on the page as it is dialled, so a photo of a failure says where it went
+-    unsigned int addr[8];
+-    int n = 0, k, ok = 0;
+-    artClose();
+-    if ((addr[0] = artLookup(ART_HOST)) != 0)
+-        n = 1;
+-    for (k = 0; k < 4; k++)
+-        addr[n++] = artIp(fallback[(tries + k) & 3]);
+-    tries++;
+-    for (k = 0; k < n && !ok; k++) {
+-        unsigned int h = ntohl(addr[k]);
+-        memset(&a, 0, sizeof(a));
+-        a.sin_family = AF_INET;
+-        a.sin_port = htons(443);
+-        a.sin_addr.s_addr = addr[k];
+-        snprintf(artLine2, sizeof(artLine2), "%s %u.%u.%u.%u%s", k < n - 4 ? "DNS" : "fallback", h >> 24, (h >> 16) & 255,
+-                 (h >> 8) & 255, h & 255, n == 4 ? _t(" (no DNS answer)") : "");
+-        artDraw();
+-        artSock = socket(AF_INET, SOCK_STREAM, 0);
+-        if (artSock < 0) {
+-            snprintf(err, errSize, _t("No socket (%d)."), artSock);
+-            return 0;
+-        }
+-        if (connect(artSock, (struct sockaddr *)&a, sizeof(a)) < 0)
+-            artClose();
+-        else
+-            ok = 1;
+-    }
+-    if (!ok) {
+-        snprintf(err, errSize, _t("Could not connect to %s (last tried %s)."), ART_HOST, artLine2);
+-        return 0;
+-    }
+-
+-    br_ssl_client_init_full(&sc, &xc, RIPPS2_TAS, RIPPS2_TAS_NUM);
+-    artClock(&days, &secs);
+-    br_x509_minimal_set_time(&xc, days, secs);
+-    br_ssl_engine_set_buffer(&sc.eng, artIo, sizeof(artIo), 1);
+-    artSeed(seed);
+-    br_ssl_engine_inject_entropy(&sc.eng, seed, sizeof(seed));
+-    if (!br_ssl_client_reset(&sc, ART_HOST, 0)) {
+-        snprintf(err, errSize, _t("TLS would not start (error %d)."), br_ssl_engine_last_error(&sc.eng));
+-        artClose();
+-        return 0;
+-    }
+-    br_sslio_init(&ioc, &sc.eng, artSockRead, &artSock, artSockWrite, &artSock);
+-    return 1;
++    return ripps2HttpsOpen(ART_HOST, artFallback, 4, artNote, err, errSize);
+ }
+ 
+ // GET one cover on the open session. Returns the HTTP status (200 with *len bytes in buf), or -1
+ // with err set when the session failed (the caller reopens it once).
+ static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len, char *err, int errSize)
+ {
+-    char req[256], head[2048];
+-    int hl = 0, status = 0, clen = -1, got = 0;
++    char req[256];
++    ripps2_http_head_t h;
++    int status, clen, got = 0;
+ 
+     snprintf(req, sizeof(req), "GET " ART_URI " HTTP/1.1\r\nHost: " ART_HOST "\r\nUser-Agent: RIPPS2\r\nAccept: image/jpeg\r\nConnection: keep-alive\r\n\r\n", serial);
+-    if (br_sslio_write_all(&ioc, req, strlen(req)) < 0 || br_sslio_flush(&ioc) < 0)
++    if (ripps2HttpsWrite(req, strlen(req)) < 0)
+         goto tls;
+-    // the header, a byte at a time out of BearSSL's buffer (no extra copies off the wire)
+-    while (hl < (int)sizeof(head) - 1) {
+-        if (br_sslio_read(&ioc, head + hl, 1) <= 0)
+-            goto tls;
+-        hl++;
+-        if (hl >= 4 && !memcmp(head + hl - 4, "\r\n\r\n", 4))
+-            break;
+-    }
+-    head[hl] = '\0';
+-    if (sscanf(head, "HTTP/1.%*d %d", &status) != 1) {
+-        snprintf(err, errSize, _t("Not an HTTP answer."));
++    // the header, a byte at a time out of BearSSL's buffer (no extra copies off the wire), parsed in ripps2https.c
++    if (!ripps2HttpsReadHead(&h, err, errSize))
++        return -1;
++    status = h.status;
++    clen = h.length > 0x7FFFFFFF ? 0x7FFFFFFF : (int)h.length;
++    if (h.chunked) {
++        snprintf(err, errSize, _t("The server sent a chunked answer."));
+         return -1;
+-    }
+-    for (char *p = head; (p = strchr(p, '\n')) != NULL;) {
+-        p++;
+-        if (!strncasecmp(p, "Content-Length:", 15))
+-            clen = atoi(p + 15);
+-        else if (!strncasecmp(p, "Transfer-Encoding:", 18) && !strncasecmp(p + 18 + strspn(p + 18, " "), "chunked", 7)) {
+-            snprintf(err, errSize, _t("The server sent a chunked answer."));
+-            return -1;
+-        }
+     }
+     if (clen < 0) {
+         snprintf(err, errSize, _t("No length in the answer (status %d)."), status);
+@@ -420,9 +238,9 @@ static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len,
+         unsigned char sink[512];
+         int want = clen - got, n;
+         if (status == 200 && clen <= bufSize)
+-            n = br_sslio_read(&ioc, buf + got, want);
++            n = ripps2HttpsRead(buf + got, want);
+         else
+-            n = br_sslio_read(&ioc, sink, want < (int)sizeof(sink) ? want : (int)sizeof(sink));
++            n = ripps2HttpsRead(sink, want < (int)sizeof(sink) ? want : (int)sizeof(sink));
+         if (n <= 0)
+             goto tls;
+         got += n;
+@@ -433,7 +251,10 @@ static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len,
+     return status;
+ 
+ tls:
+-    snprintf(err, errSize, _t("Connection lost (TLS error %d)."), br_ssl_engine_last_error(&sc.eng));
++    if (ripps2HttpsTimedOut()) // build 159: a read that waited eight seconds for nothing
++        snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
++    else
++        snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
+     return -1;
+ }
+ 
+diff --git a/src/ripps2https.c b/src/ripps2https.c
+new file mode 100644
+index 00000000..9bfbda7b
+--- /dev/null
++++ b/src/ripps2https.c
+@@ -0,0 +1,486 @@
++/*
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  RIPPS2 build 159: the PS2's own HTTPS, taken out of the cover art download (ripps2art.c, build 73) so the Downloads and
++  Updates page can ask GitHub too. See include/ripps2https.h.
++
++  What it keeps from build 73: BearSSL 0.6 by Thomas Pornin (MIT, elf/bearssl), the trust anchors of include/ripps2art_ta.h
++  (GitHub's API and release pages chain to USERTrust ECC, its release downloads to ISRG Root X1, its content host to the
++  others), certificate dates checked against the console's clock or this build's date when the clock is behind it, receives
++  into a 64-byte-aligned bounce buffer in whole 64-byte blocks (the SIF path that misbehaved for ranet.c), DNS asked of
++  ps2ips.irx directly, and a failure that says its stage and BearSSL's code.
++
++  What is new: a read polls (lwIP's MSG_DONTWAIT, its 0x08, forwarded as is: ranet.c's note) and gives up after eight seconds
++  of nothing, so a quiet server can no longer hold the page forever (lwIP ignores SO_RCVTIMEO); any host, its name sent and
++  checked; the answer's head parsed in one place; and ripps2HttpsGet, which follows a redirect to another host (a GitHub
++  release download is answered by release-assets.githubusercontent.com).
++
++  RIPPS2_HTTPS_HOST_TEST builds only the URL and head parsers, for elf/tests.
++*/
++
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++#include <strings.h>
++
++#include "include/ripps2https.h"
++
++// ---------------------------------------------------------------- pure: URLs and heads
++
++int ripps2UrlSplit(const char *url, char *host, int hostSize, char *path, int pathSize)
++{
++    const char *h, *p;
++    int n;
++
++    if (url == NULL || strncasecmp(url, "https://", 8) != 0)
++        return 0;
++    h = url + 8;
++    p = h + strcspn(h, "/?#");
++    n = (int)(p - h);
++    if (n <= 0 || n >= hostSize || memchr(h, '@', n) != NULL || memchr(h, ':', n) != NULL) // no user, no port: 443 only
++        return 0;
++    memcpy(host, h, n);
++    host[n] = '\0';
++    if (*p == '\0')
++        p = "/";
++    if (*p == '#')
++        p = "/";
++    n = (int)strcspn(p, "#"); // a fragment is never sent
++    if (*p == '?') {         // "host?q" is "host/?q"
++        if (n + 1 >= pathSize)
++            return 0;
++        path[0] = '/';
++        memcpy(path + 1, p, n);
++        path[n + 1] = '\0';
++        return 1;
++    }
++    if (n >= pathSize)
++        return 0;
++    memcpy(path, p, n);
++    path[n] = '\0';
++    return 1;
++}
++
++int ripps2HttpParseHead(const char *text, ripps2_http_head_t *h)
++{
++    const char *p;
++    int st = 0;
++
++    memset(h, 0, sizeof(*h));
++    h->length = -1;
++    if (text == NULL || sscanf(text, "HTTP/1.%*d %d", &st) != 1 || st < 100 || st > 999)
++        return 0;
++    h->status = st;
++    for (p = strchr(text, '\n'); p != NULL; p = strchr(p, '\n')) {
++        const char *v;
++        int n;
++        p++;
++        if (*p == '\r' || *p == '\n' || *p == '\0')
++            break; // the blank line: the body follows
++        if (!strncasecmp(p, "Content-Length:", 15)) {
++            long long len = 0;
++            v = p + 15 + strspn(p + 15, " \t");
++            if (*v < '0' || *v > '9')
++                continue;
++            while (*v >= '0' && *v <= '9' && len < (1LL << 40))
++                len = len * 10 + (*v++ - '0');
++            h->length = len;
++        } else if (!strncasecmp(p, "Transfer-Encoding:", 18)) {
++            v = p + 18 + strspn(p + 18, " \t");
++            h->chunked = !strncasecmp(v, "chunked", 7);
++        } else if (!strncasecmp(p, "Location:", 9)) {
++            v = p + 9 + strspn(p + 9, " \t");
++            n = (int)strcspn(v, "\r\n");
++            if (n >= (int)sizeof(h->location))
++                n = 0; // too long to follow: no location
++            memcpy(h->location, v, n);
++            h->location[n] = '\0';
++        }
++    }
++    return 1;
++}
++
++#ifndef RIPPS2_HTTPS_HOST_TEST
++
++#include <fcntl.h>
++#include <unistd.h>
++#include <kernel.h>
++#include <delaythread.h>
++#include <timer.h>
++#include <libcdvd.h>
++#include <sifrpc.h>
++#include <ps2ips.h>
++#include <ps2ip_rpc.h>
++
++#include "include/opl.h"
++#include "include/pad.h"
++#include "include/ripps2.h"
++#include "include/ripps2_build.h"
++#include "include/ripps2tr.h"
++
++#include <bearssl.h>
++#include "include/ripps2art_ta.h"
++
++#define HS_RECV_MAX     960  // the IOP side moves 1024 bytes a call (ranet.c rule 3)
++#define HS_MSG_DONTWAIT 0x08 // lwIP's own value, forwarded verbatim over SIF RPC (ranet.c: never the EE header's 0x80)
++#define HS_POLL_MS      20
++
++static br_ssl_client_context hsSc;
++static br_x509_minimal_context hsXc;
++static unsigned char hsIo[BR_SSL_BUFSIZE_BIDI];
++static br_sslio_context hsIoc;
++static int hsSock = -1, hsTimeout = 0;
++static unsigned char hsBounce[HS_RECV_MAX] __attribute__((aligned(64)));
++
++static int hsSockRead(void *ctx, unsigned char *buf, size_t len)
++{
++    int ask = (int)(len < HS_RECV_MAX ? len : HS_RECV_MAX), waited = 0;
++    if (ask >= 64)
++        ask &= ~63; // whole 64-byte blocks: the DMA path, not the side path
++    for (;;) {
++        int n = recv(*(int *)ctx, hsBounce, ask, HS_MSG_DONTWAIT);
++        if (n > 0) {
++            memcpy(buf, hsBounce, n);
++            return n;
++        }
++        if (n == 0)
++            return -1; // the server closed
++        if (waited >= RIPPS2_HTTPS_TIMEOUT_MS) {
++            hsTimeout = 1;
++            return -1;
++        }
++        DelayThread(HS_POLL_MS * 1000);
++        waited += HS_POLL_MS;
++    }
++}
++
++static int hsSockWrite(void *ctx, const unsigned char *buf, size_t len)
++{
++    int n = send(*(int *)ctx, (void *)buf, len, 0);
++    return n <= 0 ? -1 : n;
++}
++
++// days since 1 January of year 0 (proleptic Gregorian), what BearSSL's certificate check takes
++static unsigned int hsDays(int y, int m, int d)
++{
++    y -= m <= 2;
++    int era = (y >= 0 ? y : y - 399) / 400;
++    unsigned int yoe = (unsigned int)(y - era * 400);
++    unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
++    unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
++    return (unsigned int)(era * 146097 + (int)doe - 719468) + 719528;
++}
++
++static int hsBcd(unsigned char v)
++{
++    return (v >> 4) * 10 + (v & 0x0F);
++}
++
++static void hsClock(unsigned int *days, unsigned int *secs)
++{
++    static const char *const mon = "JanFebMarAprMayJunJulAugSepOctNovDec";
++    const char *b = __DATE__; // "Oct  5 2026": this build's own date
++    int bm = (int)((strstr(mon, (char[]){b[0], b[1], b[2], 0}) - mon) / 3) + 1;
++    unsigned int built = hsDays(atoi(b + 7), bm, atoi(b + 4));
++    sceCdCLOCK c;
++    *days = built;
++    *secs = 12 * 3600;
++    if (sceCdReadClock(&c)) {
++        unsigned int now = hsDays(2000 + hsBcd(c.year), hsBcd(c.month & 0x1F), hsBcd(c.day));
++        if (now >= built) { // a clock behind this build is a dead battery, not the date
++            *days = now;
++            *secs = hsBcd(c.hour) * 3600 + hsBcd(c.minute) * 60 + hsBcd(c.second);
++        }
++    }
++}
++
++// The session's randomness: the 64-bit timer, the CPU's cycle counter between sleeps of uneven length, the clock and the
++// pads, all through SHA-256. It keys sessions that fetch public files, each one checked on arrival.
++static void hsSeed(unsigned char seed[32])
++{
++    br_sha256_context h;
++    int i;
++    br_sha256_init(&h);
++    for (i = 0; i < 64; i++) {
++        u64 t = GetTimerSystemTime();
++        u32 c;
++        asm volatile("mfc0 %0, $9" : "=r"(c));
++        br_sha256_update(&h, &t, sizeof(t));
++        br_sha256_update(&h, &c, sizeof(c));
++        DelayThread(97 + (c & 0x3FF));
++    }
++    sceCdCLOCK clk;
++    if (sceCdReadClock(&clk))
++        br_sha256_update(&h, &clk, sizeof(clk));
++    int sx = 0, sy = 0;
++    padGetRightStick(&sx, &sy);
++    br_sha256_update(&h, &sx, sizeof(sx));
++    br_sha256_update(&h, &sy, sizeof(sy));
++    br_sha256_out(&h, seed);
++}
++
++// "185.199.108.133" as an address in network order
++static unsigned int hsIp(const char *s)
++{
++    unsigned int v[4] = {0, 0, 0, 0};
++    sscanf(s, "%u.%u.%u.%u", &v[0], &v[1], &v[2], &v[3]);
++    return htonl((v[0] << 24) | (v[1] << 16) | (v[2] << 8) | v[3]);
++}
++
++// The host's address, asked of ps2ips.irx directly, in network order (0: no answer). ps2sdk's EE gethostbyname never sees
++// the address: tcpip.h's "#define h_addr h_addr_list[0]" turns the reply's address member into a zero-length array, so the
++// wrapper asks for an 8-byte reply and reads what was left past it. Same server and call, with room for the address.
++static unsigned int hsLookup(const char *host)
++{
++    static SifRpcClientData_t cd;
++    static unsigned char buf[256] __attribute__((aligned(64)));
++    unsigned int v;
++    int k;
++
++    for (k = 0; cd.server == NULL && k < 100; k++) {
++        if (sceSifBindRpc(&cd, PS2IP_IRX, 0) < 0)
++            return 0;
++        if (cd.server == NULL)
++            nopdelay();
++    }
++    if (cd.server == NULL)
++        return 0;
++    memset(buf, 0, sizeof(buf));
++    snprintf((char *)buf, sizeof(buf), "%s", host);
++    if (sceSifCallRpc(&cd, PS2IPS_ID_GETHOSTBYNAME, 0, buf, sizeof(buf), buf, 16, NULL, NULL) < 0)
++        return 0;
++    memcpy(&k, buf, sizeof(k)); // result: 0 = found
++    memcpy(&v, buf + 8, sizeof(v));
++    if (k != 0 || buf[4] != AF_INET) // h_addrtype, little-endian s16
++        return 0;
++    k = ntohl(v) >> 24;
++    return (k == 0 || k == 127 || k >= 224) ? 0 : v; // nothing a public host cannot be
++}
++
++void ripps2HttpsClose(void)
++{
++    if (hsSock >= 0) {
++        disconnect(hsSock);
++        hsSock = -1;
++    }
++}
++
++int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback, ripps2_https_note_t note, char *err, int errSize)
++{
++    static int tries = 0;
++    struct sockaddr_in a;
++    unsigned char seed[32];
++    unsigned int days, secs, addr[9];
++    char dialled[64] = "";
++    int n = 0, k, ok = 0;
++
++    ripps2HttpsClose();
++    hsTimeout = 0;
++    // the addresses to try: what DNS says, then the caller's fallbacks (rotated, so a dead one is not always first), each
++    // shown as it is dialled, so a photo of a failure says where it went
++    if ((addr[0] = hsLookup(host)) != 0)
++        n = 1;
++    if (nFallback > 8)
++        nFallback = 8;
++    for (k = 0; k < nFallback; k++)
++        addr[n++] = hsIp(fallback[(tries + k) % nFallback]);
++    tries++;
++    if (n == 0) {
++        snprintf(err, errSize, _t("No address for %s (DNS did not answer)."), host);
++        return 0;
++    }
++    for (k = 0; k < n && !ok; k++) {
++        unsigned int h = ntohl(addr[k]);
++        memset(&a, 0, sizeof(a));
++        a.sin_family = AF_INET;
++        a.sin_port = htons(443);
++        a.sin_addr.s_addr = addr[k];
++        snprintf(dialled, sizeof(dialled), "%s %u.%u.%u.%u%s", k < n - nFallback ? "DNS" : "fallback", h >> 24, (h >> 16) & 255,
++                 (h >> 8) & 255, h & 255, n == nFallback ? _t(" (no DNS answer)") : "");
++        if (note != NULL)
++            note(dialled);
++        hsSock = socket(AF_INET, SOCK_STREAM, 0);
++        if (hsSock < 0) {
++            snprintf(err, errSize, _t("No socket (%d)."), hsSock);
++            return 0;
++        }
++        if (connect(hsSock, (struct sockaddr *)&a, sizeof(a)) < 0)
++            ripps2HttpsClose();
++        else
++            ok = 1;
++    }
++    if (!ok) {
++        snprintf(err, errSize, _t("Could not connect to %s (last tried %s)."), host, dialled);
++        return 0;
++    }
++
++    br_ssl_client_init_full(&hsSc, &hsXc, RIPPS2_TAS, RIPPS2_TAS_NUM);
++    hsClock(&days, &secs);
++    br_x509_minimal_set_time(&hsXc, days, secs);
++    br_ssl_engine_set_buffer(&hsSc.eng, hsIo, sizeof(hsIo), 1);
++    hsSeed(seed);
++    br_ssl_engine_inject_entropy(&hsSc.eng, seed, sizeof(seed));
++    if (!br_ssl_client_reset(&hsSc, host, 0)) {
++        snprintf(err, errSize, _t("TLS would not start (error %d)."), br_ssl_engine_last_error(&hsSc.eng));
++        ripps2HttpsClose();
++        return 0;
++    }
++    br_sslio_init(&hsIoc, &hsSc.eng, hsSockRead, &hsSock, hsSockWrite, &hsSock);
++    return 1;
++}
++
++int ripps2HttpsWrite(const void *data, int len)
++{
++    if (hsSock < 0)
++        return -1;
++    return br_sslio_write_all(&hsIoc, data, len) < 0 || br_sslio_flush(&hsIoc) < 0 ? -1 : 0;
++}
++
++int ripps2HttpsRead(void *buf, int len)
++{
++    int n;
++    if (hsSock < 0)
++        return -1;
++    n = br_sslio_read(&hsIoc, buf, len);
++    if (n > 0)
++        return n;
++    // the server's close_notify (or a plain close after a whole body) is the end, not a failure
++    return br_ssl_engine_current_state(&hsSc.eng) == BR_SSL_CLOSED && br_ssl_engine_last_error(&hsSc.eng) == BR_ERR_OK ? 0 : -1;
++}
++
++int ripps2HttpsLastError(void)
++{
++    return br_ssl_engine_last_error(&hsSc.eng);
++}
++
++int ripps2HttpsTimedOut(void)
++{
++    return hsTimeout;
++}
++
++int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
++{
++    static char head[2048];
++    int hl = 0;
++
++    while (hl < (int)sizeof(head) - 1) {
++        if (ripps2HttpsRead(head + hl, 1) <= 0) {
++            if (hsTimeout)
++                snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
++            else
++                snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            return 0;
++        }
++        hl++;
++        if (hl >= 4 && !memcmp(head + hl - 4, "\r\n\r\n", 4))
++            break;
++    }
++    head[hl] = '\0';
++    if (!ripps2HttpParseHead(head, h)) {
++        snprintf(err, errSize, _t("Not an HTTP answer."));
++        return 0;
++    }
++    return 1;
++}
++
++int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int bufSize, int *got,
++                   ripps2_https_sink_t sink, void *ctx, ripps2_https_note_t note, char *err, int errSize)
++{
++    static char at[RIPPS2_HTTPS_URL_MAX], host[128], path[RIPPS2_HTTPS_URL_MAX], req[RIPPS2_HTTPS_URL_MAX + 384];
++    static unsigned char piece[2048];
++    ripps2_http_head_t h;
++    int hop, n;
++    long long have;
++
++    memset(&h, 0, sizeof(h));
++    if (got != NULL)
++        *got = 0;
++    snprintf(at, sizeof(at), "%s", url);
++    for (hop = 0; hop <= RIPPS2_HTTPS_HOPS; hop++) {
++        if (!ripps2UrlSplit(at, host, sizeof(host), path, sizeof(path))) {
++            snprintf(err, errSize, _t("Not an address RIPPS2 can fetch: %.60s"), at);
++            return -1;
++        }
++        if (!ripps2HttpsOpen(host, NULL, 0, note, err, errSize))
++            return -1;
++        n = snprintf(req, sizeof(req), "GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: RIPPS2/%s\r\nAccept: %s\r\nConnection: close\r\n\r\n",
++                     path, host, RIPPS2_VERSION, accept != NULL ? accept : "*/*");
++        if (n >= (int)sizeof(req) || ripps2HttpsWrite(req, n) < 0) {
++            snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            ripps2HttpsClose();
++            return -1;
++        }
++        if (!ripps2HttpsReadHead(&h, err, errSize)) {
++            ripps2HttpsClose();
++            return -1;
++        }
++        if (h.status >= 300 && h.status < 400 && h.status != 304 && h.location[0] != '\0') {
++            ripps2HttpsClose();
++            if (h.location[0] == '/') { // the same host
++                char rel[RIPPS2_HTTPS_URL_MAX];
++                snprintf(rel, sizeof(rel), "%s", h.location);
++                if (snprintf(at, sizeof(at), "https://%s%s", host, rel) >= (int)sizeof(at)) {
++                    snprintf(err, errSize, _t("Not an address RIPPS2 can fetch: %.60s"), rel);
++                    return -1;
++                }
++            } else
++                snprintf(at, sizeof(at), "%s", h.location);
++            continue;
++        }
++        break;
++    }
++    if (hop > RIPPS2_HTTPS_HOPS) {
++        snprintf(err, errSize, _t("Too many redirects (the last to %s)."), host);
++        return -1;
++    }
++    if (h.chunked) { // never for an HTTP/1.0 request; refused rather than misread
++        snprintf(err, errSize, _t("The server sent a chunked answer."));
++        ripps2HttpsClose();
++        return -1;
++    }
++    if (h.status != 200) { // the body of an error is not wanted
++        ripps2HttpsClose();
++        return h.status;
++    }
++    if (sink == NULL && h.length > (long long)bufSize) {
++        snprintf(err, errSize, _t("The answer is too big (%d bytes)."), (int)h.length);
++        ripps2HttpsClose();
++        return -1;
++    }
++    for (have = 0; h.length < 0 || have < h.length;) {
++        int want = sink != NULL ? (int)sizeof(piece) : bufSize - (int)have;
++        if (h.length >= 0 && h.length - have < want)
++            want = (int)(h.length - have);
++        if (want <= 0) { // no length, and the buffer is full: more is coming than fits
++            snprintf(err, errSize, _t("The answer is too big (%d bytes)."), (int)have);
++            ripps2HttpsClose();
++            return -1;
++        }
++        n = ripps2HttpsRead(sink != NULL ? piece : buf + have, want);
++        // no length: the close is the end, with the server's close_notify or (as many servers do) a plain close
++        if (h.length < 0 && (n == 0 || (n < 0 && !hsTimeout && ripps2HttpsLastError() == BR_ERR_IO)))
++            break;
++        if (n <= 0) {
++            if (hsTimeout)
++                snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
++            else
++                snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            ripps2HttpsClose();
++            return -1;
++        }
++        if (sink != NULL && sink(ctx, piece, n, h.length)) {
++            snprintf(err, errSize, _t("Stopped."));
++            ripps2HttpsClose();
++            return -1;
++        }
++        have += n;
++    }
++    ripps2HttpsClose();
++    if (got != NULL)
++        *got = (int)have;
++    return 200;
++}
++
++#endif // RIPPS2_HTTPS_HOST_TEST
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index ee20726a..0822d94e 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -51,6 +51,13 @@
+ #include "include/ripps2tint.h" // RIPPSettings Color Theme: last, so every colour below goes through it
+ #include "include/ripps2tr.h" // build 104: _t, RIPPS2's words in the chosen language
+ #include "include/ripps2diag.h" // build 115: the hardware log
++#include "include/ripps2update.h" // build 160: NETWORK and the Downloads and Updates page
++#include "include/netsupport.h"   // build 160: the network's state
++#include "include/lang.h"         // build 160: the languages found
++#include "include/iosupport.h"    // build 160: MODE_COUNT, every source's list read again
++#include "include/ioman.h"
++#include "include/libview.h"
++#include "include/favsupport.h"
+ #include <stdarg.h>
+ #include <kernel.h>
+ 
+@@ -81,16 +88,24 @@ enum {
+     ACT_SEANCE_SEARCH, // build 114
+     ACT_CACHE,         // build 115: the Cache page (from Cache: back to it)
+     ACT_DIAG_SAVE,     // build 115: SAVE DIAGNOSTICS, the hardware log to DIAG.TXT
++    ACT_NET_SETTINGS,  // build 160: NETWORK SETTINGS
++    ACT_COVER_ART,     // build 160: COVER ART
++    ACT_ACHIEVEMENTS,  // build 160: ACHIEVEMENTS
++    ACT_DOWNLOADS,     // build 160: CHECK FOR UPDATES, the Downloads and Updates page
++    ACT_DL_REFRESH,    // build 160: START AND REFRESH EVERY DRIVE
++    ACT_DL_CHECK,      // build 160: CHECK AGAIN
+ };
+ 
+ typedef struct
+ {
+-    int kind, action, ok;
++    int kind, action, ok, gold; // build 160: gold, a line or an aside that wants a look (what is newer, what is recommended)
+     char text[224], aside[96]; // build 113: room for a translated line (UTF-8 runs longer); 114: Lao and Persian asides run to 73 bytes
+     const char *hint;          // build 115: an action's tooltip, shown under the title while it is chosen
+ } st_row_t;
+ 
+ static int stFromCache = 0; // build 115: STATUS opened from Cache, so CACHE SETTINGS goes back to it
++static int stPage = 0;      // build 160: 0 STATUS, 1 the Downloads and Updates page (the same look, its own rows)
++static int stRefreshed = 0; // build 160: START AND REFRESH EVERY DRIVE ran this visit
+ 
+ #define ST_ROWS 48 // build 114: DRIVES and LAUNCHERS run longer
+ static st_row_t stRows[ST_ROWS];
+@@ -105,6 +120,7 @@ static st_row_t *stAdd(int kind, int action, const char *text, const char *aside
+     r->kind = kind;
+     r->action = action;
+     r->ok = 0;
++    r->gold = 0;
+     r->hint = NULL;
+     snprintf(r->text, sizeof(r->text), "%s", text);
+     snprintf(r->aside, sizeof(r->aside), "%s", aside != NULL ? aside : "");
+@@ -146,12 +162,190 @@ static void stLauncher(int what, const char *name, const char *const *probe, int
+     r->ok = state > 0;
+ }
+ 
++// build 160: every page that lists games is read again: each started source, All Games and Starred Games (as SELECT does a page)
++static void stRefreshAllLists(void)
++{
++    int m;
++    for (m = 0; m < MODE_COUNT; m++) {
++        opl_io_module_t *mod = oplGetModule(m);
++        if (mod != NULL && mod->support != NULL && mod->support->enabled) {
++            libViewMarkDirty(m);
++            ioPutRequest(IO_MENU_UPDATE_DEFFERED, &mod->support->mode);
++        }
++    }
++    mixRequestUpdate();
++    loadFavourites();
++}
++
++// build 160: where each launcher is, for STATUS and the Downloads page
++static void stLauncherLines(void)
++{
++    char custom[300];
++    {
++        const char *p[4] = {NULL, "mass0:/neutrino/neutrino.elf", "mc0:/neutrino/neutrino.elf", "mc1:/neutrino/neutrino.elf"};
++        if (gNeutrinoPath[0]) {
++            snprintf(custom, sizeof(custom), "%s", gNeutrinoPath);
++            p[0] = custom;
++        }
++        stLauncher(SEANCE_NEUTRINO, "Neutrino", p, 4);
++    }
++    {
++        const char *p[4] = {gPopstarterPath, "mass0:/POPS/POPSTARTER.ELF", "mc0:/POPS/POPSTARTER.ELF", "mc1:/POPS/POPSTARTER.ELF"};
++        stLauncher(SEANCE_POPSTARTER, "POPSTARTER", p, 4);
++    }
++    {
++        const char *p[1] = {"mass0:/POPS/POPS.ELF"};
++        stLauncher(SEANCE_POPS, _t("POPS files"), p, 1);
++    }
++    {
++        const char *p[1] = {"mass0:/EMBER/ember.elf"};
++        stLauncher(SEANCE_EMBER, "Ember", p, 1);
++    }
++    {
++        const char *p[1] = {"mass0:/EMBER/bios.bin"};
++        stLauncher(SEANCE_EMBER_BIOS, _t("Ember's BIOS"), p, 1);
++    }
++}
++
++// build 160: the network's line: up with its address, held by a network game source, or not started
++static void stNetLine(void)
++{
++    char line[224];
++    u8 ip[4], mask[4], gw[4];
++    st_row_t *r;
++    if (netGetModulesLoaded() && netGetConfig(ip, mask, gw) >= 0 && (ip[0] | ip[1] | ip[2] | ip[3])) {
++        snprintf(line, sizeof(line), netGetDHCPStatus() > 0 ? _t("Network: up, %u.%u.%u.%u (DHCP)") : _t("Network: up, %u.%u.%u.%u"),
++                 ip[0], ip[1], ip[2], ip[3]);
++        stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
++        return;
++    }
++    if (ripps2UpdateNicReserved())
++        r = stAdd(ROW_STATUS, ACT_NONE, _t("Network: a network game source (UDPFS or UDPBD) has the adapter this boot"), NULL);
++    else
++        r = stAdd(ROW_STATUS, ACT_NONE, _t("Network: not started. CHECK FOR UPDATES starts it."), NULL);
++    r->ok = 0;
++}
++
++// build 160: RIPPS2's own lines: this copy, then what GitHub said
++static void stRipps2Lines(void)
++{
++    char line[224], where[256];
++    const ripps2_release_t *rel;
++    const char *err;
++    int st = ripps2UpdateState(&rel, &err);
++    if (ripps2GetBootPath(where, sizeof(where)))
++        snprintf(line, sizeof(line), _t("%s (build %d): %s"), RIPPS2_VERSION, RIPPS2_BUILD, where);
++    else
++        snprintf(line, sizeof(line), _t("%s (build %d)"), RIPPS2_VERSION, RIPPS2_BUILD);
++    stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
++    if (st == RIPPS2_UPDATE_OK && rel->build > RIPPS2_BUILD) {
++        char kb[24];
++        ripps2SizeText(rel->elf.size > 0 ? rel->elf.size : 0, kb, sizeof(kb));
++        snprintf(line, sizeof(line), _t("%s is out (build %d), %s"), rel->tag, rel->build, kb);
++        stAdd(ROW_STATUS, ACT_NONE, line, NULL)->gold = 1;
++        stAdd(ROW_STATUS, ACT_NONE, _t("Get it at github.com/akilluminati47/RIPPS2/releases: RIPPS2 updates itself from a later build."), NULL);
++    } else if (st == RIPPS2_UPDATE_OK) {
++        snprintf(line, sizeof(line), _t("Up to date: %s is the latest release"), rel->tag);
++        stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
++    } else if (st == RIPPS2_UPDATE_FAILED) {
++        snprintf(line, sizeof(line), _t("Not checked: %s"), err);
++        stAdd(ROW_STATUS, ACT_NONE, line, NULL);
++    } else
++        stAdd(ROW_STATUS, ACT_NONE, _t("Not checked yet"), NULL);
++}
++
++// build 160 (nuld-ideas feature 1): the Downloads and Updates page, in STATUS's look. Its first row starts and reads every drive
++// again, so what is installed is seen whole before anything is compared; then RIPPS2, the languages, the themes, the launchers
++static void stScanDownloads(void)
++{
++    char line[224];
++    int i, n, found;
++
++    guiRenderTextScreen(_t("Looking at the drives"));
++    stCount = 0;
++    {
++        st_row_t *r = stAdd(ROW_ACTION, ACT_DL_REFRESH, _t("START AND REFRESH EVERY DRIVE"), stRefreshed ? _t("done") : _t("recommended first"));
++        r->gold = !stRefreshed;
++        r->hint = _t("Starts every drive and reads each one again, so RIPPS2 sees everything you have before it compares.");
++    }
++    {
++        int up = 0, k = 0;
++        char root[32], list[160] = "";
++        for (i = 0; ripps2DriveRoot(i, root, sizeof(root)); i++) {
++            if (!strncmp(root, "mc", 2))
++                continue;
++            up++;
++            if (k + (int)strlen(root) + 2 < (int)sizeof(list))
++                k += snprintf(list + k, sizeof(list) - k, "%s%s", k ? ", " : "", root);
++        }
++        if (up)
++            snprintf(line, sizeof(line), _t("Drives up: %s"), list);
++        else
++            snprintf(line, sizeof(line), "%s", _t("No drive is up yet: only the memory cards."));
++        st_row_t *r = stAdd(ROW_STATUS, ACT_NONE, line, NULL);
++        r->ok = ripps2DrivesStarted();
++    }
++
++    stAdd(ROW_HEAD, ACT_NONE, "RIPPS2", _t("this front end"));
++    stRipps2Lines();
++    stAdd(ROW_ACTION, ACT_DL_CHECK, _t("CHECK AGAIN"), _t("asks GitHub once more"))->hint =
++        _t("Asks GitHub which release is the latest. Nothing is downloaded or written.");
++
++    stAdd(ROW_HEAD, ACT_NONE, _t("LANGUAGES"), _t("the LNG folder"));
++    {
++        char **names = lngGetGuiList();
++        const char *first = NULL;
++        for (n = 0, found = 0; names != NULL && names[n] != NULL; n++)
++            if (n > 0 && lngGetFilePath(n) != NULL) {
++                found++;
++                if (first == NULL)
++                    first = lngGetFilePath(n);
++            }
++        if (found) {
++            char dir[200];
++            const char *slash = strrchr(first, '/');
++            snprintf(dir, sizeof(dir), "%.*s", slash != NULL ? (int)(slash - first + 1) : (int)strlen(first), first);
++            snprintf(line, sizeof(line), found == 1 ? _t("1 language in %s") : _t("%d languages in %s"), found, dir);
++            stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
++        } else
++            stAdd(ROW_STATUS, ACT_NONE, _t("English only: no LNG folder found. RIPPS2-languages.zip has 32 more."), NULL);
++    }
++
++    stAdd(ROW_HEAD, ACT_NONE, _t("THEMES"), _t("the THM folder"));
++    {
++        const char **names = thmGetGuiList();
++        char list[160] = "";
++        int k = 0;
++        for (n = 0, found = 0; names != NULL && names[n] != NULL; n++)
++            if (thmGetFilePath(n) != NULL) {
++                found++;
++                if (k + (int)strlen(names[n]) + 2 < (int)sizeof(list))
++                    k += snprintf(list + k, sizeof(list) - k, "%s%s", k ? ", " : "", names[n]);
++            }
++        if (found) {
++            snprintf(line, sizeof(line), _t("Installed: %s"), list);
++            stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
++        } else
++            stAdd(ROW_STATUS, ACT_NONE, _t("Only the themes RIPPS2 carries. The RIPPS2-themes pack adds Adapt and Adapt Rx."), NULL);
++    }
++
++    stAdd(ROW_HEAD, ACT_NONE, _t("LAUNCHERS"), _t("found where you keep them"));
++    stLauncherLines();
++    stAdd(ROW_STATUS, ACT_NONE, _t("POPS files and Ember's BIOS stay yours: RIPPS2 never downloads them."), NULL);
++    stAdd(ROW_ACTION, ACT_SEANCE_SEARCH, _t("LOOK FOR THEM"), ripps2DrivesStarted() ? _t("every started drive") : _t("starts every drive first"))->hint =
++        _t("Searches the drives for POPSTARTER, the POPS files, Ember, Ember's BIOS and Neutrino, and remembers where each one is.");
++}
++
+ // Looks once on the way in and after anything that writes; a frame says so, the cards take a moment
+ static void stScan(void)
+ {
+-    char line[224], custom[300]; // build 115: a row's whole text (LOADING's paths run long)
++    char line[224]; // build 115: a row's whole text (LOADING's paths run long)
+     int i;
+ 
++    if (stPage == 1) { // build 160
++        stScanDownloads();
++        return;
++    }
+     guiRenderTextScreen(_t("STATUS: looking at the drives and the homebrew"));
+     stCount = 0;
+ 
+@@ -227,6 +421,28 @@ static void stScan(void)
+ 
+     // LOADING (build 115, the user: "where settings and caches are read from, which is fastest", with tooltips on how to
+     // get the quickest boot): where the settings came from, how the game lists are kept, and where a game's EXIT goes
++    // NETWORK (build 160, nuld-ideas feature 1): the network, and what it leads to. Nothing is asked of the internet until
++    // CHECK FOR UPDATES is chosen (the user, 11/09: by hand, from STATUS)
++    stAdd(ROW_HEAD, ACT_NONE, _t("NETWORK"), _t("the internet, for RIPPS2"));
++    stNetLine();
++    {
++        const ripps2_release_t *rel;
++        if (ripps2UpdateState(&rel, NULL) == RIPPS2_UPDATE_OK && rel->build > RIPPS2_BUILD) {
++            char line[224];
++            snprintf(line, sizeof(line), _t("%s is out (build %d)"), rel->tag, rel->build);
++            stAdd(ROW_STATUS, ACT_NONE, line, NULL)->gold = 1;
++        }
++    }
++    if (!ripps2UpdateNicReserved())
++        stAdd(ROW_ACTION, ACT_DOWNLOADS, _t("CHECK FOR UPDATES"), _t("RIPPS2, languages, themes, launchers"))->hint =
++            _t("Opens Downloads and Updates: starts the network if it is not up, and asks GitHub which RIPPS2 is the latest.");
++    stAdd(ROW_ACTION, ACT_NET_SETTINGS, _t("NETWORK SETTINGS"), _t("IP, DHCP, the adapter"))->hint =
++        _t("The console's network: its address by DHCP or typed, and the adapter's link.");
++    stAdd(ROW_ACTION, ACT_COVER_ART, _t("COVER ART"), _t("download missing covers"))->hint =
++        _t("Fetches a cover for every game in your started lists that has none, from xlenore's ps2-covers on GitHub.");
++    stAdd(ROW_ACTION, ACT_ACHIEVEMENTS, _t("ACHIEVEMENTS"), "SpiritofRA")->hint =
++        _t("RetroAchievements: what the console knows about your games' achievements, and its settings.");
++
+     stAdd(ROW_HEAD, ACT_NONE, _t("LOADING"), _t("what boot reads first"));
+     {
+         char dir[256], exitBuf[256], dev[16];
+@@ -284,32 +500,9 @@ static void stScan(void)
+         _t("Writes what RIPPS2 noted about the pads, the drives, MMCE cards and the last launches to DIAG.TXT beside RIPPS2. "
+            "Send it with a bug report.");
+ 
+-    // LAUNCHERS (build 114): where SEANCE found each
++    // LAUNCHERS (build 114): where SEANCE found each (build 160: the lines shared with the Downloads page)
+     stAdd(ROW_HEAD, ACT_NONE, _t("LAUNCHERS"), _t("found where you keep them"));
+-    {
+-        const char *p[4] = {NULL, "mass0:/neutrino/neutrino.elf", "mc0:/neutrino/neutrino.elf", "mc1:/neutrino/neutrino.elf"};
+-        if (gNeutrinoPath[0]) {
+-            snprintf(custom, sizeof(custom), "%s", gNeutrinoPath);
+-            p[0] = custom;
+-        }
+-        stLauncher(SEANCE_NEUTRINO, "Neutrino", p, 4);
+-    }
+-    {
+-        const char *p[4] = {gPopstarterPath, "mass0:/POPS/POPSTARTER.ELF", "mc0:/POPS/POPSTARTER.ELF", "mc1:/POPS/POPSTARTER.ELF"};
+-        stLauncher(SEANCE_POPSTARTER, "POPSTARTER", p, 4);
+-    }
+-    {
+-        const char *p[1] = {"mass0:/POPS/POPS.ELF"};
+-        stLauncher(SEANCE_POPS, _t("POPS files"), p, 1);
+-    }
+-    {
+-        const char *p[1] = {"mass0:/EMBER/ember.elf"};
+-        stLauncher(SEANCE_EMBER, "Ember", p, 1);
+-    }
+-    {
+-        const char *p[1] = {"mass0:/EMBER/bios.bin"};
+-        stLauncher(SEANCE_EMBER_BIOS, _t("Ember's BIOS"), p, 1);
+-    }
++    stLauncherLines();
+     stAdd(ROW_ACTION, ACT_SEANCE_SEARCH, _t("LOOK FOR THEM"), ripps2DrivesStarted() ? _t("every started drive") : _t("starts every drive first"))->hint =
+         _t("Searches the drives for POPSTARTER, the POPS files, Ember, Ember's BIOS and Neutrino, and remembers where each one is.");
+     stAdd(ROW_ACTION, ACT_NT_SETTINGS, _t("NEUTRINO SETTINGS"), _t("path, video, arguments"))->hint =
+@@ -421,7 +614,32 @@ static void stHint(int icon, const char *text, int *x, int y)
+     *x = ripps2HintText(*x, y, text, ST_SOFT) + 18;
+ }
+ 
++static void stRun(void);
++
+ void ripps2Status(void)
++{
++    stPage = 0;
++    stRun();
++}
++
++// build 160: the Downloads and Updates page, from STATUS's CHECK FOR UPDATES: the check runs as it opens, the first time a boot
++static void stDownloads(void)
++{
++    char err[200];
++    if (ripps2UpdateState(NULL, NULL) == RIPPS2_UPDATE_NONE) {
++        if (!ripps2UpdateNetworkUp(err, sizeof(err))) {
++            guiMsgBoxSound(SFX_ERROR);
++            guiMsgBox(err, 0, NULL);
++        } else
++            ripps2UpdateCheck();
++    }
++    stPage = 1;
++    stRefreshed = 0;
++    stRun();
++    stPage = 0;
++}
++
++static void stRun(void)
+ {
+     int openKey = gSelectButton == KEY_CIRCLE ? KEY_CIRCLE : KEY_CROSS, backKey = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
+     int sel, scroll = 0, i, changed = 0, peek = 0, content = 0;
+@@ -437,11 +655,11 @@ void ripps2Status(void)
+         rmStartFrame();
+         ripps2DrawBackground();
+         ripps2DrawPagePanel();
+-        fntRenderString(thmPageFont(5), ST_X, 44, ALIGN_VCENTER, 0, 0, _t("STATUS"), ST_GOLD);
++        fntRenderString(thmPageFont(5), ST_X, 44, ALIGN_VCENTER, 0, 0, stPage == 1 ? _t("DOWNLOADS AND UPDATES") : _t("STATUS"), ST_GOLD);
+         if (sel >= 0 && sel < stCount && stRows[sel].hint != NULL) // build 115: the chosen action's tooltip, scrolled when long
+             fntRenderStringFit(thmPageFont(9), ST_X, 66, ALIGN_VCENTER, ST_W, stRows[sel].hint, ST_LIT, 1);
+         else
+-            fntRenderString(thmPageFont(9), ST_X, 66, ALIGN_VCENTER, 0, 0, _t("Drives, loading, launchers and homebrew"), ST_LIT);
++            fntRenderString(thmPageFont(9), ST_X, 66, ALIGN_VCENTER, 0, 0, stPage == 1 ? _t("What you have, and what is out") : _t("Drives, loading, launchers and homebrew"), ST_LIT);
+         rmDrawLine(ST_X, 82, ST_X + ST_W, 82, ST_PRIM(0x4A, 0x72, 0xDC, 0x60));
+ 
+         // keep the chosen row in the viewport, its section's name with it where it fits; build 96: the right
+@@ -504,7 +722,7 @@ void ripps2Status(void)
+                     rmDrawLine(ST_X, y + h - 3, ST_X + ST_W, y + h - 3, ST_PRIM(0x4A, 0x72, 0xDC, 0x30));
+                 } else if (r->kind == ROW_STATUS) {
+                     rmDrawRect(ST_X, y + 6, 6, 6, r->ok ? ST_PRIM(0x50, 0xC8, 0x78, 0x80) : ST_PRIM(0x60, 0x66, 0x78, 0x80));
+-                    fntRenderStringFit(thmPageFont(15), ST_X + 14, y + 9, ALIGN_VCENTER, ST_W - 14, r->text, r->ok ? ST_OK : ST_SOFT, 1);
++                    fntRenderStringFit(thmPageFont(15), ST_X + 14, y + 9, ALIGN_VCENTER, ST_W - 14, r->text, r->gold ? ST_GOLD : r->ok ? ST_OK : ST_SOFT, 1);
+                 } else {
+                     int cur = i == sel;
+                     if (cur) {
+@@ -513,7 +731,7 @@ void ripps2Status(void)
+                     }
+                     fntRenderString(RIPPS2_ROW_FONT, ST_X + 14, y + 12, ALIGN_VCENTER, 0, 0, r->text, cur ? ST_LIT : ST_SOFT); // build 115
+                     fntRenderString(thmPageFont(15), ST_X + ST_W - rmUnScaleX(fntCalcDimensions(thmPageFont(15), r->aside)), y + 12, ALIGN_VCENTER, 0, 0, r->aside,
+-                                    cur ? ST_SOFT : ST_DIM);
++                                    r->gold ? ST_GOLD : cur ? ST_SOFT : ST_DIM); // build 160: gold, recommended
+                 }
+             }
+             y += h;
+@@ -601,6 +819,40 @@ void ripps2Status(void)
+                     stSeanceSearch();
+                     rescan = 1;
+                     break;
++                case ACT_NET_SETTINGS: // build 160
++                    guiShowNetConfig();
++                    rescan = 1;
++                    break;
++                case ACT_COVER_ART: // build 160
++                    ripps2ArtDownload();
++                    rescan = 1;
++                    break;
++                case ACT_ACHIEVEMENTS: // build 160
++                    ripps2Achievements();
++                    rescan = 1;
++                    break;
++                case ACT_DOWNLOADS: // build 160
++                    stDownloads();
++                    rescan = 1;
++                    break;
++                case ACT_DL_REFRESH: // build 160: every drive started, every list read again, the launchers looked for
++                    ripps2StartDrives();
++                    stRefreshAllLists();
++                    seanceSearch();
++                    stRefreshed = 1;
++                    rescan = 1;
++                    break;
++                case ACT_DL_CHECK: // build 160
++                    {
++                        char err[200];
++                        if (!ripps2UpdateNetworkUp(err, sizeof(err))) {
++                            guiMsgBoxSound(SFX_ERROR);
++                            guiMsgBox(err, 0, NULL);
++                        } else
++                            ripps2UpdateCheck();
++                    }
++                    rescan = 1;
++                    break;
+             }
+             if (leave)
+                 break;
+diff --git a/src/ripps2update.c b/src/ripps2update.c
+new file mode 100644
+index 00000000..d3fe1380
+--- /dev/null
++++ b/src/ripps2update.c
+@@ -0,0 +1,404 @@
++/*
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  RIPPS2 build 159 (nuld-ideas feature 1, the user's 11/08 decisions): the Downloads and Updates page asks GitHub what the
++  latest release is, by hand only (STATUS > NETWORK > CHECK FOR UPDATES), once a boot. One GET over the PS2's own HTTPS
++  (src/ripps2https.c, certificates checked) to api.github.com's "latest release" answer, which names the tag and, for each
++  file, its size, its SHA-256 digest and its download address. The tag gives the build by elf/build.sh's own rule; the
++  digest is what build 160's update checks the downloaded file against. The answer's "assets" array is walked as JSON,
++  so the release notes (which mention RIPPS2.elf too) are never mistaken for a file.
++
++  The check is refused while a network game source owns the adapter (UDPBD, UDPFS): raising the menu's network then would
++  leave that source unable to load until the next boot (ranet.c's raNetNicReserved, the same rule).
++
++  RIPPS2_UPDATE_HOST_TEST builds only the tag rule and the JSON reader, for elf/tests.
++*/
++
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++
++#include "include/ripps2update.h"
++
++// ---------------------------------------------------------------- pure: the tag and the answer
++
++int ripps2UpdateBuildOfTag(const char *tag)
++{
++    int v[3], i;
++    const char *p = tag;
++
++    if (p == NULL || (*p != 'v' && *p != 'V'))
++        return 0;
++    p++;
++    for (i = 0; i < 3; i++) {
++        if (*p < '0' || *p > '9')
++            return 0;
++        v[i] = 0;
++        while (*p >= '0' && *p <= '9' && v[i] < 1000)
++            v[i] = v[i] * 10 + (*p++ - '0');
++        if (i < 2 && *p++ != '.')
++            return 0;
++    }
++    if (*p != '\0' && *p != '-') // "v1.5.8" or "v1.5.8-beta"
++        return 0;
++    if (v[1] > 9 || v[2] > 9) // the rule's digits: a two-digit minor or patch is not a build number
++        return 0;
++    return v[0] * 100 + v[1] * 10 + v[2];
++}
++
++typedef struct
++{
++    const char *p, *e;
++    int bad;
++} js_t;
++
++static void jsWs(js_t *j)
++{
++    while (j->p < j->e && (*j->p == ' ' || *j->p == '\t' || *j->p == '\r' || *j->p == '\n'))
++        j->p++;
++}
++
++// a string at j->p (its opening quote) into out (cut to outSize, never past it); escapes read, \uXXXX as '?'
++static void jsString(js_t *j, char *out, int outSize)
++{
++    int n = 0;
++    if (j->p >= j->e || *j->p != '"') {
++        j->bad = 1;
++        return;
++    }
++    j->p++;
++    while (j->p < j->e && *j->p != '"') {
++        char c = *j->p++;
++        if (c == '\\') {
++            if (j->p >= j->e)
++                break;
++            c = *j->p++;
++            if (c == 'u') {
++                j->p += (j->e - j->p) < 4 ? (j->e - j->p) : 4;
++                c = '?';
++            } else if (c == 'n')
++                c = '\n';
++            else if (c == 't')
++                c = '\t';
++            else if (c == 'r')
++                c = '\r';
++            else if (c == 'b' || c == 'f')
++                c = ' ';
++        }
++        if (out != NULL && n < outSize - 1)
++            out[n++] = c;
++    }
++    if (j->p >= j->e) {
++        j->bad = 1;
++        return;
++    }
++    j->p++;
++    if (out != NULL && outSize > 0)
++        out[n] = '\0';
++}
++
++static void jsSkip(js_t *j, int depth);
++
++static long long jsNumber(js_t *j)
++{
++    long long v = 0;
++    int neg = 0, digits = 0;
++    if (j->p < j->e && *j->p == '-')
++        neg = 1, j->p++;
++    while (j->p < j->e && *j->p >= '0' && *j->p <= '9') {
++        if (v < (1LL << 50))
++            v = v * 10 + (*j->p - '0');
++        j->p++;
++        digits++;
++    }
++    while (j->p < j->e && (*j->p == '.' || *j->p == 'e' || *j->p == 'E' || *j->p == '+' || *j->p == '-' || (*j->p >= '0' && *j->p <= '9')))
++        j->p++; // a fraction or an exponent: not a size, skipped
++    if (!digits)
++        j->bad = 1;
++    return neg ? -v : v;
++}
++
++static void jsSkip(js_t *j, int depth)
++{
++    jsWs(j);
++    if (j->p >= j->e || depth > 32) {
++        j->bad = 1;
++        return;
++    }
++    if (*j->p == '"')
++        jsString(j, NULL, 0);
++    else if (*j->p == '{' || *j->p == '[') {
++        char close = *j->p == '{' ? '}' : ']';
++        j->p++;
++        jsWs(j);
++        if (j->p < j->e && *j->p == close) {
++            j->p++;
++            return;
++        }
++        while (!j->bad && j->p < j->e) {
++            if (close == '}') {
++                jsWs(j);
++                jsString(j, NULL, 0);
++                jsWs(j);
++                if (j->p >= j->e || *j->p != ':') {
++                    j->bad = 1;
++                    return;
++                }
++                j->p++;
++            }
++            jsSkip(j, depth + 1);
++            jsWs(j);
++            if (j->p < j->e && *j->p == ',') {
++                j->p++;
++                continue;
++            }
++            if (j->p < j->e && *j->p == close) {
++                j->p++;
++                return;
++            }
++            j->bad = 1;
++        }
++        j->bad = 1;
++    } else if (*j->p == '-' || (*j->p >= '0' && *j->p <= '9'))
++        jsNumber(j);
++    else if (j->e - j->p >= 4 && (!strncmp(j->p, "true", 4) || !strncmp(j->p, "null", 4)))
++        j->p += 4;
++    else if (j->e - j->p >= 5 && !strncmp(j->p, "false", 5))
++        j->p += 5;
++    else
++        j->bad = 1;
++}
++
++// one asset object: its name, size, digest and address
++static void jsAsset(js_t *j, ripps2_asset_t *a)
++{
++    char key[32], digest[80];
++    memset(a, 0, sizeof(*a));
++    a->size = -1;
++    digest[0] = '\0';
++    jsWs(j);
++    if (j->p >= j->e || *j->p != '{') {
++        jsSkip(j, 2);
++        return;
++    }
++    j->p++;
++    jsWs(j);
++    if (j->p < j->e && *j->p == '}') {
++        j->p++;
++        return;
++    }
++    while (!j->bad && j->p < j->e) {
++        jsWs(j);
++        jsString(j, key, sizeof(key));
++        jsWs(j);
++        if (j->bad || j->p >= j->e || *j->p != ':') {
++            j->bad = 1;
++            return;
++        }
++        j->p++;
++        jsWs(j);
++        if (!strcmp(key, "name") && j->p < j->e && *j->p == '"')
++            jsString(j, a->name, sizeof(a->name));
++        else if (!strcmp(key, "size") && j->p < j->e && (*j->p == '-' || (*j->p >= '0' && *j->p <= '9')))
++            a->size = jsNumber(j);
++        else if (!strcmp(key, "digest") && j->p < j->e && *j->p == '"')
++            jsString(j, digest, sizeof(digest));
++        else if (!strcmp(key, "browser_download_url") && j->p < j->e && *j->p == '"')
++            jsString(j, a->url, sizeof(a->url));
++        else
++            jsSkip(j, 3);
++        jsWs(j);
++        if (j->p < j->e && *j->p == ',') {
++            j->p++;
++            continue;
++        }
++        if (j->p < j->e && *j->p == '}') {
++            j->p++;
++            break;
++        }
++        j->bad = 1;
++    }
++    if (!strncmp(digest, "sha256:", 7) && strlen(digest + 7) == 64) {
++        int i, ok = 1;
++        for (i = 0; i < 64; i++) {
++            char c = digest[7 + i];
++            if (c >= 'A' && c <= 'F')
++                c += 'a' - 'A';
++            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
++                ok = 0;
++            a->sha256[i] = c;
++        }
++        a->sha256[ok ? 64 : 0] = '\0';
++    }
++}
++
++int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
++{
++    js_t j = {json, json + len, 0};
++    char key[32];
++
++    memset(r, 0, sizeof(*r));
++    r->elf.size = r->lang.size = -1;
++    if (json == NULL || len <= 0)
++        return 0;
++    jsWs(&j);
++    if (j.p >= j.e || *j.p != '{')
++        return 0;
++    j.p++;
++    while (!j.bad && j.p < j.e) {
++        jsWs(&j);
++        if (j.p < j.e && *j.p == '}')
++            break;
++        jsString(&j, key, sizeof(key));
++        jsWs(&j);
++        if (j.bad || j.p >= j.e || *j.p != ':')
++            break;
++        j.p++;
++        jsWs(&j);
++        if (!strcmp(key, "tag_name") && j.p < j.e && *j.p == '"')
++            jsString(&j, r->tag, sizeof(r->tag));
++        else if (!strcmp(key, "assets") && j.p < j.e && *j.p == '[') {
++            j.p++;
++            jsWs(&j);
++            if (j.p < j.e && *j.p == ']')
++                j.p++;
++            else
++                while (!j.bad && j.p < j.e) {
++                    ripps2_asset_t a;
++                    jsAsset(&j, &a);
++                    if (!strcmp(a.name, "RIPPS2.elf") && r->elf.name[0] == '\0')
++                        r->elf = a;
++                    else if (!strcmp(a.name, "RIPPS2-languages.zip") && r->lang.name[0] == '\0')
++                        r->lang = a;
++                    jsWs(&j);
++                    if (j.p < j.e && *j.p == ',') {
++                        j.p++;
++                        continue;
++                    }
++                    if (j.p < j.e && *j.p == ']') {
++                        j.p++;
++                        break;
++                    }
++                    j.bad = 1;
++                }
++        } else
++            jsSkip(&j, 1);
++        jsWs(&j);
++        if (j.p < j.e && *j.p == ',')
++            j.p++;
++    }
++    if (j.bad) { // a broken answer is not half believed
++        memset(r, 0, sizeof(*r));
++        r->elf.size = r->lang.size = -1;
++        return 0;
++    }
++    r->build = ripps2UpdateBuildOfTag(r->tag);
++    return r->tag[0] != '\0';
++}
++
++#ifndef RIPPS2_UPDATE_HOST_TEST
++
++#include <kernel.h>
++#include "include/opl.h"
++#include "include/gui.h"
++#include "include/netsupport.h"
++#include "include/bdmsupport.h"
++#include "include/udpfssupport.h"
++#include "include/ripps2.h"
++#include "include/ripps2https.h"
++#include "include/ripps2tr.h"
++#include "include/ripps2diag.h"
++#include "include/ripps2_build.h"
++
++#define UPD_JSON_MAX (192 * 1024) // the answer carries the notes: about 13 KB today, room for long ones
++
++static ripps2_release_t updRel;
++static int updState = RIPPS2_UPDATE_NONE;
++static char updErr[160];
++
++int ripps2UpdateNicReserved(void)
++{
++    return bdmIsUDPBDLoaded() || udpfsGetModulesLoaded() || gNetworkProtocol == NET_PROTO_UDPFS ||
++           gNetworkProtocol == NET_PROTO_UDPFSBD || gNetworkProtocol == NET_PROTO_UDPBD;
++}
++
++int ripps2UpdateNetworkUp(char *err, int errSize)
++{
++    if (netGetModulesLoaded())
++        return 1;
++    if (ripps2UpdateNicReserved()) {
++        snprintf(err, errSize, _t("A network game source has the network this boot (UDPFS or UDPBD), so RIPPS2 cannot reach the internet."));
++        return 0;
++    }
++    guiRenderTextScreen(_t("Starting the network..."));
++    if (netLoadInitModules(NET_PROTO_SMB) != 0) {
++        snprintf(err, errSize, _t("The network did not start. Check the cable, and the IP settings in Settings > Network."));
++        return 0;
++    }
++    return 1;
++}
++
++static void updNote(const char *dialled)
++{
++    char line[160];
++    snprintf(line, sizeof(line), _t("Asking GitHub for the latest release (%s)"), dialled);
++    guiRenderTextScreen(line);
++}
++
++int ripps2UpdateCheck(void)
++{
++    unsigned char *body;
++    int got = 0, status;
++    char err[160] = "";
++
++    if (!ripps2UpdateNetworkUp(updErr, sizeof(updErr))) {
++        updState = RIPPS2_UPDATE_FAILED;
++        ripps2Diag("update: no network: %s", updErr);
++        return updState;
++    }
++    if ((body = malloc(UPD_JSON_MAX + 1)) == NULL) {
++        snprintf(updErr, sizeof(updErr), _t("Not enough memory to ask GitHub."));
++        updState = RIPPS2_UPDATE_FAILED;
++        return updState;
++    }
++    guiRenderTextScreen(_t("Asking GitHub for the latest release"));
++    status = ripps2HttpsGet(RIPPS2_UPDATE_API, "application/vnd.github+json", body, UPD_JSON_MAX, &got, NULL, NULL, updNote, err, sizeof(err));
++    if (status == 200) {
++        body[got] = '\0';
++        if (ripps2ReleaseParse((const char *)body, got, &updRel) && updRel.build > 0) {
++            updState = RIPPS2_UPDATE_OK;
++            updErr[0] = '\0';
++        } else {
++            snprintf(updErr, sizeof(updErr), _t("GitHub's answer did not name a release RIPPS2 can read."));
++            updState = RIPPS2_UPDATE_FAILED;
++        }
++    } else {
++        if (status == 403 || status == 429)
++            snprintf(updErr, sizeof(updErr), _t("GitHub said to wait (%d): it answers 60 questions an hour from one address. Try again later."), status);
++        else if (status > 0)
++            snprintf(updErr, sizeof(updErr), _t("GitHub said %d."), status);
++        else
++            snprintf(updErr, sizeof(updErr), "%s", err);
++        updState = RIPPS2_UPDATE_FAILED;
++    }
++    free(body);
++    if (updState == RIPPS2_UPDATE_OK)
++        ripps2Diag("update: latest %s (build %d), RIPPS2.elf %d bytes, digest %.16s, this build %d", updRel.tag, updRel.build,
++                   (int)updRel.elf.size, updRel.elf.sha256, RIPPS2_BUILD);
++    else
++        ripps2Diag("update: check failed: %s", updErr);
++    return updState;
++}
++
++int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
++{
++    if (rel != NULL)
++        *rel = &updRel;
++    if (err != NULL)
++        *err = updErr;
++    return updState;
++}
++
++#endif // RIPPS2_UPDATE_HOST_TEST

@@ -684,6 +684,7 @@ strings:
 - en: NETWORK
   in:
   - mixsupport.c
+  - ripps2status.c
 - en: START %s
   in:
   - mixsupport.c
@@ -1061,9 +1062,6 @@ strings:
 - en: 'your own, found and launched: github.com/Gageformer/Ember/releases'
   in:
   - ripps2about.c
-- en: ' (no DNS answer)'
-  in:
-  - ripps2art.c
 - en: '%d new covers. %d of your games are not in the collection%s%s.'
   in:
   - ripps2art.c
@@ -1088,15 +1086,14 @@ strings:
 - en: COVER ART
   in:
   - ripps2art.c
+  - ripps2status.c
 - en: Connecting to GitHub...
   in:
   - ripps2art.c
 - en: Connection lost (TLS error %d).
   in:
   - ripps2art.c
-- en: Could not connect to %s (last tried %s).
-  in:
-  - ripps2art.c
+  - ripps2https.c
 - en: 'Download the covers in HD (280 x 400)? Sharper on an HD screen, about 70 KB each. START: Standard (140 x 200, as Open PS2 Loader''s), about 20 KB each. A game that already has a cover keeps it.'
   in:
   - ripps2art.c
@@ -1109,16 +1106,14 @@ strings:
 - en: Looking for games without a cover...
   in:
   - ripps2art.c
+- en: No answer for %d seconds.
+  in:
+  - ripps2art.c
+  - ripps2https.c
 - en: No cover could be downloaded. %s
   in:
   - ripps2art.c
 - en: No length in the answer (status %d).
-  in:
-  - ripps2art.c
-- en: No socket (%d).
-  in:
-  - ripps2art.c
-- en: Not an HTTP answer.
   in:
   - ripps2art.c
 - en: Not enough memory for the cover download.
@@ -1137,15 +1132,14 @@ strings:
 - en: Starting the network...
   in:
   - ripps2art.c
-- en: TLS would not start (error %d).
-  in:
-  - ripps2art.c
+  - ripps2update.c
 - en: The network did not start. Check the cable, and the IP settings on this page.
   in:
   - ripps2art.c
 - en: The server sent a chunked answer.
   in:
   - ripps2art.c
+  - ripps2https.c
 - en: '%d IN'
   in:
   - ripps2artpack.c
@@ -3625,6 +3619,36 @@ strings:
 - en: Your Order
   in:
   - ripps2hints.c
+- en: ' (no DNS answer)'
+  in:
+  - ripps2https.c
+- en: Could not connect to %s (last tried %s).
+  in:
+  - ripps2https.c
+- en: No address for %s (DNS did not answer).
+  in:
+  - ripps2https.c
+- en: No socket (%d).
+  in:
+  - ripps2https.c
+- en: Not an HTTP answer.
+  in:
+  - ripps2https.c
+- en: 'Not an address RIPPS2 can fetch: %.60s'
+  in:
+  - ripps2https.c
+- en: Stopped.
+  in:
+  - ripps2https.c
+- en: TLS would not start (error %d).
+  in:
+  - ripps2https.c
+- en: The answer is too big (%d bytes).
+  in:
+  - ripps2https.c
+- en: Too many redirects (the last to %s).
+  in:
+  - ripps2https.c
 - en: Not enough memory to rip the icon.
   in:
   - ripps2iconrip.c
@@ -4047,6 +4071,9 @@ strings:
   in:
   - ripps2side.c
   - ripps2ui.c
+- en: '%d languages in %s'
+  in:
+  - ripps2status.c
 - en: '%d music tracks'
   in:
   - ripps2status.c
@@ -4056,10 +4083,25 @@ strings:
 - en: '%s  MMCE card'
   in:
   - ripps2status.c
+- en: '%s (build %d)'
+  in:
+  - ripps2status.c
+- en: '%s (build %d): %s'
+  in:
+  - ripps2status.c
+- en: '%s is out (build %d)'
+  in:
+  - ripps2status.c
+- en: '%s is out (build %d), %s'
+  in:
+  - ripps2status.c
 - en: '%s, %s clusters, %s free of %s'
   in:
   - ripps2status.c
 - en: ', some files could not be used'
+  in:
+  - ripps2status.c
+- en: 1 language in %s
   in:
   - ripps2status.c
 - en: 1 music track
@@ -4077,6 +4119,9 @@ strings:
 - en: 'A game''s EXIT: the browser, then your boot loader (BOOT LOCK)'
   in:
   - ripps2status.c
+- en: ACHIEVEMENTS
+  in:
+  - ripps2status.c
 - en: AUDIO folder
   in:
   - ripps2status.c
@@ -4084,6 +4129,9 @@ strings:
   in:
   - ripps2status.c
 - en: 'All Games: no master list yet; %s is written once the games are listed (Fast Cache on)'
+  in:
+  - ripps2status.c
+- en: Asks GitHub which release is the latest. Nothing is downloaded or written.
   in:
   - ripps2status.c
 - en: BOOT SOUND WITH THE PILLARS
@@ -4113,22 +4161,40 @@ strings:
 - en: CACHE SETTINGS
   in:
   - ripps2status.c
+- en: CHECK AGAIN
+  in:
+  - ripps2status.c
+- en: CHECK FOR UPDATES
+  in:
+  - ripps2status.c
 - en: Copies boot.adp beside RIPPS2 on the memory card it starts from, where the boot reads it before any drive is up.
   in:
   - ripps2status.c
 - en: DIAG.TXT, for a bug report
   in:
   - ripps2status.c
+- en: DOWNLOADS AND UPDATES
+  in:
+  - ripps2status.c
 - en: DRIVES
   in:
   - ripps2status.c
+- en: 'Drives up: %s'
+  in:
+  - ripps2status.c
 - en: Drives, loading, launchers and homebrew
+  in:
+  - ripps2status.c
+- en: 'English only: no LNG folder found. RIPPS2-languages.zip has 32 more.'
   in:
   - ripps2status.c
 - en: Fast Cache shows each drive's last game list the moment the drive answers; Trust Cache keeps it until you press SELECT. Both on, with the settings on the memory card RIPPS2 starts from, is the quickest boot.
   in:
   - ripps2status.c
 - en: Fast Cache, Trust Cache
+  in:
+  - ripps2status.c
+- en: Fetches a cover for every game in your started lists that has none, from xlenore's ps2-covers on GitHub.
   in:
   - ripps2status.c
 - en: 'Game lists: Fast Cache off, so each one is read from its drive at boot'
@@ -4140,7 +4206,19 @@ strings:
 - en: 'Game lists: each shows at once from its cache, then is read again'
   in:
   - ripps2status.c
+- en: 'Get it at github.com/akilluminati47/RIPPS2/releases: RIPPS2 updates itself from a later build.'
+  in:
+  - ripps2status.c
+- en: IP, DHCP, the adapter
+  in:
+  - ripps2status.c
+- en: 'Installed: %s'
+  in:
+  - ripps2status.c
 - en: 'Internal HDD (APA): %s free of %s'
+  in:
+  - ripps2status.c
+- en: LANGUAGES
   in:
   - ripps2status.c
 - en: LAUNCHERS
@@ -4150,6 +4228,9 @@ strings:
   in:
   - ripps2status.c
 - en: LOOK FOR THEM
+  in:
+  - ripps2status.c
+- en: Looking at the drives
   in:
   - ripps2status.c
 - en: MANAGE
@@ -4173,7 +4254,25 @@ strings:
 - en: 'Memory card %d: %d KB free'
   in:
   - ripps2status.c
+- en: NETWORK SETTINGS
+  in:
+  - ripps2status.c
 - en: NEUTRINO SETTINGS
+  in:
+  - ripps2status.c
+- en: 'Network: a network game source (UDPFS or UDPBD) has the adapter this boot'
+  in:
+  - ripps2status.c
+- en: 'Network: not started. CHECK FOR UPDATES starts it.'
+  in:
+  - ripps2status.c
+- en: 'Network: up, %u.%u.%u.%u'
+  in:
+  - ripps2status.c
+- en: 'Network: up, %u.%u.%u.%u (DHCP)'
+  in:
+  - ripps2status.c
+- en: 'No drive is up yet: only the memory cards.'
   in:
   - ripps2status.c
 - en: 'No music yet: Audio settings > BIOS Music rips this console''s menu music.'
@@ -4182,10 +4281,25 @@ strings:
 - en: 'None yet: RIPPS2 has no sounds of its own. Rip this console''s, or make them in RIPPS2 Audio Studio.'
   in:
   - ripps2status.c
+- en: Not checked yet
+  in:
+  - ripps2status.c
+- en: 'Not checked: %s'
+  in:
+  - ripps2status.c
+- en: Only the themes RIPPS2 carries. The RIPPS2-themes pack adds Adapt and Adapt Rx.
+  in:
+  - ripps2status.c
 - en: 'Opens Audio settings on BIOS Sounds and BIOS Music: rip this console''s own sounds or its menu music into AUDIO.'
   in:
   - ripps2status.c
+- en: 'Opens Downloads and Updates: starts the network if it is not up, and asks GitHub which RIPPS2 is the latest.'
+  in:
+  - ripps2status.c
 - en: POPS files
+  in:
+  - ripps2status.c
+- en: 'POPS files and Ember''s BIOS stay yours: RIPPS2 never downloads them.'
   in:
   - ripps2status.c
 - en: POPSTARTER NETWORK
@@ -4203,7 +4317,16 @@ strings:
 - en: RIP THIS CONSOLE'S AUDIO
   in:
   - ripps2status.c
+- en: RIPPS2, languages, themes, launchers
+  in:
+  - ripps2status.c
+- en: 'RetroAchievements: what the console knows about your games'' achievements, and its settings.'
+  in:
+  - ripps2status.c
 - en: SAVE DIAGNOSTICS
+  in:
+  - ripps2status.c
+- en: START AND REFRESH EVERY DRIVE
   in:
   - ripps2status.c
 - en: START EVERY DRIVE
@@ -4227,13 +4350,23 @@ strings:
 - en: Start every drive first, so the search reaches all of them? (No searches the drives already started.)
   in:
   - ripps2status.c
+- en: Starts every drive and reads each one again, so RIPPS2 sees everything you have before it compares.
+  in:
+  - ripps2status.c
 - en: Starts every drive now (USB, the HDD, MMCE, MX4SIO and the network), so each one and its space shows here.
   in:
   - ripps2status.c
+- en: THEMES
+  in:
+  - ripps2status.c
+  - ripps2ui.c
 - en: 'The IGR Path %s is not used: after a game only a memory card file or USB can load, and never RIPPS2 itself'
   in:
   - ripps2status.c
 - en: The IP and SMB share POPSTARTER uses for PS1 games over the network.
+  in:
+  - ripps2status.c
+- en: 'The console''s network: its address by DHCP or typed, and the adapter''s link.'
   in:
   - ripps2status.c
 - en: The diagnostics are in %s.
@@ -4245,10 +4378,16 @@ strings:
 - en: USB, HDD, MMCE and the rest
   in:
   - ripps2status.c
+- en: 'Up to date: %s is the latest release'
+  in:
+  - ripps2status.c
 - en: What each card starts; install or repair BIBLE.
   in:
   - ripps2status.c
 - en: What each memory card starts at power on; install or repair BIBLE, PS2BBL set up to start RIPPS2.
+  in:
+  - ripps2status.c
+- en: What you have, and what is out
   in:
   - ripps2status.c
 - en: Where POPSTARTER and Ember are, and how PS1 games start.
@@ -4263,10 +4402,19 @@ strings:
 - en: a drive of unknown kind
   in:
   - ripps2status.c
+- en: asks GitHub once more
+  in:
+  - ripps2status.c
 - en: back to Cache
   in:
   - ripps2status.c
 - en: boot loader, card by card
+  in:
+  - ripps2status.c
+- en: done
+  in:
+  - ripps2status.c
+- en: download missing covers
   in:
   - ripps2status.c
 - en: every started drive
@@ -4290,10 +4438,25 @@ strings:
 - en: path, video, arguments
   in:
   - ripps2status.c
+- en: recommended first
+  in:
+  - ripps2status.c
 - en: sounds or music, from its BIOS
   in:
   - ripps2status.c
 - en: starts every drive first
+  in:
+  - ripps2status.c
+- en: the LNG folder
+  in:
+  - ripps2status.c
+- en: the THM folder
+  in:
+  - ripps2status.c
+- en: the internet, for RIPPS2
+  in:
+  - ripps2status.c
+- en: this front end
   in:
   - ripps2status.c
 - en: what RIPPS2 sees
@@ -4416,9 +4579,6 @@ strings:
 - en: 'THAT DRIVE IS NOT CONNECTED: SETTINGS STAY WHERE THEY ARE'
   in:
   - ripps2ui.c
-- en: THEMES
-  in:
-  - ripps2ui.c
 - en: TORUS ORBIT
   in:
   - ripps2ui.c
@@ -4431,6 +4591,30 @@ strings:
 - en: USB Drive
   in:
   - ripps2ui.c
+- en: A network game source has the network this boot (UDPFS or UDPBD), so RIPPS2 cannot reach the internet.
+  in:
+  - ripps2update.c
+- en: Asking GitHub for the latest release
+  in:
+  - ripps2update.c
+- en: Asking GitHub for the latest release (%s)
+  in:
+  - ripps2update.c
+- en: GitHub said %d.
+  in:
+  - ripps2update.c
+- en: 'GitHub said to wait (%d): it answers 60 questions an hour from one address. Try again later.'
+  in:
+  - ripps2update.c
+- en: GitHub's answer did not name a release RIPPS2 can read.
+  in:
+  - ripps2update.c
+- en: Not enough memory to ask GitHub.
+  in:
+  - ripps2update.c
+- en: The network did not start. Check the cable, and the IP settings in Settings > Network.
+  in:
+  - ripps2update.c
 - en: This Neutrino is older than 1.3, which cannot start games from the APA HDD. Point Game Launching > Neutrino at Neutrino 1.3 or newer.
   in:
   - system.c
