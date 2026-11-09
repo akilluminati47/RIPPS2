@@ -131,6 +131,62 @@ index f6fd3d0f..c8d98898 100644
  #endif
  
  #endif
+diff --git a/src/gui.c b/src/gui.c
+index cfa20f2c..2b9aa61a 100644
+--- a/src/gui.c
++++ b/src/gui.c
+@@ -373,31 +373,37 @@ void guiEndFrame(void)
+ /* RIPPS2 build 103: "RIPPS2 v1.0.3-beta (build 103) on RiptOPL v1.2.0-Beta-4032-3cd7f89". RIPPS2's version first, then
+    the RiptOPL upstream it carries (elf/RIPTOPL_UPSTREAM gives the build its revision and commit; up to build 102 every
+    RIPPS2 said v1.2.0-Beta-3-65d4b89, its one-commit clone of the pin), without the -RIPPS2 the package name keeps. */
++/* Build 161 (the user, 11/09: the RiptOPL build the menus showed was stale): RIPPS2 runs on RiptOPL legacy, the C tree kept
++   beside RiptOPL's C++ edition, and keeps merging its upstream fixes. The Settings line and the boot splash name it so, with
++   no version (RiptOPL's Makefile number no longer says anything); About names the upstream commit merged. */
+ static const char *guiRipps2Version(void)
+ {
+-    static char line[112];
+-    char opl[64];
+-    char *tag;
+-
+-    snprintf(opl, sizeof(opl), "%s", OPL_VERSION);
+-    if ((tag = strstr(opl, "-RIPPS2")) != NULL)
+-        *tag = '\0';
++    static char line[160];
+     if (RIPPS2_BUILD > 0)
+-        snprintf(line, sizeof(line), _t("RIPPS2 %s (build %d) on RiptOPL %s"), RIPPS2_VERSION, RIPPS2_BUILD, opl);
++        snprintf(line, sizeof(line), _t("RIPPS2 %s (build %d) on RiptOPL legacy"), RIPPS2_VERSION, RIPPS2_BUILD);
+     else
+-        snprintf(line, sizeof(line), "RiptOPL %s", opl);
++        snprintf(line, sizeof(line), "%s", "RiptOPL legacy");
+     return line;
+ }
+ 
+ void guiShowAbout()
+ {
+-    char OPLVersion[64];
++    char OPLVersion[160];
+     char OPLBuildDetails[40];
+ 
+-    snprintf(OPLVersion, sizeof(OPLVersion), _t("On RiptOPL %s"), OPL_VERSION); // RIPPS2: the stage is on the build line
+-    char *dirty = strstr(OPLVersion, "-dirty"); // RIPPS2 builds from a patched tree; not worth showing
+-    if (dirty != NULL)
+-        memmove(dirty, dirty + 6, strlen(dirty + 6) + 1);
++    { // build 161: RiptOPL legacy and the upstream commit its fixes were merged through (OPL_VERSION ends in that hash)
++        char opl[64], *cut, *hash;
++        snprintf(opl, sizeof(opl), "%s", OPL_VERSION);
++        if ((cut = strstr(opl, "-RIPPS2")) != NULL)
++            *cut = '\0';
++        if ((cut = strstr(opl, "-dirty")) != NULL)
++            *cut = '\0';
++        hash = strrchr(opl, '-');
++        if (hash != NULL && strlen(hash + 1) == 7)
++            snprintf(OPLVersion, sizeof(OPLVersion), _t("On RiptOPL legacy, upstream fixes through %s"), hash + 1);
++        else
++            snprintf(OPLVersion, sizeof(OPLVersion), "%s", _t("On RiptOPL legacy"));
++    }
+ 
+     snprintf(OPLBuildDetails, sizeof(OPLBuildDetails), "GSM %s"
+                                                        " - UDMA+"
 diff --git a/src/opl.c b/src/opl.c
 index e46ed31b..1f83253c 100644
 --- a/src/opl.c
@@ -151,6 +207,19 @@ index e46ed31b..1f83253c 100644
      guiSetBootStatus(_l(_STR_BOOT_READY));
      guiRenderGreetingScreen();
      gBootInProgress = 0;
+diff --git a/src/ripps2about.c b/src/ripps2about.c
+index d706078a..1ab10b9b 100644
+--- a/src/ripps2about.c
++++ b/src/ripps2about.c
+@@ -164,7 +164,7 @@ static const ab_row_t abRows[] = {
+     {'G', NULL},
+     {'H', N_("BUILT ON RIPTOPL, WITH NEUTRINO")},
+     {'T', N_("RiptOPL legacy by NathanNeurotic")},
+-    {'S', N_("its C tree, followed build by build, so the OPL core's compatibility keeps advancing")}, // build 159
++    {'S', N_("the C tree, kept beside RiptOPL's C++ edition: RIPPS2 keeps merging its upstream fixes")}, // build 161
+     {'S', N_("and the Open PS2 Loader team, whose credits follow")},
+     {'T', N_("Neutrino by rickgaiser")},
+     {'S', N_("the second game core, used from your drive or memory card (AFL-3.0)")},
 diff --git a/src/ripps2boot.c b/src/ripps2boot.c
 index 1e776db4..df31f50e 100644
 --- a/src/ripps2boot.c
