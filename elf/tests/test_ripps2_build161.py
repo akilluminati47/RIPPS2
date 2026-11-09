@@ -2,8 +2,8 @@
 
 - src/ripps2update.c: from the Downloads page's RIPPS2 row, when GitHub's latest release is a later build. Refused, with the reason,
   before anything is written: no copy RIPPS2 can name, host:, a KELF, a test build, too little room (Memory Files offered there); a
-  copy with a sound pack built in asks first. RIPPS2.elf over HTTPS, hashed as it comes, must be GitHub's size and digest, a MIPS
-  ELF, and carry the tag's version string.
+  copy with a sound pack built in asks first. RIPPS2.elf over HTTPS, hashed as it comes, must be GitHub's size and digest and a
+  MIPS ELF (a release ELF is packed, so its version string is not in its bytes: the lab found that, and the check went).
 - The swap (pure, tested here): journal begun, RIPPS2.NEW written and read back, journal whole, BIBLE's AUTO key gets RIPPS2.NEW and
   RIPPS2.OLD after RIPPS2's own path, the copy -> RIPPS2.OLD, RIPPS2.NEW -> the copy, RIPPS2.OLD removed, BIBLE's file back, the
   journal removed. The next start finishes or undoes a swap a power cut stopped (opl.c, before the menu).
@@ -27,7 +27,6 @@ upd, status, opl, boot, mk, files = (rd('src/ripps2update.c'), rd('src/ripps2sta
 
 for want, why in (('br_sha256_update(&dl->sha, d, n);', 'the download hashed as it comes'),
                   ('strcmp(got, want)', "GitHub's digest checked"), ('updElfOk(dl->head, dl->got)', 'a MIPS ELF'),
-                  ('dl->lookLen > 0 && !dl->found', "the tag's version string inside it"),
                   ('!strncmp(u.dir, "host", 4)', 'host: refused'), ('#ifdef UPD_TEST_BUILD', 'test builds refused'),
                   ('memcmp(magic, "\\x7f" "ELF", 4)', 'a KELF refused'), ('updPackBaked()', 'a sound pack asks first'),
                   ('RIPPS2_UPDATE_FILES', 'no room: Memory Files there'), ('mcRename(', "a card's rename is mcman's own"),

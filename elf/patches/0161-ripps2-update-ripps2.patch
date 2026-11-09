@@ -344,7 +344,7 @@ index 152e3df4..9431f45f 100644
                      break;
                  case ACT_DL_REFRESH: // build 160: every drive started, every list read again, the launchers looked for
 diff --git a/src/ripps2update.c b/src/ripps2update.c
-index d3fe1380..f49c42fb 100644
+index d3fe1380..c18f1393 100644
 --- a/src/ripps2update.c
 +++ b/src/ripps2update.c
 @@ -298,9 +298,281 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
@@ -649,7 +649,7 @@ index d3fe1380..f49c42fb 100644
      else
          ripps2Diag("update: check failed: %s", updErr);
      return updState;
-@@ -401,4 +677,662 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
+@@ -401,4 +677,621 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
      return updState;
  }
  
@@ -658,8 +658,9 @@ index d3fe1380..f49c42fb 100644
 +// From the Downloads page's RIPPS2 row, when GitHub's latest release is a later build. Refused, with the reason, before anything is
 +// written: no running copy RIPPS2 can name, host: (the PC), a KELF or other wrapped copy, a test build, too little room beside it
 +// (Memory Files offered there). A copy with a sound pack built in asks first. Then RIPPS2.elf comes over HTTPS (certificates
-+// checked), into memory when it fits or straight into RIPPS2.NEW, hashed as it arrives; it must be GitHub's size and digest, a
-+// MIPS ELF, and carry the tag's own version string. The swap is ripps2SwapRun above.
++// checked), into memory when it fits or straight into RIPPS2.NEW, hashed as it arrives; it must be GitHub's size and digest
++// and a MIPS ELF. (Build 161's lab run: a release ELF is packed, so its version string is not in its bytes; GitHub's digest, read over a
++// checked connection, is the trust.) The swap is ripps2SwapRun above.
 +//
 +// Lab builds (Makefile): RIPPS2_UPDATE_TEST=1 says build 100 and updates mc0:/RIPPS2/RIPPS2.ELF (a test card's copy, never host:);
 +// =2 also expects a wrong digest, so the check must refuse. RIPPS2_UPDATE_CUT=<step> stops dead after that step, for a power cut.
@@ -706,8 +707,7 @@ index d3fe1380..f49c42fb 100644
 +    int fd;
 +    long long got, total;
 +    unsigned char head[64];
-+    char look[40], carry[40];
-+    int lookLen, carryLen, found, failed, stopped;
++    int failed, stopped;
 +    double drawnAt;
 +} upd_dl_t;
 +
@@ -801,39 +801,6 @@ index d3fe1380..f49c42fb 100644
 +    ripps2DrawProgress(head, name, done, total, _t("Nothing on the card changes until the whole file is in and checked."), cancel);
 +}
 +
-+// what is the tag's version string doing in these bytes (across the pieces' seams too)
-+static int updFind(const unsigned char *h, int hl, const char *s, int sl)
-+{
-+    int i;
-+    for (i = 0; i + sl <= hl; i++)
-+        if (h[i] == (unsigned char)s[0] && !memcmp(h + i, s, sl))
-+            return 1;
-+    return 0;
-+}
-+
-+static void updLook(upd_dl_t *dl, const unsigned char *d, int n)
-+{
-+    unsigned char seam[80];
-+    int l = dl->lookLen, k = n < l - 1 ? n : l - 1, all;
-+    if (dl->found || l < 2)
-+        return;
-+    memcpy(seam, dl->carry, dl->carryLen);
-+    memcpy(seam + dl->carryLen, d, k);
-+    if (updFind(seam, dl->carryLen + k, dl->look, l) || updFind(d, n, dl->look, l)) {
-+        dl->found = 1;
-+        return;
-+    }
-+    if (n >= l - 1) {
-+        memcpy(dl->carry, d + n - (l - 1), l - 1);
-+        dl->carryLen = l - 1;
-+    } else { // a short piece: the last l - 1 bytes of the carry and it
-+        all = dl->carryLen + n;
-+        k = all < l - 1 ? all : l - 1;
-+        memmove(dl->carry, seam + all - k, k);
-+        dl->carryLen = k;
-+    }
-+}
-+
 +static int updSink(void *ctx, const unsigned char *d, int n, long long total)
 +{
 +    upd_dl_t *dl = ctx;
@@ -845,7 +812,6 @@ index d3fe1380..f49c42fb 100644
 +    br_sha256_update(&dl->sha, d, n);
 +    if (dl->got < (long long)sizeof(dl->head))
 +        memcpy(dl->head + dl->got, d, dl->got + n > (long long)sizeof(dl->head) ? (int)sizeof(dl->head) - (int)dl->got : n);
-+    updLook(dl, d, n);
 +    if (dl->ram != NULL)
 +        memcpy(dl->ram + dl->got, d, n);
 +    else if (write(dl->fd, d, n) != n) {
@@ -905,9 +871,6 @@ index d3fe1380..f49c42fb 100644
 +    dl->ram = u->ram;
 +    dl->total = u->size;
 +    br_sha256_init(&dl->sha);
-+    dl->lookLen = snprintf(dl->look, sizeof(dl->look), "%s", u->rel->tag);
-+    if (dl->lookLen >= (int)sizeof(dl->look))
-+        dl->lookLen = 0;
 +    updDl = dl;
 +    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitHub for the file"), 0, u->size, 0);
 +    status = ripps2HttpsGet(u->rel->elf.url, "application/octet-stream", NULL, 0, NULL, updSink, dl, updDlNote, err, sizeof(err));
@@ -944,10 +907,6 @@ index d3fe1380..f49c42fb 100644
 +    }
 +    if (!updElfOk(dl->head, dl->got)) {
 +        snprintf(u->err, sizeof(u->err), _t("The file is not a PS2 ELF."));
-+        return 0;
-+    }
-+    if (dl->lookLen > 0 && !dl->found) {
-+        snprintf(u->err, sizeof(u->err), _t("The file does not say it is RIPPS2 %s."), u->rel->tag);
 +        return 0;
 +    }
 +    return 1;
