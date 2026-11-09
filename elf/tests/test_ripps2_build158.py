@@ -2,7 +2,8 @@
 gains 500 ms and takes a typed wait.
 
 - About: the opening says RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives (it carries none of them), the testers
-  gain Berion and Warksmith, and a BUILT WITH section names Warksmith's UDPFS libraries and in-game return.
+  gain Berion and Warksmith, and a thanks line under them names Warksmith's UDPFS and in-game return. No BUILT WITH section
+  (the user: "keep things to testers and thanks").
 - Manage: Power-on Wait steps 0, 500 (PS2BBL Extended's floor), 1000, 2000, 3000, 6000 and 10000 ms with Left and Right; the
   confirm button types any wait. Up to seven digits are kept as typed, a longer number becomes 9999999 ms, and a typed wait
   shows with its unit.
@@ -24,12 +25,12 @@ fail = []
 
 # ---- About
 for want, why in (('N_("supporting Neutrino, POPSTARTER and Ember from your drives,")', 'the opening says what RIPPS2 supports'),
-                  ('{\'H\', N_("BUILT WITH")}', 'a BUILT WITH section'),
-                  ('{\'T\', "Warksmith"}', 'Warksmith built with us'),
-                  ('N_("UDPFS game libraries and the in-game return")', 'what Warksmith built'),
+                  ('N_("Thanks to Warksmith for UDPFS and the in-game return.")', 'Warksmith thanked under the testers'),
                   ('{\'T\', "Berion - Warksmith"}', 'Berion and Warksmith among the testers')):
     if want not in about:
         fail.append('ripps2about.c: ' + why)
+if 'BUILT WITH' in about:
+    fail.append('ripps2about.c: credits stay with the testers and thanks, no BUILT WITH section')
 if "as its second game core" in about:
     fail.append('ripps2about.c: no line says RIPPS2 carries Neutrino as a core of its own')
 

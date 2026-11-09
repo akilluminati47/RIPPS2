@@ -6,8 +6,8 @@ From the user's notes on 11/08. Released 11/08.
 
 - **About says what RIPPS2 supports.** Its opening said "with rickgaiser's Neutrino as its second game core", as if Neutrino came
   inside. It now says RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives; only BIBLE rides in the ELF.
-- **Who we built with.** The testers gain Berion (the APA check) and Warksmith, and a BUILT WITH section names Warksmith's UDPFS
-  game libraries and in-game return (builds 145 to 154).
+- **Testers and thanks.** The testers gain Berion (the APA check) and Warksmith, and a thanks line under them names Warksmith's
+  UDPFS and in-game return (builds 145 to 154). Credits stay with the testers and thanks, with no section of their own.
 - **Power-on Wait in Manage** steps through 0, 500, 1000, 2000, 3000, 6000 and 10000 ms with Left and Right. 500 ms is PS2BBL
   Extended's floor; BIBLE allows 0. The confirm button types any other wait: up to seven digits are kept as typed, and a longer
   number becomes 9999999 ms. A typed wait shows with its unit. BIBLE's site offers the same.

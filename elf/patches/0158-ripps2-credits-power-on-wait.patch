@@ -229,7 +229,7 @@ index 4ef39e7a..30f0ee7a 100644
  
      {UI_LABEL, 0, 1, 1, -1, -30, 0, {.label = {"Speed", -1}}},
 diff --git a/src/ripps2about.c b/src/ripps2about.c
-index 2f9cd67b..7479af94 100644
+index 2f9cd67b..c8c040e6 100644
 --- a/src/ripps2about.c
 +++ b/src/ripps2about.c
 @@ -53,7 +53,7 @@ static const ab_row_t abRows[] = {
@@ -241,24 +241,16 @@ index 2f9cd67b..7479af94 100644
      {'S', N_("and its own look, launchers, file browser and save tools.")},
      {'T', abVersion},
      {'G', NULL},
-@@ -65,12 +65,17 @@ static const ab_row_t abRows[] = {
+@@ -65,7 +65,9 @@ static const ab_row_t abRows[] = {
      {'T', "ripto - nuno6573 - zackcage6"},
      {'T', "eliminator1403 - FifthFox - Mr.sus.60"},
      {'T', "lukeatmynose - ahavasi - DarkNerdShawny"},
 +    {'T', "Berion - Warksmith"}, // build 158: the APA check, and a console run of every network change
      {'S', N_("Feedback makes RIPPS2. Thank you.")},
++    {'S', N_("Thanks to Warksmith for UDPFS and the in-game return.")}, // build 158 (the user, 11/08: credits stay with the testers and thanks)
      {'S', N_("Thanks to everyone testing on Discord and opening issues on GitHub:")}, // build 119: every tester after
      {'S', N_("an issue is the best way to get RIPPS2 updated.")},
      {'S', N_("Special thanks to all the YouTube love as well:")},
-     {'S', N_("glad to help however you reach me.")},
-     {'G', NULL},
-+    {'H', N_("BUILT WITH")}, // build 158 (the user, 11/08: "add testers we've worked with and built with")
-+    {'T', "Warksmith"},
-+    {'S', N_("UDPFS game libraries and the in-game return")},
-+    {'G', NULL},
-     {'H', N_("LAUNCH DISC")},
-     {'T', N_("ESR by ffgriever")},
-     {'S', N_("started from your own copy (APPS, BOOT or ESR folders)")},
 diff --git a/src/ripps2boot.c b/src/ripps2boot.c
 index 82166ef2..c6f51af1 100644
 --- a/src/ripps2boot.c
