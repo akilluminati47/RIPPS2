@@ -25,7 +25,7 @@ fail = []
 
 # ---- About
 for want, why in (('N_("supporting Neutrino, POPSTARTER and Ember from your drives,")', 'the opening says what RIPPS2 supports'),
-                  ('N_("Thanks to Warksmith for UDPFS and the in-game return.")', 'Warksmith thanked under the testers'),
+                  ('"danielnuld (NULD) - darkladark (LUNA) - Warksmith - ripto"', 'Warksmith thanked by name under the testers (build 159: no one\'s work listed)'),
                   ('{\'T\', "Berion - Warksmith"}', 'Berion and Warksmith among the testers')):
     if want not in about:
         fail.append('ripps2about.c: ' + why)

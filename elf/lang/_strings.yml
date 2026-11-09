@@ -853,13 +853,13 @@ strings:
 - en: NETWORK UPDATE
   in:
   - ripps2about.c
+- en: NULD's (formerly ORBIT's) Neutrino fork by danielnuld
+  in:
+  - ripps2about.c
 - en: Neutrino by rickgaiser
   in:
   - ripps2about.c
 - en: OPEN PS2 LOADER DEVELOPERS
-  in:
-  - ripps2about.c
-- en: ORBIT's Neutrino fork by danielnuld
   in:
   - ripps2about.c
 - en: Ogg Vorbis by Xiph.Org (BSD), minimp3 by lieff (CC0)
@@ -923,10 +923,10 @@ strings:
 - en: TESTERS
   in:
   - ripps2about.c
-- en: Thanks to Warksmith for UDPFS and the in-game return.
+- en: 'Thanks to everyone testing on Discord and opening issues on GitHub:'
   in:
   - ripps2about.c
-- en: 'Thanks to everyone testing on Discord and opening issues on GitHub:'
+- en: 'Thanks to everyone whose work RIPPS2 builds on, tests with or learned from:'
   in:
   - ripps2about.c
 - en: 'akilluminati47: design, direction and testing'
@@ -935,16 +935,22 @@ strings:
 - en: 'an MC annihilator: Square on a memory card'
   in:
   - ripps2about.c
-- en: an issue is the best way to get RIPPS2 updated.
-  in:
-  - ripps2about.c
 - en: and its own look, launchers, file browser and save tools.
   in:
   - ripps2about.c
 - en: and the Open PS2 Loader team, whose credits follow
   in:
   - ripps2about.c
+- en: and the PCSX2, ps2dev, ps2homebrew and Open PS2 Loader teams.
+  in:
+  - ripps2about.c
 - en: behavior reference
+  in:
+  - ripps2about.c
+- en: 'bug reports are welcome anywhere: GitHub, Discord, psx-place or YouTube.'
+  in:
+  - ripps2about.c
+- en: followed build by build, so the OPL core's compatibility keeps advancing
   in:
   - ripps2about.c
 - en: from your memory card's DVD player update folder
@@ -954,9 +960,6 @@ strings:
   in:
   - ripps2about.c
 - en: github.com/rickgaiser/neutrino
-  in:
-  - ripps2about.c
-- en: glad to help however you reach me.
   in:
   - ripps2about.c
 - en: 'its IOPRP image binds BIBLE to your card (GPL-3): the console does the crypto, no keys'
@@ -986,6 +989,9 @@ strings:
 - en: ps2sdk's libcdvd and audsrv
   in:
   - ripps2about.c
+- en: questions in the comments help others learn, so ask or suggest there too.
+  in:
+  - ripps2about.c
 - en: 'source: github.com/akilluminati47/BIBLE'
   in:
   - ripps2about.c
@@ -1010,7 +1016,7 @@ strings:
 - en: 'the PlayStation 2 Basic BootLoader: BOOT LOCK starts RIPPS2 with it'
   in:
   - ripps2about.c
-- en: the covers it fetches, as ORBIT's launcher does
+- en: the covers it fetches, as NULD (formerly ORBIT) does
   in:
   - ripps2about.c
 - en: the disc's sound read straight off it, the towers lit by it
@@ -1257,6 +1263,9 @@ strings:
 - en: 'None: each picture is read from its own ART folder.'
   in:
   - ripps2artpack.c
+- en: 'Not found: %s was removed. Each picture is read from its own ART folder.'
+  in:
+  - ripps2artpack.c
 - en: PACKING THE ART
   in:
   - ripps2artpack.c
@@ -1333,6 +1342,12 @@ strings:
   in:
   - ripps2artpack.c
 - en: ' (%d KB free)'
+  in:
+  - ripps2biossnd.c
+- en: ' (%d KB needed, %d KB free)'
+  in:
+  - ripps2biossnd.c
+- en: ' (%d KB needed, %u MB free)'
   in:
   - ripps2biossnd.c
 - en: ' (%u MB free)'
@@ -1502,6 +1517,12 @@ strings:
 - en: ' Your own PS2BBL config was kept, BOOT LOCK set in it.'
   in:
   - ripps2boot.c
+- en: '%d KB needed, %d KB free'
+  in:
+  - ripps2boot.c
+- en: '%d regions written, %d would not take it. DIAG.TXT beside RIPPS2 has what the card said.'
+  in:
+  - ripps2boot.c
 - en: '%s cannot start RIPPS2 from where it is now (%s), and RIPPS2 does not copy itself. Put RIPPS2.ELF on a memory card or a USB drive and start it from there.'
   in:
   - ripps2boot.c
@@ -1509,6 +1530,9 @@ strings:
   in:
   - ripps2boot.c
 - en: '%s, path %d'
+  in:
+  - ripps2boot.c
+- en: '%s: BIBLE for its consoles, about %d KB. Only its boot file: the settings stay in %s.'
   in:
   - ripps2boot.c
 - en: (DIAG.TXT beside RIPPS2 has what the card said.)
@@ -1550,9 +1574,6 @@ strings:
 - en: A BIBLE COMMAND
   in:
   - ripps2boot.c
-- en: ADD OR REMOVE
-  in:
-  - ripps2boot.c
 - en: ARGUMENTS
   in:
   - ripps2boot.c
@@ -1591,9 +1612,6 @@ strings:
   in:
   - ripps2boot.c
 - en: BIBLE could not write the HDD's boot program (step %d). %s
-  in:
-  - ripps2boot.c
-- en: BIBLE for consoles of other regions, on this card. Each region has its own folder in the browser, holding only its boot file. The settings and boot sound stay in one. A card for one console does not need them.
   in:
   - ripps2boot.c
 - en: BIBLE hands these to the program, in this order.
@@ -1705,7 +1723,13 @@ strings:
 - en: CHOOSE A PROGRAM
   in:
   - ripps2boot.c
+- en: China
+  in:
+  - ripps2boot.c
 - en: Choose a program from your drives, type a path, or pick one of BIBLE's commands. BIBLE tries the paths in order and starts the first it finds.
+  in:
+  - ripps2boot.c
+- en: Done. This card starts BIBLE on consoles of every region marked On.
   in:
   - ripps2boot.c
 - en: 'Done: the memory card in slot %d starts what it started before BIBLE. BIBLE is kept in mc%d:/%s.'
@@ -1722,6 +1746,9 @@ strings:
 - en: Eject Tray at Launch
   in:
   - ripps2boot.c
+- en: Europe
+  in:
+  - ripps2boot.c
 - en: Face Buttons
   in:
   - ripps2boot.c
@@ -1735,6 +1762,9 @@ strings:
 - en: 'For a standard 8 MB PS2 memory card (a MagicGate card, or an SD2PSX or MMCE BOOT card): the one in slot %d. At power on PS2BBL reads slot 1''s config before slot 0''s.
 
     '
+  in:
+  - ripps2boot.c
+- en: Found from this console's ROM. BIBLE, its settings and its boot sound live in %s on the memory card in slot %d.
   in:
   - ripps2boot.c
 - en: Game ID for Apps
@@ -1769,10 +1799,16 @@ strings:
 - en: Info Line
   in:
   - ripps2boot.c
+- en: Japan
+  in:
+  - ripps2boot.c
 - en: Launch Keys
   in:
   - ripps2boot.c
 - en: 'Launch Keys: %s'
+  in:
+  - ripps2boot.c
+- en: Leave without writing the changes marked *?
   in:
   - ripps2boot.c
 - en: Logo
@@ -1782,6 +1818,12 @@ strings:
   in:
   - ripps2boot.c
 - en: MEMORY CARD IN SLOT %d  (%s)
+  in:
+  - ripps2boot.c
+- en: Not enough room on this card for these copies. Free some space in Memory Files.
+  in:
+  - ripps2boot.c
+- en: Nothing changed yet.
   in:
   - ripps2boot.c
 - en: On shows a disc's game ID on screen as it starts, for RetroGEM video mods.
@@ -1843,7 +1885,7 @@ strings:
 - en: RIPPS2 could not write the boot program back. Try again; the kept copy is untouched.
   in:
   - ripps2boot.c
-- en: 'RIPPS2 was busy reading a drive and could not restart the I/O processor. Nothing was changed: try again in a moment.'
+- en: 'RIPPS2 was busy reading a drive or the music and could not restart the I/O processor. Nothing was changed: try again in a moment.'
   in:
   - ripps2boot.c
 - en: 'RIPPS2: BIBLE is set up on the memory card in slot %d (mc%d:/%s/%s), BOOT LOCK on: at power on it starts RIPPS2 from %s, at once.'
@@ -1892,6 +1934,9 @@ strings:
 - en: Reading the memory cards
   in:
   - ripps2boot.c
+- en: Removing BIBLE for other regions
+  in:
+  - ripps2boot.c
 - en: SET UP BIBLE
   in:
   - ripps2boot.c
@@ -1914,6 +1959,9 @@ strings:
   in:
   - ripps2boot.c
 - en: Sky Color
+  in:
+  - ripps2boot.c
+- en: Space
   in:
   - ripps2boot.c
 - en: Splash
@@ -1953,6 +2001,9 @@ strings:
   in:
   - ripps2boot.c
 - en: The memory card in slot %d has %d KB free, and BIBLE needs %d KB there. Free some space, then try again.
+  in:
+  - ripps2boot.c
+- en: The memory card in slot %d has %d KB free, and these copies need %d KB. Free some space in Memory Files, then try again.
   in:
   - ripps2boot.c
 - en: The memory card in slot %d refused PS2BBL, so RIPPS2 put the card back as it was. Check its free space, then try again. (DIAG.TXT beside RIPPS2 has what the card said.)
@@ -2009,11 +2060,24 @@ strings:
 - en: This console has ROM %d.%02d. Many consoles from ROM 2.30 on no longer run system updates, so a BIBLE bound here may not start at power on. If it does not, start BIBLE as a plain ELF through OpenTuna or FunTuna instead.
   in:
   - ripps2boot.c
+- en: This console is %s (%s). Copies for the other regions let this card start BIBLE on their consoles too.
+  in:
+  - ripps2boot.c
 - en: Top
   in:
   - ripps2boot.c
   - ripps2edit.c
 - en: 'UPDATE BIBLE: SLOT %d HAS AN OLDER ONE'
+  in:
+  - ripps2boot.c
+- en: USA
+  in:
+  - ripps2boot.c
+- en: WRITE
+  in:
+  - ripps2boot.c
+  - ripps2files.c
+- en: WRITE THESE CHANGES
   in:
   - ripps2boot.c
 - en: 'What BIBLE shows while it waits for a button: nothing, its logo, or its logo with the name of what each button starts.'
@@ -2031,7 +2095,16 @@ strings:
 - en: What stands behind BIBLE's logo. Auto shows the sky when Sky Color is set or RIPPS2's settings are on a memory card, and black when they are not.
   in:
   - ripps2boot.c
+- en: What the copies chosen here take on this memory card.
+  in:
+  - ripps2boot.c
 - en: When a button starts a disc and the tray is empty, On opens the tray for you.
+  in:
+  - ripps2boot.c
+- en: Writes the %d changes marked * to the memory card in slot %d.
+  in:
+  - ripps2boot.c
+- en: Writing BIBLE for other regions
   in:
   - ripps2boot.c
 - en: Your Own
@@ -3177,9 +3250,6 @@ strings:
   in:
   - ripps2files.c
 - en: WITH L2
-  in:
-  - ripps2files.c
-- en: WRITE
   in:
   - ripps2files.c
 - en: What RIPPS2's last launch did

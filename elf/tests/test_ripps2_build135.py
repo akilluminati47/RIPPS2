@@ -35,7 +35,7 @@ if 'ripps2NeutrinoMissing();' not in sb:
     fail.append('sbResolveNeutrinoPath says where to put one when it finds none')
 if 'stLauncher(SEANCE_NEUTRINO, "Neutrino", p, 4);' not in st or 'github.com/rickgaiser/neutrino' not in st:
     fail.append('STATUS still shows where Neutrino was found, and NEUTRINO SETTINGS says where to get it')
-for credit in ('"Neutrino by rickgaiser"', '"ORBIT\'s Neutrino fork by danielnuld"', '"github.com/rickgaiser/neutrino"'):
+for credit in ('"Neutrino by rickgaiser"', '"NULD\'s (formerly ORBIT\'s) Neutrino fork by danielnuld"', '"github.com/rickgaiser/neutrino"'):
     if credit not in ab:
         fail.append('About keeps the credit %s' % credit)
 if 'bible_xlf.o bible_mx4sio_xlf.o bible_mmce_xlf.o bible_hdd_xlf.o' not in mk:

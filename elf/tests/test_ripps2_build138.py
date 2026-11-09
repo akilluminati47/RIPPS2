@@ -35,7 +35,7 @@ if 'int ripps2RebootIopForBind(const void *ioprp, int size);' not in hdr:
 i = boot.find('static void blInstallOn(int port, const blWhere_t *w, const char *alt)')
 on = boot[i:boot.find('\n}', i)]
 if 'ripps2RebootIopForBind(img, imgSize)' not in on or 'blInstallBound(port, w, alt);' not in on or 'ripps2RebootIopAfterBind();' not in on \
-        or 'ripps2DiagBeforeLaunch();' not in on or on.find('blInstallBound(port') > on.find('ripps2RebootIopAfterBind()'):
+        or ('ripps2DiagBeforeLaunch();' not in on and 'ripps2DiagSaveAnywhere(' not in on) or on.find('blInstallBound(port') > on.find('ripps2RebootIopAfterBind()'):
     fail.append('blInstallOn: the bind session, the install inside it, then the IOP back and DIAG.TXT written')
 if 'ripps2RebootIopWith(img' in boot:
     fail.append('BIBLE no longer uses the restart that brings every drive back')

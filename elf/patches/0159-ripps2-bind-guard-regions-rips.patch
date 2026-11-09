@@ -1,0 +1,994 @@
+diff --git a/include/ripps2.h b/include/ripps2.h
+index c5cbb63b..8a58522a 100644
+--- a/include/ripps2.h
++++ b/include/ripps2.h
+@@ -44,6 +44,8 @@ int ripps2BootLockIgrPath(char *out, int size); // RIPPS2's path in the IGR Path
+ void ripps2ExitPathCheck(void);                  // build 115: is a memory-card IGR Path there (the boot card in)
+ const char *ripps2ExitPath(char *buf, int size); // where EXIT goes: the IGR Path when the reset can load it, else Browser (build 119)
+ int ripps2ExitPathIgnored(void);                  // build 119: an IGR Path is set that EXIT passes over for the browser
++int ripps2MediaParent(const char *root, char *out, int size); // ripps2disc.c (build 159): the folder a drive's one MEDIA is in
++void ripps2BootLockPrefetch(void); // build 159: the IO worker reads the cards' BOOT LOCK state ahead of General's first open
+ void ripps2BibleManage(void);               // BOOT LOADER > MANAGE: what each card starts; BIBLE (PS2BBL 1.2.0) to install or repair
+ int ripps2RebootIopWith(const void *ioprp, int size); // opl.c: the IOP rebooted from an IOPRP image, the menu taken down and back
+ int ripps2RebootIopForBind(const void *ioprp, int size); // build 138: the same for BIBLE's bind, with only the card and pad drivers back
+@@ -333,6 +335,7 @@ typedef struct
+     int steps;               // Left and Right change it, and confirm is the next value (2, build 144: confirm chooses)
+     int clears;              // Square clears it
+     const unsigned int *sky; // three colours beside the value, 0xRRGGBB, as they are; NULL: none
++    int ok;                  // build 159: drawn in STATUS's green (what is in place, as STATUS's found lines)
+ } ripps2_page_row_t;
+ #define RIPPS2_PAGE_PREV   (-1)
+ #define RIPPS2_PAGE_CHOOSE 0
+diff --git a/include/ripps2diag.h b/include/ripps2diag.h
+index 42b838a5..21970d86 100644
+--- a/include/ripps2diag.h
++++ b/include/ripps2diag.h
+@@ -13,6 +13,7 @@ void ripps2Diag(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+ 
+ // DIAG.TXT in dir (RIPPS2's own folder when NULL); 1 when written, the file's path in path
+ int ripps2DiagSave(const char *dir, char *path, int pathSize);
++int ripps2DiagSaveAnywhere(char *where, int whereSize); // build 159: beside RIPPS2, else a card's RIPPS2 folder, else mass0:/
+ 
+ // before a launch from an MMCE card: written beside RIPPS2 unless that is a memory card (a card write just before the
+ // card switches would be one more thing for the switch to wait on)
+diff --git a/include/sound.h b/include/sound.h
+index 3a6a5651..397da8ba 100644
+--- a/include/sound.h
++++ b/include/sound.h
+@@ -89,6 +89,8 @@ void bgmStop(void);
+ // exit path. See the comment on the definition -- this is rebuild-163's fix minus its freeze.
+ void bgmQuiesce(void);
+ int isBgmPlaying(void);
++int bgmWaitIdle(int ms);
++int ripps2DriveRoot(int i, char *out, int size); // build 159: the i-th started drive's root (memory cards always), 0 past the end // RIPPS2 build 159: 1 once both music threads are out of their reads (waits up to ms)
+ int bgmHoldsPath(const char *path); // RIPPS2 build 98: the music streams from this file, or from inside this folder
+ // Discretionary storage users (art, cosmetic metadata) should not START a new read while the
+ // decoded BGM reserve is below its low-water mark. Always true when BGM is off/not yet primed.
+diff --git a/src/menusys.c b/src/menusys.c
+index fa1ffe09..906b288b 100644
+--- a/src/menusys.c
++++ b/src/menusys.c
+@@ -3288,7 +3288,7 @@ void menuRenderAppMenu()
+     // Build 115: in the Settings hub's line face (the theme's default face drew it in big capitals and it ran off)
+     if (appMenu->item.id == APP_GLOBAL_PS_SETTINGS)
+         fntRenderStringFit(gTheme->diaTipFont, 320, 72, ALIGN_CENTER, 600,
+-                           _l(_STR_PS1_SAVE_GUIDANCE), gTheme->textColor, 0);
++                           _l(_STR_PS1_SAVE_GUIDANCE), gTheme->textColor, 1);
+ 
+     for (it = appMenu; it; it = it->next, cp++) {
+         // render, advance
+diff --git a/src/opl.c b/src/opl.c
+index 909cb3fe..e5788163 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -5670,12 +5670,20 @@ int ripps2RebootIopWith(const void *ioprp, int size)
+         ioBlockOps(0);
+         return 0;
+     }
++    // build 159: the music out of its reads first (an MMCE stream reads slowly), or nothing restarts
++    if (isBgmPlaying())
++        bgmStop();
++    if (!bgmWaitIdle(15000)) {
++        ioBlockOps(0);
++        return 0;
++    }
+ 
+     audioEnd();
+     guiExecDeferredOps();
+     deinitAllSupport(NO_EXCEPTION, IO_MODE_SELECTED_ALL);
+     clearErrorMessage();
+     unloadPads();
++    DelayThread(300000); // build 159: an SD2PSX or MMCE card finishes what it was answering before the IOP goes
+ 
+     sysSetRebootImage(ioprp, size);
+     reset();
+@@ -5719,12 +5727,20 @@ int ripps2RebootIopForBind(const void *ioprp, int size)
+         ioBlockOps(0);
+         return 0;
+     }
++    // build 159: the music out of its reads first (an MMCE stream reads slowly), or nothing restarts
++    if (isBgmPlaying())
++        bgmStop();
++    if (!bgmWaitIdle(15000)) {
++        ioBlockOps(0);
++        return 0;
++    }
+ 
+     audioEnd();
+     guiExecDeferredOps();
+     deinitAllSupport(NO_EXCEPTION, IO_MODE_SELECTED_ALL);
+     clearErrorMessage();
+     unloadPads();
++    DelayThread(300000); // build 159: an SD2PSX or MMCE card finishes what it was answering before the IOP goes
+ 
+     sysSetRebootImage(ioprp, size);
+     reset();
+diff --git a/src/ripps2about.c b/src/ripps2about.c
+index c8c040e6..af9ed912 100644
+--- a/src/ripps2about.c
++++ b/src/ripps2about.c
+@@ -67,11 +67,19 @@ static const ab_row_t abRows[] = {
+     {'T', "lukeatmynose - ahavasi - DarkNerdShawny"},
+     {'T', "Berion - Warksmith"}, // build 158: the APA check, and a console run of every network change
+     {'S', N_("Feedback makes RIPPS2. Thank you.")},
+-    {'S', N_("Thanks to Warksmith for UDPFS and the in-game return.")}, // build 158 (the user, 11/08: credits stay with the testers and thanks)
++    // build 159 (the user, 11/09: everyone thanked by name, "any project weve touched thank the dev name", no one's work listed
++    // like a changelog): the people whose work RIPPS2 builds on, tests with or learned from
++    {'S', N_("Thanks to everyone whose work RIPPS2 builds on, tests with or learned from:")},
++    {'T', "danielnuld (NULD) - darkladark (LUNA) - Warksmith - ripto"},
++    {'T', "Roger - thetechnomaniac - El Isra - saildot4k - krHACKen"},
++    {'T', "Gageformer - rickgaiser - xlenore - hacan359 - oMrRexD"},
++    {'T', "ffgriever - bucanero - SP193 - pcm720 - xyzz - Okeanos86"},
++    {'T', "CosmicScale - Thomas Pornin - lieff - Ross Ridge - Florian Maerkl"},
++    {'S', N_("and the PCSX2, ps2dev, ps2homebrew and Open PS2 Loader teams.")},
+     {'S', N_("Thanks to everyone testing on Discord and opening issues on GitHub:")}, // build 119: every tester after
+-    {'S', N_("an issue is the best way to get RIPPS2 updated.")},
++    {'S', N_("bug reports are welcome anywhere: GitHub, Discord, psx-place or YouTube.")},
+     {'S', N_("Special thanks to all the YouTube love as well:")},
+-    {'S', N_("glad to help however you reach me.")},
++    {'S', N_("questions in the comments help others learn, so ask or suggest there too.")},
+     {'G', NULL},
+     {'H', N_("LAUNCH DISC")},
+     {'T', N_("ESR by ffgriever")},
+@@ -87,7 +95,7 @@ static const ab_row_t abRows[] = {
+     {'T', N_("BearSSL by Thomas Pornin")},
+     {'S', N_("the PS2's own HTTPS, MIT license")},
+     {'T', N_("ps2-covers by xlenore")},
+-    {'S', N_("the covers it fetches, as ORBIT's launcher does")},
++    {'S', N_("the covers it fetches, as NULD (formerly ORBIT) does")},
+     {'G', NULL},
+     {'H', N_("PS1 GAMES")},
+     {'T', N_("Ember by Gageformer")},
+@@ -104,7 +112,7 @@ static const ab_row_t abRows[] = {
+     {'S', N_("LEFT TO HUNT pinned to v0.1.0-alpha.18 (github.com/hacan359/xerabora)")},
+ 
+     {'H', N_("IN-GAME MENU")},
+-    {'T', N_("ORBIT's Neutrino fork by danielnuld")},
++    {'T', N_("NULD's (formerly ORBIT's) Neutrino fork by danielnuld")},
+     {'S', N_("its pause and on-screen drawing, brought to OPL's core (AFL-3.0)")},
+     {'S', N_("the panel's pixel font drawn for RIPPS2")},
+ 
+@@ -156,6 +164,7 @@ static const ab_row_t abRows[] = {
+     {'G', NULL},
+     {'H', N_("BUILT ON RIPTOPL, WITH NEUTRINO")},
+     {'T', N_("RiptOPL by NathanNeurotic")},
++    {'S', N_("followed build by build, so the OPL core's compatibility keeps advancing")}, // build 159
+     {'S', N_("and the Open PS2 Loader team, whose credits follow")},
+     {'T', N_("Neutrino by rickgaiser")},
+     {'S', N_("the second game core, used from your drive or memory card (AFL-3.0)")},
+diff --git a/src/ripps2artpack.c b/src/ripps2artpack.c
+index 5b0d6a3a..e842b15c 100644
+--- a/src/ripps2artpack.c
++++ b/src/ripps2artpack.c
+@@ -303,6 +303,28 @@ void ripps2ArtPackApplySettings(void)
+ 
+ void ripps2ArtPackDescribe(char *out, int size)
+ {
++    // build 159 (the user, 11/09: "i removed the art pack and it still said in use and the amount of images and size it was so that
++    // info cant go stale"): the pack is looked for whenever it is described. Gone from a drive that is up, it is forgotten (and
++    // the settings say so at their next save), and the line says what happened
++    if (gRipps2ArtPack[0]) {
++        char root[24];
++        const char *colon = strchr(gRipps2ArtPack, ':');
++        int fd, up = 0;
++        if (colon != NULL && colon - gRipps2ArtPack < (int)sizeof(root) - 2) {
++            snprintf(root, sizeof(root), "%.*s/", (int)(colon - gRipps2ArtPack + 1), gRipps2ArtPack);
++            up = !strncmp(root, "mc", 2) || ripps2FilesDriveUp(root);
++        }
++        if (up && (fd = open(gRipps2ArtPack, O_RDONLY)) >= 0)
++            close(fd);
++        else if (up) {
++            snprintf(out, size, _t("Not found: %s was removed. Each picture is read from its own ART folder."), gRipps2ArtPack);
++            gRipps2ArtPack[0] = '\0';
++            gRipps2ArtPackCount = gRipps2ArtPackKb = 0;
++            ripps2ArtPackApplySettings();
++            ripps2SaveSettingsInBackground();
++            return;
++        }
++    }
+     if (gRipps2ArtPack[0])
+         snprintf(out, size, _t("In use: %s, %d pictures, %d MB"), gRipps2ArtPack, gRipps2ArtPackCount, (gRipps2ArtPackKb + 1023) / 1024);
+     else
+diff --git a/src/ripps2biossnd.c b/src/ripps2biossnd.c
+index bbc8eca2..be70cf9b 100644
+--- a/src/ripps2biossnd.c
++++ b/src/ripps2biossnd.c
+@@ -1198,6 +1198,17 @@ static int rbsMakeDir(const char *dir)
+     snprintf(path, sizeof(path), "%s", dir);
+     if (path[0] && path[strlen(path) - 1] == '/')
+         path[strlen(path) - 1] = '\0';
++    { // build 159: a drive's RIPPS2 folder may not be there yet (mmce0:/RIPPS2/AUDIO): the folders above it first
++        char *p = strchr(path, ':'), *q;
++        for (q = p != NULL ? strchr(p + 2, '/') : NULL; q != NULL; q = strchr(q + 1, '/')) {
++            *q = '\0';
++            if ((d = opendir(path)) != NULL)
++                closedir(d);
++            else if (mkdir(path, 0777) == 0 && !strncmp(path, "mc", 2) && !strcmp(p + 1, "/RIPPS2"))
++                ripps2CardFolderIcon(path); // a card folder RIPPS2 makes wears its icon
++            *q = '/';
++        }
++    }
+     for (tries = 0; tries < 2; tries++) {
+         if ((d = opendir(path)) != NULL) {
+             closedir(d);
+@@ -1264,15 +1275,34 @@ static unsigned char *rbsReadSndImage(int *size)
+ // started from: the boot looks there before anywhere else), then where the sounds load from now, then each started
+ // drive's root. A memory card without needKb free is left out, so the music (megabytes) never lands on one. base gets
+ // the folder AUDIO goes in (ending in '/'): 1 picked, 0 backed out, -1 nowhere to offer
++// Build 159 (the user, 11/09: "the audio rips should let me choose hdd or mmce and memory card if it fits the sfx pack ... make
++// sure its easy for users to know the sfx rip will fit"): every drive is started first, so a drive left on Manual is offered
++// too, and every drive's own RIPPS2 folder joins the list (mc0:/RIPPS2/, mmce0:/RIPPS2/, mass0:/RIPPS2/...), each saying what the
++// rip needs beside what is free. A memory card is offered when the rip fits it: the sounds do; the music only on a card larger
++// than 8 MB (the larger cards some makers sell).
++#define RBS_CANDS 14
+ static int rbsPickHome(char *base, int size, int needKb)
+ {
+-    char cand[6][256], items[6][160], tmp[256], room[48];
+-    const char *list[6];
+-    int n = 0, k, i, pick, freeKb;
+-
+-    for (k = 0; k < 7 && n < 6; k++) {
+-        if (k == 0 ? !oplGetRipps2Dir(tmp, sizeof(tmp)) : k == 1 ? !ripps2AudioBase(tmp, sizeof(tmp), 0) : !bgmMusicHome(k - 2, tmp, sizeof(tmp)))
+-            continue;
++    char cand[RBS_CANDS][256], items[RBS_CANDS][200], tmp[256], room[96], root[32];
++    const char *list[RBS_CANDS];
++    int n = 0, k, i, pick, freeKb, roots = 0;
++
++    if (!ripps2DrivesStarted())
++        ripps2StartDrives();
++    for (k = 0; n < RBS_CANDS; k++) {
++        if (k >= 2 + 6 + 16)
++            break;
++        if (k < 2) {
++            if (k == 0 ? !oplGetRipps2Dir(tmp, sizeof(tmp)) : !ripps2AudioBase(tmp, sizeof(tmp), 0))
++                continue;
++        } else if (k < 8) {
++            if (!bgmMusicHome(k - 2, tmp, sizeof(tmp)))
++                continue;
++        } else {
++            if (!ripps2DriveRoot(roots++, root, sizeof(root)))
++                continue;
++            snprintf(tmp, sizeof(tmp), "%sRIPPS2/", root); // build 159: a drive's own RIPPS2 folder
++        }
+         for (i = 0; i < n && strcmp(cand[i], tmp); i++)
+             ;
+         if (i < n || tmp[0] == '\0')
+@@ -1282,13 +1312,19 @@ static int rbsPickHome(char *base, int size, int needKb)
+             freeKb = ripps2CardFreeKb(tmp[2] - '0');
+             if (freeKb < 0 || freeKb < needKb)
+                 continue; // no card there, or no room on it
+-            snprintf(room, sizeof(room), _t(" (%d KB free)"), freeKb);
++            if (needKb > 0)
++                snprintf(room, sizeof(room), _t(" (%d KB needed, %d KB free)"), needKb, freeKb);
++            else
++                snprintf(room, sizeof(room), _t(" (%d KB free)"), freeKb);
+         } else {
+             ripps2_vol_t v;
+             if (ripps2VolInfo(tmp, &v) && v.freeKb > 0) {
+                 if ((int)v.freeKb < needKb)
+                     continue;
+-                snprintf(room, sizeof(room), _t(" (%u MB free)"), v.freeKb / 1024);
++                if (needKb > 0)
++                    snprintf(room, sizeof(room), _t(" (%d KB needed, %u MB free)"), needKb, v.freeKb / 1024);
++                else
++                    snprintf(room, sizeof(room), _t(" (%u MB free)"), v.freeKb / 1024);
+             }
+         }
+         snprintf(cand[n], sizeof(cand[n]), "%s", tmp);
+@@ -1727,7 +1763,7 @@ void ripps2RipBiosMusicDialog(void)
+     }
+     snprintf(path, sizeof(path), "%s", dirs[pick - 1]);
+     path[strlen(path) - 1] = '\0';
+-    mkdir(path, 0777);
++    rbsMakeDir(path); // build 159: with the folders above it
+     path[strlen(path) - 5] = '\0'; // build 105: "<base>AUDIO" -> "<base>", for AUDIO's README.txt
+     ripps2WriteReadme(path, 0);
+     wasPlaying = isBgmPlaying();
+diff --git a/src/ripps2boot.c b/src/ripps2boot.c
+index c6f51af1..8a1e0628 100644
+--- a/src/ripps2boot.c
++++ b/src/ripps2boot.c
+@@ -908,8 +908,36 @@ int ripps2BootLockState(void)
+ // build 134 (the user, 11/02: "General and system tab of setting has a frame drop/lag spike?"): the page asked every time it
+ // opened, and the answer reads both memory cards and every loader config on the menu's thread. Now the first open asks;
+ // later ones reuse that answer until RIPPS2 changes the lock or runs Manage (ripps2BootLockForget)
++// build 159 (the user, 11/09: "the lag in the general and system tab of settings first tab over to is there again"): the first
++// open still read both cards on the menu's thread. Now the IO worker asks once the menu is up (and after Manage), so the first
++// open finds the answer waiting; an open while it is still asking waits for it rather than asking the cards a second time
++static volatile int blLockBusy = 0;
++
++static void blLockPrefetchWork(void)
++{
++    ripps2BootLockState();
++    blLockBusy = 0;
++}
++
++void ripps2BootLockPrefetch(void)
++{
++    if (blLockKnown >= 0 || blLockBusy)
++        return;
++    blLockBusy = 1;
++    if (ioPutRequestUnlessWaiting(IO_CUSTOM_SIMPLEACTION, (void *)&blLockPrefetchWork) != IO_OK)
++        blLockBusy = 0;
++}
++
++static void blLockWait(void)
++{
++    int waited = 0;
++    while (blLockBusy && waited++ < 500)
++        DelayThread(10000);
++}
++
+ int ripps2BootLockKnown(void)
+ {
++    blLockWait();
+     return blLockKnown >= 0 ? blLockKnown : ripps2BootLockState();
+ }
+ 
+@@ -972,6 +1000,7 @@ void ripps2BootLockApply(int on)
+ {
+     char msg[700], where[200], from[256];
+     int changed, failed, unreachable, boot, removed, kind, bit, n;
++    blLockWait();           // build 159: never beside the worker's own look at the cards
+     ripps2BootLockForget(); // build 134: the next open of General & System asks the cards again
+ 
+     boot = blScan();
+@@ -1593,6 +1622,200 @@ static int blHomeLeave(int port, const char *dir)
+ 
+ // Manage's Other Regions: the bound file copied to every region's names, or those copies taken away. A file is bound to the card, not to a
+ // folder, so no second bind. A folder holding anything of anyone else's is left alone
++// build 159: a region's own name, for the Other Regions page
++static const char *blRegionWord(const char *folder)
++{
++    switch (folder[1]) {
++        case 'A':
++            return N_("USA");
++        case 'E':
++            return N_("Europe");
++        case 'I':
++            return N_("Japan");
++        case 'C':
++            return N_("China");
++    }
++    return "?";
++}
++
++// What one region's copy takes on the card, in KB: the bound file under each name its consoles read, its icon, icon.sys
++static int blRegionKb(const char *folder, int size)
++{
++    const char *const *n = blRegionFiles(folder);
++    int kb = (int)((size_bible_icn + 1023) / 1024) + 2;
++    for (; *n != NULL; n++)
++        kb += size / 1024 + 2;
++    return kb;
++}
++
++/* build 159 (the user, 11/09: "the other regions tooltip and flow should be clear our region is detected and what it is. the add
++   or remove should open a submenu for us to choose the regions ... with our region install marked green ... ok to write them if
++   circle back detects a change ask before discarding ... the loading bar style prompt ... size estimates ... keep the info clean
++   and short"). This console's region first, in green: the folder it reads, found from its ROM. A row a region, On or Off. What
++   the choices take against the card's free space. WRITE THESE CHANGES writes them with the progress bar; Back with changes
++   unwritten asks before it drops them. */
++static void blRegionsPage(int port)
++{
++    static ripps2_page_row_t rows[8];
++    static char vals[8][96], tips[8][200], space[96], writeTip[160];
++    char bound[64], other[32], path[80], msg[300];
++    int had[4] = {0, 0, 0, 0}, want[4] = {0, 0, 0, 0}, rowOf[8], f, n, i, cursor = 1, action, pick, freeKb = 0, size = 0, fd;
++
++    snprintf(bound, sizeof(bound), "mc%d:/%s/%s", port, blSysFolder, blSysFile);
++    if ((fd = open(bound, O_RDONLY)) >= 0) {
++        size = lseek(fd, 0, SEEK_END);
++        close(fd);
++    }
++    guiRenderTextScreen(_t("Reading the memory cards"));
++    for (f = 0; blSysFolders[f] != NULL; f++) {
++        if (!strcmp(blSysFolders[f], blSysFolder))
++            continue;
++        snprintf(other, sizeof(other), "mc%d:/%s", port, blSysFolders[f]);
++        had[f] = want[f] = blDirExists(other) && blFolderIsBibleCopy(other, NULL);
++    }
++    blCardInfo(port, &freeKb);
++    while (1) {
++        int addKb = 0, freedKb = 0, changes = 0, writeRow;
++        memset(rows, 0, sizeof(rows));
++        n = 0;
++        snprintf(vals[n], sizeof(vals[n]), "%s", blSysFolder);
++        snprintf(tips[n], sizeof(tips[n]), _t("Found from this console's ROM. BIBLE, its settings and its boot sound live in %s on the memory card in slot %d."),
++                 blSysFolder, port);
++        rows[n].label = _t(blRegionWord(blSysFolder));
++        rows[n].value = vals[n];
++        rows[n].tip = tips[n];
++        rows[n].ok = 1;
++        rowOf[n++] = -1;
++        for (f = 0; blSysFolders[f] != NULL; f++) {
++            int kb;
++            if (!strcmp(blSysFolders[f], blSysFolder))
++                continue;
++            kb = blRegionKb(blSysFolders[f], size);
++            if (want[f] && !had[f])
++                addKb += kb, changes++;
++            if (!want[f] && had[f])
++                freedKb += kb, changes++;
++            snprintf(vals[n], sizeof(vals[n]), "%s%s", want[f] ? _t("On") : _t("Off"), want[f] != had[f] ? " *" : "");
++            snprintf(tips[n], sizeof(tips[n]), _t("%s: BIBLE for its consoles, about %d KB. Only its boot file: the settings stay in %s."),
++                     blSysFolders[f], kb, blSysFolder);
++            rows[n].label = _t(blRegionWord(blSysFolders[f]));
++            rows[n].value = vals[n];
++            rows[n].tip = tips[n];
++            rows[n].confirm = _t("NEXT VALUE");
++            rows[n].steps = 1;
++            rowOf[n++] = f;
++        }
++        snprintf(space, sizeof(space), _t("%d KB needed, %d KB free"), addKb, freeKb);
++        rows[n].label = _t("Space");
++        rows[n].value = space;
++        rows[n].tip = addKb > freeKb ? _t("Not enough room on this card for these copies. Free some space in Memory Files.") :
++                                       _t("What the copies chosen here take on this memory card.");
++        rows[n].ok = addKb <= freeKb;
++        rowOf[n++] = -1;
++        writeRow = n;
++        snprintf(writeTip, sizeof(writeTip), changes ? _t("Writes the %d changes marked * to the memory card in slot %d.") : _t("Nothing changed yet."),
++                 changes, port);
++        rows[n].label = _t("WRITE THESE CHANGES");
++        rows[n].tip = writeTip;
++        rows[n].confirm = _t("WRITE");
++        rowOf[n++] = -1;
++
++        pick = ripps2Page(_t("Other Regions"), rows, n, &cursor, &action);
++        if (pick < 0) {
++            if (!changes)
++                return;
++            guiMsgBoxSound(SFX_MESSAGE);
++            if (guiMsgBox(_t("Leave without writing the changes marked *?"), 1, NULL) == 1)
++                return;
++            continue;
++        }
++        if (pick != writeRow) {
++            if (rowOf[pick] >= 0)
++                want[rowOf[pick]] = !want[rowOf[pick]];
++            continue;
++        }
++        if (!changes)
++            continue;
++        if (addKb > freeKb) {
++            guiMsgBoxSound(SFX_ERROR);
++            snprintf(msg, sizeof(msg), _t("The memory card in slot %d has %d KB free, and these copies need %d KB. Free some space in Memory Files, then try again."),
++                     port, freeKb, addKb);
++            guiMsgBox(msg, 0, NULL);
++            continue;
++        }
++        if (addKb > 0 && size <= 0) {
++            guiMsgBoxSound(SFX_ERROR);
++            snprintf(msg, sizeof(msg), _t("%s is not there, so there is nothing to copy. Set up BIBLE on this card first."), bound);
++            guiMsgBox(msg, 0, NULL);
++            continue;
++        }
++        {
++            int steps = 0, step = 0, failed = 0, done = 0;
++            for (f = 0; blSysFolders[f] != NULL; f++)
++                if (want[f] != had[f]) {
++                    const char *const *nm = blRegionFiles(blSysFolders[f]);
++                    steps += 2;
++                    for (; *nm != NULL; nm++)
++                        steps++;
++                }
++            for (f = 0; blSysFolders[f] != NULL; f++) {
++                if (want[f] == had[f])
++                    continue;
++                snprintf(other, sizeof(other), "mc%d:/%s", port, blSysFolders[f]);
++                snprintf(msg, sizeof(msg), "%s (%s)", _t(blRegionWord(blSysFolders[f])), blSysFolders[f]);
++                ripps2DrawProgress(want[f] ? _t("Writing BIBLE for other regions") : _t("Removing BIBLE for other regions"), msg, step, steps, NULL, 0);
++                if (want[f]) {
++                    const char *const *nm = blRegionFiles(blSysFolders[f]);
++                    int ok = 1;
++                    if (blDirExists(other) && !blFolderIsBibleCopy(other, NULL)) {
++                        ripps2Diag("bible: %s holds someone else's files: left alone", other);
++                        failed++;
++                        step += 2;
++                        continue;
++                    }
++                    mkdir(other, 0777);
++                    step++;
++                    for (; *nm != NULL && ok; nm++) {
++                        snprintf(path, sizeof(path), "%s/%s", other, *nm);
++                        ripps2DrawProgress(_t("Writing BIBLE for other regions"), path, step, steps, NULL, 0);
++                        ok = blCardCopy(bound, path);
++                        step++;
++                    }
++                    if (ok)
++                        ok = blWriteIcons(other, "BIBLE ", blRegionName(blSysFolders[f]));
++                    step++;
++                    done += ok;
++                    failed += !ok;
++                    had[f] = ok ? 1 : had[f];
++                } else {
++                    if (blHomeLeave(port, other)) {
++                        blFolderEmpty(other, NULL);
++                        had[f] = 0;
++                        done++;
++                    } else
++                        failed++;
++                    step += 2;
++                    {
++                        const char *const *nm = blRegionFiles(blSysFolders[f]);
++                        for (; *nm != NULL; nm++)
++                            step++;
++                    }
++                }
++                ripps2DrawProgress(_t("Writing BIBLE for other regions"), msg, step, steps, NULL, 0);
++            }
++            for (f = 0; blSysFolders[f] != NULL; f++)
++                want[f] = had[f];
++            blCardInfo(port, &freeKb);
++            guiMsgBoxSound(failed ? SFX_ERROR : SFX_SAVE);
++            if (failed)
++                snprintf(msg, sizeof(msg), _t("%d regions written, %d would not take it. DIAG.TXT beside RIPPS2 has what the card said."), done, failed);
++            else
++                snprintf(msg, sizeof(msg), _t("Done. This card starts BIBLE on consoles of every region marked On."));
++            guiMsgBox(msg, 0, NULL);
++        }
++    }
++}
++
+ static void blRegionsSet(int port, int add)
+ {
+     char bound[64], other[32], path[80], msg[300];
+@@ -1896,7 +2119,7 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
+     free(img);
+     if (!ok) {
+         guiMsgBoxSound(SFX_ERROR);
+-        guiMsgBox(_t("RIPPS2 was busy reading a drive and could not restart the I/O processor. Nothing was changed: try again in a moment."), 0, NULL);
++        guiMsgBox(_t("RIPPS2 was busy reading a drive or the music and could not restart the I/O processor. Nothing was changed: try again in a moment."), 0, NULL);
+         return;
+     }
+     blInstallBound(port, w, alt);
+@@ -1904,7 +2127,11 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
+     ripps2RebootIopAfterBind();
+     while (ioWorkPending() && waited++ < 250)
+         DelayThread(20000);
+-    ripps2DiagBeforeLaunch();
++    {
++        char where[300];
++        if (!ripps2DiagSaveAnywhere(where, sizeof(where))) // build 159: even when the MMCE drive is gone
++            LOG("bible: DIAG.TXT could not be written anywhere\n");
++    }
+ }
+ 
+ // ---- BIBLE on the HDD (build 73) ----
+@@ -3120,7 +3347,8 @@ static void blBibleMenu(int boot, int removed)
+     static unsigned int sky[3];
+     static const char *const bootShown[3] = {N_("Off"), N_("On"), N_("On (fast)")};
+     char val[160], msg[400];
+-    int n, i, j, k, pick, action, have, older = -1, port, cursor = 0, failed = 0, bootChanged = 0;
++    int n, i, j, k, pick, action, have, older = -1, port, cursor = 0, failed = 0, bootChanged = 0, regions = -1;
++    static char regionTip[240];
+ 
+     for (port = 0; port < 2; port++)
+         if (blCards[port].present && blCards[port].bible && (blCards[port].bibleBuild == NULL || blCards[port].bibleOld)) {
+@@ -3220,11 +3448,15 @@ static void blBibleMenu(int boot, int removed)
+         for (port = 0; port < 2; port++)
+             if (blCards[port].present && blCards[port].bible && !blCards[port].plain && blCards[port].boots) {
+                 kind[n] = BLR_REGIONS;
+-                snprintf(own[n], sizeof(own[n]), "%d / 3", blRegionCount(port));
++                if (regions < 0) // build 159: counted once, not on every change (each count reads three folders on the card)
++                    regions = blRegionCount(port);
++                snprintf(own[n], sizeof(own[n]), "%d / 3", regions);
+                 rows[n].label = _t("Other Regions");
+                 rows[n].value = own[n];
+-                rows[n].tip = _t("BIBLE for consoles of other regions, on this card. Each region has its own folder in the browser, holding only its boot file. The settings and boot sound stay in one. A card for one console does not need them.");
+-                rows[n].confirm = _t("ADD OR REMOVE");
++                snprintf(regionTip, sizeof(regionTip), _t("This console is %s (%s). Copies for the other regions let this card start BIBLE on their consoles too."),
++                         _t(blRegionWord(blSysFolder)), blSysFolder);
++                rows[n].tip = regionTip;
++                rows[n].confirm = _t("OPEN");
+                 rows[n].steps = 1;
+                 n++;
+                 break;
+@@ -3273,7 +3505,8 @@ static void blBibleMenu(int boot, int removed)
+             }
+             for (port = 0; port < 2; port++)
+                 if (blCards[port].present && blCards[port].bible && !blCards[port].plain && blCards[port].boots) {
+-                    blRegionsSet(port, blRegionCount(port) < 3);
++                    blRegionsPage(port); // build 159: a page to choose them
++                    regions = -1;
+                     break;
+                 }
+             have = blSettingsFile(boot);
+@@ -3392,6 +3625,7 @@ static void blBibleMenu(int boot, int removed)
+ // BOOT LOADER > MANAGE: what each card starts, and BIBLE to install or repair
+ void ripps2BibleManage(void)
+ {
++    blLockWait();           // build 159: never beside the worker's own look at the cards
+     ripps2BootLockForget(); // build 134: an install or a restore can change what starts
+     int boot, removed;
+ 
+@@ -3402,6 +3636,7 @@ void ripps2BibleManage(void)
+         blBibleMenu(boot, removed); // build 139
+     else
+         blManageCards(boot, removed);
++    ripps2BootLockPrefetch(); // build 159: General's next open finds the new answer waiting
+ }
+ 
+ static void blManageCards(int boot, int removed)
+diff --git a/src/ripps2card.c b/src/ripps2card.c
+index 629cd60b..75c0f023 100644
+--- a/src/ripps2card.c
++++ b/src/ripps2card.c
+@@ -129,9 +129,10 @@ static void cmDrawTip(int cursor, int top)
+     rmDrawLine(x + w, y, x + w, y + h, CM_PRIM(0x4A, 0x72, 0xDC, 0x80));
+     fntRenderStringFit(smallFont, x + 10, y + 13, ALIGN_VCENTER, w - 20, s->name, CM_LIT, 1);
+     snprintf(line, sizeof(line), _t("%u KB"), s->kb);
+-    fntRenderStringFit(smallFont, x + 10, y + 13 + 17, ALIGN_VCENTER, w - 20, line, CM_SOFT, 0);
++    fntRenderStringFit(smallFont, x + 10, y + 13 + 17, ALIGN_VCENTER, w - 20, line, CM_SOFT, 1);
++    // build 159 (the user, 11/09: "NOT A GAME SAVE: ERASE KE.." was cut and never moved): every tip line slides when it is long
+     fntRenderStringFit(smallFont, x + 10, y + 13 + 2 * 17, ALIGN_VCENTER, w - 20,
+-                       s->system ? _t("Not a game save: ERASE keeps it") : _t("A game save"), CM_SOFT, 0);
++                       s->system ? _t("Not a game save: ERASE keeps it") : _t("A game save"), CM_SOFT, 1);
+ }
+ 
+ static void cmHint(int icon, const char *text, int *x, int y)
+diff --git a/src/ripps2cd.c b/src/ripps2cd.c
+index 5a2f8e2a..da84f677 100644
+--- a/src/ripps2cd.c
++++ b/src/ripps2cd.c
+@@ -492,16 +492,46 @@ void ripps2CdStart(void)
+     cdPost(CD_CMD_PLAY, cdStart[cdSel]); // START LASER plays: the disc starts from its first song
+ }
+ 
++/* build 159 (the user, 11/09: "when we exit a cd please stop it first so the animations dont lose frames/lag and we can see the
++   pillars settle before it hands off the navigation"): leaving no longer stops the disc on the menu's thread. Back asks the
++   player's own thread to stop the disc; the panel goes and the towers keep drawing while the laser stops and the music's sway
++   dies down; only then does the menu take the pad back and its music start again. */
++#define CD_SETTLE_S 1.2f // the towers' music sway fades over this (ripps2bg.c musicUpdate)
++static int cdClosing = 0;
++static clock_t cdClosingAt;
++
+ static void cdClose(void)
+ {
+-    cdIdleWait();
++    if (cdClosing)
++        return;
++    cdClosing = 1;
++    cdClosingAt = clock();
++    ripps2PillarMusic(0); // the sway starts to settle now
+     if (cdState != CD_STOPPED)
+-        cdHalt(CD_STOPPED);
++        cdPost(CD_CMD_STOP, 0); // a press still being carried out first: the render posts it once that is done
++}
++
++// the frames after Back: 1 while the player is still closing (nothing of the panel is drawn)
++static int cdClosingStep(void)
++{
++    if (!cdClosing)
++        return 0;
++    if (cdCmdBusy)
++        return 1;
++    if (cdState != CD_STOPPED) {
++        cdPost(CD_CMD_STOP, 0);
++        cdClosingAt = clock(); // the settle counts from the stop
++        return 1;
++    }
++    if ((float)(clock() - cdClosingAt) / CLOCKS_PER_SEC < CD_SETTLE_S)
++        return 1;
+     bgmStopPcm();
+-    ripps2PillarMusic(0);
++    cdClosing = 0;
+     cdOpen = 0;
++    readPads(); // a press made while it settled is not carried into the menu
+     if (gEnableBGM && !isBgmPlaying())
+         bgmStart(); // the menu music again
++    return 1;
+ }
+ 
+ // ---- copy a track to MUSIC/ as a .wav ----
+@@ -704,6 +734,9 @@ void ripps2CdRender(void)
+     int i, rowFont = gTheme->fonts[8], uiFont = gTheme->fonts[4], small = gTheme->fonts[5];
+     u32 now;
+ 
++    if (cdClosingStep()) // build 159: leaving, the towers settle with the panel gone
++        return;
++
+     // the stream ran out at the end of the disc
+     if (!cdCmdBusy && cdState == CD_PLAYING && !isBgmPlaying()) {
+         bgmStopPcm();
+@@ -783,7 +816,9 @@ void ripps2CdInput(void)
+     u32 now = cdNow();
+     int t = cdTrackAt(now);
+ 
+-    if (getKeyOn(back)) {
++    if (cdClosing) {
++        return; // build 159: the pad comes back once the disc has stopped and the towers have settled
++    } else if (getKeyOn(back)) {
+         sfxPlay(SFX_CANCEL);
+         cdClose();
+     } else if (cdCmdBusy) {
+diff --git a/src/ripps2color.c b/src/ripps2color.c
+index b5fabca6..a67c7b47 100644
+--- a/src/ripps2color.c
++++ b/src/ripps2color.c
+@@ -305,7 +305,7 @@ int ripps2ColorPick(const char *title, unsigned char (*rgb)[3], int count, const
+         }
+ 
+         rmDrawLine(20, tipY - 12, 620, tipY - 12, cpPrim(0x4A, 0x72, 0xDC));
+-        fntRenderStringFit(RIPPS2_MSG_FONT, 320, tipY, ALIGN_CENTER, 600, _t("D-pad or left stick: saturation and brightness. L1, R1 or right stick: hue."), CP_SOFT, 0);
++        fntRenderStringFit(RIPPS2_MSG_FONT, 320, tipY, ALIGN_CENTER, 600, _t("D-pad or left stick: saturation and brightness. L1, R1 or right stick: hue."), CP_SOFT, 1);
+ 
+         hw = cpHintW(_t("Color Theme")) + cpHintW(_t("OK")) + cpHintW(_t("Cancel")) + (count > 1 ? cpHintW(_t("Next Part")) : 0);
+         hx = (640 - hw) / 2;
+diff --git a/src/ripps2disc.c b/src/ripps2disc.c
+index 3e65e64d..f74d6d45 100644
+--- a/src/ripps2disc.c
++++ b/src/ripps2disc.c
+@@ -50,6 +50,7 @@
+ #include <kernel.h>
+ #include <delaythread.h>
+ #include <libcdvd.h>
++#include <dirent.h> // build 159: a drive's MEDIA, wherever it is
+ 
+ #include "include/opl.h"
+ #include "include/gui.h"
+@@ -1391,12 +1392,59 @@ static int rdRipVideo(const char *dir)
+     return r;
+ }
+ 
+-// Where MEDIA goes: beside AUDIO (RIPPS2's own folder, or the drive AUDIO was found on), else the top of the drive
+-// RIPPS2 runs from, or of the first started one; a memory card is never it
++// build 159 (the user, 11/09: "keep from having multiple /media folders on a drive (ripdisc/ripshot should seek the /media folder
++// location as suggested on all drives"): a drive has one MEDIA. The one it has already, wherever an earlier build put it (the
++// top, its RIPPS2 folder, APPS beside RIPPS2); else the top of the drive, where RIPSHOT keeps MEDIA/RIPSHOT. The folder MEDIA is
++// in goes to out (ending in '/'); 1 when the drive already has one
++int ripps2MediaParent(const char *root, char *out, int size)
++{
++    static const char *const subs[] = {"", "RIPPS2/", "APPS/"};
++    char path[300];
++    DIR *d;
++    int i;
++    for (i = 0; i < (int)(sizeof(subs) / sizeof(subs[0])); i++) {
++        snprintf(path, sizeof(path), "%s%sMEDIA", root, subs[i]);
++        if ((d = opendir(path)) != NULL) {
++            closedir(d);
++            snprintf(out, size, "%s%s", root, subs[i]);
++            return 1;
++        }
++    }
++    snprintf(out, size, "%s", root);
++    return 0;
++}
++
++// Where media goes: every drive started first (a drive on Manual is where the user may have been ripping), then the first drive
++// that has a MEDIA already (RIPPS2's own drive first), else the top of RIPPS2's drive, else of the first started one. A memory
++// card is never it
+ static int rdMediaBase(char *out, int size)
+ {
+-    if (ripps2AudioBase(out, size, 1) && strncmp(out, "mc", 2) != 0)
++    char root[32], own[256], first[32] = "";
++    int i;
++
++    if (!ripps2DrivesStarted())
++        ripps2StartDrives();
++    if (oplGetRipps2Dir(own, sizeof(own)) && strncmp(own, "mc", 2) && strncmp(own, "host", 4)) {
++        char *colon = strchr(own, ':');
++        if (colon != NULL && (int)(colon - own) + 2 < (int)sizeof(root)) {
++            snprintf(root, sizeof(root), "%.*s/", (int)(colon - own) + 1, own);
++            if (ripps2MediaParent(root, out, size))
++                return 1;
++            snprintf(first, sizeof(first), "%s", root);
++        }
++    }
++    for (i = 0; ripps2DriveRoot(i, root, sizeof(root)); i++) {
++        if (!strncmp(root, "mc", 2))
++            continue;
++        if (ripps2MediaParent(root, out, size))
++            return 1;
++        if (!first[0])
++            snprintf(first, sizeof(first), "%s", root);
++    }
++    if (first[0]) {
++        snprintf(out, size, "%s", first);
+         return 1;
++    }
+     rdFindDrives();
+     if (rdSlotCount > 0) {
+         snprintf(out, size, "mass%d:/", rdSlot[rdSlotSel]);
+diff --git a/src/ripps2edit.c b/src/ripps2edit.c
+index d0188e19..33f5c5db 100644
+--- a/src/ripps2edit.c
++++ b/src/ripps2edit.c
+@@ -51,6 +51,7 @@
+ #define ED_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
+ #define ED_DIM  GS_SETREG_RGBA(0x4C, 0x52, 0x64, 0x80)
+ #define ED_SOFT GS_SETREG_RGBA(0x67, 0x6C, 0x7A, 0x80)
++#define ED_OK   GS_SETREG_RGBA(0x50, 0x7A, 0x5A, 0x80) // build 159: STATUS's green (ST_OK)
+ #define ED_PRIM(r, g, b, a) GS_SETREG_RGBAQ((r), (g), (b), (a), 0x00)
+ 
+ // ---- shared drawing ----
+@@ -535,6 +536,12 @@ static void mdTip(const char *text, int x, int y, int width)
+ 
+     for (row = 0; row < 3 && *p; row++) {
+         int len = 0, fit = 0, space = 0;
++        // build 159 (the user, 11/09: "find any tooltip lines that may need to animate scroll"): what the third line cannot hold
++        // is no longer dropped: the third line takes the rest and slides it through
++        if (row == 2 && rmUnScaleX(fntCalcDimensions(RIPPS2_DIA_FONT, p)) > width) {
++            fntRenderStringFit(RIPPS2_DIA_FONT, x, y + row * 18, ALIGN_VCENTER, width, p, ED_SOFT, 1);
++            break;
++        }
+         while (p[len] && len < (int)sizeof(line) - 5) {
+             int n = 1;
+             while ((p[len + n] & 0xC0) == 0x80)
+@@ -871,7 +878,7 @@ static void pgSkyTip(const ripps2_page_row_t *r, int rowY, int rowH, int bandY)
+     rmDrawLine(px, py + ph, px + pw, py + ph, frame);
+     rmDrawLine(px, py, px, py + ph, frame);
+     rmDrawLine(px + pw, py, px + pw, py + ph, frame);
+-    fntRenderStringFit(RIPPS2_DIA_FONT, tx, y + 15, ALIGN_VCENTER, x + w - tx - 8, r->value != NULL ? r->value : "", pgFade(ED_LIT, f), 0);
++    fntRenderStringFit(RIPPS2_DIA_FONT, tx, y + 15, ALIGN_VCENTER, x + w - tx - 8, r->value != NULL ? r->value : "", pgFade(ED_LIT, f), 1);
+     for (i = 0; i < 3; i++) {
+         int ly = y + 15 + (i + 1) * 18;
+         rmDrawRect(tx, ly - 5, 10, 10, sky[i]);
+@@ -880,7 +887,7 @@ static void pgSkyTip(const ripps2_page_row_t *r, int rowY, int rowH, int bandY)
+         rmDrawLine(tx, ly - 5, tx, ly + 5, frame);
+         rmDrawLine(tx + 10, ly - 5, tx + 10, ly + 5, frame);
+         snprintf(text, sizeof(text), "%s  #%06X", _t(parts[i]), r->sky[i] & 0xFFFFFF);
+-        fntRenderStringFit(RIPPS2_DIA_FONT, tx + 16, ly, ALIGN_VCENTER, x + w - tx - 24, text, pgFade(ED_SOFT, f), 0);
++        fntRenderStringFit(RIPPS2_DIA_FONT, tx + 16, ly, ALIGN_VCENTER, x + w - tx - 24, text, pgFade(ED_SOFT, f), 1); // build 159: slides when long
+     }
+ }
+ 
+@@ -920,11 +927,11 @@ static void pgDraw(void)
+                 lw = 300;
+         } else
+             lw = ED_RIGHT - lx;
+-        fntRenderStringFit(RIPPS2_DIA_FONT, lx, cy, ALIGN_VCENTER, lw, r->label, on ? ED_LIT : ED_SOFT, on);
++        fntRenderStringFit(RIPPS2_DIA_FONT, lx, cy, ALIGN_VCENTER, lw, r->label, r->ok ? ED_OK : on ? ED_LIT : ED_SOFT, on);
+         if (r->value != NULL) {
+             int vw = rmUnScaleX(fntCalcDimensions(RIPPS2_DIA_FONT, r->value)), vRoom = vRight - (lx + lw + 16);
+             int vx = vw > vRoom ? vRight - vRoom : vRight - vw;
+-            fntRenderStringFit(RIPPS2_DIA_FONT, vx, cy, ALIGN_VCENTER, vRoom, r->value, on ? ED_LIT : ED_SOFT, on);
++            fntRenderStringFit(RIPPS2_DIA_FONT, vx, cy, ALIGN_VCENTER, vRoom, r->value, r->ok ? ED_OK : on ? ED_LIT : ED_SOFT, on);
+         }
+     }
+     if (pgView.count > visible) { // where you are on a long page
+diff --git a/src/ripps2files.c b/src/ripps2files.c
+index 7e46638c..163bea08 100644
+--- a/src/ripps2files.c
++++ b/src/ripps2files.c
+@@ -1222,7 +1222,8 @@ static void fbUnpackWork(void)
+ static void fbDeleteWork(void)
+ {
+     char path[320], save[40];
+-    int i, inVmc = fbVmcPath(fbVmc, fbPath, save, sizeof(save));
++    int i, inVmc = fbVmcPath(fbVmc, fbPath, save, sizeof(save)), failedBefore = fbFailed;
++    clock_t began = clock();
+     for (i = 0; i < fbDeleteCount; i++) {
+         snprintf(path, sizeof(path), "%s%s", fbPath, fbDeleteNames[i]);
+         if (inVmc) { // whole saves, at the card image's top
+@@ -1237,6 +1238,22 @@ static void fbDeleteWork(void)
+             fbOkDirs++;
+         fbDoneItems++;
+     }
++    // build 159 (the user, 11/09: the HDD hid itself after its MEDIA folder was deleted, and came back after a power cycle): what a
++    // delete did goes in DIAG.TXT, and the drive is asked afterwards whether it still answers. A drive that does not is read again
++    // at the next drive list instead of being kept as it was
++    {
++        char root[24];
++        const char *colon = strchr(fbPath, ':');
++        ripps2Diag("files: deleted %d in %s (%d failed), %d ms", fbDeleteCount, fbPath, fbFailed - failedBefore,
++                   (int)((clock() - began) / (CLOCKS_PER_SEC / 1000)));
++        if (!inVmc && colon != NULL && colon - fbPath < (int)sizeof(root) - 2) {
++            snprintf(root, sizeof(root), "%.*s/", (int)(colon - fbPath + 1), fbPath);
++            if (!fbExists(root)) {
++                ripps2Diag("files: %s did not answer after the delete: the drive list is read again", root);
++                fbDevForce = 1;
++            }
++        }
++    }
+ }
+ 
+ // What happened, top right: "3 FILES PASTED", "FOLDER AND CONTENTS MOVED", "1 FOLDER, 2 FILES DELETED, 1 FAILED".
+@@ -3531,7 +3548,7 @@ static void fbDrawTip(void)
+     fntRenderStringFit(smallFont, x + 10, y + 13, ALIGN_VCENTER, w - 20, e->name, FB_LIT, 1);
+     for (i = 0; i < 3; i++)
+         if (fbTipLine[i][0])
+-            fntRenderStringFit(smallFont, x + 10, y + 13 + (i + 1) * 17, ALIGN_VCENTER, w - 20, fbTipLine[i], FB_SOFT, 0); // build 144: in the box
++            fntRenderStringFit(smallFont, x + 10, y + 13 + (i + 1) * 17, ALIGN_VCENTER, w - 20, fbTipLine[i], FB_SOFT, 1); // build 144: in the box; 159: slides when long
+     if (what != NULL)
+         fntRenderStringFit(smallFont, x + 10, y + 13 + 4 * 17, ALIGN_VCENTER, w - 20, what, FB_LIT, 1);
+ }
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index be8cb0a5..ee20726a 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -693,6 +693,22 @@ void ripps2DiagBeforeLaunch(void)
+     ripps2DiagSave(base, path, sizeof(path));
+ }
+ 
++/* build 159 (the user's SD2PSX, 11/09: after a refused bind the MMCE drive hid itself and DIAG.TXT beside RIPPS2 could not be
++   written, so nothing said why): beside RIPPS2 first, then each memory card's RIPPS2 folder, then a USB drive's top.
++   The place it went into *where; 1 when it was written anywhere */
++int ripps2DiagSaveAnywhere(char *where, int whereSize)
++{
++    static const char *const places[] = {"mc0:/RIPPS2/", "mc1:/RIPPS2/", "mass0:/"};
++    char base[256];
++    int i;
++    if (oplGetRipps2Dir(base, sizeof(base)) && ripps2DiagSave(base, where, whereSize))
++        return 1;
++    for (i = 0; i < (int)(sizeof(places) / sizeof(places[0])); i++)
++        if (ripps2DiagSave(places[i], where, whereSize))
++            return 1;
++    return 0;
++}
++
+ void ripps2StatusFromCache(void)
+ {
+     stFromCache = 1;
+diff --git a/src/sound.c b/src/sound.c
+index ba0aec3f..7783e4a2 100644
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -24,6 +24,9 @@
+ 
+ #include "include/sound.h"
+ #include "include/ripps2diag.h" // build 115: the boot's steps in DIAG.TXT
++void ripps2BootLockPrefetch(void); // ripps2boot.c (build 159)
++int ripps2FilesDriveUp(const char *root); // ripps2files.c (build 123)
++#include "include/hddsupport.h" // build 159: hddGetObject, the APA HDD among the drive roots
+ #include "include/opl.h"
+ #include "include/ioman.h"
+ #include "include/themes.h"
+@@ -486,6 +489,23 @@ static const char *const audioRoots[] = {"mc0:/", "mc1:/", "mass0:/", "mass1:/",
+ #define AUDIO_ASKED_PFS (1u << 31)
+ static volatile unsigned int audioAsked = 0; // bit i: audioRoots[i] asked; and the HDD's data home, pfs0:
+ 
++// build 159: the drive roots a rip can go to, started ones only (the memory cards always): the i-th, or 0 past the end
++int ripps2DriveRoot(int i, char *out, int size)
++{
++    int k;
++    for (k = 0; audioRoots[k] != NULL; k++) {
++        if (!strncmp(audioRoots[k], "mass", 4) ? !bdmSlotEverConnected(BDM_MODE + (audioRoots[k][4] - '0')) || bdmSlotDeviceType(audioRoots[k][4] - '0') < -1 ||
++                                                     bdmSlotDeviceType(audioRoots[k][4] - '0') == BDM_TYPE_UDPBD :
++            !strncmp(audioRoots[k], "mmce", 4) ? !mmceModulesLoaded() || !ripps2FilesDriveUp(audioRoots[k]) : 0)
++            continue;
++        if (i-- == 0)
++            return snprintf(out, size, "%s", audioRoots[k]) < size;
++    }
++    if (i == 0 && gHDDPrefix != NULL && gHDDPrefix[0] && hddGetObject(1) != NULL) // the APA HDD's data home, last
++        return snprintf(out, size, "%s", gHDDPrefix) < size;
++    return 0;
++}
++
+ static int audioRootReady(int i)
+ {
+     const char *r = audioRoots[i];
+@@ -593,6 +613,8 @@ void sfxIntroStarted(void)
+     static int calls = 0;
+     sfxIntroOn = 1;
+     ripps2Diag("boot: %s", calls++ ? "the menu is up" : "the towers are up");
++    if (calls == 2)
++        ripps2BootLockPrefetch(); // build 159: General & System's first open finds the cards already read
+ }
+ 
+ // build 126 (the user, 10/31: "boot sound on should play it even if the sfx is set off"): the boot sound follows its own
+@@ -3730,6 +3752,23 @@ void bgmStop(void)
+     LOG("BGM: stopped.\n");
+ }
+ 
++/* RIPPS2 build 159 (the user, 11/09: a BIBLE update from Settings > General was refused and the SD2PSX hid its cards until a
++   power cycle; from STATUS it bound): bgmStop gives a decoder inside a read only BGM_STOP_READ_SLICES and leaves it to finish.
++   On an MMCE card the menu's music is a slow paced read (34 KB/s in the user's DIAG), so the bind's IOP restart could come
++   while that read was still on the card. Anything that restarts the IOP waits here for both music threads to be out. 1 = idle */
++int bgmWaitIdle(int ms)
++{
++    int waited = 0;
++    while ((bgmIoThreadRunning || bgmThreadRunning) && waited < ms) {
++        DelayThread(20000);
++        waited += 20;
++    }
++    if (bgmIoThreadRunning || bgmThreadRunning)
++        ripps2Diag("music: still running after %d ms (reader %d, player %d, in a read %d)", waited, (int)bgmIoThreadRunning,
++                   (int)bgmThreadRunning, (int)gBgmInRead);
++    return !(bgmIoThreadRunning || bgmThreadRunning);
++}
++
+ int isBgmPlaying(void)
+ {
+     int ret = (int)bgmIsPlaying;

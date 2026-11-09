@@ -120,7 +120,7 @@ if 'blFolderEmpty' in one or 'blFolderRefresh(bound, other, NULL)' not in one or
 leave = body(boot, 'static void blRegionsSet(int port, int add)')
 if 'blHomeLeave(port, other)' not in leave or leave.index('blHomeLeave(port, other)') > leave.index('blFolderEmpty(other, NULL)'):
     fail.append("the card's settings and boot sound leave a region's folder before that copy goes")
-if 'blRegionsSet(port, blRegionCount(port) < 3)' not in boot:
+if 'blRegionsPage(port);' not in boot:  # build 159: a page to choose the regions
     fail.append('Manage adds or removes the other regions')
 if 'RIPPS2_BIBLE_ONE_FOLDER' not in src('Makefile') or 'RIPPS2_TEST_BIND' not in src('Makefile'):
     fail.append('the lab flags')
