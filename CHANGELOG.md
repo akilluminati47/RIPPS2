@@ -1,8 +1,8 @@
 # RIPPS2 changelog
 
-## Build 158 (not released): credits, and any Power-on Wait
+## Build 158 (beta, v1.5.8-beta): credits, any Power-on Wait, colours that line up
 
-From the user's notes on 11/08.
+From the user's notes on 11/08. Released 11/08.
 
 - **About says what RIPPS2 supports.** Its opening said "with rickgaiser's Neutrino as its second game core", as if Neutrino came
   inside. It now says RIPPS2 supports Neutrino, POPSTARTER and Ember from your drives; only BIBLE rides in the ELF.
@@ -21,6 +21,8 @@ From the user's notes on 11/08.
   letters, in rows as tall as the rest (they stood apart). Rest on one and a tip opens beside it: the colour large, its
   hex, and a sample line (letters in that colour on the page's background colour; for Background and Plasma Blend, the
   text colour on it). It shows a change before it is saved.
+- **The languages caught up** (4ead197): the 44 strings builds 144 to 157 left in English are in all 32 translations
+  (the colour picker, Button Map, Other Regions, Back's Accept and Discard and the rest). Names and tokens stay as they are.
 
 ## Build 157 (beta, v1.5.7-beta): RiptOPL's backend fixes since our last merge
 
