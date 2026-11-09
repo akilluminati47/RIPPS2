@@ -298,7 +298,7 @@ index bbc8eca2..be70cf9b 100644
      ripps2WriteReadme(path, 0);
      wasPlaying = isBgmPlaying();
 diff --git a/src/ripps2boot.c b/src/ripps2boot.c
-index c6f51af1..8a1e0628 100644
+index c6f51af1..8ef091be 100644
 --- a/src/ripps2boot.c
 +++ b/src/ripps2boot.c
 @@ -908,8 +908,36 @@ int ripps2BootLockState(void)
@@ -346,10 +346,11 @@ index c6f51af1..8a1e0628 100644
      ripps2BootLockForget(); // build 134: the next open of General & System asks the cards again
  
      boot = blScan();
-@@ -1593,6 +1622,200 @@ static int blHomeLeave(int port, const char *dir)
+@@ -1593,79 +1622,200 @@ static int blHomeLeave(int port, const char *dir)
  
  // Manage's Other Regions: the bound file copied to every region's names, or those copies taken away. A file is bound to the card, not to a
  // folder, so no second bind. A folder holding anything of anyone else's is left alone
+-static void blRegionsSet(int port, int add)
 +// build 159: a region's own name, for the Other Regions page
 +static const char *blRegionWord(const char *folder)
 +{
@@ -368,7 +369,7 @@ index c6f51af1..8a1e0628 100644
 +
 +// What one region's copy takes on the card, in KB: the bound file under each name its consoles read, its icon, icon.sys
 +static int blRegionKb(const char *folder, int size)
-+{
+ {
 +    const char *const *n = blRegionFiles(folder);
 +    int kb = (int)((size_bible_icn + 1023) / 1024) + 2;
 +    for (; *n != NULL; n++)
@@ -386,10 +387,16 @@ index c6f51af1..8a1e0628 100644
 +{
 +    static ripps2_page_row_t rows[8];
 +    static char vals[8][96], tips[8][200], space[96], writeTip[160];
-+    char bound[64], other[32], path[80], msg[300];
-+    int had[4] = {0, 0, 0, 0}, want[4] = {0, 0, 0, 0}, rowOf[8], f, n, i, cursor = 1, action, pick, freeKb = 0, size = 0, fd;
-+
-+    snprintf(bound, sizeof(bound), "mc%d:/%s/%s", port, blSysFolder, blSysFile);
+     char bound[64], other[32], path[80], msg[300];
+-    int f, kb = 0, done = 0, failed = 0;
++    int had[4] = {0, 0, 0, 0}, want[4] = {0, 0, 0, 0}, rowOf[8], f, n, cursor = 1, action, pick, freeKb = 0, size = 0, fd;
+ 
+     snprintf(bound, sizeof(bound), "mc%d:/%s/%s", port, blSysFolder, blSysFile);
+-    if (add) {
+-        int fd = open(bound, O_RDONLY), size = 0;
+-        if (fd >= 0) {
+-            size = lseek(fd, 0, SEEK_END);
+-            close(fd);
 +    if ((fd = open(bound, O_RDONLY)) >= 0) {
 +        size = lseek(fd, 0, SEEK_END);
 +        close(fd);
@@ -456,7 +463,8 @@ index c6f51af1..8a1e0628 100644
 +            if (guiMsgBox(_t("Leave without writing the changes marked *?"), 1, NULL) == 1)
 +                return;
 +            continue;
-+        }
+         }
+-        if (size <= 0) {
 +        if (pick != writeRow) {
 +            if (rowOf[pick] >= 0)
 +                want[rowOf[pick]] = !want[rowOf[pick]];
@@ -465,17 +473,47 @@ index c6f51af1..8a1e0628 100644
 +        if (!changes)
 +            continue;
 +        if (addKb > freeKb) {
-+            guiMsgBoxSound(SFX_ERROR);
+             guiMsgBoxSound(SFX_ERROR);
+-            snprintf(msg, sizeof(msg), _t("%s is not there, so there is nothing to copy. Set up BIBLE on this card first."), bound);
 +            snprintf(msg, sizeof(msg), _t("The memory card in slot %d has %d KB free, and these copies need %d KB. Free some space in Memory Files, then try again."),
 +                     port, freeKb, addKb);
-+            guiMsgBox(msg, 0, NULL);
+             guiMsgBox(msg, 0, NULL);
+-            return;
 +            continue;
-+        }
+         }
+-        for (f = 0; blSysFolders[f] != NULL; f++) {
+-            const char *const *n = blRegionFiles(blSysFolders[f]);
+-            if (strcmp(blSysFolders[f], blSysFolder))
+-                for (; *n != NULL; n++)
+-                    kb += size / 1024 + 2;
+-        }
+-        kb += 3 * ((size_bible_icn + 1023) / 1024 + 2);
+-        blCardInfo(port, &f);
+-        if (f < kb) {
 +        if (addKb > 0 && size <= 0) {
-+            guiMsgBoxSound(SFX_ERROR);
+             guiMsgBoxSound(SFX_ERROR);
+-            snprintf(msg, sizeof(msg), _t("The memory card in slot %d has %d KB free, and BIBLE for the other regions needs %d KB. Free some space, then try again."), port, f, kb);
 +            snprintf(msg, sizeof(msg), _t("%s is not there, so there is nothing to copy. Set up BIBLE on this card first."), bound);
-+            guiMsgBox(msg, 0, NULL);
-+            continue;
+             guiMsgBox(msg, 0, NULL);
+-            return;
+-        }
+-    }
+-    guiRenderTextScreen(_t("RIPPS2: Setting up BIBLE (its copies for other regions)"));
+-    for (f = 0; blSysFolders[f] != NULL; f++) {
+-        if (!strcmp(blSysFolders[f], blSysFolder))
+             continue;
+-        snprintf(other, sizeof(other), "mc%d:/%s", port, blSysFolders[f]);
+-        if (add) {
+-            const char *const *n = blRegionFiles(blSysFolders[f]);
+-            int ok = 1;
+-            if (blDirExists(other) && !blFolderIsBibleCopy(other, NULL)) {
+-                ripps2Diag("bible: %s holds someone else's files: left alone", other);
+-                continue;
+-            }
+-            mkdir(other, 0777);
+-            for (; *n != NULL && ok; n++) {
+-                snprintf(path, sizeof(path), "%s/%s", other, *n);
+-                ok = blCardCopy(bound, path);
 +        }
 +        {
 +            int steps = 0, step = 0, failed = 0, done = 0;
@@ -530,7 +568,29 @@ index c6f51af1..8a1e0628 100644
 +                    }
 +                }
 +                ripps2DrawProgress(_t("Writing BIBLE for other regions"), msg, step, steps, NULL, 0);
-+            }
+             }
+-            if (ok)
+-                ok = blWriteIcons(other, "BIBLE ", blRegionName(blSysFolders[f]));
+-            done += ok;
+-            failed += !ok;
+-        } else if (blDirExists(other) && blFolderIsBibleCopy(other, NULL)) {
+-            if (blHomeLeave(port, other)) {
+-                blFolderEmpty(other, NULL);
+-                done++;
+-            } else
+-                failed++;
+-        }
+-    }
+-    guiMsgBoxSound(failed ? SFX_ERROR : SFX_SAVE);
+-    if (failed && !add)
+-        snprintf(msg, sizeof(msg), _t("BIBLE's settings would not move to this console's folder, so %d regions kept their copies. DIAG.TXT beside RIPPS2 has what the card said."), failed);
+-    else if (failed)
+-        snprintf(msg, sizeof(msg), _t("BIBLE was copied for %d other regions, and %d would not take it. DIAG.TXT beside RIPPS2 has what the card said."), done, failed);
+-    else if (add)
+-        snprintf(msg, sizeof(msg), _t("This card now starts BIBLE on consoles of every region. Each has its own folder in the browser, holding only its boot file. The settings and boot sound stay in one."));
+-    else
+-        snprintf(msg, sizeof(msg), _t("BIBLE's copies for the other regions are gone. This card starts it on consoles of this region."));
+-    guiMsgBox(msg, 0, NULL);
 +            for (f = 0; blSysFolders[f] != NULL; f++)
 +                want[f] = had[f];
 +            blCardInfo(port, &freeKb);
@@ -542,12 +602,12 @@ index c6f51af1..8a1e0628 100644
 +            guiMsgBox(msg, 0, NULL);
 +        }
 +    }
-+}
+ }
 +
- static void blRegionsSet(int port, int add)
- {
-     char bound[64], other[32], path[80], msg[300];
-@@ -1896,7 +2119,7 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
+ #endif
+ 
+ // build 138: the bind and the writes, inside the bind's own IOP session (blInstallOn, below): only the memory card and pad
+@@ -1896,7 +2046,7 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
      free(img);
      if (!ok) {
          guiMsgBoxSound(SFX_ERROR);
@@ -556,7 +616,7 @@ index c6f51af1..8a1e0628 100644
          return;
      }
      blInstallBound(port, w, alt);
-@@ -1904,7 +2127,11 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
+@@ -1904,7 +2054,11 @@ static void blInstallOn(int port, const blWhere_t *w, const char *alt)
      ripps2RebootIopAfterBind();
      while (ioWorkPending() && waited++ < 250)
          DelayThread(20000);
@@ -569,7 +629,7 @@ index c6f51af1..8a1e0628 100644
  }
  
  // ---- BIBLE on the HDD (build 73) ----
-@@ -3120,7 +3347,8 @@ static void blBibleMenu(int boot, int removed)
+@@ -3120,7 +3274,8 @@ static void blBibleMenu(int boot, int removed)
      static unsigned int sky[3];
      static const char *const bootShown[3] = {N_("Off"), N_("On"), N_("On (fast)")};
      char val[160], msg[400];
@@ -579,7 +639,7 @@ index c6f51af1..8a1e0628 100644
  
      for (port = 0; port < 2; port++)
          if (blCards[port].present && blCards[port].bible && (blCards[port].bibleBuild == NULL || blCards[port].bibleOld)) {
-@@ -3220,11 +3448,15 @@ static void blBibleMenu(int boot, int removed)
+@@ -3220,11 +3375,15 @@ static void blBibleMenu(int boot, int removed)
          for (port = 0; port < 2; port++)
              if (blCards[port].present && blCards[port].bible && !blCards[port].plain && blCards[port].boots) {
                  kind[n] = BLR_REGIONS;
@@ -598,7 +658,7 @@ index c6f51af1..8a1e0628 100644
                  rows[n].steps = 1;
                  n++;
                  break;
-@@ -3273,7 +3505,8 @@ static void blBibleMenu(int boot, int removed)
+@@ -3273,7 +3432,8 @@ static void blBibleMenu(int boot, int removed)
              }
              for (port = 0; port < 2; port++)
                  if (blCards[port].present && blCards[port].bible && !blCards[port].plain && blCards[port].boots) {
@@ -608,7 +668,7 @@ index c6f51af1..8a1e0628 100644
                      break;
                  }
              have = blSettingsFile(boot);
-@@ -3392,6 +3625,7 @@ static void blBibleMenu(int boot, int removed)
+@@ -3392,6 +3552,7 @@ static void blBibleMenu(int boot, int removed)
  // BOOT LOADER > MANAGE: what each card starts, and BIBLE to install or repair
  void ripps2BibleManage(void)
  {
@@ -616,7 +676,7 @@ index c6f51af1..8a1e0628 100644
      ripps2BootLockForget(); // build 134: an install or a restore can change what starts
      int boot, removed;
  
-@@ -3402,6 +3636,7 @@ void ripps2BibleManage(void)
+@@ -3402,6 +3563,7 @@ void ripps2BibleManage(void)
          blBibleMenu(boot, removed); // build 139
      else
          blManageCards(boot, removed);
@@ -935,7 +995,7 @@ index be8cb0a5..ee20726a 100644
  {
      stFromCache = 1;
 diff --git a/src/sound.c b/src/sound.c
-index ba0aec3f..7783e4a2 100644
+index ba0aec3f..892cc9c8 100644
 --- a/src/sound.c
 +++ b/src/sound.c
 @@ -24,6 +24,9 @@
@@ -944,7 +1004,7 @@ index ba0aec3f..7783e4a2 100644
  #include "include/ripps2diag.h" // build 115: the boot's steps in DIAG.TXT
 +void ripps2BootLockPrefetch(void); // ripps2boot.c (build 159)
 +int ripps2FilesDriveUp(const char *root); // ripps2files.c (build 123)
-+#include "include/hddsupport.h" // build 159: hddGetObject, the APA HDD among the drive roots
++int hddModulesAreLoaded(void); // hddsupport.c (build 159: the APA HDD among the drive roots)
  #include "include/opl.h"
  #include "include/ioman.h"
  #include "include/themes.h"
@@ -964,7 +1024,7 @@ index ba0aec3f..7783e4a2 100644
 +        if (i-- == 0)
 +            return snprintf(out, size, "%s", audioRoots[k]) < size;
 +    }
-+    if (i == 0 && gHDDPrefix != NULL && gHDDPrefix[0] && hddGetObject(1) != NULL) // the APA HDD's data home, last
++    if (i == 0 && gHDDPrefix != NULL && gHDDPrefix[0] && hddModulesAreLoaded()) // the APA HDD's data home, last
 +        return snprintf(out, size, "%s", gHDDPrefix) < size;
 +    return 0;
 +}

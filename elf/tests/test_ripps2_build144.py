@@ -117,7 +117,7 @@ if 'blOneFolder(port, alt, backupKelf, conf, sizeof(conf))' not in boot or '"mc0
 one = body(boot, 'static int blOneFolder(int port, const char *alt, const char *backupKelf, char *conf, int confSize)')
 if 'blFolderEmpty' in one or 'blFolderRefresh(bound, other, NULL)' not in one or 'blRegionName(blSysFolders[f])' not in one:
     fail.append('regional support stays: every region\'s copy is refreshed and named, not removed')
-leave = body(boot, 'static void blRegionsSet(int port, int add)')
+leave = body(boot, 'static void blRegionsPage(int port)')  # build 159: the page took over from blRegionsSet
 if 'blHomeLeave(port, other)' not in leave or leave.index('blHomeLeave(port, other)') > leave.index('blFolderEmpty(other, NULL)'):
     fail.append("the card's settings and boot sound leave a region's folder before that copy goes")
 if 'blRegionsPage(port);' not in boot:  # build 159: a page to choose the regions
