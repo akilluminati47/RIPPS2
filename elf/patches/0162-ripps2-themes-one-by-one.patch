@@ -115,7 +115,7 @@ index 9431f45f..5425b091 100644
                      if (ripps2UpdateInstall(stFilesDir, sizeof(stFilesDir)) == RIPPS2_UPDATE_FILES)
                          stLeave = leave = 1;
 diff --git a/src/ripps2update.c b/src/ripps2update.c
-index b7701567..2bc340e8 100644
+index b7701567..27847b48 100644
 --- a/src/ripps2update.c
 +++ b/src/ripps2update.c
 @@ -460,6 +460,190 @@ int ripps2UpdJournalRead(const char *text, int len, ripps2_upd_journal_t *j)
@@ -628,7 +628,7 @@ index b7701567..2bc340e8 100644
 +    i = thmGetGuiValue();
 +    if (had && i > 0 && i == thmInstalledId(t->folder))
 +        thmSetGuiValue(i, 1); // the theme on screen now: its new look at once
-+    snprintf(msg, sizeof(msg), had ? _t("%s is updated.") : _t("%s is installed. Choose it in Settings > Display > Theme."), t->name);
++    snprintf(msg, sizeof(msg), had ? _t("%s is updated.") : _t("%s is installed. Choose it in Settings > Interface > Theme."), t->name);
 +    updSay(SFX_SAVE, msg);
 +    return 1;
 +}
@@ -640,7 +640,7 @@ index b7701567..2bc340e8 100644
 +    static int rowTheme[RIPPS2_THEMES_MAX + THM_MAX_FILES + 6];
 +    const char **names;
 +    char have[80], kb[24];
-+    int cursor = 0, action, pick, n, i, k, again;
++    int cursor = 1, action, pick, n, i, k, again; // build 162: on the first theme, not the heading
 +
 +    if (thmListCount < 0)
 +        thmFetch();
@@ -683,7 +683,7 @@ index b7701567..2bc340e8 100644
 +        // ADDED BY HAND: the themes RIPPS2 found that the release does not name
 +        snprintf(heads[1], sizeof(heads[1]), "%s", _t("ADDED BY HAND"));
 +        rows[n].label = heads[1];
-+        rows[n].tip = _t("Themes you put in a THM folder yourself. RIPPS2 lists them in Settings > Display and leaves them as they are.");
++        rows[n].tip = _t("Themes you put in a THM folder yourself. RIPPS2 lists them in Settings > Interface and leaves them as they are.");
 +        rowTheme[n++] = -1;
 +        names = thmGetGuiList();
 +        for (k = 1, again = 0; names != NULL && names[k] != NULL && n < (int)(sizeof(rows) / sizeof(rows[0])) - 2; k++) {
