@@ -344,10 +344,10 @@ index 152e3df4..9431f45f 100644
                      break;
                  case ACT_DL_REFRESH: // build 160: every drive started, every list read again, the launchers looked for
 diff --git a/src/ripps2update.c b/src/ripps2update.c
-index d3fe1380..c18f1393 100644
+index d3fe1380..b7701567 100644
 --- a/src/ripps2update.c
 +++ b/src/ripps2update.c
-@@ -298,9 +298,281 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
+@@ -298,9 +298,283 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
      return r->tag[0] != '\0';
  }
  
@@ -370,8 +370,10 @@ index d3fe1380..c18f1393 100644
 +    int bible = 0, tidy = 1;
 +
 +    *step = 1;
-+    if (!s->journal(s->ctx, 0))
++    if (!s->journal(s->ctx, 0)) {
++        s->journal(s->ctx, -1); // a journal begun but not read back whole: taken out now (else the next start does it)
 +        return RIPPS2_SWAP_UNCHANGED;
++    }
 +    swDone(s, 1);
 +    *step = 2;
 +    if (!s->writeNew(s->ctx))
@@ -629,7 +631,7 @@ index d3fe1380..c18f1393 100644
  #include "include/opl.h"
  #include "include/gui.h"
  #include "include/netsupport.h"
-@@ -311,6 +583,10 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
+@@ -311,6 +585,10 @@ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r)
  #include "include/ripps2tr.h"
  #include "include/ripps2diag.h"
  #include "include/ripps2_build.h"
@@ -640,7 +642,7 @@ index d3fe1380..c18f1393 100644
  
  #define UPD_JSON_MAX (192 * 1024) // the answer carries the notes: about 13 KB today, room for long ones
  
-@@ -386,7 +662,7 @@ int ripps2UpdateCheck(void)
+@@ -386,7 +664,7 @@ int ripps2UpdateCheck(void)
      free(body);
      if (updState == RIPPS2_UPDATE_OK)
          ripps2Diag("update: latest %s (build %d), RIPPS2.elf %d bytes, digest %.16s, this build %d", updRel.tag, updRel.build,
@@ -649,7 +651,7 @@ index d3fe1380..c18f1393 100644
      else
          ripps2Diag("update: check failed: %s", updErr);
      return updState;
-@@ -401,4 +677,621 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
+@@ -401,4 +679,621 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
      return updState;
  }
  
@@ -958,12 +960,12 @@ index d3fe1380..c18f1393 100644
 +            done += n;
 +            updDraw(_t("UPDATING RIPPS2"), _t("Writing RIPPS2.NEW"), done, u->size, 0);
 +        }
-+        ok = close(fd) == 0 && ok;
++        ok = close(fd) >= 0 && ok;
 +        if (!ok)
 +            snprintf(u->err, sizeof(u->err), _t("RIPPS2.NEW could not be written. Check the drive and its room."));
 +    } else { // no room in memory: the download goes straight into it
 +        ok = updDownload(u, &dl, fd);
-+        ok = close(fd) == 0 && ok;
++        ok = close(fd) >= 0 && ok;
 +    }
 +    if (ok && !updReadBack(u, p)) {
 +        snprintf(u->err, sizeof(u->err), _t("RIPPS2.NEW does not read back as it was written. Check the drive."));
@@ -1002,7 +1004,7 @@ index d3fe1380..c18f1393 100644
 +    back = text + UPD_JOURNAL_MAX;
 +    if ((n = ripps2UpdJournalText(text, UPD_JOURNAL_MAX, &j, stage)) > 0 && (fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0666)) >= 0) {
 +        ok = write(fd, text, n) == n;
-+        ok = close(fd) == 0 && ok;
++        ok = close(fd) >= 0 && ok; // build 161's lab run: close() said more than 0 for a whole file, and "== 0" refused it
 +        if (ok && (fd = open(p, O_RDONLY)) >= 0) {
 +            got = read(fd, back, UPD_JOURNAL_MAX);
 +            close(fd);
