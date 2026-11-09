@@ -499,7 +499,7 @@ index b8993ef5..6944eb0b 100644
  }
  
 diff --git a/src/ripps2biossnd.c b/src/ripps2biossnd.c
-index be70cf9b..1c29d521 100644
+index be70cf9b..d012508a 100644
 --- a/src/ripps2biossnd.c
 +++ b/src/ripps2biossnd.c
 @@ -1281,6 +1281,7 @@ static unsigned char *rbsReadSndImage(int *size)
@@ -510,13 +510,14 @@ index be70cf9b..1c29d521 100644
  static int rbsPickHome(char *base, int size, int needKb)
  {
      char cand[RBS_CANDS][256], items[RBS_CANDS][200], tmp[256], room[96], root[32];
-@@ -1303,6 +1304,13 @@ static int rbsPickHome(char *base, int size, int needKb)
+@@ -1303,6 +1304,14 @@ static int rbsPickHome(char *base, int size, int needKb)
                  continue;
              snprintf(tmp, sizeof(tmp), "%sRIPPS2/", root); // build 159: a drive's own RIPPS2 folder
          }
-+        { // build 160: "mass0:AUDIO" and "mass0:/AUDIO" are one place (the lab listed both)
++        { // build 160: "mass0:AUDIO" and "mass0:/AUDIO" are one place (the lab listed both, then "mass0:AUDIO" from a bare
++          // "mass0:"); PCSX2's host: is left as it is, where a slash would mean the PC's root
 +            char *colon = strchr(tmp, ':');
-+            if (colon != NULL && colon[1] != '/' && colon[1] != '\0' && strlen(tmp) + 2 < sizeof(tmp)) {
++            if (colon != NULL && colon[1] != '/' && strncmp(tmp, "host", 4) && strlen(tmp) + 2 < sizeof(tmp)) {
 +                memmove(colon + 2, colon + 1, strlen(colon + 1) + 1);
 +                colon[1] = '/';
 +            }
@@ -524,7 +525,7 @@ index be70cf9b..1c29d521 100644
          for (i = 0; i < n && strcmp(cand[i], tmp); i++)
              ;
          if (i < n || tmp[0] == '\0')
-@@ -1313,7 +1321,7 @@ static int rbsPickHome(char *base, int size, int needKb)
+@@ -1313,7 +1322,7 @@ static int rbsPickHome(char *base, int size, int needKb)
              if (freeKb < 0 || freeKb < needKb)
                  continue; // no card there, or no room on it
              if (needKb > 0)
@@ -533,7 +534,7 @@ index be70cf9b..1c29d521 100644
              else
                  snprintf(room, sizeof(room), _t(" (%d KB free)"), freeKb);
          } else {
-@@ -1322,7 +1330,7 @@ static int rbsPickHome(char *base, int size, int needKb)
+@@ -1322,7 +1331,7 @@ static int rbsPickHome(char *base, int size, int needKb)
                  if ((int)v.freeKb < needKb)
                      continue;
                  if (needKb > 0)
@@ -542,7 +543,7 @@ index be70cf9b..1c29d521 100644
                  else
                      snprintf(room, sizeof(room), _t(" (%u MB free)"), v.freeKb / 1024);
              }
-@@ -1434,7 +1442,7 @@ void ripps2RipBiosSoundsDialog(void)
+@@ -1434,7 +1443,7 @@ void ripps2RipBiosSoundsDialog(void)
      const char *failed = NULL;
      rbs_keep_t kept;
  
@@ -552,10 +553,24 @@ index be70cf9b..1c29d521 100644
          return;
      if (where < 0) {
 diff --git a/src/ripps2boot.c b/src/ripps2boot.c
-index 8ef091be..34fb393c 100644
+index 8ef091be..1e776db4 100644
 --- a/src/ripps2boot.c
 +++ b/src/ripps2boot.c
-@@ -1750,40 +1750,37 @@ static void blRegionsPage(int port)
+@@ -1713,8 +1713,11 @@ static void blRegionsPage(int port)
+         rows[n].ok = addKb <= freeKb;
+         rowOf[n++] = -1;
+         writeRow = n;
+-        snprintf(writeTip, sizeof(writeTip), changes ? _t("Writes the %d changes marked * to the memory card in slot %d.") : _t("Nothing changed yet."),
+-                 changes, port);
++        if (changes == 1) // build 160: the lab read "Writes the 1 changes"
++            snprintf(writeTip, sizeof(writeTip), _t("Writes the change marked * to the memory card in slot %d."), port);
++        else
++            snprintf(writeTip, sizeof(writeTip), changes ? _t("Writes the %d changes marked * to the memory card in slot %d.") : _t("Nothing changed yet."),
++                     changes, port);
+         rows[n].label = _t("WRITE THESE CHANGES");
+         rows[n].tip = writeTip;
+         rows[n].confirm = _t("WRITE");
+@@ -1750,40 +1753,37 @@ static void blRegionsPage(int port)
              continue;
          }
          {
@@ -606,7 +621,7 @@ index 8ef091be..34fb393c 100644
                      done += ok;
                      failed += !ok;
                      had[f] = ok ? 1 : had[f];
-@@ -1794,14 +1791,9 @@ static void blRegionsPage(int port)
+@@ -1794,14 +1794,9 @@ static void blRegionsPage(int port)
                          done++;
                      } else
                          failed++;
@@ -625,10 +640,10 @@ index 8ef091be..34fb393c 100644
                  want[f] = had[f];
 diff --git a/src/ripps2https.c b/src/ripps2https.c
 new file mode 100644
-index 00000000..9bfbda7b
+index 00000000..3efd3d26
 --- /dev/null
 +++ b/src/ripps2https.c
-@@ -0,0 +1,486 @@
+@@ -0,0 +1,512 @@
 +/*
 +  Copyright 2026, RIPPS2 contributors
 +  Licenced under Academic Free License version 3.0
@@ -1016,6 +1031,28 @@ index 00000000..9bfbda7b
 +    return 1;
 +}
 +
++// build 160: GitHub's fixed addresses (its published ranges, each checked to answer for its name), tried after DNS. The lab's
++// card had a typed DNS that was not there ("No address for api.github.com"); a console like it still gets through. The name
++// is checked against the certificate as always, so an address that is not GitHub's can never pass
++static const char *const hsGitHubApi[] = {"140.82.112.6", "140.82.113.6", "140.82.114.6", "140.82.121.6"};
++static const char *const hsGitHubWeb[] = {"140.82.112.3", "140.82.113.3", "140.82.114.3", "140.82.121.3"};
++static const char *const hsGitHubCdn[] = {"185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133"};
++
++static const char *const *hsFallbacks(const char *host, int *n)
++{
++    static const char cdn[] = ".githubusercontent.com";
++    int l = (int)strlen(host), c = (int)sizeof(cdn) - 1;
++    *n = 4;
++    if (!strcmp(host, "api.github.com"))
++        return hsGitHubApi;
++    if (!strcmp(host, "github.com"))
++        return hsGitHubWeb;
++    if (l > c && !strcmp(host + l - c, cdn))
++        return hsGitHubCdn;
++    *n = 0;
++    return NULL;
++}
++
 +int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int bufSize, int *got,
 +                   ripps2_https_sink_t sink, void *ctx, ripps2_https_note_t note, char *err, int errSize)
 +{
@@ -1034,8 +1071,12 @@ index 00000000..9bfbda7b
 +            snprintf(err, errSize, _t("Not an address RIPPS2 can fetch: %.60s"), at);
 +            return -1;
 +        }
-+        if (!ripps2HttpsOpen(host, NULL, 0, note, err, errSize))
-+            return -1;
++        {
++            int nf;
++            const char *const *fb = hsFallbacks(host, &nf);
++            if (!ripps2HttpsOpen(host, fb, nf, note, err, errSize))
++                return -1;
++        }
 +        n = snprintf(req, sizeof(req), "GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: RIPPS2/%s\r\nAccept: %s\r\nConnection: close\r\n\r\n",
 +                     path, host, RIPPS2_VERSION, accept != NULL ? accept : "*/*");
 +        if (n >= (int)sizeof(req) || ripps2HttpsWrite(req, n) < 0) {
@@ -1116,7 +1157,7 @@ index 00000000..9bfbda7b
 +
 +#endif // RIPPS2_HTTPS_HOST_TEST
 diff --git a/src/ripps2status.c b/src/ripps2status.c
-index ee20726a..0be8a735 100644
+index ee20726a..152e3df4 100644
 --- a/src/ripps2status.c
 +++ b/src/ripps2status.c
 @@ -51,6 +51,13 @@
@@ -1362,10 +1403,10 @@ index ee20726a..0be8a735 100644
      guiRenderTextScreen(_t("STATUS: looking at the drives and the homebrew"));
      stCount = 0;
  
-@@ -227,6 +424,28 @@ static void stScan(void)
+@@ -225,6 +422,28 @@ static void stScan(void)
+         stAdd(ROW_ACTION, ACT_START_DRIVES, _t("START EVERY DRIVE"), _t("USB, HDD, MMCE and the rest"))->hint =
+             _t("Starts every drive now (USB, the HDD, MMCE, MX4SIO and the network), so each one and its space shows here.");
  
-     // LOADING (build 115, the user: "where settings and caches are read from, which is fastest", with tooltips on how to
-     // get the quickest boot): where the settings came from, how the game lists are kept, and where a game's EXIT goes
 +    // NETWORK (build 160, nuld-ideas feature 1): the network, and what it leads to. Nothing is asked of the internet until
 +    // CHECK FOR UPDATES is chosen (the user, 11/09: by hand, from STATUS)
 +    stAdd(ROW_HEAD, ACT_NONE, _t("NETWORK"), _t("the internet, for RIPPS2"));
@@ -1388,9 +1429,9 @@ index ee20726a..0be8a735 100644
 +    stAdd(ROW_ACTION, ACT_ACHIEVEMENTS, _t("ACHIEVEMENTS"), "SpiritofRA")->hint =
 +        _t("RetroAchievements: what the console knows about your games' achievements, and its settings.");
 +
+     // LOADING (build 115, the user: "where settings and caches are read from, which is fastest", with tooltips on how to
+     // get the quickest boot): where the settings came from, how the game lists are kept, and where a game's EXIT goes
      stAdd(ROW_HEAD, ACT_NONE, _t("LOADING"), _t("what boot reads first"));
-     {
-         char dir[256], exitBuf[256], dev[16];
 @@ -284,32 +503,9 @@ static void stScan(void)
          _t("Writes what RIPPS2 noted about the pads, the drives, MMCE cards and the last launches to DIAG.TXT beside RIPPS2. "
             "Send it with a bug report.");
@@ -1426,7 +1467,30 @@ index ee20726a..0be8a735 100644
      stAdd(ROW_ACTION, ACT_SEANCE_SEARCH, _t("LOOK FOR THEM"), ripps2DrivesStarted() ? _t("every started drive") : _t("starts every drive first"))->hint =
          _t("Searches the drives for POPSTARTER, the POPS files, Ember, Ember's BIOS and Neutrino, and remembers where each one is.");
      stAdd(ROW_ACTION, ACT_NT_SETTINGS, _t("NEUTRINO SETTINGS"), _t("path, video, arguments"))->hint =
-@@ -421,7 +617,32 @@ static void stHint(int icon, const char *text, int *x, int y)
+@@ -411,6 +607,22 @@ static int stNextAction(int from, int dir)
+     return from;
+ }
+ 
++// build 160: an action's row after a rescan, since rows come and go (START EVERY DRIVE leaves once the drives are up, and the
++// lab found the choice one row down, on NETWORK SETTINGS); an action that left gives the nearest one where the choice was
++static int stFindAction(int action, int old)
++{
++    int i;
++    for (i = 0; i < stCount; i++)
++        if (stRows[i].kind == ROW_ACTION && stRows[i].action == action)
++            return i;
++    if (old >= stCount)
++        old = stCount - 1;
++    if (old >= 0 && stRows[old].kind == ROW_ACTION)
++        return old;
++    i = stNextAction(old, 1);
++    return i != old ? i : stNextAction(old, -1);
++}
++
+ static void stHint(int icon, const char *text, int *x, int y)
+ {
+     GSTEXTURE *t = thmGetTexture(icon);
+@@ -421,7 +633,32 @@ static void stHint(int icon, const char *text, int *x, int y)
      *x = ripps2HintText(*x, y, text, ST_SOFT) + 18;
  }
  
@@ -1459,7 +1523,7 @@ index ee20726a..0be8a735 100644
  {
      int openKey = gSelectButton == KEY_CIRCLE ? KEY_CIRCLE : KEY_CROSS, backKey = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
      int sel, scroll = 0, i, changed = 0, peek = 0, content = 0;
-@@ -437,11 +658,11 @@ void ripps2Status(void)
+@@ -437,11 +674,11 @@ void ripps2Status(void)
          rmStartFrame();
          ripps2DrawBackground();
          ripps2DrawPagePanel();
@@ -1473,7 +1537,7 @@ index ee20726a..0be8a735 100644
          rmDrawLine(ST_X, 82, ST_X + ST_W, 82, ST_PRIM(0x4A, 0x72, 0xDC, 0x60));
  
          // keep the chosen row in the viewport, its section's name with it where it fits; build 96: the right
-@@ -504,7 +725,7 @@ void ripps2Status(void)
+@@ -504,7 +741,7 @@ void ripps2Status(void)
                      rmDrawLine(ST_X, y + h - 3, ST_X + ST_W, y + h - 3, ST_PRIM(0x4A, 0x72, 0xDC, 0x30));
                  } else if (r->kind == ROW_STATUS) {
                      rmDrawRect(ST_X, y + 6, 6, 6, r->ok ? ST_PRIM(0x50, 0xC8, 0x78, 0x80) : ST_PRIM(0x60, 0x66, 0x78, 0x80));
@@ -1482,7 +1546,7 @@ index ee20726a..0be8a735 100644
                  } else {
                      int cur = i == sel;
                      if (cur) {
-@@ -513,7 +734,7 @@ void ripps2Status(void)
+@@ -513,7 +750,7 @@ void ripps2Status(void)
                      }
                      fntRenderString(RIPPS2_ROW_FONT, ST_X + 14, y + 12, ALIGN_VCENTER, 0, 0, r->text, cur ? ST_LIT : ST_SOFT); // build 115
                      fntRenderString(thmPageFont(15), ST_X + ST_W - rmUnScaleX(fntCalcDimensions(thmPageFont(15), r->aside)), y + 12, ALIGN_VCENTER, 0, 0, r->aside,
@@ -1491,7 +1555,7 @@ index ee20726a..0be8a735 100644
                  }
              }
              y += h;
-@@ -601,6 +822,40 @@ void ripps2Status(void)
+@@ -601,11 +838,49 @@ void ripps2Status(void)
                      stSeanceSearch();
                      rescan = 1;
                      break;
@@ -1532,6 +1596,16 @@ index ee20726a..0be8a735 100644
              }
              if (leave)
                  break;
+-            if (rescan)
++            if (rescan) {
+                 stScan();
++                sel = stFindAction(act, sel);
++                if (act == ACT_DL_REFRESH) // build 160: once every drive is read, the choice moves on to what is next to do
++                    sel = stNextAction(sel, 1);
++            }
+             readPads();
+         }
+     }
 diff --git a/src/ripps2update.c b/src/ripps2update.c
 new file mode 100644
 index 00000000..d3fe1380
