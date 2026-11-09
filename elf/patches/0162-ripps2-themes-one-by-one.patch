@@ -1,5 +1,5 @@
 diff --git a/include/ripps2update.h b/include/ripps2update.h
-index c8d98898..b2eacd96 100644
+index c8d98898..3d4192bd 100644
 --- a/include/ripps2update.h
 +++ b/include/ripps2update.h
 @@ -87,6 +87,32 @@ typedef struct
@@ -27,10 +27,10 @@ index c8d98898..b2eacd96 100644
 +// themes.txt: the themes it names (a folder must be one thm_ name, an asset one file name), at most max
 +int ripps2ThemeListParse(const char *text, int len, ripps2_theme_t *out, int max);
 +// One entry of a tar walked by ripps2TarWalk: its path (always under folder/), a folder (1) or a file (0) with its bytes. Nonzero stops
-+typedef int (*ripps2_tar_entry_t)(void *ctx, const char *path, int isDir, const unsigned char *data, int size);
++typedef int (*ripps2_tar_cb_t)(void *ctx, const char *path, int isDir, const unsigned char *data, int size);
 +// A ustar tar, every entry checked first (header sums, sizes, paths under folder/ with no "..", ':' or '\', only files and
 +// folders), then walked. The files' number, or -1 when anything is wrong (nothing is walked then)
-+int ripps2TarWalk(const unsigned char *tar, int len, const char *folder, ripps2_tar_entry_t cb, void *ctx);
++int ripps2TarWalk(const unsigned char *tar, int len, const char *folder, ripps2_tar_cb_t cb, void *ctx);
 +
  // BIBLE's settings text with RIPPS2.NEW and RIPPS2.OLD beside own (RIPPS2's path as the file writes it) as the AUTO key's next
  // paths after own's; the paths and arguments after it go two further down, every other line as it was. Its length in out; 0 when
@@ -115,7 +115,7 @@ index 9431f45f..5425b091 100644
                      if (ripps2UpdateInstall(stFilesDir, sizeof(stFilesDir)) == RIPPS2_UPDATE_FILES)
                          stLeave = leave = 1;
 diff --git a/src/ripps2update.c b/src/ripps2update.c
-index b7701567..f26ffd22 100644
+index b7701567..2bc340e8 100644
 --- a/src/ripps2update.c
 +++ b/src/ripps2update.c
 @@ -460,6 +460,190 @@ int ripps2UpdJournalRead(const char *text, int len, ripps2_upd_journal_t *j)
@@ -260,7 +260,7 @@ index b7701567..f26ffd22 100644
 +    return 1;
 +}
 +
-+int ripps2TarWalk(const unsigned char *tar, int len, const char *folder, ripps2_tar_entry_t cb, void *ctx)
++int ripps2TarWalk(const unsigned char *tar, int len, const char *folder, ripps2_tar_cb_t cb, void *ctx)
 +{
 +    char path[260];
 +    int pass, off, files;
