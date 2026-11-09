@@ -498,6 +498,131 @@ index b8993ef5..6944eb0b 100644
      return -1;
  }
  
+diff --git a/src/ripps2biossnd.c b/src/ripps2biossnd.c
+index be70cf9b..1c29d521 100644
+--- a/src/ripps2biossnd.c
++++ b/src/ripps2biossnd.c
+@@ -1281,6 +1281,7 @@ static unsigned char *rbsReadSndImage(int *size)
+ // rip needs beside what is free. A memory card is offered when the rip fits it: the sounds do; the music only on a card larger
+ // than 8 MB (the larger cards some makers sell).
+ #define RBS_CANDS 14
++#define RBS_SFX_KB 700 // build 160: what the sounds take on a card, about (15 sounds and the boot and launch music: 668 KB on the user's)
+ static int rbsPickHome(char *base, int size, int needKb)
+ {
+     char cand[RBS_CANDS][256], items[RBS_CANDS][200], tmp[256], room[96], root[32];
+@@ -1303,6 +1304,13 @@ static int rbsPickHome(char *base, int size, int needKb)
+                 continue;
+             snprintf(tmp, sizeof(tmp), "%sRIPPS2/", root); // build 159: a drive's own RIPPS2 folder
+         }
++        { // build 160: "mass0:AUDIO" and "mass0:/AUDIO" are one place (the lab listed both)
++            char *colon = strchr(tmp, ':');
++            if (colon != NULL && colon[1] != '/' && colon[1] != '\0' && strlen(tmp) + 2 < sizeof(tmp)) {
++                memmove(colon + 2, colon + 1, strlen(colon + 1) + 1);
++                colon[1] = '/';
++            }
++        }
+         for (i = 0; i < n && strcmp(cand[i], tmp); i++)
+             ;
+         if (i < n || tmp[0] == '\0')
+@@ -1313,7 +1321,7 @@ static int rbsPickHome(char *base, int size, int needKb)
+             if (freeKb < 0 || freeKb < needKb)
+                 continue; // no card there, or no room on it
+             if (needKb > 0)
+-                snprintf(room, sizeof(room), _t(" (%d KB needed, %d KB free)"), needKb, freeKb);
++                snprintf(room, sizeof(room), _t(" (about %d KB needed, %d KB free)"), needKb, freeKb);
+             else
+                 snprintf(room, sizeof(room), _t(" (%d KB free)"), freeKb);
+         } else {
+@@ -1322,7 +1330,7 @@ static int rbsPickHome(char *base, int size, int needKb)
+                 if ((int)v.freeKb < needKb)
+                     continue;
+                 if (needKb > 0)
+-                    snprintf(room, sizeof(room), _t(" (%d KB needed, %u MB free)"), needKb, v.freeKb / 1024);
++                    snprintf(room, sizeof(room), _t(" (about %d KB needed, %u MB free)"), needKb, v.freeKb / 1024);
+                 else
+                     snprintf(room, sizeof(room), _t(" (%u MB free)"), v.freeKb / 1024);
+             }
+@@ -1434,7 +1442,7 @@ void ripps2RipBiosSoundsDialog(void)
+     const char *failed = NULL;
+     rbs_keep_t kept;
+ 
+-    int where = rbsPickHome(base, sizeof(base) - 8, 0); // build 115: the user says where, RIPPS2's own drive first
++    int where = rbsPickHome(base, sizeof(base) - 8, RBS_SFX_KB); // build 115: the user says where; 160: what it takes, said up front
+     if (where == 0)
+         return;
+     if (where < 0) {
+diff --git a/src/ripps2boot.c b/src/ripps2boot.c
+index 8ef091be..34fb393c 100644
+--- a/src/ripps2boot.c
++++ b/src/ripps2boot.c
+@@ -1750,40 +1750,37 @@ static void blRegionsPage(int port)
+             continue;
+         }
+         {
+-            int steps = 0, step = 0, failed = 0, done = 0;
++            // build 160: the bar counts what goes on or comes off the card in bytes (it counted steps, shown as "1 KB OF 1 KB")
++            long long total = 0, doneBytes = 0;
++            int failed = 0, done = 0;
+             for (f = 0; blSysFolders[f] != NULL; f++)
+-                if (want[f] != had[f]) {
+-                    const char *const *nm = blRegionFiles(blSysFolders[f]);
+-                    steps += 2;
+-                    for (; *nm != NULL; nm++)
+-                        steps++;
+-                }
++                if (want[f] != had[f])
++                    total += (long long)blRegionKb(blSysFolders[f], size) * 1024;
+             for (f = 0; blSysFolders[f] != NULL; f++) {
++                long long regionBytes = (long long)blRegionKb(blSysFolders[f], size) * 1024, before = doneBytes;
+                 if (want[f] == had[f])
+                     continue;
+                 snprintf(other, sizeof(other), "mc%d:/%s", port, blSysFolders[f]);
+                 snprintf(msg, sizeof(msg), "%s (%s)", _t(blRegionWord(blSysFolders[f])), blSysFolders[f]);
+-                ripps2DrawProgress(want[f] ? _t("Writing BIBLE for other regions") : _t("Removing BIBLE for other regions"), msg, step, steps, NULL, 0);
++                ripps2DrawProgress(want[f] ? _t("Writing BIBLE for other regions") : _t("Removing BIBLE for other regions"), msg, doneBytes, total, NULL, 0);
+                 if (want[f]) {
+                     const char *const *nm = blRegionFiles(blSysFolders[f]);
+                     int ok = 1;
+                     if (blDirExists(other) && !blFolderIsBibleCopy(other, NULL)) {
+                         ripps2Diag("bible: %s holds someone else's files: left alone", other);
+                         failed++;
+-                        step += 2;
++                        doneBytes = before + regionBytes;
+                         continue;
+                     }
+                     mkdir(other, 0777);
+-                    step++;
+                     for (; *nm != NULL && ok; nm++) {
+                         snprintf(path, sizeof(path), "%s/%s", other, *nm);
+-                        ripps2DrawProgress(_t("Writing BIBLE for other regions"), path, step, steps, NULL, 0);
++                        ripps2DrawProgress(_t("Writing BIBLE for other regions"), path, doneBytes, total, NULL, 0);
+                         ok = blCardCopy(bound, path);
+-                        step++;
++                        doneBytes += size;
+                     }
+                     if (ok)
+                         ok = blWriteIcons(other, "BIBLE ", blRegionName(blSysFolders[f]));
+-                    step++;
+                     done += ok;
+                     failed += !ok;
+                     had[f] = ok ? 1 : had[f];
+@@ -1794,14 +1791,9 @@ static void blRegionsPage(int port)
+                         done++;
+                     } else
+                         failed++;
+-                    step += 2;
+-                    {
+-                        const char *const *nm = blRegionFiles(blSysFolders[f]);
+-                        for (; *nm != NULL; nm++)
+-                            step++;
+-                    }
+                 }
+-                ripps2DrawProgress(_t("Writing BIBLE for other regions"), msg, step, steps, NULL, 0);
++                doneBytes = before + regionBytes;
++                ripps2DrawProgress(want[f] ? _t("Writing BIBLE for other regions") : _t("Removing BIBLE for other regions"), msg, doneBytes, total, NULL, 0);
+             }
+             for (f = 0; blSysFolders[f] != NULL; f++)
+                 want[f] = had[f];
 diff --git a/src/ripps2https.c b/src/ripps2https.c
 new file mode 100644
 index 00000000..9bfbda7b
@@ -991,7 +1116,7 @@ index 00000000..9bfbda7b
 +
 +#endif // RIPPS2_HTTPS_HOST_TEST
 diff --git a/src/ripps2status.c b/src/ripps2status.c
-index ee20726a..0822d94e 100644
+index ee20726a..0be8a735 100644
 --- a/src/ripps2status.c
 +++ b/src/ripps2status.c
 @@ -51,6 +51,13 @@
@@ -1042,7 +1167,7 @@ index ee20726a..0822d94e 100644
      r->hint = NULL;
      snprintf(r->text, sizeof(r->text), "%s", text);
      snprintf(r->aside, sizeof(r->aside), "%s", aside != NULL ? aside : "");
-@@ -146,12 +162,190 @@ static void stLauncher(int what, const char *name, const char *const *probe, int
+@@ -146,12 +162,193 @@ static void stLauncher(int what, const char *name, const char *const *probe, int
      r->ok = state > 0;
  }
  
@@ -1189,7 +1314,10 @@ index ee20726a..0822d94e 100644
 +            char dir[200];
 +            const char *slash = strrchr(first, '/');
 +            snprintf(dir, sizeof(dir), "%.*s", slash != NULL ? (int)(slash - first + 1) : (int)strlen(first), first);
-+            snprintf(line, sizeof(line), found == 1 ? _t("1 language in %s") : _t("%d languages in %s"), found, dir);
++            if (found == 1)
++                snprintf(line, sizeof(line), _t("1 language in %s"), dir);
++            else
++                snprintf(line, sizeof(line), _t("%d languages in %s"), found, dir);
 +            stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
 +        } else
 +            stAdd(ROW_STATUS, ACT_NONE, _t("English only: no LNG folder found. RIPPS2-languages.zip has 32 more."), NULL);
@@ -1234,7 +1362,7 @@ index ee20726a..0822d94e 100644
      guiRenderTextScreen(_t("STATUS: looking at the drives and the homebrew"));
      stCount = 0;
  
-@@ -227,6 +421,28 @@ static void stScan(void)
+@@ -227,6 +424,28 @@ static void stScan(void)
  
      // LOADING (build 115, the user: "where settings and caches are read from, which is fastest", with tooltips on how to
      // get the quickest boot): where the settings came from, how the game lists are kept, and where a game's EXIT goes
@@ -1263,7 +1391,7 @@ index ee20726a..0822d94e 100644
      stAdd(ROW_HEAD, ACT_NONE, _t("LOADING"), _t("what boot reads first"));
      {
          char dir[256], exitBuf[256], dev[16];
-@@ -284,32 +500,9 @@ static void stScan(void)
+@@ -284,32 +503,9 @@ static void stScan(void)
          _t("Writes what RIPPS2 noted about the pads, the drives, MMCE cards and the last launches to DIAG.TXT beside RIPPS2. "
             "Send it with a bug report.");
  
@@ -1298,7 +1426,7 @@ index ee20726a..0822d94e 100644
      stAdd(ROW_ACTION, ACT_SEANCE_SEARCH, _t("LOOK FOR THEM"), ripps2DrivesStarted() ? _t("every started drive") : _t("starts every drive first"))->hint =
          _t("Searches the drives for POPSTARTER, the POPS files, Ember, Ember's BIOS and Neutrino, and remembers where each one is.");
      stAdd(ROW_ACTION, ACT_NT_SETTINGS, _t("NEUTRINO SETTINGS"), _t("path, video, arguments"))->hint =
-@@ -421,7 +614,32 @@ static void stHint(int icon, const char *text, int *x, int y)
+@@ -421,7 +617,32 @@ static void stHint(int icon, const char *text, int *x, int y)
      *x = ripps2HintText(*x, y, text, ST_SOFT) + 18;
  }
  
@@ -1331,7 +1459,7 @@ index ee20726a..0822d94e 100644
  {
      int openKey = gSelectButton == KEY_CIRCLE ? KEY_CIRCLE : KEY_CROSS, backKey = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
      int sel, scroll = 0, i, changed = 0, peek = 0, content = 0;
-@@ -437,11 +655,11 @@ void ripps2Status(void)
+@@ -437,11 +658,11 @@ void ripps2Status(void)
          rmStartFrame();
          ripps2DrawBackground();
          ripps2DrawPagePanel();
@@ -1345,7 +1473,7 @@ index ee20726a..0822d94e 100644
          rmDrawLine(ST_X, 82, ST_X + ST_W, 82, ST_PRIM(0x4A, 0x72, 0xDC, 0x60));
  
          // keep the chosen row in the viewport, its section's name with it where it fits; build 96: the right
-@@ -504,7 +722,7 @@ void ripps2Status(void)
+@@ -504,7 +725,7 @@ void ripps2Status(void)
                      rmDrawLine(ST_X, y + h - 3, ST_X + ST_W, y + h - 3, ST_PRIM(0x4A, 0x72, 0xDC, 0x30));
                  } else if (r->kind == ROW_STATUS) {
                      rmDrawRect(ST_X, y + 6, 6, 6, r->ok ? ST_PRIM(0x50, 0xC8, 0x78, 0x80) : ST_PRIM(0x60, 0x66, 0x78, 0x80));
@@ -1354,7 +1482,7 @@ index ee20726a..0822d94e 100644
                  } else {
                      int cur = i == sel;
                      if (cur) {
-@@ -513,7 +731,7 @@ void ripps2Status(void)
+@@ -513,7 +734,7 @@ void ripps2Status(void)
                      }
                      fntRenderString(RIPPS2_ROW_FONT, ST_X + 14, y + 12, ALIGN_VCENTER, 0, 0, r->text, cur ? ST_LIT : ST_SOFT); // build 115
                      fntRenderString(thmPageFont(15), ST_X + ST_W - rmUnScaleX(fntCalcDimensions(thmPageFont(15), r->aside)), y + 12, ALIGN_VCENTER, 0, 0, r->aside,
@@ -1363,7 +1491,7 @@ index ee20726a..0822d94e 100644
                  }
              }
              y += h;
-@@ -601,6 +819,40 @@ void ripps2Status(void)
+@@ -601,6 +822,40 @@ void ripps2Status(void)
                      stSeanceSearch();
                      rescan = 1;
                      break;
@@ -1814,3 +1942,20 @@ index 00000000..d3fe1380
 +}
 +
 +#endif // RIPPS2_UPDATE_HOST_TEST
+diff --git a/src/sound.c b/src/sound.c
+index 892cc9c8..ac5d3d94 100644
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -498,6 +498,12 @@ int ripps2DriveRoot(int i, char *out, int size)
+                                                      bdmSlotDeviceType(audioRoots[k][4] - '0') == BDM_TYPE_UDPBD :
+             !strncmp(audioRoots[k], "mmce", 4) ? !mmceModulesLoaded() || !ripps2FilesDriveUp(audioRoots[k]) : 0)
+             continue;
++        if (!strncmp(audioRoots[k], "mmce", 4)) { // build 160: an MMCE slot is listed only when a card answers in it
++            DIR *d = opendir(audioRoots[k]);
++            if (d == NULL)
++                continue;
++            closedir(d);
++        }
+         if (i-- == 0)
+             return snprintf(out, size, "%s", audioRoots[k]) < size;
+     }

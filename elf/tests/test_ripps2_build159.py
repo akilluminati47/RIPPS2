@@ -90,7 +90,7 @@ if 'if (row == 2 && rmUnScaleX(fntCalcDimensions(RIPPS2_DIA_FONT, p)) > width)' 
 pick = body(bios, 'static int rbsPickHome(char *base, int size, int needKb)')
 for want, why in (('ripps2StartDrives();', 'every drive started first'),
                   ('"%sRIPPS2/", root', "every drive's RIPPS2 folder"),
-                  ('_t(" (%d KB needed, %d KB free)")', 'need beside free on a card')):
+                  ('KB needed, %d KB free)")', 'need beside free on a card')):
     if want not in pick:
         fail.append('ripps2biossnd.c: ' + why)
 if 'ripps2CardFolderIcon(path);' not in body(bios, 'static int rbsMakeDir(const char *dir)'):
