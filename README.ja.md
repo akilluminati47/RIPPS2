@@ -61,7 +61,7 @@ RIPPS2 は単一の `.elf` に収まった PS2 フロントエンドです: [Rip
 
 ビルド 100 から**ベータ**です: 100 のアルファビルドを、ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60 が実機と PCSX2 でテストし、ベータでは lukeatmynose と ahavasi、そして Discord でテストしてくれる皆さんも加わりました。YouTube での応援にも特に感謝します。いつものローダーも手元に置いて、何が壊れたか教えてください: RIPPS2 を作るのはフィードバックです。**RIPPS2 を更新させる一番の方法は [GitHub の issue](https://github.com/akilluminati47/RIPPS2/issues) です**: DarkNerdShawny は 3 つ立て、v1.1.7 の FreeMcBoot 修正はそのうちの 1 つから生まれました。DarkNerdShawny のようになりましょう。
 
-UDPFS ゲームライブラリとゲーム中からの復帰 (ビルド 145 から 154) を作ってくれた Warksmith と、APA ハードディスクのコードを確認してくれた Berion に感謝します。
+バグ報告はどこでも歓迎します：issue、Discord、psx-place のスレッド、YouTube のコメント。YouTube のコメントでの質問はほかの人の学びにもなるので、そこでも質問や提案をどうぞ。
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files は、共有のルートや通常のサブフォルダーにある I
 
 `elf/build.sh` は `elf/RIPTOPL_REF` に記されたコミットの RiptOPL を取得し、`elf/patches` のパッチ群を適用し、`elf/theme` から RIPPS2 のテーマ、フォント、画像を加えて `RIPPS2.elf` をビルドします。GitHub Actions がプッシュのたびに実行し ("Build RIPPS2.elf")、その成果物の ELF がリリースです。
 
+RIPPS2 は RiptOPL legacy、[NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) の C のツリーに追従しています（RiptOPL 自体は C++ 版として続いています）。そのビルドは upstream からの直接のビルドの流れで RIPPS2 に入るため、OPL コアの互換性はそれとともに進み続けます。各ビルドは RIPPS2 の PCSX2 フォーク [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) でテストされます：AI が操作できるラボで、すでにコミュニティのエミュレーターやツールを前進させる助けになってきました。そのツールセットは今も成長を続け、常に水準を引き上げてきた現在の PS2 エミュレーターやファイルマネージャーに目を向けています。今後にご期待ください。
+
 <a id="the-web-version"></a>
 
 ## ウェブ版
@@ -257,7 +259,7 @@ python -m http.server 8000
 
 RIPPS2 は akilluminati47 が設計と指揮をし、Claude (Anthropic) とともに作っています。テスター: ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith、そして Discord でテストしてくれる皆さん。GitHub の issue: DarkNerdShawny と、issue を立ててくれるすべての人 (issue は RIPPS2 を更新させる一番の方法です: 彼らのように [1 つ立てましょう](https://github.com/akilluminati47/RIPPS2/issues))。YouTube での応援にも特に感謝します: どこから連絡をもらっても、喜んで手伝います。
 
-UDPFS ゲームライブラリとゲーム中からの復帰 (ビルド 145 から 154) を作ってくれた Warksmith と、APA ハードディスクのコードを確認してくれた Berion に感謝します。
+RIPPS2 の土台となった仕事をした人、ともにテストした人、学ばせてくれたすべての人に感謝します：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl、そして PCSX2、ps2dev、ps2homebrew、Open PS2 Loader の各チームに。
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) by NathanNeurotic と [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) チーム (AFL-3.0)。RIPPS2 はその上に作られています。彼らの完全なクレジットは RIPPS2 の About ページにあります。
 - [Neutrino](https://github.com/rickgaiser/neutrino) by [rickgaiser](https://github.com/rickgaiser) (AFL-3.0)。小さく速いモジュール式のデバイスエミュレーターで、RIPPS2 の 2 つ目のゲームコアです: RIPPS2 はどのバージョンでも自分の Neutrino を見つけて使います。RIPPS2.elf はビルド 134 まで同梱していました ([`elf/neutrino`](elf/neutrino/README.md))。Settings > Game Launching の Default Loader Core で選びます。

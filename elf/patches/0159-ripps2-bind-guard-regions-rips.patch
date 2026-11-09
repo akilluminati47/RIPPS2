@@ -58,10 +58,18 @@ index fa1ffe09..906b288b 100644
      for (it = appMenu; it; it = it->next, cp++) {
          // render, advance
 diff --git a/src/opl.c b/src/opl.c
-index 909cb3fe..e5788163 100644
+index 909cb3fe..129123fb 100644
 --- a/src/opl.c
 +++ b/src/opl.c
-@@ -5670,12 +5670,20 @@ int ripps2RebootIopWith(const void *ioprp, int size)
+@@ -30,6 +30,7 @@
+ #include "include/fntsys.h"
+ #include <delaythread.h>
+ #endif
++#include <delaythread.h> // RIPPS2 build 159: the IOP restarts let the cards settle
+ #include "include/config.h"
+ #include "include/util.h"
+ #include "include/extern_irx.h"
+@@ -5670,12 +5671,20 @@ int ripps2RebootIopWith(const void *ioprp, int size)
          ioBlockOps(0);
          return 0;
      }
@@ -82,7 +90,7 @@ index 909cb3fe..e5788163 100644
  
      sysSetRebootImage(ioprp, size);
      reset();
-@@ -5719,12 +5727,20 @@ int ripps2RebootIopForBind(const void *ioprp, int size)
+@@ -5719,12 +5728,20 @@ int ripps2RebootIopForBind(const void *ioprp, int size)
          ioBlockOps(0);
          return 0;
      }
@@ -104,12 +112,15 @@ index 909cb3fe..e5788163 100644
      sysSetRebootImage(ioprp, size);
      reset();
 diff --git a/src/ripps2about.c b/src/ripps2about.c
-index c8c040e6..af9ed912 100644
+index c8c040e6..d706078a 100644
 --- a/src/ripps2about.c
 +++ b/src/ripps2about.c
-@@ -67,11 +67,19 @@ static const ab_row_t abRows[] = {
+@@ -65,13 +65,21 @@ static const ab_row_t abRows[] = {
+     {'T', "ripto - nuno6573 - zackcage6"},
+     {'T', "eliminator1403 - FifthFox - Mr.sus.60"},
      {'T', "lukeatmynose - ahavasi - DarkNerdShawny"},
-     {'T', "Berion - Warksmith"}, // build 158: the APA check, and a console run of every network change
+-    {'T', "Berion - Warksmith"}, // build 158: the APA check, and a console run of every network change
++    {'T', "Berion - Warksmith"}, // build 158
      {'S', N_("Feedback makes RIPPS2. Thank you.")},
 -    {'S', N_("Thanks to Warksmith for UDPFS and the in-game return.")}, // build 158 (the user, 11/08: credits stay with the testers and thanks)
 +    // build 159 (the user, 11/09: everyone thanked by name, "any project weve touched thank the dev name", no one's work listed
@@ -148,11 +159,13 @@ index c8c040e6..af9ed912 100644
      {'S', N_("its pause and on-screen drawing, brought to OPL's core (AFL-3.0)")},
      {'S', N_("the panel's pixel font drawn for RIPPS2")},
  
-@@ -156,6 +164,7 @@ static const ab_row_t abRows[] = {
+@@ -155,7 +163,8 @@ static const ab_row_t abRows[] = {
+     {'G', NULL},
      {'G', NULL},
      {'H', N_("BUILT ON RIPTOPL, WITH NEUTRINO")},
-     {'T', N_("RiptOPL by NathanNeurotic")},
-+    {'S', N_("followed build by build, so the OPL core's compatibility keeps advancing")}, // build 159
+-    {'T', N_("RiptOPL by NathanNeurotic")},
++    {'T', N_("RiptOPL legacy by NathanNeurotic")},
++    {'S', N_("its C tree, followed build by build, so the OPL core's compatibility keeps advancing")}, // build 159
      {'S', N_("and the Open PS2 Loader team, whose credits follow")},
      {'T', N_("Neutrino by rickgaiser")},
      {'S', N_("the second game core, used from your drive or memory card (AFL-3.0)")},

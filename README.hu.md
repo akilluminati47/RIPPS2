@@ -61,7 +61,7 @@ A RIPPS2 egy PS2-es kezelőfelület egyetlen `.elf` fájlban: a [RiptOPL](https:
 
 A 100-as buildtől **béta**: száz alfa build, amelyet konzolon és PCSX2-ben tesztelt ripto, nuno6573, zackcage6, eliminator1403, FifthFox és Mr.sus.60, a bétában lukeatmynose és ahavasi is, valamint mindenki, aki a Discordon tesztel, külön köszönettel a YouTube-on kapott szeretetért is. Tartsd kéznél a megszokott betöltődet, és mondd el, mi romlik el: a visszajelzés teszi a RIPPS2-t. **A RIPPS2 frissítésének legjobb módja [egy issue a GitHubon](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny hármat nyitott, és a v1.1.7 FreeMcBoot-javítása is az egyikből született. Légy olyan, mint DarkNerdShawny.
 
-Köszönjük Warksmithnek az UDPFS-es játékkönyvtárakat és a játékból való visszatérést (145.-től 154.-ig build), Berionnak pedig az APA merevlemez kódjának átnézését.
+A hibajelentéseket bárhol szívesen fogadjuk: egy issue, a Discord, a psx-place téma vagy egy YouTube-hozzászólás. A YouTube-hozzászólásokban feltett kérdések másoknak is segítenek tanulni, úgyhogy ott is kérdezz vagy javasolj.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ A [kiadás és a PR leírása](docs/udpfs-layout-compatibility-release-and-pr.md
 
 Az `elf/build.sh` a RiptOPL-t az `elf/RIPTOPL_REF` fájlban megnevezett commitnál veszi, alkalmazza az `elf/patches` javítássorozatát, hozzáadja a RIPPS2 témáját, betűtípusait és képeit az `elf/theme` mappából, és felépíti a `RIPPS2.elf` fájlt. A GitHub Actions minden pushnál lefuttatja ("Build RIPPS2.elf"); az ELF a futás artefaktuma.
 
+A RIPPS2 a RiptOPL legacyt követi, a C-fát itt: [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (maga a RiptOPL C++-kiadásként megy tovább). A buildjei közvetlen upstream folyamaton keresztül érkeznek a RIPPS2-be, így az OPL-mag kompatibilitása velük együtt tovább fejlődik. Minden buildet a [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) tesztel, a RIPPS2 PCSX2-forkja: egy labor, amelyet egy MI is irányíthat, és amely már segített előrevinni a közösség emulátorait és eszközeit. Az eszköztára tovább bővül, és figyeli a ma használt PS2-emulátorokat és fájlkezelőket, amelyek mindig magasabbra tették a lécet. Folytatás következik.
+
 <a id="the-web-version"></a>
 
 ## A webes változat
@@ -257,7 +259,7 @@ Add hozzá a `?t=12` paramétert az oszlopos bevezető átugrásához, vagy a `?
 
 A RIPPS2-t akilluminati47 tervezi és irányítja, és a Claude-dal (Anthropic) készül. Tesztelők: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith, és mindenki, aki a Discordon tesztel. Issue-k a GitHubon: DarkNerdShawny és mindenki, aki nyit egyet (egy issue a legjobb módja a RIPPS2 frissítésének: légy olyan, mint ők, és [nyiss egyet](https://github.com/akilluminati47/RIPPS2/issues)). Külön köszönet a YouTube-on kapott szeretetért is: szívesen segítek, bárhogy is érsz el.
 
-Köszönjük Warksmithnek az UDPFS-es játékkönyvtárakat és a játékból való visszatérést (145.-től 154.-ig build), Berionnak pedig az APA merevlemez kódjának átnézését.
+Köszönet mindenkinek, akinek a munkájára a RIPPS2 épül, akikkel tesztel, vagy akiktől tanult: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, valamint a PCSX2, a ps2dev, a ps2homebrew és az Open PS2 Loader csapatának.
 
 - NathanNeurotic [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) projektje és az [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) csapata (AFL-3.0), amelyekre a RIPPS2 épül. A teljes köszönetnyilvánításuk a RIPPS2 About oldalán olvasható.
 - A [Neutrino](https://github.com/rickgaiser/neutrino), [rickgaiser](https://github.com/rickgaiser) munkája (AFL-3.0), a kicsi, gyors és moduláris eszközemulátor, amely a RIPPS2 második játékmagja: a RIPPS2 megtalálja és használja a sajátodat, bármilyen verziót; a RIPPS2.elf a 134-es buildig hozta magával a buildjét ([`elf/neutrino`](elf/neutrino/README.md)). Válaszd Default Loader Core-ként a Settings > Game Launching alatt.

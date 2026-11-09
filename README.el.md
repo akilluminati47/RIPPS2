@@ -61,7 +61,7 @@
 
 Είναι **beta** από το build 100: εκατό builds alpha, δοκιμασμένα σε κονσόλες και στο PCSX2 από τους ripto, nuno6573, zackcage6, eliminator1403, FifthFox και Mr.sus.60, και στη beta επίσης από τους lukeatmynose και ahavasi, και από όλους όσοι δοκιμάζουν στο Discord, με ιδιαίτερες ευχαριστίες και για όλη την αγάπη στο YouTube. Κράτα τον συνηθισμένο σου loader κοντά και πες μας τι χαλάει: τα σχόλια φτιάχνουν το RIPPS2. **Ο καλύτερος τρόπος να ενημερωθεί το RIPPS2 είναι [ένα issue στο GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: ο DarkNerdShawny έχει ανοίξει τρία, και η διόρθωση για το FreeMcBoot στη v1.1.7 προήλθε από ένα από αυτά. Γίνε σαν τον DarkNerdShawny.
 
-Ευχαριστούμε τον Warksmith για τις βιβλιοθήκες παιχνιδιών UDPFS και την επιστροφή από το παιχνίδι (builds 145 έως 154), και τον Berion για τον έλεγχο του κώδικα του σκληρού δίσκου APA.
+Οι αναφορές σφαλμάτων είναι ευπρόσδεκτες παντού: ένα issue, το Discord, το νήμα στο psx-place ή ένα σχόλιο στο YouTube. Οι ερωτήσεις στα σχόλια του YouTube βοηθούν και άλλους να μάθουν, οπότε ρωτήστε ή προτείνετε κι εκεί.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@
 
 Το `elf/build.sh` παίρνει το RiptOPL στο commit που ορίζεται στο `elf/RIPTOPL_REF`, εφαρμόζει τη σειρά patches του `elf/patches`, προσθέτει το θέμα, τις γραμματοσειρές και τις εικόνες του RIPPS2 από το `elf/theme`, και χτίζει το `RIPPS2.elf`. Το GitHub Actions το τρέχει σε κάθε push ("Build RIPPS2.elf")· το ELF είναι το artifact της εκτέλεσης.
 
+Το RIPPS2 ακολουθεί το RiptOPL legacy, το δέντρο σε C στο [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (το ίδιο το RiptOPL συνεχίζει ως η έκδοσή του σε C++). Τα builds του έρχονται στο RIPPS2 μέσω μιας άμεσης ροής από το upstream, έτσι η συμβατότητα του πυρήνα OPL συνεχίζει να προχωρά μαζί τους. Κάθε build δοκιμάζεται στο [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), το fork του PCSX2 από το RIPPS2: ένα εργαστήριο που μπορεί να οδηγήσει μια AI και που έχει ήδη βοηθήσει τους εξομοιωτές και τα εργαλεία της κοινότητας να προχωρήσουν. Η εργαλειοθήκη του συνεχίζει να μεγαλώνει, κοιτάζοντας τους εξομοιωτές PS2 και τους διαχειριστές αρχείων που χρησιμοποιούνται σήμερα και πάντα ανέβαζαν τον πήχη. Μείνετε συντονισμένοι.
+
 <a id="the-web-version"></a>
 
 ## Η έκδοση web
@@ -257,7 +259,7 @@ python -m http.server 8000
 
 Το RIPPS2 σχεδιάζεται και καθοδηγείται από τον akilluminati47 και χτίζεται με το Claude (Anthropic). Δοκιμαστές: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith, και όλοι όσοι δοκιμάζουν στο Discord. Issues στο GitHub: ο DarkNerdShawny και όλοι όσοι ανοίγουν ένα (ένα issue είναι ο καλύτερος τρόπος να ενημερωθεί το RIPPS2: γίνε σαν αυτούς και [άνοιξε ένα](https://github.com/akilluminati47/RIPPS2/issues)). Ιδιαίτερες ευχαριστίες και για όλη την αγάπη στο YouTube: χαίρομαι να βοηθήσω όπως κι αν με βρεις.
 
-Ευχαριστούμε τον Warksmith για τις βιβλιοθήκες παιχνιδιών UDPFS και την επιστροφή από το παιχνίδι (builds 145 έως 154), και τον Berion για τον έλεγχο του κώδικα του σκληρού δίσκου APA.
+Ευχαριστούμε όλους όσους η δουλειά τους είναι η βάση του RIPPS2, με όσους δοκιμάζει ή από όσους έμαθε: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, καθώς και τις ομάδες των PCSX2, ps2dev, ps2homebrew και Open PS2 Loader.
 
 - Το [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) του NathanNeurotic και η ομάδα του [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), πάνω στα οποία είναι χτισμένο το RIPPS2. Οι πλήρεις ευχαριστίες τους βρίσκονται στη σελίδα About του RIPPS2.
 - Το [Neutrino](https://github.com/rickgaiser/neutrino) του [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), ο μικρός, γρήγορος και αρθρωτός εξομοιωτής συσκευών που είναι ο δεύτερος πυρήνας παιχνιδιών του RIPPS2: το RIPPS2 βρίσκει και χρησιμοποιεί το δικό σου, οποιασδήποτε έκδοσης· το RIPPS2.elf κουβαλούσε build του μέχρι το build 134 ([`elf/neutrino`](elf/neutrino/README.md)). Διάλεξέ το ως Default Loader Core στο Settings > Game Launching.

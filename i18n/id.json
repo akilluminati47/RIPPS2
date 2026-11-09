@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Short build 88](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Build 88 mengikuti Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Laporan bug diterima di mana saja: sebuah issue, Discord, utas psx-place, atau komentar YouTube. Pertanyaan di kolom komentar YouTube juga membantu orang lain belajar, jadi bertanyalah atau beri saran di sana juga."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** adalah penjelajah berkas bawaan: salin, pindahkan, dan hapus antara memory card, USB, MMCE, dan HDD (setiap salinan dibaca ulang untuk diperiksa); buka image kartu VMC OPL sebagai folder; ekspor dan impor save PSU; sunting berkas teks; buka gambar, putar video AVI **layar penuh** dengan **kontrol pemutar** (Cross putar/jeda, Circle berhenti, L1/R1 lompat 10 detik, L2/R2 volume, START ulang; panduan memudar saat diputar dan tetap tampil saat dijeda) ([RIPPS2 Media Studio](tools/media-studio) mengubah video apa pun, termasuk MP4 ponsel, menjadi berkas seperti itu), dan putar berkas `.mp3`, `.ogg`, dan `.wav`, atau tandai beberapa lalu buka bersama agar diputar seperti satu disk di pemutar CD Launch Disc; **sebuah `.tar` adalah folder biru** yang bisa Anda buka, tempeli gambar, dan salin anggotanya keluar (build 125); segitiga pada `.tar` menggabungkan `.tar` ART lain ke dalamnya ([di bawah](#covers-from-one-file-art-pack)). **Folder yang terbuka adalah baris pertama**, dengan jumlah entri, jumlah yang ditandai, ukuran total, dan ruang kosong drive; Cross atau Square di sana menandai semuanya (atau tidak ada, bila sudah ada yang ditandai). START membuka pengaturannya, tempat **SEARCH FILES** mencari berkas atau folder apa pun berdasarkan nama di setiap drive yang sudah dimulai dan membuka pohonnya di tempat. Square pada memory card membuka **CARD MANAGER** (cadangkan kartu ke VMC, tulis save dari VMC ke kartu, hapus save game, format), dan Square pada APA HDD membuka **HDD MANAGER** (partisinya, ukurannya, dan menghapus satu partisi setelah pemeriksaan penuh tabel partisi)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Sejak build 118, **Settings > Game Sources > Cache > ART Pack** mengemas folder `ART` setiap drive yang sudah dimulai menjadi satu `art.tar` di folder `ART` drive yang Anda pilih. RIPPS2 mengukur seberapa cepat setiap drive membaca gambarnya sendiri dan mendaftar yang tercepat lebih dulu agar X mengambilnya (misalnya kartu SD di SD2PSX). Gambar masuk apa adanya (PNG dan JPG sudah terkompresi: tar hanya menaruhnya berdampingan, dan PC membukanya seperti tar lain), dan folder `ART` tidak disentuh. Sejak itu sampul dimuat dari satu berkas tersebut melalui indeks (ditulis bersama paket, jadi boot pertama tidak perlu memindainya), dan folder `ART` game yang dibuatkan paket tidak pernah ditanyai gambar demi gambar, bahkan gambar yang hilang: lebih sedikit pembacaan di drive yang memutar musik, dan sampul mengikuti kursor. Gambar yang diunduh atau diambil RIPPS2 kemudian langsung tampil; yang Anda salin di PC tampil setelah paket dibuat ulang. Anda bisa menyalin `art.tar` ke folder `ART` drive lain dengan Memory Files, tetapi buatlah di drive yang Anda pakai untuk menjelajah. Tombol yang sama menghapus paketnya."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Terima kasih kepada semua orang yang karyanya menjadi dasar RIPPS2, yang menguji bersamanya, atau yang menjadi tempatnya belajar: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, serta tim PCSX2, ps2dev, ps2homebrew, dan Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Boot cepat.** Settings > Game Sources > Cache > **Fast Boot** hanya membaca drive RIPPS2 sendiri saat dinyalakan: pengaturan dan suara di samping `RIPPS2.ELF`, dan setiap daftar dari cache-nya. Drive lain menunggu sampai Anda menekan SELECT di halamannya atau memilih salah satu game-nya. Game yang dipilih saat RIPPS2 sedang membaca atau menulis menunggu di balik panel yang menunjukkan sisa pekerjaan (START NOW langsung jalan), jadi peluncuran tidak pernah memotong penulisan di tengah jalan."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 mengikuti RiptOPL legacy, pohon kode C di [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL sendiri berlanjut sebagai edisi C++-nya). Build-nya masuk ke RIPPS2 melalui alur build langsung dari upstream, sehingga kompatibilitas inti OPL terus maju bersamanya. Setiap build diuji di [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), fork PCSX2 milik RIPPS2: laboratorium yang bisa dijalankan oleh AI dan sudah membantu memajukan emulator dan alat milik komunitas. Perangkatnya terus bertambah, melihat emulator PS2 dan pengelola berkas yang dipakai hari ini yang selalu menaikkan standar. Nantikan kelanjutannya."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

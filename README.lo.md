@@ -61,7 +61,7 @@ RIPPS2 ແມ່ນໜ້າຈໍຫຼັກ PS2 ໃນ `.elf` ດຽວ: [Rip
 
 ເປັນ **ເບຕ້າ** ຕັ້ງແຕ່ບິວ 100: ຮ້ອຍບິວອັລຟ້າ, ທົດສອບເທິງເຄື່ອງແທ້ ແລະ ໃນ PCSX2 ໂດຍ ripto, nuno6573, zackcage6, eliminator1403, FifthFox ແລະ Mr.sus.60, ແລະ ໃນເບຕ້າຍັງມີ lukeatmynose ແລະ ahavasi, ພ້ອມທຸກຄົນທີ່ທົດສອບໃນ Discord, ຂອບໃຈເປັນພິເສດສຳລັບຄວາມຮັກທັງໝົດໃນ YouTube. ເກັບຕົວໂຫຼດປະຈຳຂອງເຈົ້າໄວ້ໃກ້ມື ແລະ ບອກພວກເຮົາວ່າຫຍັງເສຍ: ຄຳຕິຊົມຄືສິ່ງທີ່ສ້າງ RIPPS2. **ວິທີທີ່ດີທີ່ສຸດໃຫ້ RIPPS2 ອັບເດດແມ່ນ [issue ໃນ GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny ເປີດໄປສາມອັນ, ແລະ ການແກ້ FreeMcBoot ໃນ v1.1.7 ມາຈາກອັນໜຶ່ງໃນນັ້ນ. ຈົ່ງເປັນຄື DarkNerdShawny.
 
-ຂອບໃຈ Warksmith ສຳລັບຄັງເກມ UDPFS ແລະ ການກັບຄືນຈາກໃນເກມ (ບິວ 145 ຫາ 154), ແລະ Berion ທີ່ກວດສອບລະຫັດຮາດດິດ APA.
+ຍິນດີຮັບການລາຍງານບັກທຸກບ່ອນ: issue, Discord, ກະທູ້ psx-place ຫຼື ຄວາມຄິດເຫັນໃນ YouTube. ຄຳຖາມໃນຄວາມຄິດເຫັນ YouTube ກໍ່ຊ່ວຍໃຫ້ຄົນອື່ນໄດ້ຮຽນຮູ້ນຳ, ສະນັ້ນຖາມ ຫຼື ແນະນຳຢູ່ຫັ້ນໄດ້ເຊັ່ນກັນ.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files ຮັບໂຟນເດີ `CD/` ແລະ `DVD/` ຂອງ OPL ພ
 
 `elf/build.sh` ດຶງ RiptOPL ທີ່ຄອມມິດທີ່ລະບຸໃນ `elf/RIPTOPL_REF`, ໃຊ້ຊຸດແພັດໃນ `elf/patches`, ເພີ່ມທີມ, ຟອນ ແລະ ຮູບຂອງ RIPPS2 ຈາກ `elf/theme`, ແລະ ບິວ `RIPPS2.elf`. GitHub Actions ແລ່ນມັນທຸກຄັ້ງທີ່ push ("Build RIPPS2.elf"); ELF ທີ່ເປັນຜົນຜະລິດຂອງມັນແມ່ນລຸ້ນທີ່ປ່ອຍອອກ.
 
+RIPPS2 ຕິດຕາມ RiptOPL legacy, ຕົ້ນໄມ້ໂຄ້ດ C ທີ່ [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (ຕົວ RiptOPL ເອງສືບຕໍ່ເປັນສະບັບ C++ ຂອງມັນ). ບິວຂອງມັນເຂົ້າມາໃນ RIPPS2 ຜ່ານກະແສບິວໂດຍກົງຈາກ upstream, ສະນັ້ນຄວາມເຂົ້າກັນໄດ້ຂອງແກນ OPL ຈຶ່ງກ້າວໜ້າໄປພ້ອມກັບມັນ. ທຸກບິວຖືກທົດສອບໃນ [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), fork ຂອງ PCSX2 ຂອງ RIPPS2: ຫ້ອງທົດລອງທີ່ AI ຄວບຄຸມໄດ້ ແລະ ໄດ້ຊ່ວຍໃຫ້ອີມູເລເຕີ ແລະ ເຄື່ອງມືຂອງຊຸມຊົນກ້າວໜ້າມາແລ້ວ. ຊຸດເຄື່ອງມືຂອງມັນຍັງເຕີບໃຫຍ່ຂຶ້ນ, ໂດຍເບິ່ງອີມູເລເຕີ PS2 ແລະ ຕົວຈັດການໄຟລ໌ທີ່ໃຊ້ໃນມື້ນີ້ ເຊິ່ງຍົກມາດຕະຖານໃຫ້ສູງຂຶ້ນສະເໝີ. ຕິດຕາມຕໍ່ໄປ.
+
 <a id="the-web-version"></a>
 
 ## ລຸ້ນເວັບ
@@ -257,7 +259,7 @@ python -m http.server 8000
 
 RIPPS2 ອອກແບບ ແລະ ກຳກັບໂດຍ akilluminati47, ແລະ ສ້າງຮ່ວມກັບ Claude (Anthropic). ຜູ້ທົດສອບ: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith ແລະ ທຸກຄົນທີ່ທົດສອບໃນ Discord. Issue ໃນ GitHub: DarkNerdShawny ແລະ ທຸກຄົນທີ່ເປີດ issue (issue ແມ່ນວິທີທີ່ດີທີ່ສຸດໃຫ້ RIPPS2 ອັບເດດ: ຈົ່ງເປັນຄືພວກເຂົາ ແລະ [ເປີດອັນໜຶ່ງ](https://github.com/akilluminati47/RIPPS2/issues)). ຂອບໃຈເປັນພິເສດສຳລັບຄວາມຮັກທັງໝົດໃນ YouTube: ຂ້ອຍຍິນດີຊ່ວຍ, ບໍ່ວ່າເຈົ້າຈະຕິດຕໍ່ມາທາງໃດ.
 
-ຂອບໃຈ Warksmith ສຳລັບຄັງເກມ UDPFS ແລະ ການກັບຄືນຈາກໃນເກມ (ບິວ 145 ຫາ 154), ແລະ Berion ທີ່ກວດສອບລະຫັດຮາດດິດ APA.
+ຂອບໃຈທຸກຄົນທີ່ຜົນງານຂອງເຂົາເປັນພື້ນຖານຂອງ RIPPS2, ທີ່ທົດສອບນຳກັນ ຫຼື ທີ່ RIPPS2 ໄດ້ຮຽນຮູ້ຈາກ: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, ແລະ ທີມ PCSX2, ps2dev, ps2homebrew ແລະ Open PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) ໂດຍ NathanNeurotic ແລະ ທີມ [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), ທີ່ RIPPS2 ສ້າງຢູ່ເທິງ. ເຄຣດິດເຕັມຂອງພວກເຂົາຢູ່ໃນໜ້າ About ຂອງ RIPPS2.
 - [Neutrino](https://github.com/rickgaiser/neutrino) ໂດຍ [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), ອີມູເລເຕີອຸປະກອນທີ່ນ້ອຍ, ໄວ ແລະ ເປັນໂມດູນ, ແກນເກມທີສອງຂອງ RIPPS2: RIPPS2 ຊອກຫາ ແລະ ໃຊ້ Neutrino ຂອງເຈົ້າເອງລຸ້ນໃດກໍໄດ້; RIPPS2.elf ມາພ້ອມບິວຂອງມັນຈົນຮອດບິວ 134 ([`elf/neutrino`](elf/neutrino/README.md)). ເລືອກມັນເປັນ Default Loader Core ໃນ Settings > Game Launching.

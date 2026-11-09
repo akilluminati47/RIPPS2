@@ -61,7 +61,7 @@ RIPPS2 е PS2 интерфейс в един `.elf`: разглобяване и
 
 От компилация 100 е **бета**: сто алфа компилации, тествани на конзоли и в PCSX2 от ripto, nuno6573, zackcage6, eliminator1403, FifthFox и Mr.sus.60, а в бетата и от lukeatmynose и ahavasi, и от всички, които тестват в Discord, с особена благодарност и за цялата любов в YouTube. Дръж обичайния си зареждач подръка и ни казвай какво се чупи: обратната връзка прави RIPPS2. **Най-добрият начин RIPPS2 да се обнови е [issue в GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny е отворил три, а поправката за FreeMcBoot във v1.1.7 дойде от едно от тях. Бъди като DarkNerdShawny.
 
-Благодарим на Warksmith за библиотеките с игри през UDPFS и връщането от играта (билдове 145 до 154) и на Berion за проверката на кода за твърдия диск APA.
+Докладите за грешки са добре дошли навсякъде: issue, Discord, темата в psx-place или коментар в YouTube. Въпросите в коментарите в YouTube помагат и на другите да учат, така че питайте или предлагайте и там.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files приема папките `CD/` и `DVD/` на OPL заедно с
 
 `elf/build.sh` взима RiptOPL при commit-а, посочен в `elf/RIPTOPL_REF`, прилага поредицата кръпки от `elf/patches`, добавя темата, шрифтовете и картинките на RIPPS2 от `elf/theme` и компилира `RIPPS2.elf`. GitHub Actions го пуска при всеки push ("Build RIPPS2.elf"); ELF е артефактът на изпълнението.
 
+RIPPS2 следва RiptOPL legacy, дървото на C в [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (самият RiptOPL продължава като своето издание на C++). Неговите билдове влизат в RIPPS2 чрез директен поток от upstream, така че съвместимостта на ядрото OPL продължава да расте с тях. Всеки билд се тества в [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), форка на PCSX2 на RIPPS2: лаборатория, която AI може да управлява и която вече помогна на емулаторите и инструментите на общността да напреднат. Наборът му от инструменти продължава да расте, като следи емулаторите за PS2 и файловите мениджъри, използвани днес, които винаги са вдигали летвата. Очаквайте още.
+
 <a id="the-web-version"></a>
 
 ## Уеб версията
@@ -257,7 +259,7 @@ python -m http.server 8000
 
 RIPPS2 е проектиран и ръководен от akilluminati47 и изграден с Claude (Anthropic). Тестери: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith и всички, които тестват в Discord. Issues в GitHub: DarkNerdShawny и всеки, който отвори такова (issue е най-добрият начин RIPPS2 да се обнови: бъди като тях и [отвори едно](https://github.com/akilluminati47/RIPPS2/issues)). Специални благодарности и за цялата любов в YouTube: радвам се да помогна, по какъвто и начин да се свържеш с мен.
 
-Благодарим на Warksmith за библиотеките с игри през UDPFS и връщането от играта (билдове 145 до 154) и на Berion за проверката на кода за твърдия диск APA.
+Благодарим на всички, върху чиято работа стъпва RIPPS2, с които тества или от които се е учил: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, и на екипите на PCSX2, ps2dev, ps2homebrew и Open PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) от NathanNeurotic и екипа на [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), върху които е изграден RIPPS2. Пълните им благодарности са на страницата About на RIPPS2.
 - [Neutrino](https://github.com/rickgaiser/neutrino) от [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), малкият, бърз и модулен емулатор на устройства, който е второто ядро за игри на RIPPS2: RIPPS2 намира и ползва твоя, от всяка версия; RIPPS2.elf носеше негова компилация до компилация 134 ([`elf/neutrino`](elf/neutrino/README.md)). Избери го като Default Loader Core в Settings > Game Launching.

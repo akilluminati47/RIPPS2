@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Lo Short della build 88](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | La build 88, su Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Le segnalazioni di bug sono benvenute ovunque: una issue, il Discord, il thread su psx-place o un commento su YouTube. Le domande nei commenti di YouTube aiutano anche gli altri a imparare, quindi chiedi o suggerisci anche lì."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** è un file browser integrato: copia, sposta ed elimina tra memory card, USB, MMCE e l'HDD (ogni copia viene riletta e verificata); apre le immagini di card VMC di OPL come cartelle; esporta e importa salvataggi PSU; modifica file di testo; apre immagini, riproduce video AVI **a schermo intero** con **comandi da lettore** (Cross riproduce/mette in pausa, Circle ferma, L1/R1 saltano di 10 s, L2/R2 volume, START ripete; i suggerimenti svaniscono durante la riproduzione e restano in pausa) ([RIPPS2 Media Studio](tools/media-studio) trasforma qualsiasi video, anche l'MP4 di un telefono, in uno di questi), e riproduce file `.mp3`, `.ogg` e `.wav`, oppure ne segni diversi e li apri insieme per ascoltarli come un unico disco nel lettore CD di Launch Disc; un **`.tar` è una cartella blu** che puoi aprire, in cui incollare immagini e da cui copiare i contenuti (build 125); Triangolo su un `.tar` vi unisce un altro `.tar` di ART ([più sotto](#covers-from-one-file-art-pack)). La **cartella aperta è la prima riga**, con il numero di voci, quelle segnate, la dimensione totale e lo spazio libero dell'unità; Cross o Square su di essa segna tutto (o, se c'è qualcosa di segnato, niente). START apre le sue impostazioni, dove **SEARCH FILES** trova qualsiasi file o cartella per nome su tutte le unità avviate e apre l'albero dove si trova. Square su una memory card apre il **CARD MANAGER** (salva una card in una VMC, riscrive i salvataggi di una VMC su una card, cancella i salvataggi dei giochi, formatta), e Square sull'HDD APA l'**HDD MANAGER** (le sue partizioni, le loro dimensioni, e la rimozione di una dopo un controllo completo della tabella delle partizioni)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Dalla build 118, **Settings > Game Sources > Cache > ART Pack** impacchetta la cartella `ART` di ogni unità avviata in un unico `art.tar` nella cartella `ART` dell'unità che scegli. RIPPS2 misura quanto velocemente ogni unità legge le proprie immagini ed elenca per prima la più veloce, così X la prende (la SD di un SD2PSX, per esempio). Le immagini entrano così come sono (PNG e JPG sono già compressi: il tar le raggruppa soltanto, e un PC lo apre come qualsiasi tar), e le cartelle `ART` restano intatte. Da allora in poi le copertine si caricano da quell'unico file tramite un indice (scritto insieme al pacchetto, così il primo avvio non deve scansionarlo), e alla cartella `ART` di un gioco per cui il pacchetto è stato creato non viene mai chiesta un'immagine alla volta, comprese quelle mancanti: meno letture sull'unità da cui viene la musica, e copertine che stanno al passo col cursore. Le immagini che RIPPS2 scarica o scatta dopo compaiono subito; quelle che copi da un PC compaiono dopo che rifai il pacchetto. Puoi copiare `art.tar` nella cartella `ART` di un'altra unità con Memory Files, ma crealo sull'unità da cui navighi. Lo stesso pulsante rimuove il pacchetto."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Grazie a tutti coloro sul cui lavoro RIPPS2 si basa, con cui testa o da cui ha imparato: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, e ai team di PCSX2, ps2dev, ps2homebrew e Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Un avvio veloce.** Settings > Game Sources > Cache > **Fast Boot** legge all'avvio solo l'unità di RIPPS2: le impostazioni e i suoni accanto a `RIPPS2.ELF`, e ogni lista dalla sua cache. Le altre unità aspettano finché non premi SELECT sulla loro pagina o scegli uno dei loro giochi. Un gioco scelto mentre RIPPS2 sta ancora leggendo o scrivendo aspetta dietro un pannello che dice cosa manca (START NOW parte subito), così un avvio non interrompe mai una scrittura."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 segue RiptOPL legacy, l’albero in C su [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL prosegue come sua edizione C++). Le sue build arrivano in RIPPS2 tramite un flusso diretto dall’upstream, così la compatibilità del core OPL continua ad avanzare con esse. Ogni build è testata in [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), il fork di PCSX2 di RIPPS2: un laboratorio che un’IA può guidare e che ha già aiutato a far avanzare gli emulatori e gli strumenti della comunità. Il suo insieme di strumenti continua a crescere, guardando agli emulatori PS2 e ai file manager usati oggi che hanno sempre alzato l’asticella. Restate sintonizzati."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

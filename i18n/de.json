@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Der Build-88-Short](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Build 88, zu Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Fehlerberichte sind überall willkommen: ein Issue, der Discord, der psx-place-Thread oder ein YouTube-Kommentar. Fragen in den YouTube-Kommentaren helfen auch anderen beim Lernen, also frag oder mach dort ebenfalls Vorschläge."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** ist ein eingebauter Dateibrowser: kopieren, verschieben und löschen zwischen Memory Cards, USB, MMCE und der HDD (jede Kopie wird zurückgelesen und geprüft); OPLs VMC-Kartenimages wie Ordner öffnen; PSU-Spielstände exportieren und importieren; Textdateien bearbeiten; Bilder öffnen, AVI-Video **im Vollbild** mit **Player-Steuerung** abspielen (Cross spielt/pausiert, Circle stoppt, L1/R1 springen 10 s, L2/R2 Lautstärke, START wiederholt; die Hinweise blenden beim Abspielen aus und bleiben in der Pause) ([RIPPS2 Media Studio](tools/media-studio) macht aus jedem Video, auch dem MP4 eines Handys, eines), und `.mp3`-, `.ogg`- und `.wav`-Dateien abspielen, oder mehrere markieren und zusammen öffnen, um sie als eine Disc im CD-Player von Launch Disc zu hören; eine **`.tar` ist ein blauer Ordner**, den du öffnen, in den du Bilder einfügen und aus dem du Einträge kopieren kannst (Build 125); Dreieck auf einer `.tar` führt eine andere ART-`.tar` mit ihr zusammen ([unten](#covers-from-one-file-art-pack)). Der **geöffnete Ordner ist die erste Zeile**, mit Anzahl der Einträge, Anzahl markierter, Gesamtgröße und freiem Platz des Laufwerks; Cross oder Square darauf markiert alles (oder, wenn etwas markiert ist, nichts). START öffnet seine Einstellungen, wo **SEARCH FILES** jede Datei und jeden Ordner nach Namen auf jedem gestarteten Laufwerk findet und den Baum dort öffnet. Square auf einer Memory Card öffnet den **CARD MANAGER** (eine Karte in eine VMC sichern, die Spielstände einer VMC auf eine Karte zurückschreiben, die Spielstände löschen, formatieren), und Square auf der APA-HDD den **HDD MANAGER** (ihre Partitionen, ihre Größen und das Entfernen einer Partition nach einer vollständigen Prüfung der Partitionstabelle)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Seit Build 118 packt **Settings > Game Sources > Cache > ART Pack** den `ART`-Ordner jedes gestarteten Laufwerks in eine einzige `art.tar` im `ART`-Ordner des Laufwerks, das du wählst. RIPPS2 misst, wie schnell jedes Laufwerk sein eigenes Artwork liest, und listet das schnellste zuerst, sodass X es nimmt (etwa die SD eines SD2PSX). Die Bilder kommen so hinein, wie sie sind (PNG und JPG sind bereits komprimiert: die tar bündelt sie nur, und ein PC öffnet sie wie jede tar), und die `ART`-Ordner bleiben unangetastet. Von da an laden Cover aus dieser einen Datei über einen Index (mit dem Paket geschrieben, so braucht der erste Start keinen Scan), und der `ART`-Ordner eines Spiels, für das das Paket gebaut wurde, wird nie Bild für Bild gefragt, fehlende Bilder eingeschlossen: weniger Lesen auf dem Laufwerk, von dem die Musik läuft, und Artwork, das mit dem Cursor mithält. Artwork, das RIPPS2 später holt oder aufnimmt, erscheint sofort; Artwork, das du am PC hineinkopierst, erscheint, nachdem du das Paket neu baust. Du kannst `art.tar` mit Memory Files in den `ART`-Ordner eines anderen Laufwerks kopieren, aber bau es auf dem Laufwerk, auf dem du stöberst. Derselbe Knopf entfernt das Paket."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Danke an alle, auf deren Arbeit RIPPS2 aufbaut, mit denen es testet oder von denen es gelernt hat: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, und an die Teams von PCSX2, ps2dev, ps2homebrew und Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Ein schneller Start.** Settings > Game Sources > Cache > **Fast Boot** liest beim Start nur das Laufwerk von RIPPS2 selbst: die Einstellungen und Sounds neben `RIPPS2.ELF` und jede Liste aus ihrem Cache. Die anderen Laufwerke warten, bis du auf ihrer Seite SELECT drückst oder eines ihrer Spiele wählst. Ein Spiel, das gewählt wird, während RIPPS2 noch liest oder schreibt, wartet hinter einem Panel, das sagt, was noch fehlt (START NOW startet sofort), so unterbricht ein Start nie einen Schreibvorgang."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 folgt RiptOPL legacy, dem C-Baum unter [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL selbst geht als seine C++-Edition weiter). Dessen Builds kommen über einen direkten Upstream-Build-Ablauf in RIPPS2, sodass die Kompatibilität des OPL-Kerns mit ihnen weiter wächst. Jeder Build wird in [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) getestet, dem PCSX2-Fork von RIPPS2: ein Labor, das eine KI steuern kann und das die Emulatoren und Werkzeuge der Community bereits vorangebracht hat. Sein Werkzeugkasten wächst weiter und schaut auf die heute genutzten PS2-Emulatoren und Dateimanager, die die Messlatte schon immer höher gelegt haben. Es kommt noch mehr."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

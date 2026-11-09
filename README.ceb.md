@@ -61,7 +61,7 @@ Ang RIPPS2 usa ka PS2 front end sa usa ka `.elf`: ang [RiptOPL](https://github.c
 
 Anaa sa **beta** sukad sa build 100: usa ka gatos ka alpha build, gisulayan sa console ug sa PCSX2 nila ripto, nuno6573, zackcage6, eliminator1403, FifthFox, ug Mr.sus.60, ug sa beta usab nila lukeatmynose ug ahavasi, ug sa tanang nagsulay sa Discord, uban ang espesyal nga pasalamat sa tanang gugma sa YouTube. Ipabilin duol nimo ang naandan nimong loader ug suginli kami kon unsay madaot: ang feedback ang nagtukod sa RIPPS2. **Ang labing maayong paagi aron ma-update ang RIPPS2 mao ang [usa ka issue sa GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: tulo ang giablihan ni DarkNerdShawny, ug gikan sa usa niini ang ayo sa FreeMcBoot sa v1.1.7. Mahimong sama ni DarkNerdShawny.
 
-Salamat kang Warksmith sa mga UDPFS game library ug sa pagbalik gikan sa dula (mga build 145 hangtod 154), ug kang Berion sa pagsusi sa code para sa APA hard drive.
+Gidawat ang mga report sa bug bisan asa: usa ka issue, ang Discord, ang thread sa psx-place o usa ka komento sa YouTube. Ang mga pangutana sa mga komento sa YouTube makatabang usab sa uban nga makakat-on, busa pangutana o pagsugyot usab didto.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ Ang [paghulagway sa release ug PR](docs/udpfs-layout-compatibility-release-and-p
 
 Gikuha sa `elf/build.sh` ang RiptOPL sa commit nga gihisgotan sa `elf/RIPTOPL_REF`, gipadapat ang serye sa patch sa `elf/patches`, gidugang ang theme, mga font, ug art sa RIPPS2 gikan sa `elf/theme`, ug gitukod ang `RIPPS2.elf`. Gipadagan kini sa GitHub Actions sa matag push ("Build RIPPS2.elf"); ang ELF nga artifact niini mao ang release.
 
+Ang RIPPS2 nagsunod sa RiptOPL legacy, ang C tree sa [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (ang RiptOPL mismo nagpadayon isip iyang C++ edition). Ang mga build niini mosulod sa RIPPS2 pinaagi sa direktang dagan sa build gikan sa upstream, busa ang compatibility sa OPL core magpadayon sa pag-asdang uban kanila. Ang matag build gisulayan sa [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), ang fork sa PCSX2 sa RIPPS2: usa ka lab nga mapadagan sa AI ug nakatabang na sa pag-asdang sa mga emulator ug himan sa komunidad. Ang toolset niini nagpadayon sa pagdako, nagtan-aw sa mga PS2 emulator ug file manager nga gigamit karon nga kanunay nagpataas sa sukdanan. Abangi ang uban pa.
+
 <a id="the-web-version"></a>
 
 ## Ang bersyon sa web
@@ -257,7 +259,7 @@ Idugang ang `?t=12` aron laktawan ang intro sa mga haligi, o `?f=3#memory-files`
 
 Ang RIPPS2 gidisenyo ug gipangulohan ni akilluminati47 ug gitukod uban si Claude (Anthropic). Mga tester: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith, ug ang tanang nagsulay sa Discord. Mga issue sa GitHub: si DarkNerdShawny ug ang tanang nag-abli niini (ang issue mao ang labing maayong paagi aron ma-update ang RIPPS2: mahimong sama nila ug [pag-abli og usa](https://github.com/akilluminati47/RIPPS2/issues)). Espesyal nga pasalamat usab sa tanang gugma sa YouTube: malipay ko nga motabang, bisan asa ka moabot kanako.
 
-Salamat kang Warksmith sa mga UDPFS game library ug sa pagbalik gikan sa dula (mga build 145 hangtod 154), ug kang Berion sa pagsusi sa code para sa APA hard drive.
+Salamat sa tanan kansang buhat maoy gipasukaran sa RIPPS2, nga kauban niini sa pagsulay, o gikan kanila kini nakakat-on: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, ug sa mga team sa PCSX2, ps2dev, ps2homebrew ug Open PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) nila NathanNeurotic ug sa team sa [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), nga gipasukaranan sa RIPPS2. Anaa sa About page sa RIPPS2 ang ilang kompleto nga kredito.
 - [Neutrino](https://github.com/rickgaiser/neutrino) ni [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), ang gamay, paspas, ug modular nga device emulator nga ikaduhang game core sa RIPPS2: pangitaon ug gamiton sa RIPPS2 ang imong kaugalingong Neutrino, bisan unsang bersyon; gidala sa RIPPS2.elf ang build niini hangtod sa build 134 ([`elf/neutrino`](elf/neutrino/README.md)). Pilia kini isip Default Loader Core sa Settings > Game Launching.

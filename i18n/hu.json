@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [A 88-as build Shortja](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | A 88-as build, Slideshow-ra |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "A hibajelentéseket bárhol szívesen fogadjuk: egy issue, a Discord, a psx-place téma vagy egy YouTube-hozzászólás. A YouTube-hozzászólásokban feltett kérdések másoknak is segítenek tanulni, úgyhogy ott is kérdezz vagy javasolj."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- A **MEMORY FILES** beépített fájlböngésző: másolás, áthelyezés és törlés memóriakártyák, USB, MMCE és a HDD között (minden másolatot visszaolvas és ellenőriz); az OPL VMC kártyaképeit mappaként nyitja meg; PSU-mentéseket exportál és importál; szöveges fájlokat szerkeszt; képeket nyit meg, AVI-videót játszik le **teljes képernyőn** **lejátszógombokkal** (a Cross lejátszás/szünet, a Circle leállítás, az L1/R1 10 mp-es ugrás, az L2/R2 hangerő, a START ismétlés; a súgók lejátszás közben elhalványulnak, szünetben megmaradnak) (a [RIPPS2 Media Studio](tools/media-studio) bármilyen videót, egy telefon MP4-ét is ilyenné alakítja), és `.mp3`, `.ogg` meg `.wav` fájlokat játszik le, vagy jelölj ki többet és nyisd meg együtt, hogy egy lemezként szóljanak a Launch Disc CD-lejátszójában; egy **`.tar` kék mappa**, amelyet megnyithatsz, képeket illeszthetsz bele és elemeket másolhatsz ki belőle (125-ös build); a Háromszög egy `.tar` fájlon egy másik ART `.tar` fájlt olvaszt bele ([lent](#covers-from-one-file-art-pack)). A **megnyitott mappa az első sor**, benne a bejegyzések száma, a kijelöltek száma, a teljes méret és a meghajtó szabad helye; a Cross vagy a Square rajta mindent kijelöl (vagy, ha van kijelölt, semmit). A START megnyitja a beállításait, ahol a **SEARCH FILES** név szerint megtalál bármely fájlt vagy mappát minden elindított meghajtón, és ott nyitja meg a fát, ahol van. A Square egy memóriakártyán megnyitja a **CARD MANAGER** eszközt (kártya mentése VMC-be, egy VMC mentéseinek visszaírása kártyára, a játékmentések törlése, formázás), a Square az APA HDD-n pedig a **HDD MANAGER** eszközt (a partíciói, méreteik, és egy partíció eltávolítása a partíciós tábla teljes ellenőrzése után)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "A 118-as buildtől a **Settings > Game Sources > Cache > ART Pack** minden elindított meghajtó `ART` mappáját egyetlen `art.tar` fájlba csomagolja az általad választott meghajtó `ART` mappájában. A RIPPS2 megméri, milyen gyorsan olvassa az egyes meghajtók a saját képeiket, és a leggyorsabbat teszi az első helyre, hogy az X azt válassza (például egy SD2PSX SD-kártyáját). A képek úgy kerülnek bele, ahogy vannak (a PNG és a JPG már tömörített: a tar csak összefogja őket, és egy gép bármilyen tarként megnyitja), az `ART` mappák pedig érintetlenek maradnak. Onnantól a borítók ebből az egy fájlból töltődnek be egyetlen indexen keresztül (amelyet a csomaggal együtt ír, így az első indításnak nem kell átvizsgálnia), és annak a játéknak az `ART` mappáját, amelyhez a csomag készült, sosem kérdezi képenként, a hiányzó képeket sem: kevesebb olvasás azon a meghajtón, ahonnan a zene szól, és borítók, amelyek lépést tartanak a kurzorral. Azok a képek, amelyeket a RIPPS2 később tölt le vagy készít, azonnal megjelennek; amiket gépen másolsz be, azok a csomag újraépítése után jelennek meg. Az `art.tar` fájlt a Memory Filesszal egy másik meghajtó `ART` mappájába is átmásolhatod, de azon a meghajtón építsd, amelyről böngészel. Ugyanez a gomb el is távolítja a csomagot."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Köszönet mindenkinek, akinek a munkájára a RIPPS2 épül, akikkel tesztel, vagy akiktől tanult: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, valamint a PCSX2, a ps2dev, a ps2homebrew és az Open PS2 Loader csapatának."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Gyors indítás.** A Settings > Game Sources > Cache > **Fast Boot** induláskor csak a RIPPS2 saját meghajtóját olvassa: a `RIPPS2.ELF` melletti beállításokat és hangokat, és minden listát a gyorsítótárából. A többi meghajtó vár, amíg meg nem nyomod a SELECT-et az oldalukon, vagy ki nem választod az egyik játékukat. Egy játék, amelyet akkor választasz, amikor a RIPPS2 még olvas vagy ír, egy panel mögött vár, amely megmondja, mi van még hátra (a START NOW azonnal indul), így egy indítás sosem szakít félbe egy írást."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "A RIPPS2 a RiptOPL legacyt követi, a C-fát itt: [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (maga a RiptOPL C++-kiadásként megy tovább). A buildjei közvetlen upstream folyamaton keresztül érkeznek a RIPPS2-be, így az OPL-mag kompatibilitása velük együtt tovább fejlődik. Minden buildet a [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) tesztel, a RIPPS2 PCSX2-forkja: egy labor, amelyet egy MI is irányíthat, és amely már segített előrevinni a közösség emulátorait és eszközeit. Az eszköztára tovább bővül, és figyeli a ma használt PS2-emulátorokat és fájlkezelőket, amelyek mindig magasabbra tették a lécet. Folytatás következik."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

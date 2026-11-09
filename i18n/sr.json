@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Short builda 88](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Build 88, uz Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Prijave grešaka su dobrodošle bilo gde: issue, Discord, tema na psx-place-u ili komentar na YouTube-u. Pitanja u komentarima na YouTube-u pomažu i drugima da uče, pa pitajte ili predlažite i tamo."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** je ugrađeni pregledač datoteka: kopiraj, premeštaj i briši između memorijskih kartica, USB-a, MMCE-a i HDD-a (svaka kopija se čita nazad i proverava); otvaraj OPL-ove VMC slike kartica kao fascikle; izvozi i uvozi PSU sačuvane pozicije; uređuj tekstualne datoteke; otvaraj slike, puštaj AVI video **preko celog ekrana** sa **kontrolama plejera** (Cross pušta/pauzira, Circle zaustavlja, L1/R1 skaču 10 s, L2/R2 jačina zvuka, START ponavlja; saveti nestaju tokom puštanja i ostaju u pauzi) ([RIPPS2 Media Studio](tools/media-studio) od bilo kog videa, pa i MP4 snimka sa telefona, napravi takav), i puštaj `.mp3`, `.ogg` i `.wav` datoteke, ili ih označi više i otvori zajedno da ih slušaš kao jedan disk u CD plejeru Launch Disc-a; **`.tar` je plava fascikla** koju možeš da otvoriš, u nju nalepiš slike i iz nje kopiraš sadržaj (build 125); Trougao na `.tar` u njega spaja drugi ART `.tar` ([ispod](#covers-from-one-file-art-pack)). **Otvorena fascikla je prvi red**, sa brojem stavki, brojem označenih, ukupnom veličinom i slobodnim prostorom uređaja; Cross ili Square na njoj označava sve (ili, ako je nešto označeno, ništa). START otvara njena podešavanja, gde **SEARCH FILES** pronalazi bilo koju datoteku ili fasciklu po imenu na svakom pokrenutom uređaju i otvara stablo tamo gde je. Square na memorijskoj kartici otvara **CARD MANAGER** (rezervna kopija kartice u VMC, vraćanje sačuvanih pozicija iz VMC-a na karticu, brisanje sačuvanih pozicija igara, formatiranje), a Square na APA HDD-u **HDD MANAGER** (njegove particije, njihove veličine i uklanjanje jedne posle potpune provere tabele particija)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Od builda 118 **Settings > Game Sources > Cache > ART Pack** pakuje fasciklu `ART` svakog pokrenutog uređaja u jedan `art.tar` u fascikli `ART` uređaja koji izabereš. RIPPS2 meri koliko brzo svaki uređaj čita sopstvene slike i stavlja najbrži na vrh, tako da ga X izabere (na primer SD karticu SD2PSX-a). Slike ulaze kakve jesu (PNG i JPG su već kompresovani: tar ih samo skuplja, a računar ga otvara kao bilo koji tar), a fascikle `ART` ostaju netaknute. Od tada se omoti učitavaju iz te jedne datoteke kroz jedan indeks (zapisan sa paketom, pa prvo pokretanje ne mora da ga pretražuje), a fascikla `ART` igre za koju je paket napravljen nikad se ne pita sliku po sliku, uključujući one koje nedostaju: manje čitanja na uređaju sa kog ide muzika i slike koje prate kursor. Slike koje RIPPS2 kasnije preuzme ili snimi pojavljuju se odmah; one koje kopiraš na računaru pojave se kada ponovo napraviš paket. `art.tar` možeš kopirati u fasciklu `ART` drugog uređaja uz Memory Files, ali ga napravi na uređaju sa kog pregledaš. Isto dugme uklanja paket."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Hvala svima na čijem radu RIPPS2 počiva, sa kojima testira ili od kojih je učio: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, i timovima PCSX2, ps2dev, ps2homebrew i Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Brzo pokretanje.** Settings > Game Sources > Cache > **Fast Boot** pri pokretanju čita samo uređaj samog RIPPS2: podešavanja i zvuke pored `RIPPS2.ELF` i svaku listu iz njenog keša. Ostali uređaji čekaju dok ne pritisneš SELECT na njihovoj stranici ili izabereš neku od njihovih igara. Igra izabrana dok RIPPS2 još čita ili piše čeka iza ploče koja kaže šta je preostalo (START NOW kreće odmah), pa pokretanje nikad ne prekida pisanje."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 prati RiptOPL legacy, stablo u C-u na [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (sam RiptOPL nastavlja kao svoje C++ izdanje). Njegovi buildovi stižu u RIPPS2 direktnim tokom iz upstream-a, pa kompatibilnost OPL jezgra s njima nastavlja da raste. Svaki build se testira u [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), RIPPS2 forku PCSX2-a: laboratoriji kojom može da upravlja AI i koja je već pomogla da emulatori i alati zajednice napreduju. Njegov skup alata i dalje raste, prateći emulatore za PS2 i menadžere datoteka koji se danas koriste i koji su uvek podizali lestvicu. Pratite šta sledi."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

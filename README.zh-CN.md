@@ -61,7 +61,7 @@ RIPPS2 是装在单个 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 
 从构建 100 起进入**测试版**：一百个 alpha 构建，由 ripto、nuno6573、zackcage6、eliminator1403、FifthFox 和 Mr.sus.60 在主机和 PCSX2 上测试，测试版阶段还有 lukeatmynose 和 ahavasi，以及所有在 Discord 上测试的人，特别感谢 YouTube 上的所有支持。把你常用的加载器留在手边，告诉我们哪里坏了：是反馈造就了 RIPPS2。**让 RIPPS2 更新的最好方式是 [GitHub 上的 issue](https://github.com/akilluminati47/RIPPS2/issues)**：DarkNerdShawny 提了三个，v1.1.7 的 FreeMcBoot 修复就来自其中之一。向 DarkNerdShawny 学习。
 
-感谢 Warksmith 打造 UDPFS 游戏库和游戏内返回（构建 145 至 154），感谢 Berion 检查 APA 硬盘代码。
+欢迎在任何地方报告错误：issue、Discord、psx-place 帖子或 YouTube 评论。YouTube 评论里的提问也能帮助其他人学习，所以也欢迎在那里提问或提建议。
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files 接受 OPL 的 `CD/` 和 `DVD/` 文件夹，与 ISO 一起放在共�
 
 `elf/build.sh` 获取 `elf/RIPTOPL_REF` 中指定提交的 RiptOPL，应用 `elf/patches` 中的补丁系列，加入 `elf/theme` 中 RIPPS2 的主题、字体和图片，并构建 `RIPPS2.elf`。GitHub Actions 在每次推送时运行它（"Build RIPPS2.elf"）；其产物 ELF 就是发布版。
 
+RIPPS2 跟随 RiptOPL legacy，即 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) 上的 C 代码树（RiptOPL 本身以其 C++ 版继续发展）。它的构建通过直接的上游构建流程进入 RIPPS2，因此 OPL 核心的兼容性会随之不断进步。每个构建都在 [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) 中测试，这是 RIPPS2 的 PCSX2 分支：一个 AI 可以操作的实验室，已经帮助推动了社区的模拟器和工具前进。它的工具集还在不断扩展，关注如今在用、一直不断抬高标准的 PS2 模拟器和文件管理器。敬请期待。
+
 <a id="the-web-version"></a>
 
 ## 网页版
@@ -257,7 +259,7 @@ python -m http.server 8000
 
 RIPPS2 由 akilluminati47 设计和主导，与 Claude (Anthropic) 一起打造。测试者：ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith，以及所有在 Discord 上测试的人。GitHub 上的 issue：DarkNerdShawny 和每一个提 issue 的人（issue 是让 RIPPS2 更新的最好方式：向他们学习，[提一个](https://github.com/akilluminati47/RIPPS2/issues)）。也特别感谢 YouTube 上的所有支持：无论你通过哪种方式联系我，我都乐意帮忙。
 
-感谢 Warksmith 打造 UDPFS 游戏库和游戏内返回（构建 145 至 154），感谢 Berion 检查 APA 硬盘代码。
+感谢所有让 RIPPS2 得以建立在其工作之上、与之一同测试或让它从中学习的人：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl，以及 PCSX2、ps2dev、ps2homebrew 和 Open PS2 Loader 团队。
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader)，由 NathanNeurotic 和 [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) 团队开发（AFL-3.0），RIPPS2 建立在它们之上。他们的完整鸣谢在 RIPPS2 的 About 页面中。
 - [Neutrino](https://github.com/rickgaiser/neutrino)，由 [rickgaiser](https://github.com/rickgaiser) 开发（AFL-3.0），小巧、快速、模块化的设备模拟器，是 RIPPS2 的第二个游戏核心：RIPPS2 会找到并使用你自己的任何版本的 Neutrino；RIPPS2.elf 在构建 134 之前附带过它的构建（[`elf/neutrino`](elf/neutrino/README.md)）。在 Settings > Game Launching 中将其选为 Default Loader Core。

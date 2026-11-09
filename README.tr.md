@@ -61,7 +61,7 @@ RIPPS2 tek bir `.elf` içinde bir PS2 ön yüzüdür: [RiptOPL](https://github.c
 
 Derleme 100'den beri **beta**: konsollarda ve PCSX2'de ripto, nuno6573, zackcage6, eliminator1403, FifthFox ve Mr.sus.60 tarafından, betada lukeatmynose ve ahavasi tarafından da ve Discord'da test eden herkes tarafından denenmiş yüz alfa derlemesi; YouTube'daki tüm sevgi için de ayrıca teşekkürler. Her zamanki yükleyicini yakında tut ve neyin bozulduğunu bize söyle: RIPPS2'yi geri bildirim yapar. **RIPPS2'nin güncellenmesinin en iyi yolu [GitHub'da bir issue](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny üç tane açtı ve v1.1.7'deki FreeMcBoot düzeltmesi bunlardan birinden geldi. DarkNerdShawny gibi ol.
 
-UDPFS oyun kütüphaneleri ve oyundan dönüş (145 ile 154 arası derlemeler) için Warksmith'e, APA sabit disk kodunu denetlediği için Berion'a teşekkürler.
+Hata bildirimleri her yerde memnuniyetle karşılanır: bir issue, Discord, psx-place konusu ya da bir YouTube yorumu. YouTube yorumlarındaki sorular başkalarının da öğrenmesine yardım eder, bu yüzden orada da sorun ya da önerin.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files, OPL'nin `CD/` ve `DVD/` klasörlerini ISO dosyalarıyla birlikte, p
 
 `elf/build.sh` RiptOPL'i `elf/RIPTOPL_REF` içinde adı geçen commit'te alır, `elf/patches` içindeki yama dizisini uygular, `elf/theme` içinden RIPPS2 temasını, yazı tiplerini ve resimlerini ekler ve `RIPPS2.elf` dosyasını derler. GitHub Actions bunu her push'ta çalıştırır ("Build RIPPS2.elf"); ELF, çalıştırmanın artefaktıdır.
 
+RIPPS2, RiptOPL legacy’yi izler: [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) adresindeki C ağacı (RiptOPL’nin kendisi C++ sürümüyle devam ediyor). Onun derlemeleri RIPPS2’ye doğrudan bir upstream derleme akışıyla gelir, böylece OPL çekirdeğinin uyumluluğu onlarla birlikte ilerlemeye devam eder. Her derleme, RIPPS2’nin PCSX2 çatalı [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) içinde test edilir: bir yapay zekânın yönetebildiği ve topluluğun emülatörlerini ve araçlarını şimdiden ileri taşımaya yardım etmiş bir laboratuvar. Araç seti büyümeye devam ediyor ve bugün kullanılan, çıtayı hep yükseltmiş PS2 emülatörlerine ve dosya yöneticilerine bakıyor. Devamı gelecek.
+
 <a id="the-web-version"></a>
 
 ## Web sürümü
@@ -257,7 +259,7 @@ Sütun girişini atlamak için `?t=12`, belirli bir oluşumu açmak için `?f=3#
 
 RIPPS2'yi akilluminati47 tasarlar ve yönetir, Claude (Anthropic) ile yapılır. Test edenler: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith ve Discord'da test eden herkes. GitHub'daki issue'lar: DarkNerdShawny ve bir tane açan herkes (bir issue RIPPS2'nin güncellenmesinin en iyi yoludur: onlar gibi ol ve [bir tane aç](https://github.com/akilluminati47/RIPPS2/issues)). YouTube'daki tüm sevgi için de ayrıca teşekkürler: bana nasıl ulaşırsan ulaş yardım etmekten memnuniyet duyarım.
 
-UDPFS oyun kütüphaneleri ve oyundan dönüş (145 ile 154 arası derlemeler) için Warksmith'e, APA sabit disk kodunu denetlediği için Berion'a teşekkürler.
+Çalışmaları RIPPS2’nin temelini oluşturan, birlikte test ettiği ya da ondan öğrendiği herkese teşekkürler: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, ayrıca PCSX2, ps2dev, ps2homebrew ve Open PS2 Loader ekiplerine.
 
 - NathanNeurotic'in [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader)'i ve [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) ekibi (AFL-3.0); RIPPS2 bunların üzerine kurulmuştur. Tam emek listeleri RIPPS2'nin About sayfasındadır.
 - [rickgaiser](https://github.com/rickgaiser)'ın [Neutrino](https://github.com/rickgaiser/neutrino)'su (AFL-3.0), RIPPS2'nin ikinci oyun çekirdeği olan küçük, hızlı ve modüler aygıt öykünücüsü: RIPPS2 herhangi bir sürümdeki kendi Neutrino'nu bulur ve kullanır; RIPPS2.elf onun derlemesini 134. derlemeye kadar taşıdı ([`elf/neutrino`](elf/neutrino/README.md)). Onu Settings > Game Launching altında Default Loader Core olarak seç.

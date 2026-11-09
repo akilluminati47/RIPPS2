@@ -63,7 +63,7 @@ RIPPS2 واجهة لجهاز PS2 في ملف `.elf` واحد: تفكيك وإع�
 
 إنه **بيتا** منذ الإصدار 100: مئة إصدار ألفا، اختبرها على الأجهزة وفي PCSX2 كل من ripto وnuno6573 وzackcage6 وeliminator1403 وFifthFox وMr.sus.60، وفي البيتا أيضًا lukeatmynose وahavasi، وكل من يختبر على Discord، مع شكر خاص لكل المحبة على YouTube أيضًا. أبقِ محمّلك المعتاد قريبًا، وأخبرنا بما يتعطل: الملاحظات هي ما يصنع RIPPS2. **أفضل طريقة لتحديث RIPPS2 هي [issue على GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: فتح DarkNerdShawny ثلاثة، وجاء إصلاح FreeMcBoot في v1.1.7 من أحدها. كن مثل DarkNerdShawny.
 
-شكرًا لـ Warksmith على مكتبات ألعاب UDPFS والعودة من داخل اللعبة (الإصدارات من 145 إلى 154)، ولـ Berion على مراجعة شيفرة القرص الصلب APA.
+نرحب بتقارير الأخطاء في أي مكان: في issue، أو على Discord، أو في موضوع psx-place، أو في تعليق على YouTube. الأسئلة في تعليقات YouTube تساعد الآخرين على التعلم أيضًا، فاسأل أو اقترح هناك أيضًا.
 
 <a id="videos"></a>
 
@@ -223,6 +223,8 @@ RIPPS2 واجهة لجهاز PS2 في ملف `.elf` واحد: تفكيك وإع�
 
 يأخذ `elf/build.sh` مشروع RiptOPL عند الالتزام المسمّى في `elf/RIPTOPL_REF`، ويطبّق سلسلة الرقع في `elf/patches`، ويضيف سمة RIPPS2 وخطوطه وصوره من `elf/theme`، ويبني `RIPPS2.elf`. تشغّله GitHub Actions مع كل push ("Build RIPPS2.elf")؛ وملف ELF هو ناتج التشغيل.
 
+يتبع RIPPS2 إصدار RiptOPL legacy، وهو شجرة C في [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (ويستمر RiptOPL نفسه في إصداره بلغة C++). تصل إصداراته إلى RIPPS2 عبر مسار بناء مباشر من المصدر، فيستمر توافق نواة OPL في التقدم معها. يُختبر كل إصدار في [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2)، وهو تفرع PCSX2 الخاص بـ RIPPS2: مختبر يمكن للذكاء الاصطناعي قيادته، وقد ساعد بالفعل في دفع محاكيات المجتمع وأدواته إلى الأمام. وتستمر مجموعة أدواته في النمو، متطلعةً إلى محاكيات PS2 ومديري الملفات المستخدمة اليوم التي طالما رفعت المستوى. ترقبوا المزيد.
+
 <a id="the-web-version"></a>
 
 ## نسخة الويب
@@ -259,7 +261,7 @@ python -m http.server 8000
 
 صمّم RIPPS2 ويقوده akilluminati47، ويُبنى بمساعدة Claude (Anthropic). المختبرون: ripto وnuno6573 وzackcage6 وeliminator1403 وFifthFox وMr.sus.60 وlukeatmynose وahavasi وBerion وWarksmith، وكل من يختبر على Discord. والـ issues على GitHub: DarkNerdShawny وكل من يفتح واحدًا (الـ issue أفضل طريقة لتحديث RIPPS2: كن مثلهم و[افتح واحدًا](https://github.com/akilluminati47/RIPPS2/issues)). وشكر خاص أيضًا لكل المحبة على YouTube: يسعدني أن أساعد أيًّا كانت الطريقة التي تصلني بها.
 
-شكرًا لـ Warksmith على مكتبات ألعاب UDPFS والعودة من داخل اللعبة (الإصدارات من 145 إلى 154)، ولـ Berion على مراجعة شيفرة القرص الصلب APA.
+شكرًا لكل من يقوم عمله أساسًا لـ RIPPS2، أو يختبر معه، أو تعلّم منه: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl، ولفرق PCSX2 وps2dev وps2homebrew وOpen PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) من NathanNeurotic وفريق [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0)، اللذان بُني عليهما RIPPS2. شكرهم الكامل موجود في صفحة About في RIPPS2.
 - [Neutrino](https://github.com/rickgaiser/neutrino) من [rickgaiser](https://github.com/rickgaiser) (AFL-3.0)، محاكي الأجهزة الصغير السريع النمطي الذي يمثل النواة الثانية للألعاب في RIPPS2: يعثر RIPPS2 على نسختك ويستخدمها أيًّا كان إصدارها؛ وقد حمل RIPPS2.elf إصدارًا منه حتى الإصدار 134 ([`elf/neutrino`](elf/neutrino/README.md)). اختره بصفته Default Loader Core في Settings > Game Launching.

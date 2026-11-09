@@ -61,7 +61,7 @@ RIPPS2 é un front end de PS2 nun só `.elf`: un desmonte e reconstrución de [R
 
 É **beta** desde a build 100: cen builds de alfa, probadas en consolas e en PCSX2 por ripto, nuno6573, zackcage6, eliminator1403, FifthFox e Mr.sus.60, e na beta tamén por lukeatmynose e ahavasi, e por todos os que proban en Discord, cun agradecemento especial a todo o cariño de YouTube. Ten a man o teu cargador habitual e dinos que falla: os comentarios son o que fai RIPPS2. **A mellor forma de que RIPPS2 se actualice é [un issue en GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny abriu tres, e o arranxo de FreeMcBoot da v1.1.7 saíu dun deles. Sé coma DarkNerdShawny.
 
-Grazas a Warksmith polas bibliotecas de xogos por UDPFS e o regreso desde o xogo (builds 145 a 154), e a Berion por revisar o código do disco duro APA.
+Os informes de erros son benvidos en calquera parte: unha issue, o Discord, o fío de psx-place ou un comentario en YouTube. As preguntas nos comentarios de YouTube tamén axudan a outras persoas a aprender, así que pregunta ou suxire alí tamén.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ O [informe da versión e do PR](docs/udpfs-layout-compatibility-release-and-pr.m
 
 `elf/build.sh` toma RiptOPL no commit indicado en `elf/RIPTOPL_REF`, aplica a serie de parches de `elf/patches`, engade o tema, as fontes e a arte de RIPPS2 desde `elf/theme` e compila `RIPPS2.elf`. GitHub Actions execútao en cada push ("Build RIPPS2.elf"); o ELF é o artefacto da execución.
 
+RIPPS2 segue a RiptOPL legacy, a árbore en C de [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL continúa como a súa edición en C++). As súas builds chegan a RIPPS2 por un fluxo directo desde upstream, así que a compatibilidade do núcleo OPL segue avanzando con elas. Cada build próbase en [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), o fork de PCSX2 de RIPPS2: un laboratorio que unha IA pode manexar e que xa axudou a facer avanzar os emuladores e as ferramentas da comunidade. O seu conxunto de ferramentas segue medrando, mirando aos emuladores de PS2 e xestores de ficheiros que se usan hoxe e que sempre subiron o listón. Atentos ao que vén.
+
 <a id="the-web-version"></a>
 
 ## A versión web
@@ -257,7 +259,7 @@ Engade `?t=12` para saltar a intro dos piares, ou `?f=3#memory-files` para abrir
 
 RIPPS2 está deseñado e dirixido por akilluminati47 e feito con Claude (Anthropic). Probadores: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith e todos os que proban en Discord. Issues en GitHub: DarkNerdShawny e todos os que abren un (un issue é a mellor forma de que RIPPS2 se actualice: sé coma eles e [abre un](https://github.com/akilluminati47/RIPPS2/issues)). Un agradecemento especial tamén a todo o cariño de YouTube: encantado de axudar como sexa que me contactes.
 
-Grazas a Warksmith polas bibliotecas de xogos por UDPFS e o regreso desde o xogo (builds 145 a 154), e a Berion por revisar o código do disco duro APA.
+Grazas a todas as persoas sobre cuxo traballo se constrúe RIPPS2, coas que proba ou das que aprendeu: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, e aos equipos de PCSX2, ps2dev, ps2homebrew e Open PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) de NathanNeurotic e o equipo de [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), sobre os que se constrúe RIPPS2. Os seus créditos completos están na páxina About de RIPPS2.
 - [Neutrino](https://github.com/rickgaiser/neutrino) de [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), o emulador de dispositivos pequeno, rápido e modular que é o segundo núcleo de xogos de RIPPS2: RIPPS2 atopa e usa o teu, de calquera versión; RIPPS2.elf levou a súa build ata a build 134 ([`elf/neutrino`](elf/neutrino/README.md)). Escólleo como Default Loader Core en Settings > Game Launching.

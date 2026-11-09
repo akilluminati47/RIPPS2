@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [ビルド 88 ショート](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Slideshow に合わせたビルド 88 |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "バグ報告はどこでも歓迎します：issue、Discord、psx-place のスレッド、YouTube のコメント。YouTube のコメントでの質問はほかの人の学びにもなるので、そこでも質問や提案をどうぞ。"
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** は内蔵ファイルブラウザーです: メモリーカード、USB、MMCE、HDD の間でコピー、移動、削除 (コピーはすべて読み直して確認)。OPL の VMC カードイメージをフォルダーとして開く。PSU セーブのエクスポートとインポート。テキストファイルの編集。画像を開き、AVI 動画を**全画面**で**プレイヤー操作**付きで再生 (Cross 再生/一時停止、Circle 停止、L1/R1 10 秒スキップ、L2/R2 音量、START リピート。ガイドは再生中にフェードし、一時停止中は残ります) ([RIPPS2 Media Studio](tools/media-studio) はスマホの MP4 を含むどんな動画もこの形式に変換します)、`.mp3`、`.ogg`、`.wav` を再生、または複数に印を付けてまとめて開けば Launch Disc の CD プレイヤーでディスクのように再生できます。**`.tar` は青いフォルダー**で、開いて画像を貼り付けたり中身をコピーして取り出したりできます (ビルド 125)。`.tar` 上の三角で別の ART の `.tar` をマージします ([下記](#covers-from-one-file-art-pack))。**開いているフォルダーが最初の行**で、項目数、印を付けた数、合計サイズ、ドライブの空きを表示します。そこで Cross か Square を押すとすべてに印を付けます (何かに印があれば外します)。START で設定を開き、そこの **SEARCH FILES** は開始済みのどのドライブでもファイルやフォルダーを名前で探し、その場でツリーを開きます。メモリーカード上の Square で **CARD MANAGER** (カードを VMC にバックアップ、VMC のセーブをカードに書き込み、ゲームのセーブを消去、フォーマット)、APA HDD 上の Square で **HDD MANAGER** (パーティション、そのサイズ、パーティションテーブルを全部確認してからの削除) を開きます。"
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "ビルド 118 から、**Settings > Game Sources > Cache > ART Pack** は開始済みのすべてのドライブの `ART` フォルダーを、選んだドライブの `ART` フォルダーにある 1 つの `art.tar` にまとめます。RIPPS2 は各ドライブが自分の画像をどれだけ速く読むかを測り、一番速いものを先頭に置くので X で選べます (たとえば SD2PSX の SD カード)。画像はそのまま入ります (PNG と JPG はすでに圧縮済み: tar は並べるだけで、PC はほかの tar と同じように開けます)。`ART` フォルダーには手を付けません。それ以降、カバーはその 1 つのファイルからインデックス経由で読み込まれ (インデックスはパックと一緒に書かれるので、最初の起動でスキャンは不要)、パックを作ったゲームの `ART` フォルダーには画像ごとに問い合わせることはありません。欠けている画像でもです: 音楽を流しているドライブの読み込みが減り、カバーがカーソルに追いつきます。RIPPS2 が後でダウンロードや撮影した画像はすぐ表示され、PC でコピーした画像はパックを作り直すと表示されます。Memory Files で `art.tar` を別のドライブの `ART` フォルダーにコピーすることもできますが、ブラウズに使うドライブで作りましょう。同じボタンでパックを削除します。"
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "RIPPS2 の土台となった仕事をした人、ともにテストした人、学ばせてくれたすべての人に感謝します：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl、そして PCSX2、ps2dev、ps2homebrew、Open PS2 Loader の各チームに。"
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **高速起動。** Settings > Game Sources > Cache > **Fast Boot** は電源投入時に RIPPS2 自身のドライブだけを読みます: `RIPPS2.ELF` の横の設定とサウンド、そして各一覧はキャッシュから。ほかのドライブは、そのページで SELECT を押すかそのゲームを選ぶまで待ちます。RIPPS2 が読み書き中に選んだゲームは、残りを示すパネルの後ろで待ちます (START NOW ですぐ起動)。だから起動が書き込みを途中で止めることはありません。"
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 は RiptOPL legacy、[NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) の C のツリーに追従しています（RiptOPL 自体は C++ 版として続いています）。そのビルドは upstream からの直接のビルドの流れで RIPPS2 に入るため、OPL コアの互換性はそれとともに進み続けます。各ビルドは RIPPS2 の PCSX2 フォーク [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) でテストされます：AI が操作できるラボで、すでにコミュニティのエミュレーターやツールを前進させる助けになってきました。そのツールセットは今も成長を続け、常に水準を引き上げてきた現在の PS2 エミュレーターやファイルマネージャーに目を向けています。今後にご期待ください。"
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

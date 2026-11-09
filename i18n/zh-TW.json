@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [組建 88 短片](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | 配合 Slideshow 的組建 88 |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "歡迎在任何地方回報錯誤：issue、Discord、psx-place 討論串或 YouTube 留言。YouTube 留言裡的提問也能幫助其他人學習，所以也歡迎在那裡提問或提出建議。"
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** 是內建檔案瀏覽器：在記憶卡、USB、MMCE 和 HDD 之間複製、移動和刪除（每次複製都會重新讀取校驗）；把 OPL 的 VMC 卡映象當作資料夾開啟；匯出和匯入 PSU 存檔；編輯文字檔案；開啟圖片，**全屏**播放 AVI 影片並帶有**播放控制**（Cross 播放/暫停，Circle 停止，L1/R1 跳 10 秒，L2/R2 音量，START 迴圈；提示在播放時淡出，暫停時保留）（[RIPPS2 Media Studio](tools/media-studio) 能把任何影片，包括手機拍的 MP4，轉換成這種檔案），播放 `.mp3`、`.ogg` 和 `.wav` 檔案，或標記多個一起開啟，在 Launch Disc 的 CD 播放器中像一張光碟一樣播放；**`.tar` 是一個藍色資料夾**，你可以開啟它、往裡貼上圖片、把成員複製出來（組建 125）；在 `.tar` 上按三角可把另一個 ART 的 `.tar` 合並進來（[見下文](#covers-from-one-file-art-pack)）。**開啟的資料夾是第一行**，顯示專案數、已標記數、總大小和磁碟機剩餘空間；在它上面按 Cross 或 Square 標記全部（若已有標記則全部取消）。START 開啟它的設定，其中的 **SEARCH FILES** 可在任何已啟動的磁碟機上按名稱查詢檔案或資料夾並就地展開目錄樹。在記憶卡上按 Square 開啟 **CARD MANAGER**（把卡備份為 VMC、把 VMC 的存檔寫入卡、清除遊戲存檔、格式化），在 APA HDD 上按 Square 開啟 **HDD MANAGER**（它的分割槽、大小，以及在完整檢查分割槽表後刪除一個分割槽）。"
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "從組建 118 起，**Settings > Game Sources > Cache > ART Pack** 會把每個已啟動磁碟機的 `ART` 資料夾打包成你所選磁碟機 `ART` 資料夾中的單個 `art.tar`。RIPPS2 會測量每個磁碟機讀取自己圖片的速度，並把最快的放在最前面，讓 X 直接選中（例如 SD2PSX 中的 SD 卡）。圖片原樣放入（PNG 和 JPG 已經壓縮過：tar 只是把它們並排放，電腦可以像開啟任何 tar 一樣開啟它），`ART` 資料夾保持不動。此後封面透過索引從那一個檔案載入（索引與包一起寫入，所以第一次啟動無需掃描），並且永遠不會逐張圖片地查詢為其打包的遊戲的 `ART` 資料夾，即使是缺失的圖片：正在播放音樂的磁碟機讀取更少，封面能跟上游標。RIPPS2 之後下載或拍攝的圖片會立即顯示；你在電腦上覆制的圖片在重新打包後顯示。你可以用 Memory Files 把 `art.tar` 複製到另一個磁碟機的 `ART` 資料夾，但最好在你瀏覽所用的磁碟機上打包。同一個按鈕可刪除該包。"
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "感謝所有讓 RIPPS2 得以建立在其工作之上、與之一同測試或讓它從中學習的人：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl，以及 PCSX2、ps2dev、ps2homebrew 和 Open PS2 Loader 團隊。"
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **快速啟動。** Settings > Game Sources > Cache > **Fast Boot** 開機時只讀取 RIPPS2 自己所在的磁碟機：`RIPPS2.ELF` 旁邊的設定和聲音，每個清單則從快取讀取。其他磁碟機會等到你在它們的頁面上按 SELECT 或選擇它們的某個遊戲。在 RIPPS2 讀寫時選擇的遊戲，會在一個顯示剩餘工作的面板後面等待（START NOW 立即啟動），因此啟動永遠不會把寫入中途打斷。"
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 跟隨 RiptOPL legacy，也就是 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) 上的 C 程式碼樹（RiptOPL 本身以其 C++ 版繼續發展）。它的組建透過直接的上游組建流程進入 RIPPS2，因此 OPL 核心的相容性會隨之不斷進步。每個組建都在 [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) 中測試，這是 RIPPS2 的 PCSX2 分支：一個 AI 可以操作的實驗室，已經幫助推動了社群的模擬器和工具前進。它的工具集還在不斷擴充，關注如今仍在使用、一直不斷拉高標準的 PS2 模擬器和檔案管理器。敬請期待。"
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

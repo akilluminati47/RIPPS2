@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [빌드 88 쇼츠](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Slideshow에 맞춘 빌드 88 |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "버그 제보는 어디서든 환영합니다: issue, Discord, psx-place 스레드, YouTube 댓글. YouTube 댓글의 질문은 다른 사람들이 배우는 데도 도움이 되니 그곳에서도 질문하거나 제안해 주세요."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES**는 내장 파일 브라우저입니다: 메모리 카드, USB, MMCE, HDD 사이에서 복사, 이동, 삭제 (모든 복사는 다시 읽어 확인). OPL의 VMC 카드 이미지를 폴더처럼 열기. PSU 세이브 내보내기와 가져오기. 텍스트 파일 편집. 이미지를 열고, AVI 영상을 **전체 화면**으로 **플레이어 조작**과 함께 재생 (Cross 재생/일시 정지, Circle 정지, L1/R1 10초 건너뛰기, L2/R2 볼륨, START 반복. 안내는 재생 중에 사라지고 일시 정지 중에는 남습니다) ([RIPPS2 Media Studio](tools/media-studio)는 휴대폰의 MP4를 포함한 어떤 영상이든 이 형식으로 바꿉니다), `.mp3`, `.ogg`, `.wav`를 재생하거나, 여러 개에 표시하고 함께 열면 Launch Disc의 CD 플레이어에서 디스크처럼 재생됩니다. **`.tar`는 파란 폴더**로, 열어서 이미지를 붙여 넣거나 안의 항목을 복사해 꺼낼 수 있습니다 (빌드 125). `.tar`에서 세모는 다른 ART `.tar`를 그 안에 합칩니다 ([아래](#covers-from-one-file-art-pack)). **열린 폴더가 첫 행**이며, 항목 수, 표시한 수, 전체 크기, 드라이브 여유 공간을 보여 줍니다. 거기서 Cross나 Square를 누르면 모두 표시합니다 (무언가 표시되어 있으면 모두 해제). START는 설정을 열고, 그곳의 **SEARCH FILES**는 시작된 어느 드라이브에서든 파일이나 폴더를 이름으로 찾아 그 자리에서 트리를 엽니다. 메모리 카드에서 Square는 **CARD MANAGER** (카드를 VMC로 백업, VMC의 세이브를 카드에 쓰기, 게임 세이브 지우기, 포맷)를, APA HDD에서 Square는 **HDD MANAGER** (파티션, 그 크기, 파티션 테이블을 모두 확인한 뒤의 삭제)를 엽니다."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "빌드 118부터 **Settings > Game Sources > Cache > ART Pack**은 시작된 모든 드라이브의 `ART` 폴더를, 고른 드라이브의 `ART` 폴더에 있는 하나의 `art.tar`로 묶습니다. RIPPS2는 각 드라이브가 자기 이미지를 얼마나 빨리 읽는지 재고 가장 빠른 것을 맨 앞에 두므로 X로 고를 수 있습니다 (예를 들어 SD2PSX의 SD 카드). 이미지는 그대로 들어갑니다 (PNG와 JPG는 이미 압축되어 있어서 tar는 나란히 놓을 뿐이고, PC는 다른 tar처럼 엽니다). `ART` 폴더는 건드리지 않습니다. 그 뒤로 커버는 그 하나의 파일에서 인덱스를 통해 불러오며 (인덱스는 팩과 함께 쓰이므로 첫 부팅에 스캔이 필요 없음), 팩을 만든 게임의 `ART` 폴더에는 이미지마다 묻지 않습니다. 빠진 이미지조차도: 음악을 재생하는 드라이브의 읽기가 줄고 커버가 커서를 따라잡습니다. RIPPS2가 나중에 내려받거나 찍은 이미지는 바로 보이고, PC에서 복사한 이미지는 팩을 다시 만든 뒤 보입니다. Memory Files로 `art.tar`를 다른 드라이브의 `ART` 폴더에 복사할 수도 있지만, 둘러보는 드라이브에서 만드세요. 같은 버튼으로 팩을 지웁니다."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "RIPPS2가 기반으로 삼은 작업을 한 분들, 함께 테스트한 분들, 배움을 준 모든 분께 감사드립니다: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, 그리고 PCSX2, ps2dev, ps2homebrew, Open PS2 Loader 팀."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **빠른 부팅.** Settings > Game Sources > Cache > **Fast Boot**는 전원을 켤 때 RIPPS2 자신의 드라이브만 읽습니다: `RIPPS2.ELF` 옆의 설정과 사운드, 그리고 각 목록은 캐시에서. 다른 드라이브는 그 페이지에서 SELECT를 누르거나 그 게임을 고를 때까지 기다립니다. RIPPS2가 읽거나 쓰는 중에 고른 게임은 남은 작업을 알려 주는 패널 뒤에서 기다리므로 (START NOW로 바로 시작) 실행이 쓰기를 중간에 끊는 일은 없습니다."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2는 RiptOPL legacy, 즉 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader)의 C 트리를 따릅니다(RiptOPL 자체는 C++ 에디션으로 이어집니다). 그 빌드는 upstream에서 직접 이어지는 빌드 흐름으로 RIPPS2에 들어오므로, OPL 코어의 호환성도 함께 계속 나아갑니다. 모든 빌드는 RIPPS2의 PCSX2 포크인 [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2)에서 테스트됩니다: AI가 조작할 수 있는 실험실로, 이미 커뮤니티의 에뮬레이터와 도구를 발전시키는 데 도움을 주었습니다. 그 도구 모음은 계속 커지며, 오늘날 쓰이고 언제나 기준을 높여 온 PS2 에뮬레이터와 파일 관리자를 살펴보고 있습니다. 앞으로를 기대해 주세요."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

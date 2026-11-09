@@ -61,7 +61,7 @@ RIPPS2 adalah front end PS2 dalam satu `.elf`: [RiptOPL](https://github.com/Nath
 
 Dalam **beta** sejak build 100: seratus build alpha, diuji di konsol dan di PCSX2 oleh ripto, nuno6573, zackcage6, eliminator1403, FifthFox, dan Mr.sus.60, dan dalam beta juga oleh lukeatmynose dan ahavasi, serta semua orang yang menguji di Discord, dengan terima kasih khusus atas semua dukungan di YouTube. Simpan loader biasa Anda di dekat tangan dan beri tahu kami apa yang rusak: masukanlah yang membangun RIPPS2. **Cara terbaik agar RIPPS2 diperbarui adalah [issue di GitHub](https://github.com/akilluminati47/RIPPS2/issues)**: DarkNerdShawny membuka tiga, dan perbaikan FreeMcBoot di v1.1.7 berasal dari salah satunya. Jadilah seperti DarkNerdShawny.
 
-Terima kasih kepada Warksmith untuk pustaka game UDPFS dan fitur kembali dari dalam game (build 145 sampai 154), dan kepada Berion karena memeriksa kode hard disk APA.
+Laporan bug diterima di mana saja: sebuah issue, Discord, utas psx-place, atau komentar YouTube. Pertanyaan di kolom komentar YouTube juga membantu orang lain belajar, jadi bertanyalah atau beri saran di sana juga.
 
 <a id="videos"></a>
 
@@ -221,6 +221,8 @@ UDPFS Files menerima folder OPL `CD/` dan `DVD/` di samping ISO, di root share a
 
 `elf/build.sh` mengambil RiptOPL pada commit yang disebut di `elf/RIPTOPL_REF`, menerapkan rangkaian patch di `elf/patches`, menambahkan tema, font, dan gambar RIPPS2 dari `elf/theme`, dan membangun `RIPPS2.elf`. GitHub Actions menjalankannya pada setiap push ("Build RIPPS2.elf"); ELF artefaknya adalah rilisnya.
 
+RIPPS2 mengikuti RiptOPL legacy, pohon kode C di [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL sendiri berlanjut sebagai edisi C++-nya). Build-nya masuk ke RIPPS2 melalui alur build langsung dari upstream, sehingga kompatibilitas inti OPL terus maju bersamanya. Setiap build diuji di [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), fork PCSX2 milik RIPPS2: laboratorium yang bisa dijalankan oleh AI dan sudah membantu memajukan emulator dan alat milik komunitas. Perangkatnya terus bertambah, melihat emulator PS2 dan pengelola berkas yang dipakai hari ini yang selalu menaikkan standar. Nantikan kelanjutannya.
+
 <a id="the-web-version"></a>
 
 ## Versi web
@@ -257,7 +259,7 @@ Tambahkan `?t=12` untuk melewati intro pilar, atau `?f=3#memory-files` untuk mem
 
 RIPPS2 dirancang dan diarahkan oleh akilluminati47 dan dibangun bersama Claude (Anthropic). Penguji: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith, dan semua orang yang menguji di Discord. Issue di GitHub: DarkNerdShawny dan semua orang yang membukanya (issue adalah cara terbaik agar RIPPS2 diperbarui: jadilah seperti mereka dan [buka satu](https://github.com/akilluminati47/RIPPS2/issues)). Terima kasih khusus juga atas semua dukungan di YouTube: saya senang membantu, lewat jalan apa pun Anda menghubungi saya.
 
-Terima kasih kepada Warksmith untuk pustaka game UDPFS dan fitur kembali dari dalam game (build 145 sampai 154), dan kepada Berion karena memeriksa kode hard disk APA.
+Terima kasih kepada semua orang yang karyanya menjadi dasar RIPPS2, yang menguji bersamanya, atau yang menjadi tempatnya belajar: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, serta tim PCSX2, ps2dev, ps2homebrew, dan Open PS2 Loader.
 
 - [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) oleh NathanNeurotic dan tim [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), fondasi RIPPS2. Kredit lengkap mereka ada di halaman About RIPPS2.
 - [Neutrino](https://github.com/rickgaiser/neutrino) oleh [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), emulator perangkat yang kecil, cepat, dan modular, inti game kedua RIPPS2: RIPPS2 menemukan dan memakai milik Anda sendiri, versi apa pun; RIPPS2.elf membawa build-nya sampai build 134 ([`elf/neutrino`](elf/neutrino/README.md)). Pilih sebagai Default Loader Core di Settings > Game Launching.

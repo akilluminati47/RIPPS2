@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Shorten för build 88](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Build 88, till Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Felrapporter är välkomna var som helst: en issue, Discord, tråden på psx-place eller en YouTube-kommentar. Frågor i YouTube-kommentarerna hjälper också andra att lära sig, så fråga eller föreslå där också."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** är en inbyggd filbläddrare: kopiera, flytta och radera mellan minneskort, USB, MMCE och HDD:n (varje kopia läses tillbaka och kontrolleras); öppna OPL:s VMC-kortavbilder som mappar; exportera och importera PSU-sparfiler; redigera textfiler; öppna bilder, spela AVI-video **i helskärm** med **spelarkontroller** (Cross spelar/pausar, Circle stoppar, L1/R1 hoppar 10 s, L2/R2 volym, START upprepar; tipsen tonar bort medan den spelar och stannar kvar vid paus) ([RIPPS2 Media Studio](tools/media-studio) gör om vilken video som helst, även en mobils MP4, till en), och spela `.mp3`-, `.ogg`- och `.wav`-filer, eller markera flera och öppna dem tillsammans för att spela dem som en skiva i Launch Discs cd-spelare; en **`.tar` är en blå mapp** som du kan öppna, klistra in bilder i och kopiera innehåll ur (build 125); Triangel på en `.tar` slår ihop en annan ART-`.tar` med den ([nedan](#covers-from-one-file-art-pack)). Den **öppna mappen är första raden** och visar antal poster, antal markerade, total storlek och enhetens lediga utrymme; Cross eller Square på den markerar allt (eller, om något är markerat, inget). START öppnar dess inställningar, där **SEARCH FILES** hittar vilken fil eller mapp som helst efter namn på varje startad enhet och öppnar trädet där den ligger. Square på ett minneskort öppnar **CARD MANAGER** (säkerhetskopiera ett kort till en VMC, skriv tillbaka en VMC:s sparfiler till ett kort, radera spelens sparfiler, formatera), och Square på APA-HDD:n **HDD MANAGER** (dess partitioner, deras storlek och borttagning av en efter en fullständig kontroll av partitionstabellen)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Från build 118 packar **Settings > Game Sources > Cache > ART Pack** `ART`-mappen från varje startad enhet till en enda `art.tar` i `ART`-mappen på den enhet du väljer. RIPPS2 mäter hur snabbt varje enhet läser sina egna bilder och listar den snabbaste först, så att X tar den (en SD2PSX:s SD, till exempel). Bilderna läggs in som de är (PNG och JPG är redan komprimerade: tar-filen samlar bara ihop dem, och en dator öppnar den som vilken tar som helst), och `ART`-mapparna lämnas orörda. Därefter laddas omslagen från den enda filen via ett index (skrivet med paketet, så första starten behöver inte söka igenom den), och `ART`-mappen för ett spel som paketet byggdes för tillfrågas aldrig en bild i taget, saknade bilder inräknade: mindre läsning på enheten som musiken strömmar från, och bilder som hänger med markören. Bilder som RIPPS2 hämtar eller tar senare visas direkt; bilder du kopierar in på en dator visas när du har byggt paketet igen. Du kan kopiera `art.tar` till en annan enhets `ART`-mapp med Memory Files, men bygg den på enheten du bläddrar från. Samma knapp tar bort paketet."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Tack till alla vars arbete RIPPS2 bygger på, testar med eller har lärt sig av: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, och till teamen bakom PCSX2, ps2dev, ps2homebrew och Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **En snabb start.** Settings > Game Sources > Cache > **Fast Boot** läser bara RIPPS2:s egen enhet vid start: inställningarna och ljuden bredvid `RIPPS2.ELF`, och varje lista från dess cache. De andra enheterna väntar tills du trycker SELECT på deras sida eller väljer ett av deras spel. Ett spel som väljs medan RIPPS2 fortfarande läser eller skriver väntar bakom en panel som säger vad som återstår (START NOW går direkt), så en start avbryter aldrig en skrivning."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 följer RiptOPL legacy, C-trädet på [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL självt fortsätter som sin C++-utgåva). Dess byggen kommer in i RIPPS2 genom ett direkt uppströms byggflöde, så OPL-kärnans kompatibilitet fortsätter att växa med dem. Varje bygge testas i [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), RIPPS2:s PCSX2-fork: ett labb som en AI kan styra och som redan har hjälpt gemenskapens emulatorer och verktyg framåt. Verktygslådan fortsätter att växa och tittar på de PS2-emulatorer och filhanterare som används i dag och som alltid har höjt ribban. Mer är på väg."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

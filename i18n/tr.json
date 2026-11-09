@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Derleme 88 Short'u](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Slideshow eşliğinde derleme 88 |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Hata bildirimleri her yerde memnuniyetle karşılanır: bir issue, Discord, psx-place konusu ya da bir YouTube yorumu. YouTube yorumlarındaki sorular başkalarının da öğrenmesine yardım eder, bu yüzden orada da sorun ya da önerin."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** yerleşik bir dosya tarayıcısıdır: hafıza kartları, USB, MMCE ve HDD arasında kopyala, taşı ve sil (her kopya geri okunup denetlenir); OPL'in VMC kart kalıplarını klasör gibi aç; PSU kayıtlarını dışa ve içe aktar; metin dosyalarını düzenle; resimleri aç, AVI videoyu **tam ekran** ve **oynatıcı kontrolleriyle** oynat (Cross oynatır/duraklatır, Circle durdurur, L1/R1 10 sn atlar, L2/R2 ses düzeyi, START tekrarlar; ipuçları oynarken kaybolur, duraklatınca kalır) ([RIPPS2 Media Studio](tools/media-studio) bir telefonun MP4'ü dahil her videoyu buna dönüştürür), `.mp3`, `.ogg` ve `.wav` dosyalarını çal ya da birkaçını işaretleyip birlikte aç ve Launch Disc'in CD çalarında tek disk gibi dinle; bir **`.tar` mavi bir klasördür**, açabilir, içine resim yapıştırabilir ve içinden üye kopyalayabilirsin (derleme 125); bir `.tar` üzerinde Üçgen ona başka bir ART `.tar` dosyasını birleştirir ([aşağıda](#covers-from-one-file-art-pack)). **Açık klasör ilk satırdır**, giriş sayısını, işaretlilerin sayısını, toplam boyutu ve sürücünün boş alanını gösterir; üzerinde Cross ya da Square hepsini işaretler (ya da bir şey işaretliyse hiçbirini). START ayarlarını açar, orada **SEARCH FILES** başlatılmış her sürücüde herhangi bir dosya ya da klasörü adıyla bulur ve ağacı bulunduğu yerde açar. Bir hafıza kartında Square **CARD MANAGER** aracını açar (bir kartı VMC'ye yedekle, bir VMC'nin kayıtlarını karta geri yaz, oyun kayıtlarını sil, biçimlendir), APA HDD'de Square ise **HDD MANAGER** aracını açar (bölümleri, boyutları ve bölüm tablosunun tam denetiminden sonra birinin kaldırılması)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Derleme 118'den beri **Settings > Game Sources > Cache > ART Pack**, başlatılmış her sürücünün `ART` klasörünü seçtiğin sürücünün `ART` klasöründe tek bir `art.tar` dosyasına paketler. RIPPS2 her sürücünün kendi resimlerini ne kadar hızlı okuduğunu ölçer ve en hızlısını başa koyar, böylece X onu seçer (örneğin bir SD2PSX'in SD'si). Resimler olduğu gibi girer (PNG ve JPG zaten sıkıştırılmıştır: tar yalnızca onları bir araya getirir, bir bilgisayar da onu her tar gibi açar) ve `ART` klasörlerine dokunulmaz. O andan sonra kapaklar o tek dosyadan bir dizin aracılığıyla yüklenir (paketle birlikte yazılır, böylece ilk açılışın onu taraması gerekmez) ve paketin oluşturulduğu bir oyunun `ART` klasöründen eksik olanlar dahil hiçbir zaman tek tek resim istenmez: müziğin çaldığı sürücüde daha az okuma ve imlece yetişen kapaklar. RIPPS2'nin sonradan indirdiği ya da çektiği resimler hemen görünür; bir bilgisayarda kopyaladıkların paketi yeniden oluşturduktan sonra görünür. `art.tar` dosyasını Memory Files ile başka bir sürücünün `ART` klasörüne kopyalayabilirsin ama onu gezindiğin sürücüde oluştur. Aynı düğme paketi kaldırır."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Çalışmaları RIPPS2’nin temelini oluşturan, birlikte test ettiği ya da ondan öğrendiği herkese teşekkürler: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, ayrıca PCSX2, ps2dev, ps2homebrew ve Open PS2 Loader ekiplerine."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Hızlı bir açılış.** Settings > Game Sources > Cache > **Fast Boot** açılışta yalnızca RIPPS2'nin kendi sürücüsünü okur: `RIPPS2.ELF` yanındaki ayarları ve sesleri, ve her listeyi önbelleğinden. Diğer sürücüler, onların sayfasında SELECT'e basana ya da oyunlarından birini seçene kadar bekler. RIPPS2 hâlâ okurken ya da yazarken seçilen bir oyun, kalan işi söyleyen bir panelin arkasında bekler (START NOW hemen başlar), böylece bir başlatma hiçbir yazmayı yarıda kesmez."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2, RiptOPL legacy’yi izler: [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) adresindeki C ağacı (RiptOPL’nin kendisi C++ sürümüyle devam ediyor). Onun derlemeleri RIPPS2’ye doğrudan bir upstream derleme akışıyla gelir, böylece OPL çekirdeğinin uyumluluğu onlarla birlikte ilerlemeye devam eder. Her derleme, RIPPS2’nin PCSX2 çatalı [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) içinde test edilir: bir yapay zekânın yönetebildiği ve topluluğun emülatörlerini ve araçlarını şimdiden ileri taşımaya yardım etmiş bir laboratuvar. Araç seti büyümeye devam ediyor ve bugün kullanılan, çıtayı hep yükseltmiş PS2 emülatörlerine ve dosya yöneticilerine bakıyor. Devamı gelecek."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",

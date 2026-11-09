@@ -87,6 +87,10 @@
   "en": "2bb78085b36f",
   "t": "| [Short-i i ndërtimit 88](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | Ndërtimi 88, mbi Slideshow |"
  },
+ "2ec519dcca08": {
+  "en": "2ec519dcca08",
+  "t": "Raportet e gabimeve janë të mirëpritura kudo: një issue, Discord-i, tema në psx-place ose një koment në YouTube. Pyetjet në komentet e YouTube i ndihmojnë edhe të tjerët të mësojnë, ndaj pyet ose sugjero edhe atje."
+ },
  "2f0ee80297df": {
   "en": "2f0ee80297df",
   "t": "- **MEMORY FILES** është një shfletues skedarësh i integruar: kopjo, lëviz dhe fshi mes kartave të memories, USB, MMCE dhe HDD (çdo kopje lexohet përsëri dhe kontrollohet); hap imazhet e kartave VMC të OPL si dosje; eksporto dhe importo ruajtje PSU; redakto skedarë teksti; hap figura, luaj video AVI **në ekran të plotë** me **kontrolle luajtësi** (Cross luan/ndalon përkohësisht, Circle ndalon, L1/R1 kërcejnë 10 s, L2/R2 volumi, START përsërit; udhëzimet zbehen gjatë luajtjes dhe mbeten në pauzë) ([RIPPS2 Media Studio](tools/media-studio) e kthen çdo video, edhe MP4-ën e një telefoni, në një të tillë), dhe luaj skedarë `.mp3`, `.ogg` dhe `.wav`, ose shëno disa dhe hapi bashkë për t'i luajtur si një disk në luajtësin CD të Launch Disc; një **`.tar` është dosje blu** që mund ta hapësh, të ngjitësh figura në të dhe të kopjosh anëtarë prej saj (ndërtimi 125); Trekëndëshi mbi një `.tar` bashkon në të një tjetër `.tar` ART ([më poshtë](#covers-from-one-file-art-pack)). **Dosja e hapur është rreshti i parë**, me numrin e hyrjeve, numrin e të shënuarave, madhësinë totale dhe hapësirën e lirë të pajisjes; Cross ose Square mbi të shënon gjithçka (ose, nëse ka diçka të shënuar, asgjë). START hap cilësimet e saj, ku **SEARCH FILES** gjen çdo skedar ose dosje sipas emrit në çdo pajisje të nisur dhe hap pemën aty ku ndodhet. Square mbi një kartë memorieje hap **CARD MANAGER** (rezervo një kartë në një VMC, shkruaj ruajtjet e një VMC-je përsëri në kartë, fshi ruajtjet e lojërave, formato), dhe Square mbi APA HDD **HDD MANAGER** (ndarjet e tij, madhësitë e tyre dhe heqja e njërës pas një kontrolli të plotë të tabelës së ndarjeve)."
@@ -146,6 +150,10 @@
  "4b3d5484bd60": {
   "en": "4b3d5484bd60",
   "t": "Që nga ndërtimi 118, **Settings > Game Sources > Cache > ART Pack** paketon dosjen `ART` të çdo pajisjeje të nisur në një `art.tar` të vetëm në dosjen `ART` të pajisjes që zgjedh. RIPPS2 mat sa shpejt lexon çdo pajisje figurat e veta dhe rendit të parën më të shpejtën, që X ta zgjedhë (SD-në e një SD2PSX, për shembull). Figurat hyjnë siç janë (PNG dhe JPG janë të ngjeshura tashmë: tar-i vetëm i grumbullon, dhe një kompjuter e hap si çdo tar), dhe dosjet `ART` mbeten të paprekura. Që atëherë kopertinat ngarkohen nga ai skedar i vetëm përmes një indeksi (të shkruar bashkë me paketën, kështu që nisja e parë nuk ka nevojë ta skanojë), dhe dosjes `ART` të një loje për të cilën u ndërtua paketa nuk i kërkohet kurrë figurë pas figure, përfshirë ato që mungojnë: më pak lexim në pajisjen nga e cila luan muzika, dhe figura që i mbajnë hapin kursorit. Figurat që RIPPS2 shkarkon ose bën më vonë shfaqen menjëherë; ato që kopjon në një kompjuter shfaqen pasi ta ndërtosh paketën sërish. Mund ta kopjosh `art.tar` në dosjen `ART` të një pajisjeje tjetër me Memory Files, por ndërtoje në pajisjen nga e cila shfleton. I njëjti buton e heq paketën."
+ },
+ "4c2b632c03a3": {
+  "en": "4c2b632c03a3",
+  "t": "Faleminderit të gjithëve mbi punën e të cilëve ngrihet RIPPS2, me të cilët teston ose nga të cilët ka mësuar: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, dhe ekipeve të PCSX2, ps2dev, ps2homebrew dhe Open PS2 Loader."
  },
  "505102f81904": {
   "en": "505102f81904",
@@ -446,6 +454,10 @@
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Një nisje e shpejtë.** Settings > Game Sources > Cache > **Fast Boot** lexon në nisje vetëm pajisjen e vetë RIPPS2: cilësimet dhe tingujt pranë `RIPPS2.ELF`, dhe çdo listë nga cache-ja e saj. Pajisjet e tjera presin derisa të shtypësh SELECT në faqen e tyre ose të zgjedhësh një nga lojërat e tyre. Një lojë e zgjedhur ndërsa RIPPS2 ende lexon ose shkruan pret pas një paneli që tregon çfarë ka mbetur (START NOW niset menjëherë), kështu që një nisje nuk e ndërpret kurrë një shkrim."
+ },
+ "dbfbc3e82453": {
+  "en": "dbfbc3e82453",
+  "t": "RIPPS2 ndjek RiptOPL legacy, pemën në C te [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (vetë RiptOPL vazhdon si edicioni i tij në C++). Ndërtimet e tij vijnë në RIPPS2 përmes një rrjedhe të drejtpërdrejtë nga upstream, kështu që përputhshmëria e bërthamës OPL vazhdon të përparojë bashkë me to. Çdo ndërtim testohet në [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2), fork-un e PCSX2 të RIPPS2: një laborator që mund ta drejtojë një IA dhe që ka ndihmuar tashmë emulatorët dhe mjetet e komunitetit të ecin përpara. Kutia e tij e mjeteve vazhdon të rritet, duke parë emulatorët e PS2 dhe menaxherët e skedarëve që përdoren sot dhe që e kanë ngritur gjithmonë nivelin. Na ndiqni për më shumë."
  },
  "de8f1cb0c1f9": {
   "en": "de8f1cb0c1f9",
