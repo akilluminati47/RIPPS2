@@ -45,6 +45,18 @@ index d5bbfcee..c28cbc60 100644
  
  int guiAlignMenuHints(menu_hint_item_t *hint, int font, int width);
  int guiAlignSubMenuHints(int hintCount, int *textID, int *iconID, int font, int width, int align);
+diff --git a/include/mmcesupport.h b/include/mmcesupport.h
+index 87e84271..363c27e8 100644
+--- a/include/mmcesupport.h
++++ b/include/mmcesupport.h
+@@ -34,6 +34,7 @@ int mmceSendGameID(const char *startup, const char *protectMcPath, int vmcSlotMa
+ int mmceGameIdSettle(int timeoutMs);
+ // RIPPS2 build 115: 1 while the MMCE card says it is busy (copying or making a memory card); nothing is read from it then
+ int mmceCardBusy(void);
++int mmceSwitchAskedRecently(void); // build 163: 1 for a minute after this boot asked an MMCE card to switch (Game ID)
+ // RIPPS2 build 126: 1 once MMCE's modules are in (mmce0:/ and mmce1:/ can answer)
+ int mmceModulesLoaded(void);
+ // Arm the GameID transport at menu/settings time (idempotent; no-op when the feature is off).
 diff --git a/include/ripps2.h b/include/ripps2.h
 index acf54c23..05c890cc 100644
 --- a/include/ripps2.h
@@ -75,6 +87,22 @@ index acf54c23..05c890cc 100644
  int ripps2ColorsShown(int bit); // what a row shows: the value in effect, a theme's default included
  extern int gRipps2Hints;   // the button hints along the bottom of the three tabs
  extern int gRipps2CatBar;  // LAUNCH DISC | STORAGE | MEMORY FILES along the top
+diff --git a/include/ripps2diag.h b/include/ripps2diag.h
+index 21970d86..f2a43a7d 100644
+--- a/include/ripps2diag.h
++++ b/include/ripps2diag.h
+@@ -16,7 +16,10 @@ int ripps2DiagSave(const char *dir, char *path, int pathSize);
+ int ripps2DiagSaveAnywhere(char *where, int whereSize); // build 159: beside RIPPS2, else a card's RIPPS2 folder, else mass0:/
+ 
+ // before a launch from an MMCE card: written beside RIPPS2 unless that is a memory card (a card write just before the
+-// card switches would be one more thing for the switch to wait on)
++// card switches would be one more thing for the switch to wait on). Build 163 (issue 7): only over a DIAG.TXT of its full
++// size, in place, so a launch never frees or takes a cluster; the menu makes the file (ripps2DiagTick)
+ void ripps2DiagBeforeLaunch(void);
++void ripps2DiagBeforeLaunchAfterSwitch(void); // build 163: the same, but nothing to an MMCE card once it was asked to switch
++void ripps2DiagTick(void);                    // build 163: every menu frame; makes DIAG.TXT beside RIPPS2 once, when needed
+ 
+ #endif
 diff --git a/include/ripps2gameicon.h b/include/ripps2gameicon.h
 new file mode 100644
 index 00000000..9353cce1
@@ -127,6 +155,19 @@ index 00000000..9353cce1
 +void ripps2GameIconReturned(void); // ripps2files.c: back from Memory Files, the area chosen, the save read again
 +
 +#endif
+diff --git a/include/ripps2shot.h b/include/ripps2shot.h
+index 2e040462..93af356f 100644
+--- a/include/ripps2shot.h
++++ b/include/ripps2shot.h
+@@ -33,6 +33,8 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+ // build 117: the MMCE launch (mmcesupport.c), after the ISO's descriptor: the game's roll on the SD (made here when the
+ // card has none), left open and handed over by the card's descriptor (roll_fd1). root and prefix "mmce0:/" or "mmce1:/"
+ void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *root, const char *id, const char *title);
++// build 163 (issue 7): before an MMCE launch asks the card to switch: the menu's BLANK.ROLL named for the game (no write after)
++void ripps2ShotReadyMmce(const char *root, const char *id, const char *title);
+ // sysLaunchLoaderElf: the state and the names into ee_core's config. Consumes what the prepare left.
+ void ripps2ShotFillConfig(struct EECoreConfig_t *config, const char *mode);
+ 
 diff --git a/include/saveicon.h b/include/saveicon.h
 index 2f6972ae..7bf1c8c1 100644
 --- a/include/saveicon.h
@@ -192,6 +233,18 @@ index 2f6972ae..7bf1c8c1 100644
  // Forget everything: the setting turned off, or shutdown. GUI thread.
  void saveIconReset(void);
  
+diff --git a/include/sound.h b/include/sound.h
+index 397da8ba..15feb248 100644
+--- a/include/sound.h
++++ b/include/sound.h
+@@ -79,6 +79,7 @@ void ripps2BibleArgs(int argc, char *argv[]); // build 139: -bible-home= and -bi
+ void sfxBibleCopyDrop(void);                // build 139: Boot Sound Off or On: the copy beside BIBLE goes
+ void sfxBootSoundsLoaded(void); // RIPPS2: the IO worker, every sound loaded: the music may start
+ void sfxTraceWrite(int fd);     // build 140: DIAG.TXT's sound trace
++int sfxTraceFormat(char *out, int size); // build 163: the same text into out (at most size bytes, no 0), its length
+ void sfxBootFirstLoadDone(void); // build 140: the IO worker, the boot's own sound load has run
+ void bgmBootTick(void);         // RIPPS2: every GUI frame: starts the music once the sounds are in, then fades it in
+ int bgmHudReserve(void);            // RIPPS2 build 71 (perf HUD): decoded chunks waiting, -1 with no music
 diff --git a/include/themes.h b/include/themes.h
 index 21d983f2..2682a82e 100644
 --- a/include/themes.h
@@ -962,7 +1015,7 @@ index 321fcb58..a8585d8b 100644
    string: "Which network service RiptOPL uses: an SMB share, UDPFS, UDPBD or HTTP. Switching away from one that is already running needs a restart."
  - label: HINT_UDPFS_ACCESS
 diff --git a/src/gui.c b/src/gui.c
-index 2b9aa61a..254c2c55 100644
+index 2b9aa61a..8267c200 100644
 --- a/src/gui.c
 +++ b/src/gui.c
 @@ -792,6 +792,10 @@ int guiNetProtocolNeedsRestart(void)
@@ -1015,6 +1068,14 @@ index 2b9aa61a..254c2c55 100644
  static int endIntro = 0;           // Break intro loop and start 'Last Played Auto Start' countdown
  static int gIntroSplashActive = 0; // The intro is a splash, never a generic I/O-spinner screen.
  static void guiDrawOverlays()
+@@ -6193,6 +6229,7 @@ void guiMainLoop(void)
+         guiShow();
+         ripps2DiscWatch(); // RIPPS2: the drive read at boot and after the tray closes
+         ripps2ShotTick();  // RIPPS2 build 108: a blank RIPSHOT roll on each started drive
++        ripps2DiagTick();  // RIPPS2 build 163: DIAG.TXT beside RIPPS2 made in the menu, so a launch only writes over it
+         bgmBootTick();
+ 
+         // Render overlaying gui thingies :)
 diff --git a/src/menusys.c b/src/menusys.c
 index 906b288b..1ab9bf37 100644
 --- a/src/menusys.c
@@ -1139,6 +1200,53 @@ index 906b288b..1ab9bf37 100644
      if (getKey(KEY_UP)) {
          sfxPlay(SFX_CURSOR);
          if (appMenuCurrent->prev)
+diff --git a/src/mmcesupport.c b/src/mmcesupport.c
+index 7ab1e91a..d19f499c 100644
+--- a/src/mmcesupport.c
++++ b/src/mmcesupport.c
+@@ -201,6 +201,16 @@ int mmceGameIDSlot(int vmcSlotMask)
+     return -1;
+ }
+ 
++// Build 163 (issue 7): when this boot last asked an MMCE card to switch (Game ID). After that nothing goes to the card for the
++// launch: it may still be saving one card and loading the next from the same SD, past MMCE_GAMEID_START_MS, and a write then
++// is one it may never finish (exFAT clusters taken that no file holds, as the issue's CHKDSK found)
++static clock_t mmceSwitchAskedAt = 0;
++
++int mmceSwitchAskedRecently(void)
++{
++    return mmceSwitchAskedAt != 0 && (clock() - mmceSwitchAskedAt) < 60 * CLOCKS_PER_SEC;
++}
++
+ int mmceSendGameID(const char *startup, const char *protectMcPath, int vmcSlotMask)
+ {
+     char mmceDevice[sizeof(mmcePrefix)];
+@@ -287,6 +297,7 @@ int mmceSendGameID(const char *startup, const char *protectMcPath, int vmcSlotMa
+     previousChannel = fileXioDevctl(mmceDevice, 0x5, NULL, 0, NULL, 0);
+     if (fileXioDevctl(mmceDevice, 0x8, (void *)startup, (strlen(startup) + 1), NULL, 0) < 0)
+         return 0;
++    mmceSwitchAskedAt = clock() ? clock() : 1; // build 163: nothing more is written to the card for this launch
+ 
+     {
+         char record[MMCE_RETURN_SLOT_SIZE + 1];
+@@ -1344,6 +1355,8 @@ void mmceLaunchGame(item_list_t *itemList, int id, config_set_t *configSet)
+     // whose per-game VMC will be covered by mcemu keeps its card (the folder is moot for it; saves go
+     // to the VMC file), enforced via the mask. The Neutrino leg keeps its own send; a Neutrino config
+     // that falls back to native (bad ZSO / neutrino.elf missing) keeps today's no-send behavior.
++    if (game != NULL) // build 163 (issue 7): RIPSHOT's one write to the card, made before the card is asked to switch
++        ripps2ShotReadyMmce(mmcePrefix, game->startup, game->name);
+     {
+         int coreLoaderEarly = gDefaultCoreLoader;
+         configGetInt(configSet, CONFIG_ITEM_CORE_LOADER, &coreLoaderEarly);
+@@ -1666,7 +1679,7 @@ void mmceLaunchGame(item_list_t *itemList, int id, config_set_t *configSet)
+ 
+     if (gAutoLaunchBDMGame == NULL) {
+         ripps2Diag("IGR: native restore armed=%d, capture=%s, explicit slots=%d", mmceReturnNeeded(), mmcePrevious, gMMCEIGRSlot);
+-        ripps2DiagBeforeLaunch();
++        ripps2DiagBeforeLaunchAfterSwitch(); // build 163: not to the card that was asked to switch
+         deinit(NO_EXCEPTION, MMCE_MODE); // CAREFUL: deinit will call mmceCleanUp, so mmceGames/game will be freed
+     }
+ 
 diff --git a/src/opl.c b/src/opl.c
 index 1f83253c..2ccf99a4 100644
 --- a/src/opl.c
@@ -1802,6 +1910,514 @@ index 00000000..14cc090b
 +    saveIconRefresh(); // the save may have been copied, changed or deleted in there
 +}
 +#endif // RIPPS2_GAMEICON_HOST_TEST
+diff --git a/src/ripps2shot.c b/src/ripps2shot.c
+index 0c83cf2f..cdf19660 100644
+--- a/src/ripps2shot.c
++++ b/src/ripps2shot.c
+@@ -262,6 +262,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
+ #include <strings.h>
+ #include <sys/stat.h>
+ #include <time.h>
++#include <kernel.h> // build 163: DelayThread, the launch waits for the roll job
+ #include <usbhdfsd-common.h>
+ #include <ps2sdkapi.h>
+ #define NEWLIB_PORT_AWARE // fileXioIoctl2 for the roll's fragments, as bdmsupport.c does for the ISO's
+@@ -272,6 +273,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
+ #include "include/ripps2.h"
+ #include "include/ripps2diag.h"
+ #include "include/bdmsupport.h"
++#include "include/mmcesupport.h" // build 163: mmceCardBusy, no roll written while an SD2PSX switches its card
+ #include "modules/iopcore/common/cdvd_config.h"
+ #include "../ee_core/include/coreconfig.h"
+ #include <png.h>
+@@ -338,12 +340,36 @@ static int rsStamp(int fd, const char *id, const char *title)
+     return lseek(fd, 0, SEEK_SET) == 0 && write(fd, rsPiece, RS_PIECE) == RS_PIECE;
+ }
+ 
++// Build 163 (issue 7): a launch asks for the drives to be still first. A roll job queued and not begun does nothing, a running
++// one is waited out (up to 8 s), and a paced MMCE blank stops at its next piece; the launch then writes nothing that takes or
++// frees a cluster (only rolls already whole are used). Up to build 162 a launch could make a 4 MB roll (on MMCE written out,
++// after the card was asked to switch for Game ID), or start while the menu's job was making BLANK.ROLL, right before the reset.
++static volatile clock_t rsLaunchAt = 0;
++
++static int rsLaunching(void)
++{
++    return rsLaunchAt != 0 && (clock() - rsLaunchAt) < 30 * CLOCKS_PER_SEC;
++}
++
++static volatile int rsBusy;
++
++static void rsQuiesce(void)
++{
++    int waited;
++    rsLaunchAt = clock() ? clock() : 1;
++    for (waited = 0; rsBusy && waited < 8000; waited += 50)
++        DelayThread(50 * 1000);
++    if (rsBusy)
++        ripps2Diag("ripshot: the menu's roll job was still busy after %d ms at the launch", waited);
++}
++
+ // A blank roll at path: its header, six zero slot headers, and room for all of it (a seek past the end and one byte,
+-// so the clusters are taken without writing 4 MB). 0 when the drive had no room.
++// so the clusters are taken without writing 4 MB). 0 when the drive had no room. Build 163: made only from the menu; on an
++// SD2PSX paced (a pause every 64 KB, so the pads keep the bus they share) and stopped when a launch asks for the drives.
+ static int rsMake(const char *root, const char *path)
+ {
+     char dir[160];
+-    int fd, i, ok;
++    int fd, i, ok, closed;
+ 
+     snprintf(dir, sizeof(dir), "%sMEDIA", root);
+     mkdir(dir, 0777);
+@@ -359,16 +385,27 @@ static int rsMake(const char *root, const char *path)
+         // build 144 (the user's SD2PSX, 11/05: "DRIVE FULL" with 11 GB free, and an empty MEDIA/RIPSHOT): an SD2PSX does not seek
+         // past a file's end, so the roll is written out, once for each game
+         clock_t start = clock();
+-        for (i = RS_PIECE; ok && i < RS_ROLL_BYTES; i += RS_PIECE)
+-            ok = write(fd, rsPiece, RS_PIECE) == RS_PIECE;
+-        ripps2Diag("ripshot: %s %s after %d ms", path, ok ? "written" : "stopped", (int)((clock() - start) * 1000 / CLOCKS_PER_SEC));
++        int done = RS_PIECE;
++        for (i = RS_PIECE; ok && i < RS_ROLL_BYTES; i += RS_PIECE) {
++            ok = write(fd, rsPiece, RS_PIECE) == RS_PIECE && !rsLaunching() && !mmceCardBusy();
++            if (ok)
++                done += RS_PIECE;
++            if (((i / RS_PIECE) & 15) == 0)
++                DelayThread(4 * 1000); // build 163: the pads' turn on the bus
++        }
++        closed = close(fd);
++        ripps2Diag("ripshot: %s %s after %d ms, %d of %d bytes written, close %d", path, ok ? "written" : "stopped",
++                   (int)((clock() - start) * 1000 / CLOCKS_PER_SEC), done, (int)RS_ROLL_BYTES, closed);
+     } else {
+         for (i = 0; ok && i < RS_SLOTS; i++)
+             ok = lseek(fd, RS_SLOT_AT(i), SEEK_SET) == RS_SLOT_AT(i) && write(fd, rsPiece, RS_PIECE) == RS_PIECE;
+         if (ok)
+             ok = lseek(fd, RS_ROLL_BYTES - 1, SEEK_SET) == RS_ROLL_BYTES - 1 && write(fd, rsPiece, 1) == 1;
++        closed = close(fd);
++        ripps2Diag("ripshot: %s %s, close %d", path, ok ? "made" : "not made", closed);
+     }
+-    close(fd);
++    if (closed < 0)
++        ok = 0;
+     if (!ok) {
+         remove(path);
+         ripps2Diag("ripshot: no roll made at %s", path);
+@@ -376,6 +413,17 @@ static int rsMake(const char *root, const char *path)
+     return ok;
+ }
+ 
++// Build 163: a whole roll (its full size) at path
++static int rsWhole(const char *path)
++{
++    int fd = open(path, O_RDONLY), whole;
++    if (fd < 0)
++        return 0;
++    whole = lseek(fd, 0, SEEK_END) >= RS_ROLL_BYTES;
++    close(fd);
++    return whole;
++}
++
+ static void rsSlots(int fd, rs_slot_hdr_t *h)
+ {
+     int i;
+@@ -443,6 +491,7 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+     rs_slot_hdr_t hdr[RS_SLOTS];
+     int fd, n, kept, art, media, slot, i;
+ 
++    rsQuiesce(); // build 163: nothing of the menu's still writing when the console resets
+     memset(&rsLaunch, 0, sizeof(rsLaunch));
+     rsLaunch.armed = 1;
+     rsLaunch.state = RIPSHOT_OFF;
+@@ -462,8 +511,12 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+         rsLaunch.state = RIPSHOT_DRIVE_FULL;
+         if (rsCountRolls(dir) >= RS_ROLLS_MAX)
+             return;
+-        if (!(rsExists(blank) && rename(blank, path) == 0) && !rsMake(root, path))
+-            return; // no blank yet and no room for a roll
++        // build 163: only the menu's whole blank, renamed (its clusters stay its own); none made here
++        if (!rsWhole(blank) || rename(blank, path) != 0) {
++            rsLaunch.state = RIPSHOT_NOT_HERE;
++            ripps2Diag("ripshot: no roll for %s at this launch: the menu makes BLANK.ROLL first", id);
++            return;
++        }
+         fd = open(path, O_RDWR);
+         if (fd < 0)
+             return;
+@@ -475,16 +528,10 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+     if (fd < 0)
+         return;
+     if (lseek(fd, 0, SEEK_END) < RS_ROLL_BYTES) { // a roll cut short (or an older layout): never hand over less
+-        rsSlots(fd, hdr);
+         close(fd);
+-        ripps2ShotCount(hdr, &kept, &art, &media);
+-        rsLaunch.state = RIPSHOT_DRIVE_FULL;
+-        if (kept || remove(path) != 0 || !rsMake(root, path)) // nothing kept on it: a roll of today's size instead
+-            return;
+-        if ((fd = open(path, O_RDWR)) < 0)
+-            return;
+-        rsStamp(fd, id, title);
+-        lseek(fd, 0, SEEK_SET);
++        rsLaunch.state = RIPSHOT_DRIVE_FULL; // build 163: left as it is; the menu's job makes a whole one when it keeps nothing
++        ripps2Diag("ripshot: %s is short: not used at this launch", path);
++        return;
+     }
+     rsLaunch.state = RIPSHOT_NOT_HERE;
+     n = fileXioIoctl2(ps2sdk_get_iop_fd(fd), USBMASS_IOCTL_GET_FRAGLIST, NULL, 0, (void *)&settings->frags[*fragCount],
+@@ -512,12 +559,41 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+ // descriptor the card gave it (fileXioIoctl2 0x80, as the ISO's and the VMCs'). A launch that came back closes the last one
+ static int rsMmceFd = -1;
+ 
+-void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *root, const char *id, const char *title)
++// Build 163 (issue 7): an MMCE launch's only RIPSHOT write, made BEFORE the card is asked to switch for Game ID (nothing goes to
++// the card after that: it may still be saving one card and loading another from the same SD, and a write then is one the
++// card may never finish): the menu's whole BLANK.ROLL renamed to this game's and stamped. Its clusters stay its own.
++void ripps2ShotReadyMmce(const char *root, const char *id, const char *title)
+ {
+     char dir[160], path[192], blank[192];
++    int fd;
++
++    rsQuiesce();
++    if (!gRipps2IgrMenu || !gRipps2Ripshot || id == NULL || !id[0])
++        return;
++    snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT", root);
++    snprintf(path, sizeof(path), "%s/%s.ROLL", dir, id);
++    if (rsExists(path))
++        return;
++    snprintf(blank, sizeof(blank), "%s/BLANK.ROLL", dir);
++    if (rsCountRolls(dir) >= RS_ROLLS_MAX || !rsWhole(blank))
++        return;
++    if (rename(blank, path) != 0) {
++        ripps2Diag("ripshot: %s could not be renamed to %s", blank, path);
++        return;
++    }
++    if ((fd = open(path, O_RDWR)) >= 0) {
++        int stamped = rsStamp(fd, id, title), closed = close(fd);
++        ripps2Diag("ripshot: BLANK.ROLL is %s now, stamp %d, close %d", path, stamped, closed);
++    }
++}
++
++void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *root, const char *id, const char *title)
++{
++    char dir[160], path[192];
+     rs_slot_hdr_t hdr[RS_SLOTS];
+     int fd, kept, art, media, cardFd;
+ 
++    rsQuiesce(); // build 163: nothing of the menu's still writing to the SD when the card switches and the console resets
+     if (rsMmceFd >= 0) {
+         fileXioClose(rsMmceFd);
+         rsMmceFd = -1;
+@@ -534,31 +610,18 @@ void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *r
+ 
+     snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT", root);
+     snprintf(path, sizeof(path), "%s/%s.ROLL", dir, id);
+-    if (!rsExists(path)) {
+-        snprintf(blank, sizeof(blank), "%s/BLANK.ROLL", dir);
+-        rsLaunch.state = RIPSHOT_DRIVE_FULL;
+-        if (rsCountRolls(dir) >= RS_ROLLS_MAX)
+-            return;
+-        if (!(rsExists(blank) && rename(blank, path) == 0) && !rsMake(root, path))
+-            return; // no blank and no room for a roll
+-        if ((fd = open(path, O_RDWR)) < 0)
+-            return;
+-        rsStamp(fd, id, title);
+-        close(fd);
++    if (!rsExists(path)) { // build 163: named before the switch (ripps2ShotReadyMmce) or not at all; nothing written here
++        rsLaunch.state = RIPSHOT_NOT_HERE;
++        ripps2Diag("ripshot: no roll for %s at this launch: the menu makes BLANK.ROLL first", id);
++        return;
+     }
+     if ((fd = open(path, O_RDONLY)) < 0)
+         return;
+-    if (lseek(fd, 0, SEEK_END) < RS_ROLL_BYTES) { // cut short (or an older layout): a roll of today's size, when nothing is kept
+-        rsSlots(fd, hdr);
++    if (lseek(fd, 0, SEEK_END) < RS_ROLL_BYTES) { // cut short (or an older layout): build 163, left for the menu's job
+         close(fd);
+-        ripps2ShotCount(hdr, &kept, &art, &media);
+         rsLaunch.state = RIPSHOT_DRIVE_FULL;
+-        if (kept || remove(path) != 0 || !rsMake(root, path))
+-            return;
+-        if ((fd = open(path, O_RDWR)) < 0)
+-            return;
+-        rsStamp(fd, id, title);
+-        lseek(fd, 0, SEEK_SET);
++        ripps2Diag("ripshot: %s is short: not used at this launch", path);
++        return;
+     }
+     rsSlots(fd, hdr);
+     close(fd);
+@@ -841,7 +904,6 @@ static struct
+     u8 slot;
+ } rsWork[RS_WORK_MAX];
+ static int rsWorkCount, rsWorkAt, rsWorkSaved, rsWorkFailed, rsWaiting, rsToldWaiting;
+-static volatile int rsBusy;
+ static char rsJobRoot[48]; // build 117: "massN:/" or the MMCE card's prefix
+ 
+ static void rsJob(void)
+@@ -855,16 +917,22 @@ static void rsJob(void)
+     snprintf(root, sizeof(root), "%s", rsJobRoot);
+     snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT/", rsJobRoot);
+     snprintf(blank, sizeof(blank), "%sBLANK.ROLL", dir);
+-    haveBlank = rsExists(blank);
++    if (rsLaunching() || (!strncmp(root, "mmce", 4) && mmceCardBusy())) { // build 163: a launch, or a card mid-switch
++        rsBusy = 0;
++        return;
++    }
++    haveBlank = rsWhole(blank); // build 163: a blank cut short is made again (rsMake starts it over)
+     if ((d = opendir(dir)) != NULL) {
+-        while ((e = readdir(d)) != NULL) {
++        while ((e = readdir(d)) != NULL && !rsLaunching()) {
+             if (!rsIsRoll(e->d_name, 0))
+                 continue;
+             snprintf(path, sizeof(path), "%s%s", dir, e->d_name);
+             if ((kept = rsRollKept(path, hdr)) == 0) { // a launch renamed a blank that took no shot
++                if (!strncmp(root, "mmce", 4) && rsWhole(path))
++                    continue; // build 163: on an SD2PSX a whole empty roll stays this game's, used again in place
+                 if (!haveBlank) {
+                     rsRecycle(dir, path);
+-                    haveBlank = rsExists(blank);
++                    haveBlank = rsWhole(blank);
+                 } else
+                     remove(path);
+                 continue;
+@@ -881,7 +949,9 @@ static void rsJob(void)
+         closedir(d);
+         ripps2WriteReadme(root, 1); // a drive RIPSHOT already uses gets MEDIA's README with RIPSHOT in it (build 108)
+     }
+-    if (!haveBlank && strncmp(root, "mmce", 4)) { // build 117: never a blank roll written over the bus the pads share
++    // build 117 kept the SD2PSX out of this (its bus is the pads'); build 163 makes its blank too, paced (rsMake), as a launch
++    // no longer makes a roll: here, with no launch asking and the card not mid-switch, is the one safe place
++    if (!haveBlank && !rsLaunching() && !(!strncmp(root, "mmce", 4) && mmceCardBusy())) {
+         if (rsMake(root, blank))
+             LOG("RIPSHOT made %s\n", blank);
+     }
+@@ -966,7 +1036,9 @@ void ripps2ShotTick(void)
+         opl_io_module_t *mod = oplGetModule(MMCE_MODE);
+         const char *prefix = (mod != NULL && mod->support != NULL && mod->support->enabled && mod->support->itemGetPrefix != NULL) ?
+                                  mod->support->itemGetPrefix(mod->support) : NULL;
+-        if (!(done & (1 << 8)) && prefix != NULL && !strncmp(prefix, "mmce", 4) && strlen(prefix) < sizeof(rsJobRoot)) {
++        // build 163: not while the card is busy (it may be putting the boot card back after an IGR): asked again later
++        if (!(done & (1 << 8)) && prefix != NULL && !strncmp(prefix, "mmce", 4) && strlen(prefix) < sizeof(rsJobRoot) &&
++            !mmceCardBusy()) {
+             done |= 1 << 8;
+             snprintf(rsJobRoot, sizeof(rsJobRoot), "%s", prefix); // "mmceN:/", where the launch keeps its rolls
+             rsBusy = 1;
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index 5425b091..72e55339 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -56,9 +56,11 @@
+ #include "include/lang.h"         // build 160: the languages found
+ #include "include/iosupport.h"    // build 160: MODE_COUNT, every source's list read again
+ #include "include/ioman.h"
++#include "include/mmcesupport.h" // build 163: no DIAG.TXT write to an MMCE card mid-switch (issue 7)
+ #include "include/libview.h"
+ #include "include/favsupport.h"
+ #include <stdarg.h>
++#include <stdlib.h> // build 163: DIAG.TXT's text is made in RAM
+ #include <kernel.h>
+ 
+ #define ST_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
+@@ -939,52 +941,173 @@ void ripps2Diag(const char *fmt, ...)
+     EI();
+ }
+ 
+-int ripps2DiagSave(const char *dir, char *path, int pathSize)
++/* Build 163 (issue 7: exFAT cards that lost clusters holding DIAG.TXT, then black screens): DIAG.TXT is always DIAG_FILE_BYTES,
++   its text padded with spaces. SAVE DIAGNOSTICS and the menu (ripps2DiagTick) make it or remake it; a launch only writes it
++   over in place, the same size into the same clusters, so nothing is freed or taken while the console is about to reset
++   (or an SD2PSX is still switching its card on the same SD). Up to build 162 every launch from a drive opened it with
++   O_TRUNC: the old clusters freed, new ones taken, then the IOP reset. */
++#define DIAG_FILE_BYTES (128 * 1024)
++
++// The whole text, cut to fit and padded: the header, the log, the sound trace. DIAG_FILE_BYTES; the text's own length in *used.
++static int diagCompose(char *out, int *used)
+ {
+-    static char copy[DIAG_SIZE];
+-    char base[256], head[400];
++    char head[400];
+     u32 notReady = 0, empty = 0;
+-    int len, fd, ok, h, w;
++    int h, w, len, n;
+ 
+-    if (dir == NULL) {
+-        if (!oplGetRipps2Dir(base, sizeof(base)))
+-            snprintf(base, sizeof(base), "mc0:/RIPPS2/");
+-        dir = base;
+-    }
+-    snprintf(path, pathSize, "%sDIAG.TXT", dir);
++    padGetFaultCounters(&notReady, &empty);
++    DI();
++    w = diagWrapped;
++    EI();
++    n = snprintf(head, sizeof(head),
++                 "RIPPS2 build %d diagnostics, %d s after boot\r\nlongest run of missed pad reads: %u polls; of empty reads: %u polls\r\n"
++                 "MMCE: Game ID %s, slot setting %d\r\n%s\r\n\r\n",
++                 RIPPS2_BUILD, (int)(clock() / CLOCKS_PER_SEC), (unsigned)notReady, (unsigned)empty, gMMCEEnableGameID ? "on" : "off",
++                 gMMCESlot, w ? "(the oldest lines have rolled out of the log)" : "");
++    memcpy(out, head, n);
++    len = n;
+     DI();
+     h = diagHead;
+     w = diagWrapped;
+     if (w) {
+-        memcpy(copy, diagRing + h, DIAG_SIZE - h);
+-        memcpy(copy + DIAG_SIZE - h, diagRing, h);
+-        len = DIAG_SIZE;
++        memcpy(out + len, diagRing + h, DIAG_SIZE - h);
++        memcpy(out + len + DIAG_SIZE - h, diagRing, h);
++        len += DIAG_SIZE;
+     } else {
+-        memcpy(copy, diagRing, h);
+-        len = h;
++        memcpy(out + len, diagRing, h);
++        len += h;
+     }
+     EI();
+-    padGetFaultCounters(&notReady, &empty);
+-    snprintf(head, sizeof(head),
+-             "RIPPS2 build %d diagnostics, %d s after boot\r\nlongest run of missed pad reads: %u polls; of empty reads: %u polls\r\n"
+-             "MMCE: Game ID %s, slot setting %d\r\n%s\r\n\r\n",
+-             RIPPS2_BUILD, (int)(clock() / CLOCKS_PER_SEC), (unsigned)notReady, (unsigned)empty, gMMCEEnableGameID ? "on" : "off",
+-             gMMCESlot, w ? "(the oldest lines have rolled out of the log)" : "");
+-    if ((fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666)) < 0)
++    len += sfxTraceFormat(out + len, DIAG_FILE_BYTES - 2 - len); // build 140: every sound asked for, who asked and what became of it
++    if (used != NULL)
++        *used = len;
++    memset(out + len, ' ', DIAG_FILE_BYTES - 2 - len);
++    out[DIAG_FILE_BYTES - 2] = '\r';
++    out[DIAG_FILE_BYTES - 1] = '\n';
++    return DIAG_FILE_BYTES;
++}
++
++static volatile int diagPreparing = 0; // the menu's job is making DIAG.TXT (a launch waits for it)
++
++int ripps2DiagSave(const char *dir, char *path, int pathSize)
++{
++    char base[256];
++    int fd, got = -1, closed = -1, ok = 0, used = 0, size;
++    char *text;
++
++    if (dir == NULL) {
++        if (!oplGetRipps2Dir(base, sizeof(base)))
++            snprintf(base, sizeof(base), "mc0:/RIPPS2/");
++        dir = base;
++    }
++    snprintf(path, pathSize, "%sDIAG.TXT", dir);
++    if ((text = malloc(DIAG_FILE_BYTES)) == NULL)
+         return 0;
+-    ok = write(fd, head, strlen(head)) == (int)strlen(head) && write(fd, copy, len) == len;
+-    if (ok)
+-        sfxTraceWrite(fd); // build 140: every sound asked for, who asked and what became of it
+-    close(fd);
++    diagCompose(text, &used);
++    size = strncmp(dir, "mc", 2) ? DIAG_FILE_BYTES : used; // a memory card's is never written over at a launch: its own length
++    if ((fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666)) >= 0) {
++        got = write(fd, text, size);
++        closed = close(fd); // on the PS2 a good close is >= 0
++        ok = got == size && closed >= 0;
++    }
++    free(text);
++    ripps2Diag("diag: %s made, %d of %d bytes written, close %d", path, got, size, closed);
+     return ok;
+ }
+ 
++// RIPPS2's folder when it is on a drive (MMCE, USB, the HDD): a memory card's is left out, as before
++static int diagLaunchDir(char *base, int size)
++{
++    return oplGetRipps2Dir(base, size) && strncmp(base, "mc", 2);
++}
++
++// Build 163: over the DIAG.TXT the menu made, in place; never made here
++static void diagWriteInPlace(const char *base)
++{
++    char path[300];
++    char *text;
++    int fd, size, got = -1, closed = -1, waited;
++
++    for (waited = 0; diagPreparing && waited < 5000; waited += 50)
++        DelayThread(50 * 1000); // the menu's job finishes first
++    if (!strncmp(base, "mmce", 4) && mmceSwitchAskedRecently()) {
++        ripps2Diag("diag: not written before the launch: the MMCE card was asked to switch");
++        return;
++    }
++    snprintf(path, sizeof(path), "%sDIAG.TXT", base);
++    if ((fd = open(path, O_WRONLY)) < 0) {
++        ripps2Diag("diag: not written before the launch: %s is made in the menu first", path);
++        return;
++    }
++    size = lseek(fd, 0, SEEK_END);
++    if (size != DIAG_FILE_BYTES || lseek(fd, 0, SEEK_SET) != 0 || (text = malloc(DIAG_FILE_BYTES)) == NULL) {
++        close(fd);
++        ripps2Diag("diag: not written before the launch: %s is %d bytes, the menu remakes it", path, size);
++        return;
++    }
++    diagCompose(text, NULL);
++    got = write(fd, text, DIAG_FILE_BYTES);
++    closed = close(fd);
++    free(text);
++    ripps2Diag("diag: written in place before the launch, %d of %d bytes, close %d", got, DIAG_FILE_BYTES, closed);
++}
++
+ void ripps2DiagBeforeLaunch(void)
+ {
++    char base[256];
++    if (diagLaunchDir(base, sizeof(base)))
++        diagWriteInPlace(base);
++}
++
++// Build 163: after an MMCE card has been asked to switch (Game ID), nothing is written to an MMCE card: the device may still be
++// saving the old card and loading the new one from the same SD (issue 7: every record read "no switch within 2000 ms")
++void ripps2DiagBeforeLaunchAfterSwitch(void)
++{
++    char base[256];
++    if (diagLaunchDir(base, sizeof(base)) && strncmp(base, "mmce", 4))
++        diagWriteInPlace(base);
++}
++
++static void diagPrepareJob(void)
++{
++    char base[256], path[300];
++    if (diagLaunchDir(base, sizeof(base)))
++        ripps2DiagSave(base, path, sizeof(path));
++    diagPreparing = 0;
++}
++
++// Build 163: from the menu, once a boot, when it has settled and the IO worker is idle: DIAG.TXT beside RIPPS2 made at its
++// full size when it is not, so a launch can write over it in place
++void ripps2DiagTick(void)
++{
++    static clock_t start = 0;
++    static int done = 0;
+     char base[256], path[300];
+-    if (!oplGetRipps2Dir(base, sizeof(base)) || !strncmp(base, "mc", 2))
++    struct stat st;
++    int t;
++
++    if (done || diagPreparing)
++        return;
++    if (start == 0)
++        start = clock() ? clock() : 1;
++    if (clock() - start < 12 * CLOCKS_PER_SEC)
++        return;
++    for (t = 1; t < IO_REQ_TYPE_COUNT; t++)
++        if (ioGetPending(t) > 0)
++            return;
++    if (!diagLaunchDir(base, sizeof(base))) {
++        done = 1;
++        return;
++    }
++    if (!strncmp(base, "mmce", 4) && mmceCardBusy())
++        return; // build 163: not while the card switches (it may be putting the boot card back after an IGR); asked again
++    done = 1;
++    snprintf(path, sizeof(path), "%sDIAG.TXT", base);
++    if (stat(path, &st) == 0 && st.st_size == DIAG_FILE_BYTES)
+         return;
+-    ripps2DiagSave(base, path, sizeof(path));
++    diagPreparing = 1;
++    if (ioPutRequest(IO_CUSTOM_SIMPLEACTION, &diagPrepareJob) != IO_OK)
++        diagPreparing = 0;
+ }
+ 
+ /* build 159 (the user's SD2PSX, 11/09: after a refused bind the MMCE drive hid itself and DIAG.TXT beside RIPPS2 could not be
 diff --git a/src/ripps2ui.c b/src/ripps2ui.c
 index 8c811520..92d14b1c 100644
 --- a/src/ripps2ui.c
@@ -2345,10 +2961,51 @@ index 18d90bfd..5e6250fb 100644
 +
  #endif // SAVEICON_HOST_TEST
 diff --git a/src/sound.c b/src/sound.c
-index ac5d3d94..f9bc04a2 100644
+index ac5d3d94..08cae87b 100644
 --- a/src/sound.c
 +++ b/src/sound.c
-@@ -1642,6 +1642,27 @@ static void bgmStarterThread(void *arg)
+@@ -1535,6 +1535,40 @@ void sfxTraceWrite(int fd)
+     free(buf);
+ }
+ 
++// Build 163: the trace into a buffer (DIAG.TXT is made in RAM and written at one fixed size): the newest lines kept when
++// it does not all fit, its length
++int sfxTraceFormat(char *out, int size)
++{
++    enum { LINE = 96 };
++    unsigned int n = sfxTraceCount, i, first = n > SFX_TRACE_MAX ? n - SFX_TRACE_MAX : 0;
++    char line[LINE * 2];
++    int o = 0, k;
++
++    if (size <= 0)
++        return 0;
++    if ((int)(n - first) > size / LINE - 2) // the newest that fit
++        first = n - (unsigned int)(size / LINE > 2 ? size / LINE - 2 : 0);
++    k = snprintf(line, sizeof(line), "\r\nSound trace, oldest first: seconds, asked, played, voice, voices sounding, what, who asked (RIPPS2 build %d's opl.elf names it)\r\n", RIPPS2_BUILD);
++    if (k > size)
++        return 0;
++    memcpy(out, line, k);
++    o = k;
++    for (i = first; i < n; i++) {
++        const sfxTrace_t *e = &sfxTraceRing[i % SFX_TRACE_MAX];
++        const char *a = e->asked >= 0 && e->asked < SFX_COUNT ? sfx_files[(int)e->asked].name : "-";
++        const char *p = e->played >= 0 && e->played < SFX_COUNT ? sfx_files[(int)e->played].name : "-";
++        k = snprintf(line, LINE, "%6u.%02u  %-18s %-18s v%-2d live %-2u %-18s %08X\r\n", (unsigned)(e->ms / 1000), (unsigned)(e->ms % 1000 / 10), a, p, (int)e->voice, (unsigned)e->live,
++                     e->what < sizeof(sfxTrWhat) / sizeof(sfxTrWhat[0]) ? sfxTrWhat[e->what] : "?", (unsigned)e->from);
++        if (k >= LINE)
++            k = LINE - 1;
++        if (o + k > size)
++            break;
++        memcpy(out + o, line, k);
++        o += k;
++    }
++    return o;
++}
++
+ void sfxBootStart(void)
+ {
+     static int done = 0;
+@@ -1642,6 +1676,27 @@ static void bgmStarterThread(void *arg)
  
  static void bgmStartWaiting(void); // build 102
  
@@ -2376,7 +3033,7 @@ index ac5d3d94..f9bc04a2 100644
  // Every GUI frame, from the intro on: starts the music once the sounds are in, then raises it
  void bgmBootTick(void)
  {
-@@ -1651,6 +1672,7 @@ void bgmBootTick(void)
+@@ -1651,6 +1706,7 @@ void bgmBootTick(void)
      sfxBootPlay();     // build 102: the boot sound, with the towers' first frame
      sfxReloadTick(); // build 98: the reload a preview's close asked for
      bgmStartWaiting(); // build 102: a start that waited for a stopped stream's decoder

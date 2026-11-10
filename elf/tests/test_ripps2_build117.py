@@ -92,8 +92,13 @@ need(prep, (('fileXioIoctl2(rsMmceFd, 0x80, NULL, 0, NULL, 0)', "the card's own 
             ('rsLaunch.state = RIPSHOT_READY;', 'ready for the menu')), 'ripps2ShotPrepareMmce')
 if '!strncmp(mode, "MMCE", 4)' not in body(shot, 'void ripps2ShotFillConfig('):
     fail.append('ripps2ShotFillConfig: an MMCE launch gets its roll\'s state')
-if 'if (!haveBlank && strncmp(root, "mmce", 4))' not in body(shot, 'static void rsJob(void)'):
-    fail.append('rsJob: no blank roll written over the bus the pads share')
+# build 163 (issue 7): the SD2PSX's blank is made here too, as a launch no longer makes a roll, but paced (the pads keep the
+# bus), never while a launch asks for the drives and never while the card is busy switching
+job = body(shot, 'static void rsJob(void)')
+if '!rsLaunching() && !(!strncmp(root, "mmce", 4) && mmceCardBusy())' not in job:
+    fail.append('rsJob: a blank roll written over a launch or a card mid-switch')
+if 'DelayThread(4 * 1000);' not in body(shot, 'static int rsMake(const char *root, const char *path)'):
+    fail.append('rsMake: an SD2PSX blank not paced for the pads')
 if 'ripps2ShotPrepareMmce(settings, mmcePrefix, game->startup, game->name);' not in rd('src/mmcesupport.c'):
     fail.append('mmcesupport.c: the launch prepares the roll')
 

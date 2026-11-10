@@ -506,6 +506,45 @@ if 'thmTakeLateApplied()' not in tick or 'sfxReload(-1);' not in tick or 'sound/
 if 'audioThemeLateTick();' not in body(snd, 'void bgmBootTick(void)'):
     fail.append('bgmBootTick: the late theme\'s sounds are never looked at')
 
+# 11. Issue 7 (exFAT cards that lost clusters holding DIAG.TXT, then black screens): a launch never takes or frees a cluster.
+#     DIAG.TXT is written over in place at its fixed size (made in the menu); RIPSHOT uses rolls already whole; an MMCE card gets
+#     nothing after it was asked to switch for Game ID; a launch waits out (or stops) the menu's roll and DIAG jobs.
+st = rd('src/ripps2status.c')
+shot = rd('src/ripps2shot.c')
+mmce = rd('src/mmcesupport.c')
+inplace = body(st, 'static void diagWriteInPlace(const char *base)')
+if 'O_TRUNC' in inplace or 'O_CREAT' in inplace or 'open(path, O_WRONLY)' not in inplace or 'size != DIAG_FILE_BYTES' not in inplace:
+    fail.append('diagWriteInPlace: a launch can still make, cut or grow DIAG.TXT')
+if 'mmceSwitchAskedRecently()' not in inplace:
+    fail.append('diagWriteInPlace: DIAG.TXT can still go to an MMCE card that was asked to switch')
+if 'diagWriteInPlace(base)' not in body(st, 'void ripps2DiagBeforeLaunch(void)'):
+    fail.append('ripps2DiagBeforeLaunch: not the in-place write')
+if 'ripps2DiagSave(' in body(st, 'void ripps2DiagBeforeLaunch(void)'):
+    fail.append('ripps2DiagBeforeLaunch: still makes DIAG.TXT at a launch')
+if 'ripps2DiagTick();' not in gui:
+    fail.append('gui.c: DIAG.TXT is never made in the menu')
+for sig in ('void ripps2ShotPrepareBdm(', 'void ripps2ShotPrepareMmce('):
+    b = body(shot, sig)
+    if 'rsMake(' in b or 'remove(' in b:
+        fail.append('%s: a launch can still make or delete a roll' % sig)
+    if 'rsQuiesce();' not in b:
+        fail.append('%s: the menu\'s roll job is not waited out' % sig)
+pm = body(shot, 'void ripps2ShotPrepareMmce(')
+if 'rename(' in pm or 'rsStamp(' in pm:
+    fail.append('ripps2ShotPrepareMmce: still writes to the card after the Game ID switch')
+if 'rsLaunching()' not in body(shot, 'static void rsJob(void)'):
+    fail.append('rsJob: the menu\'s roll job does not stand aside for a launch')
+mk = body(shot, 'static int rsMake(const char *root, const char *path)')
+if 'closed = close(fd);' not in mk or 'close %d' not in mk:
+    fail.append('rsMake: the close is not checked and logged')
+ready, send = mmce.find('ripps2ShotReadyMmce(mmcePrefix, game->startup, game->name);'), mmce.find('int sent = mmceSendGameID(game->startup, NULL, vmcMask);')
+if ready < 0 or send < 0 or ready > send:
+    fail.append('mmceLaunchGame: the roll is not named before the native Game ID send')
+if 'ripps2DiagBeforeLaunchAfterSwitch();' not in mmce:
+    fail.append('mmceLaunchGame: DIAG.TXT can still go to the card after its switch')
+if 'mmceSwitchAskedAt = clock()' not in body(mmce, 'int mmceSendGameID(const char *startup, const char *protectMcPath, int vmcSlotMask)'):
+    fail.append('mmceSendGameID: the switch is not remembered')
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)

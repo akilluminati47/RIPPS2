@@ -101,7 +101,7 @@ if 'sfxBootDrivesQuiet()' not in body('void sfxPlay(int id)'):
 for want in ('__builtin_return_address(0)', 'SFX_TR_HOLD', 'SFX_TR_DRIVE', 'SFX_TR_PEND'):
     if want not in body('void sfxPlay(int id)'):
         fail.append('sfxPlay traces %s' % want)
-if 'sfxTraceWrite(fd);' not in st or 'void sfxTraceWrite(int fd)' not in snd or 'SFX_TR_MUTE' not in body('static void voiceMute(int v)'):
+if 'sfxTraceFormat(out + len' not in st or 'int sfxTraceFormat(char *out, int size)' not in snd or 'SFX_TR_MUTE' not in body('static void voiceMute(int v)'):
     fail.append('DIAG.TXT ends with the sound trace')
 
 print('\n'.join(fail) or 'build140: DISC_STOP, the boot sound sent as audio comes up, its timing lines, the sounds ahead of the drives, the sound trace, the sounds line and the STATUS row OK')
