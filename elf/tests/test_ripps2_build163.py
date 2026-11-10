@@ -479,6 +479,14 @@ for label in ('NETBOOT_RESTART', 'NETBOOT_RESTART_NOW'):
     if 'RIPPS2' not in line or 'OPL' in line.replace('RIPPS2', ''):
         fail.append('%s still names OPL: %s' % (label, line.strip()))
 
+# 8. A theme's apps picture is apps.png, tried before app.png: on a PS2 drive app.png and the APP badge's APP.png are
+#    one file (the RiptOPL themes in RIPPS2-themes, 11/10)
+disc = body(rd('src/textures.c'), 'int texDiscoverLoad(GSTEXTURE *texture, const char *path, int texId)')
+if 'if (texId == APP_ICON)' not in disc or '"%sapps.png"' not in disc:
+    fail.append('texDiscoverLoad: a theme\'s apps picture is not looked for as apps.png')
+elif disc.index('"%sapps.png"') > disc.index('result = texLoad(texture, filePath);'):
+    fail.append('texDiscoverLoad: apps.png is tried after app.png')
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)

@@ -2337,6 +2337,28 @@ index 18d90bfd..5e6250fb 100644
 +}
 +
  #endif // SAVEICON_HOST_TEST
+diff --git a/src/textures.c b/src/textures.c
+index e73fca73..d38f9218 100644
+--- a/src/textures.c
++++ b/src/textures.c
+@@ -1409,6 +1409,17 @@ int texDiscoverLoad(GSTEXTURE *texture, const char *path, int texId)
+         return ERR_BAD_FILE;
+     }
+ 
++    // RIPPS2 build 163: a theme's apps picture (the drive row with APPS lit) is apps.png. On a PS2 drive (FAT, exFAT,
++    // the MMCE) and on Windows, app.png and the APP badge's APP.png are one file, so a theme could not ship both:
++    // apps.png first, then app.png for themes made before it.
++    if (texId == APP_ICON) {
++        char appsPath[256];
++
++        snprintf(appsPath, sizeof(appsPath), "%sapps.png", path);
++        if (artIndexMayExist(appsPath) && texLoad(texture, appsPath) >= 0)
++            return 0;
++    }
++
+     if (!artIndexMayExist(filePath)) {
+         LOG("texDiscoverLoad: '%s' absent per directory index (no device access)\n", filePath);
+         result = ERR_BAD_FILE;
 diff --git a/src/themes.c b/src/themes.c
 index cae11b1e..8c4df184 100644
 --- a/src/themes.c
