@@ -487,6 +487,12 @@ if 'if (texId == APP_ICON)' not in disc or '"%sapps.png"' not in disc:
 elif disc.index('"%sapps.png"') > disc.index('result = texLoad(texture, filePath);'):
     fail.append('texDiscoverLoad: apps.png is tried after app.png')
 
+# 9. Coverflow's vignette on a side cover sits on the cover's window in its case (Korium's cases fill 181 of 256 across:
+#    the whole picture took it, a dark box round each side cover; the lab, 11/10)
+flow = body(thm, 'static void drawCoverFlow(')
+if 'drawCoverVignette(vx, vy, rmWideScale(vw), vh, 1.0f);' not in flow or 'vw = (r - l) * drawW / csw;' not in flow:
+    fail.append("Coverflow's vignette still covers the whole case picture")
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)

@@ -2360,10 +2360,38 @@ index e73fca73..d38f9218 100644
          LOG("texDiscoverLoad: '%s' absent per directory index (no device access)\n", filePath);
          result = ERR_BAD_FILE;
 diff --git a/src/themes.c b/src/themes.c
-index cae11b1e..8c4df184 100644
+index cae11b1e..7d85a849 100644
 --- a/src/themes.c
 +++ b/src/themes.c
-@@ -4817,38 +4817,32 @@ static void initItemsList(const char *themePath, config_set_t *themeConfig, them
+@@ -3044,8 +3044,25 @@ static void drawCoverFlow(struct menu_list *menu, struct submenu_list *item, con
+         }
+         if (cfTurn != 0.0f || cfTilt)
+             ripps2TiltEnd();
+-        if (gRipps2Vignette && i != centerIdx)
+-            drawCoverVignette(posX, posY, rmWideScale(drawW), drawH, 1.0f);
++        if (gRipps2Vignette && i != centerIdx) {
++            // build 163 (the user, 11/10: dark boxes round Korium Coverflow's side covers): a case smaller than its
++            // picture (Korium's fill 181 of 256 across) takes the vignette on its cover's window, not on the whole picture
++            int vx = posX, vy = posY, vw = drawW, vh = drawH;
++            if (cimg->overlayTexture) {
++                image_texture_t *ov = cimg->overlayTexture;
++                int l = ov->upperLeft_x < ov->lowerLeft_x ? ov->upperLeft_x : ov->lowerLeft_x;
++                int r = ov->upperRight_x > ov->lowerRight_x ? ov->upperRight_x : ov->lowerRight_x;
++                int t = ov->upperLeft_y < ov->upperRight_y ? ov->upperLeft_y : ov->upperRight_y;
++                int b = ov->lowerLeft_y > ov->lowerRight_y ? ov->lowerLeft_y : ov->lowerRight_y;
++                if (r > l && b > t && csw > 0 && csh > 0) {
++                    vw = (r - l) * drawW / csw;
++                    vh = (b - t) * drawH / csh;
++                    vx = posX + rmWideScale((l + r) * drawW / csw / 2 - drawW / 2);
++                    vy = posY + (t + b) * drawH / csh / 2 - drawH / 2;
++                }
++            }
++            drawCoverVignette(vx, vy, rmWideScale(vw), vh, 1.0f);
++        }
+         if (i == centerIdx) {
+             guideX = posX;
+             guideY = posY;
+@@ -4817,38 +4834,32 @@ static void initItemsList(const char *themePath, config_set_t *themeConfig, them
      elem->drawElem = &drawItemsList;
  }
  
@@ -2420,7 +2448,7 @@ index cae11b1e..8c4df184 100644
                                                     (support->itemGetPrefix != NULL ? support->itemGetPrefix(support) : NULL);
          for (slot = 0; slot < 2 && prefix != NULL; slot++) {
              char name[32];
-@@ -4857,14 +4851,29 @@ static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, conf
+@@ -4857,14 +4868,29 @@ static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, conf
              configGetVMC(config, name, sizeof(name), slot);
              configGetVMCDisable(config, slot, &disabled);
              if (name[0] != '\0' && !disabled)
@@ -2456,7 +2484,7 @@ index cae11b1e..8c4df184 100644
          return;
  
      // The element's box, placed the way rmSetupQuad places an image of that size.
-@@ -6928,6 +6937,11 @@ static int thmLoad(const char *themePath)
+@@ -6928,6 +6954,11 @@ static int thmLoad(const char *themePath)
              newT->hintsFlankGap = intValue;
          if (configGetStr(themeConfig, "category_order", &v) && v != NULL) // launch_disc_first | memory_files_first
              newT->catSwapDef = !strcasecmp(v, "memory_files_first") ? 1 : !strcasecmp(v, "launch_disc_first") ? 0 : -1;
