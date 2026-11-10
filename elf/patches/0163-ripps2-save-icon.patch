@@ -193,7 +193,7 @@ index 2f6972ae..7bf1c8c1 100644
  void saveIconReset(void);
  
 diff --git a/include/themes.h b/include/themes.h
-index 21d983f2..b0f69958 100644
+index 21d983f2..2682a82e 100644
 --- a/include/themes.h
 +++ b/include/themes.h
 @@ -264,6 +264,7 @@ typedef struct theme
@@ -215,6 +215,13 @@ index 21d983f2..b0f69958 100644
  // Indices are shifted in GUI, as we add the internal default theme at 0
  int thmSetGuiValue(int themeID, int reload);
  // RIPPS2 build 162: one theme folder just installed (thmDir "massN:/THM", folder "thm_Name"), listed now, never twice. 1 = added
+@@ -404,5 +409,6 @@ int thmDrawMainFrost(int x, int y, int w, int h); // RIPPS2 build 113: the frost
+ int thmGetPanelRect(int infoPage, int *x, int *y, int *w, int *h); // RIPPS2: the page's glass panel
+ const char **thmGetGuiList(void);
+ char *thmGetFilePath(int themeID);
++int thmTakeLateApplied(void); // RIPPS2 build 163: 1 once after the saved theme came up with a late drive (then cleared)
+ 
+ #endif
 diff --git a/lng_fork/Albanian.yml b/lng_fork/Albanian.yml
 index 04f3dc43..c774e52d 100644
 --- a/lng_fork/Albanian.yml
@@ -2337,6 +2344,46 @@ index 18d90bfd..5e6250fb 100644
 +}
 +
  #endif // SAVEICON_HOST_TEST
+diff --git a/src/sound.c b/src/sound.c
+index ac5d3d94..f9bc04a2 100644
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -1642,6 +1642,27 @@ static void bgmStarterThread(void *arg)
+ 
+ static void bgmStartWaiting(void); // build 102
+ 
++// Build 163: the saved theme came up with a late drive (thmAddElements): its sounds load as when it is picked, and music
++// already playing moves to the theme's own sound/bgm.ogg when it has one (music not started yet finds it at its start)
++static void audioThemeLateTick(void)
++{
++    char path[256];
++    char *thmPath;
++    struct stat st;
++
++    if (!thmTakeLateApplied())
++        return;
++    sfxReload(-1); // on the IO worker; the same set is not loaded twice (sfxSetSignature)
++    thmPath = thmGetFilePath(thmGetGuiValue());
++    if (!gEnableBGM || thmPath == NULL || !isBgmPlaying())
++        return;
++    snprintf(path, sizeof(path), "%ssound/bgm.ogg", thmPath);
++    if (stat(path, &st) != 0)
++        return;
++    bgmStop();
++    bgmStart(); // waits for the stopped stream's decoder if it must (bgmStartWaiting)
++}
++
+ // Every GUI frame, from the intro on: starts the music once the sounds are in, then raises it
+ void bgmBootTick(void)
+ {
+@@ -1651,6 +1672,7 @@ void bgmBootTick(void)
+     sfxBootPlay();     // build 102: the boot sound, with the towers' first frame
+     sfxReloadTick(); // build 98: the reload a preview's close asked for
+     bgmStartWaiting(); // build 102: a start that waited for a stopped stream's decoder
++    audioThemeLateTick(); // build 163: a saved theme on a drive that came up after the boot brings its sounds and music
+ 
+     audioLateTick(); // build 74: an AUDIO folder on a drive that started after the boot; build 140: from the first frame, not after the boot sound
+     if (!started) {
 diff --git a/src/textures.c b/src/textures.c
 index e73fca73..d38f9218 100644
 --- a/src/textures.c
@@ -2360,7 +2407,7 @@ index e73fca73..d38f9218 100644
          LOG("texDiscoverLoad: '%s' absent per directory index (no device access)\n", filePath);
          result = ERR_BAD_FILE;
 diff --git a/src/themes.c b/src/themes.c
-index cae11b1e..7d85a849 100644
+index cae11b1e..217e8fb1 100644
 --- a/src/themes.c
 +++ b/src/themes.c
 @@ -3044,8 +3044,25 @@ static void drawCoverFlow(struct menu_list *menu, struct submenu_list *item, con
@@ -2496,3 +2543,39 @@ index cae11b1e..7d85a849 100644
      }
      // RIPPS2 build 90: the hint bar and the glyphs (ripps2hints.c has the whole list): hints_hide=star,view
      // hints_order=run,info,menu hints_labels=0|1 hints_layout=row|column hints_spacing=28
+@@ -7107,6 +7138,19 @@ static void thmRebuildGuiNames(void)
+     guiThemesNames[nThemes + 3] = NULL;
+ }
+ 
++// RIPPS2 build 163: the saved theme was on a drive that came up after the boot (USB, the HDD, the MMCE) and has just been
++// applied. A card is up before the boot's sounds load, so only a card's theme played its own sound/ and bgm.ogg; the GUI
++// thread now reloads them for a late one too (ripto, RIPPS2-themes PR 1: "sounds and music load from the memory card").
++static volatile int thmLateApplied = 0;
++
++int thmTakeLateApplied(void)
++{
++    if (!thmLateApplied)
++        return 0;
++    thmLateApplied = 0;
++    return 1;
++}
++
+ int thmAddElements(char *path, const char *separator, int forceRefresh)
+ {
+     int result, i;
+@@ -7141,9 +7185,12 @@ int thmAddElements(char *path, const char *separator, int forceRefresh)
+ 
+     if (savedMissing && thmFindGuiID(temp) != 0) {
+         LOG("THEMES Trying to set again theme: %s\n", temp);
+-        if (thmSetGuiValue(thmFindGuiID(temp), 0) && forceRefresh) {
+-            for (i = 0; i < MODE_COUNT; i++)
+-                moduleUpdateMenu(i, 1, 0);
++        if (thmSetGuiValue(thmFindGuiID(temp), 0)) {
++            thmLateApplied = 1; // build 163: its sounds and music follow on the next frame (sound.c audioThemeLateTick)
++            if (forceRefresh) {
++                for (i = 0; i < MODE_COUNT; i++)
++                    moduleUpdateMenu(i, 1, 0);
++            }
+         }
+     } else if (activeName[0])
+         guiThemeID = thmFindGuiID(activeName);

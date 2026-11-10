@@ -493,6 +493,19 @@ flow = body(thm, 'static void drawCoverFlow(')
 if 'drawCoverVignette(vx, vy, rmWideScale(vw), vh, 1.0f);' not in flow or 'vw = (r - l) * drawW / csw;' not in flow:
     fail.append("Coverflow's vignette still covers the whole case picture")
 
+# 10. A saved theme on a drive that comes up after the boot brings its sounds and music, as a card's does (ripto,
+#     RIPPS2-themes PR 1)
+add = body(thm, 'int thmAddElements(char *path, const char *separator, int forceRefresh)')
+late = add[add.index('if (savedMissing && thmFindGuiID(temp) != 0)'):]
+if 'thmLateApplied = 1;' not in late or late.index('thmLateApplied = 1;') < late.index('thmSetGuiValue(thmFindGuiID(temp), 0)'):
+    fail.append('thmAddElements: a late saved theme does not ask for its sounds and music')
+snd = rd('src/sound.c')
+tick = body(snd, 'static void audioThemeLateTick(void)')
+if 'thmTakeLateApplied()' not in tick or 'sfxReload(-1);' not in tick or 'sound/bgm.ogg' not in tick:
+    fail.append('audioThemeLateTick: does not reload the late theme\'s sounds and its own music')
+if 'audioThemeLateTick();' not in body(snd, 'void bgmBootTick(void)'):
+    fail.append('bgmBootTick: the late theme\'s sounds are never looked at')
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)
