@@ -1,0 +1,24 @@
+psx-place bump for v1.6.3 beta in RIPPS2's thread. Paste from the [CENTER] line. Post it only after the v1.6.3-beta release is published (the links point at it).
+
+[CENTER][SPOILER="Rip it, build 163"][IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/6e932a41303f86a7aafcd4830ec616fbc697151a/media/ripps2-test-me.png[/IMG][/SPOILER]
+
+[SIZE=5][B]RIPPS2 v1.6.3 beta: it updates itself, themes one by one, a game's save icon, safe launches for exFAT cards[/B][/SIZE]
+[URL='https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf']RIPPS2.elf[/URL]  |  [URL='https://github.com/akilluminati47/RIPPS2/releases/tag/v1.6.3-beta']What's new[/URL]  |  [URL='https://github.com/akilluminati47/RIPPS2-themes/releases/latest']Themes[/URL][/CENTER]
+
+Builds 159 to 163 since 1.5.8. Put this one in place of your old RIPPS2.elf by hand one last time: from now on RIPPS2 can update itself. Tested in the PCSX2 lab; the new parts have not been on a real PS2 yet, so your reports count.
+
+[LIST]
+[*][B]Safer for your drives (issue 7):[/B] a launch no longer writes anything that takes or frees space on a drive, and nothing goes to an MMCE card after it was asked to switch for Game ID. If CHKDSK found errors on a card you used with an older build, run chkdsk /f on it once.
+[*][B]The game's save icon:[/B] Triangle on a game shows its 3D save icon, turned with the right stick; move onto it for the card, size and date, then Open in Memory Files jumps right to the save.
+[*][B]THEMES, one by one:[/B] every theme on RIPPS2-themes, Current, Update or Not installed, installed on its own. New: Korium, Korium Coverflow, PSBBN Flow and PSBBN List, RiptOPL's looks. A theme on USB, HDD or MMCE plays its own sounds now.
+[*][B]UPDATE RIPPS2:[/B] STATUS > NETWORK > CHECK FOR UPDATES; the newer release is checked against GitHub's SHA-256 digest and swapped in safely, even across a power cut.
+[*][B]STATUS > NETWORK and Downloads and Updates:[/B] your network's line, then RIPPS2, the languages, the themes and the launchers. Nothing goes online until you ask.
+[*][B]BIBLE:[/B] Other Regions copies it for every region; 7671a5d's AUTO list waits for a slow drive, then moves on.
+[*][B]RiptOPL legacy:[/B] the menus name RiptOPL legacy; RIPPS2 keeps merging its upstream fixes while RiptOPL carries on in C++.
+[*][B]Languages:[/B] every new string is in all 32 translations.
+[/LIST]
+[CENTER][SPOILER="The save icon, the RiptOPL themes, NETWORK, THEMES"][IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/ac092b57364b6ba87f28150ea11e22bac27ee992/media/b163/save-icon-chosen.jpg[/IMG] [IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/ac092b57364b6ba87f28150ea11e22bac27ee992/media/b163/save-icon-memory-files.jpg[/IMG]
+[IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/f614045afd61d4bc01694b51ce6d4869917771af/media/themes/theme-korium-coverflow.gif[/IMG] [IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/f614045afd61d4bc01694b51ce6d4869917771af/media/themes/theme-psbbn-list.gif[/IMG]
+[IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/ea4f26901a02892f7e232d1d1fd18862788f1222/media/b162/status-network.jpg[/IMG] [IMG]https://raw.githubusercontent.com/akilluminati47/RIPPS2/ea4f26901a02892f7e232d1d1fd18862788f1222/media/b162/themes-current.jpg[/IMG][/SPOILER][/CENTER]
+
+Reports welcome here or in #RIPPS2 on Discord: your console model and ROM, your drives, and DIAG.TXT (STATUS > SAVE DIAGNOSTICS) for anything odd.
