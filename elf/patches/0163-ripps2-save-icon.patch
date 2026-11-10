@@ -1911,7 +1911,7 @@ index 00000000..14cc090b
 +}
 +#endif // RIPPS2_GAMEICON_HOST_TEST
 diff --git a/src/ripps2shot.c b/src/ripps2shot.c
-index 0c83cf2f..cdf19660 100644
+index 0c83cf2f..5cfbc5b2 100644
 --- a/src/ripps2shot.c
 +++ b/src/ripps2shot.c
 @@ -262,6 +262,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
@@ -2152,12 +2152,14 @@ index 0c83cf2f..cdf19660 100644
  static char rsJobRoot[48]; // build 117: "massN:/" or the MMCE card's prefix
  
  static void rsJob(void)
-@@ -855,16 +917,22 @@ static void rsJob(void)
+@@ -855,16 +917,24 @@ static void rsJob(void)
      snprintf(root, sizeof(root), "%s", rsJobRoot);
      snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT/", rsJobRoot);
      snprintf(blank, sizeof(blank), "%sBLANK.ROLL", dir);
 -    haveBlank = rsExists(blank);
-+    if (rsLaunching() || (!strncmp(root, "mmce", 4) && mmceCardBusy())) { // build 163: a launch, or a card mid-switch
++    // build 163: a launch, or a card mid-switch; and as a background write (build 114's guard) the teardown of any launch, Exit
++    // or Power Off waits for it, and none starts once one has begun
++    if (rsLaunching() || (!strncmp(root, "mmce", 4) && mmceCardBusy()) || !ioWriteBegin()) {
 +        rsBusy = 0;
 +        return;
 +    }
@@ -2178,7 +2180,7 @@ index 0c83cf2f..cdf19660 100644
                  } else
                      remove(path);
                  continue;
-@@ -881,7 +949,9 @@ static void rsJob(void)
+@@ -881,10 +951,13 @@ static void rsJob(void)
          closedir(d);
          ripps2WriteReadme(root, 1); // a drive RIPSHOT already uses gets MEDIA's README with RIPSHOT in it (build 108)
      }
@@ -2189,7 +2191,11 @@ index 0c83cf2f..cdf19660 100644
          if (rsMake(root, blank))
              LOG("RIPSHOT made %s\n", blank);
      }
-@@ -966,7 +1036,9 @@ void ripps2ShotTick(void)
++    ioWriteEnd();
+     rsBusy = 0;
+ }
+ 
+@@ -966,7 +1039,9 @@ void ripps2ShotTick(void)
          opl_io_module_t *mod = oplGetModule(MMCE_MODE);
          const char *prefix = (mod != NULL && mod->support != NULL && mod->support->enabled && mod->support->itemGetPrefix != NULL) ?
                                   mod->support->itemGetPrefix(mod->support) : NULL;
@@ -2201,7 +2207,7 @@ index 0c83cf2f..cdf19660 100644
              snprintf(rsJobRoot, sizeof(rsJobRoot), "%s", prefix); // "mmceN:/", where the launch keeps its rolls
              rsBusy = 1;
 diff --git a/src/ripps2status.c b/src/ripps2status.c
-index 5425b091..72e55339 100644
+index 5425b091..907744ad 100644
 --- a/src/ripps2status.c
 +++ b/src/ripps2status.c
 @@ -56,9 +56,11 @@
@@ -2216,7 +2222,7 @@ index 5425b091..72e55339 100644
  #include <kernel.h>
  
  #define ST_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
-@@ -939,52 +941,173 @@ void ripps2Diag(const char *fmt, ...)
+@@ -939,52 +941,175 @@ void ripps2Diag(const char *fmt, ...)
      EI();
  }
  
@@ -2376,8 +2382,10 @@ index 5425b091..72e55339 100644
 +static void diagPrepareJob(void)
 +{
 +    char base[256], path[300];
-+    if (diagLaunchDir(base, sizeof(base)))
++    if (diagLaunchDir(base, sizeof(base)) && ioWriteBegin()) { // a background write: any teardown waits for it (build 114)
 +        ripps2DiagSave(base, path, sizeof(path));
++        ioWriteEnd();
++    }
 +    diagPreparing = 0;
 +}
 +

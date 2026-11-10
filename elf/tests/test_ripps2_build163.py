@@ -532,8 +532,13 @@ for sig in ('void ripps2ShotPrepareBdm(', 'void ripps2ShotPrepareMmce('):
 pm = body(shot, 'void ripps2ShotPrepareMmce(')
 if 'rename(' in pm or 'rsStamp(' in pm:
     fail.append('ripps2ShotPrepareMmce: still writes to the card after the Game ID switch')
-if 'rsLaunching()' not in body(shot, 'static void rsJob(void)'):
+job = body(shot, 'static void rsJob(void)')
+if 'rsLaunching()' not in job:
     fail.append('rsJob: the menu\'s roll job does not stand aside for a launch')
+if '!ioWriteBegin()' not in job or job.count('ioWriteEnd();') != 1:
+    fail.append('rsJob: not a guarded background write (a teardown would not wait for it)')
+if 'ioWriteBegin()' not in body(st, 'static void diagPrepareJob(void)'):
+    fail.append('diagPrepareJob: not a guarded background write')
 mk = body(shot, 'static int rsMake(const char *root, const char *path)')
 if 'closed = close(fd);' not in mk or 'close %d' not in mk:
     fail.append('rsMake: the close is not checked and logged')
