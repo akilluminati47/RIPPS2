@@ -1911,18 +1911,19 @@ index 00000000..14cc090b
 +}
 +#endif // RIPPS2_GAMEICON_HOST_TEST
 diff --git a/src/ripps2shot.c b/src/ripps2shot.c
-index 0c83cf2f..5cfbc5b2 100644
+index 0c83cf2f..ab7c4974 100644
 --- a/src/ripps2shot.c
 +++ b/src/ripps2shot.c
-@@ -262,6 +262,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
+@@ -262,6 +262,8 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
  #include <strings.h>
  #include <sys/stat.h>
  #include <time.h>
-+#include <kernel.h> // build 163: DelayThread, the launch waits for the roll job
++#include <kernel.h>
++#include <delaythread.h> // build 163: DelayThread, the launch waits for the roll job
  #include <usbhdfsd-common.h>
  #include <ps2sdkapi.h>
  #define NEWLIB_PORT_AWARE // fileXioIoctl2 for the roll's fragments, as bdmsupport.c does for the ISO's
-@@ -272,6 +273,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
+@@ -272,6 +274,7 @@ void ripps2ShotShrink(const u16 *src, int w, int h, int field, u16 *out, int ow,
  #include "include/ripps2.h"
  #include "include/ripps2diag.h"
  #include "include/bdmsupport.h"
@@ -1930,7 +1931,7 @@ index 0c83cf2f..5cfbc5b2 100644
  #include "modules/iopcore/common/cdvd_config.h"
  #include "../ee_core/include/coreconfig.h"
  #include <png.h>
-@@ -338,12 +340,36 @@ static int rsStamp(int fd, const char *id, const char *title)
+@@ -338,12 +341,36 @@ static int rsStamp(int fd, const char *id, const char *title)
      return lseek(fd, 0, SEEK_SET) == 0 && write(fd, rsPiece, RS_PIECE) == RS_PIECE;
  }
  
@@ -1969,7 +1970,7 @@ index 0c83cf2f..5cfbc5b2 100644
  
      snprintf(dir, sizeof(dir), "%sMEDIA", root);
      mkdir(dir, 0777);
-@@ -359,16 +385,27 @@ static int rsMake(const char *root, const char *path)
+@@ -359,16 +386,27 @@ static int rsMake(const char *root, const char *path)
          // build 144 (the user's SD2PSX, 11/05: "DRIVE FULL" with 11 GB free, and an empty MEDIA/RIPSHOT): an SD2PSX does not seek
          // past a file's end, so the roll is written out, once for each game
          clock_t start = clock();
@@ -2001,7 +2002,7 @@ index 0c83cf2f..5cfbc5b2 100644
      if (!ok) {
          remove(path);
          ripps2Diag("ripshot: no roll made at %s", path);
-@@ -376,6 +413,17 @@ static int rsMake(const char *root, const char *path)
+@@ -376,6 +414,17 @@ static int rsMake(const char *root, const char *path)
      return ok;
  }
  
@@ -2019,7 +2020,7 @@ index 0c83cf2f..5cfbc5b2 100644
  static void rsSlots(int fd, rs_slot_hdr_t *h)
  {
      int i;
-@@ -443,6 +491,7 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+@@ -443,6 +492,7 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
      rs_slot_hdr_t hdr[RS_SLOTS];
      int fd, n, kept, art, media, slot, i;
  
@@ -2027,7 +2028,7 @@ index 0c83cf2f..5cfbc5b2 100644
      memset(&rsLaunch, 0, sizeof(rsLaunch));
      rsLaunch.armed = 1;
      rsLaunch.state = RIPSHOT_OFF;
-@@ -462,8 +511,12 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+@@ -462,8 +512,12 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
          rsLaunch.state = RIPSHOT_DRIVE_FULL;
          if (rsCountRolls(dir) >= RS_ROLLS_MAX)
              return;
@@ -2042,7 +2043,7 @@ index 0c83cf2f..5cfbc5b2 100644
          fd = open(path, O_RDWR);
          if (fd < 0)
              return;
-@@ -475,16 +528,10 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+@@ -475,16 +529,10 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
      if (fd < 0)
          return;
      if (lseek(fd, 0, SEEK_END) < RS_ROLL_BYTES) { // a roll cut short (or an older layout): never hand over less
@@ -2062,7 +2063,7 @@ index 0c83cf2f..5cfbc5b2 100644
      }
      rsLaunch.state = RIPSHOT_NOT_HERE;
      n = fileXioIoctl2(ps2sdk_get_iop_fd(fd), USBMASS_IOCTL_GET_FRAGLIST, NULL, 0, (void *)&settings->frags[*fragCount],
-@@ -512,12 +559,41 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
+@@ -512,12 +560,41 @@ void ripps2ShotPrepareBdm(struct cdvdman_settings_bdm *settings, unsigned char *
  // descriptor the card gave it (fileXioIoctl2 0x80, as the ISO's and the VMCs'). A launch that came back closes the last one
  static int rsMmceFd = -1;
  
@@ -2105,7 +2106,7 @@ index 0c83cf2f..5cfbc5b2 100644
      if (rsMmceFd >= 0) {
          fileXioClose(rsMmceFd);
          rsMmceFd = -1;
-@@ -534,31 +610,18 @@ void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *r
+@@ -534,31 +611,18 @@ void ripps2ShotPrepareMmce(struct cdvdman_settings_mmce *settings, const char *r
  
      snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT", root);
      snprintf(path, sizeof(path), "%s/%s.ROLL", dir, id);
@@ -2144,7 +2145,7 @@ index 0c83cf2f..5cfbc5b2 100644
      }
      rsSlots(fd, hdr);
      close(fd);
-@@ -841,7 +904,6 @@ static struct
+@@ -841,7 +905,6 @@ static struct
      u8 slot;
  } rsWork[RS_WORK_MAX];
  static int rsWorkCount, rsWorkAt, rsWorkSaved, rsWorkFailed, rsWaiting, rsToldWaiting;
@@ -2152,7 +2153,7 @@ index 0c83cf2f..5cfbc5b2 100644
  static char rsJobRoot[48]; // build 117: "massN:/" or the MMCE card's prefix
  
  static void rsJob(void)
-@@ -855,16 +917,24 @@ static void rsJob(void)
+@@ -855,16 +918,24 @@ static void rsJob(void)
      snprintf(root, sizeof(root), "%s", rsJobRoot);
      snprintf(dir, sizeof(dir), "%sMEDIA/RIPSHOT/", rsJobRoot);
      snprintf(blank, sizeof(blank), "%sBLANK.ROLL", dir);
@@ -2180,7 +2181,7 @@ index 0c83cf2f..5cfbc5b2 100644
                  } else
                      remove(path);
                  continue;
-@@ -881,10 +951,13 @@ static void rsJob(void)
+@@ -881,10 +952,13 @@ static void rsJob(void)
          closedir(d);
          ripps2WriteReadme(root, 1); // a drive RIPSHOT already uses gets MEDIA's README with RIPSHOT in it (build 108)
      }
@@ -2195,7 +2196,7 @@ index 0c83cf2f..5cfbc5b2 100644
      rsBusy = 0;
  }
  
-@@ -966,7 +1039,9 @@ void ripps2ShotTick(void)
+@@ -966,7 +1040,9 @@ void ripps2ShotTick(void)
          opl_io_module_t *mod = oplGetModule(MMCE_MODE);
          const char *prefix = (mod != NULL && mod->support != NULL && mod->support->enabled && mod->support->itemGetPrefix != NULL) ?
                                   mod->support->itemGetPrefix(mod->support) : NULL;
@@ -2207,10 +2208,10 @@ index 0c83cf2f..5cfbc5b2 100644
              snprintf(rsJobRoot, sizeof(rsJobRoot), "%s", prefix); // "mmceN:/", where the launch keeps its rolls
              rsBusy = 1;
 diff --git a/src/ripps2status.c b/src/ripps2status.c
-index 5425b091..907744ad 100644
+index 5425b091..105dbfc0 100644
 --- a/src/ripps2status.c
 +++ b/src/ripps2status.c
-@@ -56,9 +56,11 @@
+@@ -56,10 +56,13 @@
  #include "include/lang.h"         // build 160: the languages found
  #include "include/iosupport.h"    // build 160: MODE_COUNT, every source's list read again
  #include "include/ioman.h"
@@ -2220,9 +2221,11 @@ index 5425b091..907744ad 100644
  #include <stdarg.h>
 +#include <stdlib.h> // build 163: DIAG.TXT's text is made in RAM
  #include <kernel.h>
++#include <delaythread.h> // build 163: a launch waits for the menu's DIAG.TXT job
  
  #define ST_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
-@@ -939,52 +941,175 @@ void ripps2Diag(const char *fmt, ...)
+ #define ST_DIM  GS_SETREG_RGBA(0x4C, 0x52, 0x64, 0x80)
+@@ -939,52 +942,175 @@ void ripps2Diag(const char *fmt, ...)
      EI();
  }
  
