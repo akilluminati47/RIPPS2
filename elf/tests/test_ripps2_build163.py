@@ -466,6 +466,19 @@ if cc and not fail:
 elif not cc:
     print('build163: no host C compiler, the compiled checks are skipped')
 
+# 7. CHECK FOR UPDATES leaves an idle network stack: with the Protocol OFF, saving settings asks for no restart, and the
+#    prompt names RIPPS2 (the lab, 11/09)
+needs = body(gui, 'int guiNetProtocolNeedsRestart(void)')
+if 'if (gNetworkProtocol == NET_PROTO_OFF)\n        return 0;' not in needs:
+    fail.append('guiNetProtocolNeedsRestart: an idle stack with the Protocol OFF still asks for a restart')
+if needs.index('gNetworkProtocol == NET_PROTO_OFF') > needs.index('return gNetworkProtocol != resident;'):
+    fail.append('guiNetProtocolNeedsRestart: the OFF check comes after the comparison')
+base = rd('lng_tmpl/_base.yml')
+for label in ('NETBOOT_RESTART', 'NETBOOT_RESTART_NOW'):
+    line = base[base.index('- label: %s\n' % label):].split('\n')[1]
+    if 'RIPPS2' not in line or 'OPL' in line.replace('RIPPS2', ''):
+        fail.append('%s still names OPL: %s' % (label, line.strip()))
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)

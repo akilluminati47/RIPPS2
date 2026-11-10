@@ -215,11 +215,761 @@ index 21d983f2..b0f69958 100644
  // Indices are shifted in GUI, as we add the internal default theme at 0
  int thmSetGuiValue(int themeID, int reload);
  // RIPPS2 build 162: one theme folder just installed (thmDir "massN:/THM", folder "thm_Name"), listed now, never twice. 1 = added
+diff --git a/lng_fork/Albanian.yml b/lng_fork/Albanian.yml
+index 04f3dc43..c774e52d 100644
+--- a/lng_fork/Albanian.yml
++++ b/lng_fork/Albanian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Pajisja që mban POPS/POPSTARTER.ELF për nisjet PS1 VCD. Parazgjedhja = pajisja e nisjes (cwd) pastaj vetë pajisja e VCD-së. E personalizuara shfaq një shteg teksti të lirë."
+   BDMA_APPLY: "Zbato VCD BDMA gjatë nisjes"
+   HINT_BDMA_APPLY: "Aktiv: pajis automatikisht kartën e memories me drejtuesin përkatës exFAT të VCD-së së nisur para nisjes (rekomandohet). Joaktiv: menaxhoje vetë me zgjedhësit Source/Mode të BDMA më poshtë."
+-  NETBOOT_RESTART: "Rinis OPL-në për të zbatuar ndryshimin e protokollit të nisjes në rrjet."
++  NETBOOT_RESTART: "Rinis RIPPS2-në për të zbatuar ndryshimin e protokollit të nisjes në rrjet."
+   UDPFS_MODE: "Qasja UDPFS"
+   "MENU": "Menyja"
+   "APPS": "Aplikacione"
+@@ -472,7 +472,7 @@ translations:
+   AUTO_VMC_FAILED: VMC e kësaj loje nuk u krijua dot. Loja fillon pa të.
+   SAVE_ICONS: Ikonat 3D të ruajtjeve
+   HINT_SAVE_ICONS: Shfaq ikonën e ruajtjes së lojës së zgjedhur, duke u rrotulluar, aty ku tema ka vend për të. Lexon së pari VMC-në e vetë lojës, pastaj kartat e memories.
+-  NETBOOT_RESTART_NOW: Protokolli i rrjetit ndryshon pas një rinisjeje. Të ruhen cilësimet dhe të riniset OPL tani?
++  NETBOOT_RESTART_NOW: Protokolli i rrjetit ndryshon pas një rinisjeje. Të ruhen cilësimet dhe të riniset RIPPS2 tani?
+   HINT_NET_PROTOCOL: 'Cilin shërbim rrjeti përdor RiptOPL: një dosje të ndarë SMB, UDPFS, UDPBD ose HTTP. I njëjti cilësim si te Burimet e lojërave. Largimi nga një që është tashmë në punë kërkon rinisje.'
+   HINT_UDPFS_ACCESS: Vetëm UDPFS. Skedarët lexon ISO të veçanta nga dosja e lojërave të serverit; IMG lexon një imazh disku si njësi. SMB dhe HTTP përdorin gjithmonë Skedarët, UDPBD gjithmonë IMG.
+   HINT_SMB_VERSION: Me cilin version SMB të flitet me dosjen e ndarë të kompjuterit.
+diff --git a/lng_fork/Arabic.yml b/lng_fork/Arabic.yml
+index ef3984b1..6fe6c522 100644
+--- a/lng_fork/Arabic.yml
++++ b/lng_fork/Arabic.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "الجهاز الذي يحتوي على POPS/POPSTARTER.ELF لتشغيل PS1 VCD. الافتراضي = جهاز الإقلاع (cwd) ثم جهاز VCD نفسه. المخصص يُظهر مسارًا نصيًا حرًا."
+   BDMA_APPLY: "تطبيق VCD BDMA عند التشغيل"
+   HINT_BDMA_APPLY: "تشغيل: تجهيز مشغّل exFAT المطابق لـ VCD المُشغَّل تلقائيًا على بطاقة الذاكرة قبل الإقلاع (مُوصى به). إيقاف: أدِرها بنفسك عبر محدِّدَي المصدر/الوضع لـ BDMA أدناه."
+-  NETBOOT_RESTART: "أعد تشغيل OPL لتطبيق تغيير بروتوكول الإقلاع عبر الشبكة."
++  NETBOOT_RESTART: "أعد تشغيل RIPPS2 لتطبيق تغيير بروتوكول الإقلاع عبر الشبكة."
+   UDPFS_MODE: "وصول UDPFS"
+   "MENU": "القائمة"
+   "APPS": "التطبيقات"
+@@ -503,7 +503,7 @@ translations:
+   AUTO_VMC_FAILED: تعذّر إنشاء VMC لهذه اللعبة. تبدأ اللعبة دونه.
+   SAVE_ICONS: أيقونات الحفظ ثلاثية الأبعاد
+   HINT_SAVE_ICONS: يعرض أيقونة حفظ اللعبة المختارة وهي تدور، حيث يكون للسمة مكان لها. يقرأ VMC الخاص باللعبة أولاً، ثم بطاقات الذاكرة.
+-  NETBOOT_RESTART_NOW: يتغير بروتوكول الشبكة بعد إعادة التشغيل. حفظ الإعدادات وإعادة تشغيل OPL الآن؟
++  NETBOOT_RESTART_NOW: يتغير بروتوكول الشبكة بعد إعادة التشغيل. حفظ الإعدادات وإعادة تشغيل RIPPS2 الآن؟
+   HINT_NET_PROTOCOL: 'أي خدمة شبكة يستخدمها RiptOPL: مشاركة SMB، أو UDPFS، أو UDPBD، أو HTTP. الإعداد نفسه الموجود في مصادر الألعاب. الانتقال من خدمة تعمل بالفعل يتطلب إعادة تشغيل.'
+   HINT_UDPFS_ACCESS: UDPFS فقط. الملفات يقرأ ملفات ISO المنفردة من مجلد ألعاب الخادم؛ وIMG يقرأ صورة قرص كمحرك. SMB وHTTP يستخدمان الملفات دائماً، وUDPBD يستخدم IMG دائماً.
+   HINT_SMB_VERSION: أي إصدار من SMB يُستخدم للتخاطب مع مشاركة الحاسوب.
+diff --git a/lng_fork/Bulgarian.yml b/lng_fork/Bulgarian.yml
+index a68af2d8..eb893272 100644
+--- a/lng_fork/Bulgarian.yml
++++ b/lng_fork/Bulgarian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Устройство с POPS/POPSTARTER.ELF за стартиране на PS1 VCD. По подразбиране = зареждащото устройство (cwd), после устройството на самия VCD. Custom показва поле за свободен път."
+   BDMA_APPLY: "Прилагане на VCD BDMA при стартиране"
+   HINT_BDMA_APPLY: "Вкл.: автоматично поставя на картата памет съответния exFAT драйвер на стартирания VCD преди зареждане (препоръчва се). Изкл.: управлявайте ръчно чрез изборите BDMA Source/Mode по-долу."
+-  NETBOOT_RESTART: "Рестартирайте OPL, за да приложите промяната на мрежовия протокол за стартиране."
++  NETBOOT_RESTART: "Рестартирайте RIPPS2, за да приложите промяната на мрежовия протокол за стартиране."
+   UDPFS_MODE: "Достъп до UDPFS"
+   "MENU": "Меню"
+   "APPS": "Приложения"
+@@ -452,7 +452,7 @@ translations:
+   AUTO_VMC_FAILED: VMC на тази игра не можа да се създаде. Играта стартира без него.
+   SAVE_ICONS: 3D икони на записите
+   HINT_SAVE_ICONS: Показва иконата на записа на избраната игра, въртяща се, там, където темата има място за нея. Първо чете собствения VMC на играта, после картите с памет.
+-  NETBOOT_RESTART_NOW: Мрежовият протокол се сменя след рестартиране. Да се запазят ли настройките и да се рестартира ли OPL сега?
++  NETBOOT_RESTART_NOW: Мрежовият протокол се сменя след рестартиране. Да се запазят ли настройките и да се рестартира ли RIPPS2 сега?
+   HINT_NET_PROTOCOL: 'Коя мрежова услуга използва RiptOPL: SMB споделяне, UDPFS, UDPBD или HTTP. Същата настройка като в Източници на игри. Смяната от вече работеща услуга изисква рестартиране.'
+   HINT_UDPFS_ACCESS: Само UDPFS. Файлове чете отделни ISO файлове от папката с игри на сървъра; IMG чете образ на диск като устройство. SMB и HTTP винаги използват Файлове, UDPBD винаги IMG.
+   HINT_SMB_VERSION: С коя версия на SMB да се говори със споделянето на компютъра.
+diff --git a/lng_fork/Cebuano.yml b/lng_fork/Cebuano.yml
+index 87c4eeaa..99a41de6 100644
+--- a/lng_fork/Cebuano.yml
++++ b/lng_fork/Cebuano.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Device nga naghupot sa POPS/POPSTARTER.ELF para sa mga paglunsad sa PS1 VCD. Default = boot device (cwd) unya ang kaugalingong device sa VCD. Ang Custom magpakita og free-text nga path."
+   BDMA_APPLY: "Ipatuman ang VCD BDMA sa Paglunsad"
+   HINT_BDMA_APPLY: "Naka-on: awtomatikong ibutang ang katugbang nga exFAT driver sa gilunsad nga VCD sa memory card sa dili pa mag-boot (girekomenda). Naka-off: dumalaha kini sa imong kaugalingon gamit ang mga pili nga Source/Mode sa BDMA sa ubos."
+-  NETBOOT_RESTART: "I-restart ang OPL aron ipatuman ang kausaban sa network boot protocol."
++  NETBOOT_RESTART: "I-restart ang RIPPS2 aron ipatuman ang kausaban sa network boot protocol."
+   UDPFS_MODE: "Pag-access sa UDPFS"
+   "MENU": "Menu"
+   "APPS": "Mga App"
+@@ -478,7 +478,7 @@ translations:
+   AUTO_VMC_FAILED: Dili mahimo ang VMC niining dula. Magsugod ang dula nga wala niini.
+   SAVE_ICONS: Mga 3D save icon
+   HINT_SAVE_ICONS: Ipakita ang nagtuyok nga save icon sa gipiling dula, kung asa adunay lugar ang tema alang niini. Basahon una ang kaugalingong VMC sa dula, unya ang mga memory card.
+-  NETBOOT_RESTART_NOW: Mausab ang network protocol human sa restart. I-save ang settings ug i-restart ang OPL karon?
++  NETBOOT_RESTART_NOW: Mausab ang network protocol human sa restart. I-save ang settings ug i-restart ang RIPPS2 karon?
+   HINT_NET_PROTOCOL: 'Unsang network service ang gigamit sa RiptOPL: SMB share, UDPFS, UDPBD o HTTP. Pareho nga setting sa Game Sources. Kinahanglan og restart aron mobalhin gikan sa nagdagan na.'
+   HINT_UDPFS_ACCESS: UDPFS ra. Gibasa sa Files ang bulag nga mga ISO gikan sa games folder sa server; gibasa sa IMG ang disk image isip drive. Kanunay Files ang SMB ug HTTP, kanunay IMG ang UDPBD.
+   HINT_SMB_VERSION: Unsang bersyon sa SMB ang gamiton sa PC share.
+diff --git a/lng_fork/Croatian.yml b/lng_fork/Croatian.yml
+index 1f3fa92d..f8de6bb2 100644
+--- a/lng_fork/Croatian.yml
++++ b/lng_fork/Croatian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Uređaj s POPS/POPSTARTER.ELF za pokretanje PS1 VCD-a. Zadano = uređaj za pokretanje (cwd), zatim vlastiti uređaj VCD-a. Custom otkriva polje za slobodan unos putanje."
+   BDMA_APPLY: "Primijeni VCD BDMA pri pokretanju"
+   HINT_BDMA_APPLY: "Uklj.: prije pokretanja automatski postavlja na memorijsku karticu odgovarajući exFAT upravljački program pokrenutog VCD-a (preporučeno). Isklj.: upravljajte ručno pomoću izbornika BDMA Source/Mode ispod."
+-  NETBOOT_RESTART: "Ponovno pokrenite OPL da biste primijenili promjenu protokola mrežnog pokretanja."
++  NETBOOT_RESTART: "Ponovno pokrenite RIPPS2 da biste primijenili promjenu protokola mrežnog pokretanja."
+   UDPFS_MODE: "UDPFS pristup"
+   "MENU": "Izbornik"
+   "APPS": "Aplikacije"
+@@ -470,7 +470,7 @@ translations:
+   AUTO_VMC_FAILED: VMC ove igre nije se mogao stvoriti. Igra počinje bez njega.
+   SAVE_ICONS: 3D ikone spremljenih igara
+   HINT_SAVE_ICONS: Prikazuje ikonu spremljene igre odabrane igre, kako se vrti, gdje tema ima mjesto za nju. Najprije čita vlastiti VMC igre, zatim memorijske kartice.
+-  NETBOOT_RESTART_NOW: Mrežni protokol mijenja se nakon ponovnog pokretanja. Spremiti postavke i ponovno pokrenuti OPL sada?
++  NETBOOT_RESTART_NOW: Mrežni protokol mijenja se nakon ponovnog pokretanja. Spremiti postavke i ponovno pokrenuti RIPPS2 sada?
+   HINT_NET_PROTOCOL: 'Koju mrežnu uslugu RiptOPL koristi: SMB dijeljenje, UDPFS, UDPBD ili HTTP. Ista postavka kao u Izvorima igara. Prelazak s usluge koja već radi zahtijeva ponovno pokretanje.'
+   HINT_UDPFS_ACCESS: Samo UDPFS. Datoteke čita pojedinačne ISO datoteke iz mape igara na poslužitelju; IMG čita sliku diska kao pogon. SMB i HTTP uvijek koriste Datoteke, UDPBD uvijek IMG.
+   HINT_SMB_VERSION: Kojom se inačicom SMB-a razgovara s dijeljenjem na računalu.
+diff --git a/lng_fork/Czech.yml b/lng_fork/Czech.yml
+index b64e3e37..61c1675f 100644
+--- a/lng_fork/Czech.yml
++++ b/lng_fork/Czech.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Zařízení s POPS/POPSTARTER.ELF pro spouštění PS1 VCD. Výchozí = zaváděcí zařízení (cwd), poté vlastní zařízení VCD. Custom zobrazí volné pole pro cestu."
+   BDMA_APPLY: "Použít VCD BDMA při spuštění"
+   HINT_BDMA_APPLY: "Zap.: před spuštěním automaticky nasadí na paměťovou kartu odpovídající ovladač exFAT spouštěného VCD (doporučeno). Vyp.: spravujte ručně pomocí voleb BDMA Source/Mode níže."
+-  NETBOOT_RESTART: "Restartujte OPL pro použití změny protokolu síťového spouštění."
++  NETBOOT_RESTART: "Restartujte RIPPS2 pro použití změny protokolu síťového spouštění."
+   UDPFS_MODE: "Přístup UDPFS"
+   "MENU": "Menu"
+   "APPS": "Aplikace"
+@@ -450,7 +450,7 @@ translations:
+   AUTO_VMC_FAILED: VMC této hry nešlo vytvořit. Hra se spustí bez ní.
+   SAVE_ICONS: 3D ikony uložených pozic
+   HINT_SAVE_ICONS: Ukáže otáčející se ikonu uložené pozice vybrané hry tam, kde pro ni má motiv místo. Nejdřív čte vlastní VMC hry, pak paměťové karty.
+-  NETBOOT_RESTART_NOW: Síťový protokol se změní po restartu. Uložit nastavení a restartovat OPL teď?
++  NETBOOT_RESTART_NOW: Síťový protokol se změní po restartu. Uložit nastavení a restartovat RIPPS2 teď?
+   HINT_NET_PROTOCOL: 'Kterou síťovou službu RiptOPL používá: sdílení SMB, UDPFS, UDPBD nebo HTTP. Stejné nastavení jako ve Zdrojích her. Přepnutí z již běžící vyžaduje restart.'
+   HINT_UDPFS_ACCESS: Jen UDPFS. Soubory čte jednotlivá ISO ze složky her na serveru; IMG čte obraz disku jako disk. SMB a HTTP vždy používají Soubory, UDPBD vždy IMG.
+   HINT_SMB_VERSION: Kterou verzí SMB mluvit se sdílenou složkou na PC.
+diff --git a/lng_fork/Danish.yml b/lng_fork/Danish.yml
+index 4f79c0b2..cc7ed060 100644
+--- a/lng_fork/Danish.yml
++++ b/lng_fork/Danish.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Enhed med POPS/POPSTARTER.ELF til start af PS1-VCD'er. Standard = startenhed (cwd) derefter VCD'ens egen enhed. Tilpasset viser et frit stifelt."
+   BDMA_APPLY: "Anvend VCD BDMA ved start"
+   HINT_BDMA_APPLY: "Til: udstyrer automatisk den startede VCD's matchende exFAT-driver på hukommelseskortet før start (anbefales). Fra: håndtér det selv med BDMA-kilde/tilstand-vælgerne nedenfor."
+-  NETBOOT_RESTART: "Genstart OPL for at anvende ændringen af netværksstartprotokollen."
++  NETBOOT_RESTART: "Genstart RIPPS2 for at anvende ændringen af netværksstartprotokollen."
+   UDPFS_MODE: "UDPFS-adgang"
+   "MENU": "Menu"
+   "APPS": "Apps"
+@@ -467,7 +467,7 @@ translations:
+   AUTO_VMC_FAILED: Kunne ikke oprette dette spils VMC. Spillet starter uden.
+   SAVE_ICONS: 3D-gemmeikoner
+   HINT_SAVE_ICONS: Viser det valgte spils gemmeikon, snurrende, hvor temaet har plads til det. Læser spillets egen VMC først, derefter memorykortene.
+-  NETBOOT_RESTART_NOW: Netværksprotokollen ændres efter en genstart. Gem indstillingerne, og genstart OPL nu?
++  NETBOOT_RESTART_NOW: Netværksprotokollen ændres efter en genstart. Gem indstillingerne, og genstart RIPPS2 nu?
+   HINT_NET_PROTOCOL: 'Hvilken netværkstjeneste RiptOPL bruger: en SMB-deling, UDPFS, UDPBD eller HTTP. Samme indstilling som i Spilkilder. At skifte væk fra en, der allerede kører, kræver en genstart.'
+   HINT_UDPFS_ACCESS: Kun UDPFS. Filer læser løse ISO'er fra serverens spilmappe; IMG læser et diskbillede som et drev. SMB og HTTP bruger altid Filer, UDPBD altid IMG.
+   HINT_SMB_VERSION: Hvilken SMB-version der bruges over for pc-delingen.
+diff --git a/lng_fork/Dutch.yml b/lng_fork/Dutch.yml
+index 530a8aef..28f1172d 100644
+--- a/lng_fork/Dutch.yml
++++ b/lng_fork/Dutch.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Apparaat met POPS/POPSTARTER.ELF voor het starten van PS1-VCD's. Standaard = bootapparaat (cwd) daarna het eigen apparaat van de VCD. Aangepast toont een vrij pad-veld."
+   BDMA_APPLY: "VCD BDMA toepassen bij starten"
+   HINT_BDMA_APPLY: "Aan: rust automatisch de bijpassende exFAT-driver van de gestarte VCD uit op de geheugenkaart vóór het booten (aanbevolen). Uit: beheer dit zelf met de BDMA-bron/modus-kiezers hieronder."
+-  NETBOOT_RESTART: "Herstart OPL om de wijziging van het netwerk-bootprotocol toe te passen."
++  NETBOOT_RESTART: "Herstart RIPPS2 om de wijziging van het netwerk-bootprotocol toe te passen."
+   UDPFS_MODE: "UDPFS-toegang"
+   "MENU": "Menu"
+   "APPS": "Apps"
+@@ -515,7 +515,7 @@ translations:
+   AUTO_VMC_FAILED: Kon de VMC van deze game niet maken. De game start zonder.
+   SAVE_ICONS: 3D-savepictogrammen
+   HINT_SAVE_ICONS: Toont het savepictogram van de gekozen game, draaiend, waar het thema er een plek voor heeft. Leest eerst de eigen VMC van de game, daarna de geheugenkaarten.
+-  NETBOOT_RESTART_NOW: Het netwerkprotocol verandert na een herstart. Instellingen opslaan en OPL nu opnieuw starten?
++  NETBOOT_RESTART_NOW: Het netwerkprotocol verandert na een herstart. Instellingen opslaan en RIPPS2 nu opnieuw starten?
+   HINT_NET_PROTOCOL: 'Welke netwerkdienst RiptOPL gebruikt: een SMB-share, UDPFS, UDPBD of HTTP. Dezelfde instelling als bij Gamebronnen. Overstappen van een dienst die al draait, vraagt een herstart.'
+   HINT_UDPFS_ACCESS: Alleen UDPFS. Bestanden leest losse ISO's uit de gamemap van de server; IMG leest een schijfimage als schijf. SMB en HTTP gebruiken altijd Bestanden, UDPBD altijd IMG.
+   HINT_SMB_VERSION: Welke SMB-versie gebruikt wordt met de share op de pc.
+diff --git a/lng_fork/Filipino.yml b/lng_fork/Filipino.yml
+index db850a4e..f4d6be35 100644
+--- a/lng_fork/Filipino.yml
++++ b/lng_fork/Filipino.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Device na naglalaman ng POPS/POPSTARTER.ELF para sa mga paglulunsad ng PS1 VCD. Default = boot device (cwd) tapos ang sariling device ng VCD. Ang Custom ay nagpapakita ng free-text na path."
+   BDMA_APPLY: "Ilapat ang VCD BDMA sa Paglulunsad"
+   HINT_BDMA_APPLY: "Naka-on: awtomatikong ikabit ang tugmang exFAT driver ng inilunsad na VCD sa memory card bago mag-boot (inirerekomenda). Naka-off: pamahalaan ito nang mag-isa gamit ang mga pantukoy na Source/Mode ng BDMA sa ibaba."
+-  NETBOOT_RESTART: "I-restart ang OPL para ilapat ang pagbabago sa network boot protocol."
++  NETBOOT_RESTART: "I-restart ang RIPPS2 para ilapat ang pagbabago sa network boot protocol."
+   UDPFS_MODE: "Pag-access ng UDPFS"
+   "MENU": "Menu"
+   "APPS": "Apps"
+@@ -490,7 +490,7 @@ translations:
+   AUTO_VMC_FAILED: Hindi magawa ang VMC ng larong ito. Magsisimula ang laro nang wala nito.
+   SAVE_ICONS: Mga 3D save icon
+   HINT_SAVE_ICONS: Ipinapakita ang umiikot na save icon ng napiling laro, kung saan may puwesto para dito ang theme. Binabasa muna ang sariling VMC ng laro, saka ang mga memory card.
+-  NETBOOT_RESTART_NOW: Magbabago ang network protocol pagkatapos ng restart. I-save ang settings at i-restart ang OPL ngayon?
++  NETBOOT_RESTART_NOW: Magbabago ang network protocol pagkatapos ng restart. I-save ang settings at i-restart ang RIPPS2 ngayon?
+   HINT_NET_PROTOCOL: 'Aling network service ang ginagamit ng RiptOPL: SMB share, UDPFS, UDPBD o HTTP. Parehong setting gaya ng sa Game Sources. Kailangan ng restart para lumipat mula sa tumatakbo na.'
+   HINT_UDPFS_ACCESS: UDPFS lang. Binabasa ng Files ang mga hiwalay na ISO mula sa games folder ng server; binabasa ng IMG ang disk image bilang drive. Laging Files ang gamit ng SMB at HTTP, laging IMG ang UDPBD.
+   HINT_SMB_VERSION: Aling bersyon ng SMB ang gagamitin sa PC share.
+diff --git a/lng_fork/French.yml b/lng_fork/French.yml
+index cd7259bf..8542edc8 100644
+--- a/lng_fork/French.yml
++++ b/lng_fork/French.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Périphérique contenant POPS/POPSTARTER.ELF pour les lancements VCD PS1. Défaut = périphérique de démarrage (cwd) puis le périphérique propre au VCD. Personnalisé affiche un chemin libre."
+   BDMA_APPLY: "Appliquer VCD BDMA au lancement"
+   HINT_BDMA_APPLY: "Activé : équipe automatiquement le pilote exFAT correspondant au VCD lancé sur la carte mémoire avant le démarrage (recommandé). Désactivé : gérez-le vous-même avec les sélecteurs Source/Mode BDMA ci-dessous."
+-  NETBOOT_RESTART: "Redémarrez OPL pour appliquer le changement de protocole de démarrage réseau."
++  NETBOOT_RESTART: "Redémarrez RIPPS2 pour appliquer le changement de protocole de démarrage réseau."
+   UDPFS_MODE: "Accès UDPFS"
+   "MENU": "Menu"
+   "APPS": "Applications"
+@@ -473,7 +473,7 @@ translations:
+   AUTO_VMC_FAILED: Impossible de créer la VMC de ce jeu. Le jeu démarre sans.
+   SAVE_ICONS: Icônes de sauvegarde 3D
+   HINT_SAVE_ICONS: Affiche l'icône de sauvegarde du jeu choisi, en rotation, là où le thème lui prévoit une place. Lit d'abord la VMC du jeu, puis les cartes mémoire.
+-  NETBOOT_RESTART_NOW: Le protocole réseau change après un redémarrage. Enregistrer les paramètres et redémarrer OPL maintenant ?
++  NETBOOT_RESTART_NOW: Le protocole réseau change après un redémarrage. Enregistrer les paramètres et redémarrer RIPPS2 maintenant ?
+   HINT_NET_PROTOCOL: 'Le service réseau qu''utilise RiptOPL : un partage SMB, UDPFS, UDPBD ou HTTP. Le même réglage que dans Sources de jeux. Quitter un service déjà en marche demande un redémarrage.'
+   HINT_UDPFS_ACCESS: UDPFS seulement. Fichiers lit les ISO isolées du dossier des jeux du serveur ; IMG lit une image disque comme un périphérique. SMB et HTTP utilisent toujours Fichiers, UDPBD toujours IMG.
+   HINT_SMB_VERSION: La version de SMB à utiliser avec le partage du PC.
+diff --git a/lng_fork/Galician.yml b/lng_fork/Galician.yml
+index a37be1aa..c76cd6e7 100644
+--- a/lng_fork/Galician.yml
++++ b/lng_fork/Galician.yml
+@@ -154,7 +154,7 @@ translations:
+   BDMA_ERR_SPACE: Non hai espazo abondo na tarxeta de memoria para os módulos BDMA.
+   BDMA_ERR_IO: Erro ao escribir os módulos BDMA na tarxeta de memoria.
+   UDPBD_NEEDS_STATIC_IP: UDPFS/UDPBD usan a IP estática gardada da PS2. Para estes transportes fórzase a estática; a súa preferencia DHCP mantense para SMB/HTTP.
+-  NETBOOT_RESTART: Reinicie OPL para aplicar o cambio de protocolo de arranque por rede.
++  NETBOOT_RESTART: Reinicie RIPPS2 para aplicar o cambio de protocolo de arranque por rede.
+   NET_UDPFS_TAB_HINT: 'UDPFS activado: saia da Configuración, abra a páxina Xogos UDPFS e prema Confirmar para conectar. No PC execútase udpfsd -fsroot <games folder>.'
+   NET_UDPBD_TAB_HINT: 'Dispositivo de bloques en rede activado: a súa lapela aparece cando responde o servidor do PC (udpfsd -bdpath para Imaxe UDPFS, udpbd-server para UDPBD).'
+   NEUTRINO_TOO_FRAGMENTED_NET: Demasiado fragmentado para Neutrino (%d fragmentos, límite %d incl. VMC); desfragmente no PC. Inicio cancelado.
+@@ -378,7 +378,7 @@ translations:
+   AUTO_VMC_FAILED: Non se puido crear o VMC deste xogo. O xogo comeza sen el.
+   SAVE_ICONS: Iconas 3D de gardados
+   HINT_SAVE_ICONS: Mostra a icona de gardado do xogo escollido, xirando, onde o tema ten sitio para ela. Le primeiro o propio VMC do xogo, e despois as tarxetas de memoria.
+-  NETBOOT_RESTART_NOW: O protocolo de rede cambia tras un reinicio. Gardar a configuración e reiniciar OPL agora?
++  NETBOOT_RESTART_NOW: O protocolo de rede cambia tras un reinicio. Gardar a configuración e reiniciar RIPPS2 agora?
+   HINT_NET_PROTOCOL: 'Que servizo de rede usa RiptOPL: un recurso SMB, UDPFS, UDPBD ou HTTP. O mesmo axuste que en Orixes de xogos. Cambiar desde un que xa estea funcionando require reiniciar.'
+   HINT_UDPFS_ACCESS: Só UDPFS. Ficheiros le ISO soltos do cartafol de xogos do servidor; IMG le unha imaxe de disco como unidade. SMB e HTTP usan sempre Ficheiros, UDPBD sempre IMG.
+   HINT_SMB_VERSION: Que versión de SMB falar co recurso do PC.
+diff --git a/lng_fork/German.yml b/lng_fork/German.yml
+index 7fcb3caf..e8b83172 100644
+--- a/lng_fork/German.yml
++++ b/lng_fork/German.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Gerät mit POPS/POPSTARTER.ELF für PS1-VCD-Starts. Standard = Boot-Gerät (cwd), dann das eigene Gerät des VCD. Benutzerdefiniert zeigt einen freien Pfad an."
+   BDMA_APPLY: "VCD BDMA beim Start anwenden"
+   HINT_BDMA_APPLY: "Ein: rüstet vor dem Start automatisch den passenden exFAT-Treiber des gestarteten VCD auf die Memory Card (empfohlen). Aus: manuell über die BDMA-Quelle/Modus-Auswahl unten verwalten."
+-  NETBOOT_RESTART: "OPL neu starten, um die Änderung des Netzwerk-Boot-Protokolls anzuwenden."
++  NETBOOT_RESTART: "RIPPS2 neu starten, um die Änderung des Netzwerk-Boot-Protokolls anzuwenden."
+   UDPFS_MODE: "UDPFS-Zugriff"
+   "MENU": "Menü"
+   "APPS": "Apps"
+@@ -477,7 +477,7 @@ translations:
+   AUTO_VMC_FAILED: Die VMC dieses Spiels konnte nicht angelegt werden. Das Spiel startet ohne.
+   SAVE_ICONS: 3D-Spielstandsymbole
+   HINT_SAVE_ICONS: Zeigt das Spielstandsymbol des gewählten Spiels, sich drehend, wo das Design einen Platz dafür hat. Liest zuerst die VMC des Spiels, dann die Speicherkarten.
+-  NETBOOT_RESTART_NOW: Das Netzwerkprotokoll ändert sich nach einem Neustart. Einstellungen speichern und OPL jetzt neu starten?
++  NETBOOT_RESTART_NOW: Das Netzwerkprotokoll ändert sich nach einem Neustart. Einstellungen speichern und RIPPS2 jetzt neu starten?
+   HINT_NET_PROTOCOL: 'Welchen Netzwerkdienst RiptOPL nutzt: eine SMB-Freigabe, UDPFS, UDPBD oder HTTP. Dieselbe Einstellung wie unter Spielquellen. Von einem laufenden Dienst wegzuwechseln braucht einen Neustart.'
+   HINT_UDPFS_ACCESS: Nur UDPFS. Dateien liest einzelne ISOs aus dem Spieleordner des Servers; IMG liest ein Festplattenabbild als Laufwerk. SMB und HTTP nutzen immer Dateien, UDPBD immer IMG.
+   HINT_SMB_VERSION: Welche SMB-Version mit der PC-Freigabe gesprochen wird.
+diff --git a/lng_fork/Greek.yml b/lng_fork/Greek.yml
+index 7a9df41e..7eb47d02 100644
+--- a/lng_fork/Greek.yml
++++ b/lng_fork/Greek.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Συσκευή με POPS/POPSTARTER.ELF για εκκινήσεις PS1 VCD. Προεπιλογή = συσκευή εκκίνησης (cwd) και μετά η ίδια η συσκευή του VCD. Η προσαρμοσμένη εμφανίζει διαδρομή ελεύθερου κειμένου."
+   BDMA_APPLY: "Εφαρμογή VCD BDMA κατά την εκκίνηση"
+   HINT_BDMA_APPLY: "Ενεργό: αυτόματη τοποθέτηση του αντίστοιχου οδηγού exFAT του VCD στην κάρτα μνήμης πριν την εκκίνηση (συνιστάται). Ανενεργό: διαχειριστείτε το μόνοι σας με τους επιλογείς Source/Mode του BDMA παρακάτω."
+-  NETBOOT_RESTART: "Επανεκκινήστε το OPL για να εφαρμοστεί η αλλαγή του πρωτοκόλλου εκκίνησης δικτύου."
++  NETBOOT_RESTART: "Επανεκκινήστε το RIPPS2 για να εφαρμοστεί η αλλαγή του πρωτοκόλλου εκκίνησης δικτύου."
+   UDPFS_MODE: "Πρόσβαση UDPFS"
+   "MENU": "Μενού"
+   "APPS": "Εφαρμογές"
+@@ -463,7 +463,7 @@ translations:
+   AUTO_VMC_FAILED: Το VMC αυτού του παιχνιδιού δεν δημιουργήθηκε. Το παιχνίδι ξεκινά χωρίς.
+   SAVE_ICONS: Τρισδιάστατα εικονίδια αποθηκεύσεων
+   HINT_SAVE_ICONS: Δείχνει το εικονίδιο αποθήκευσης του επιλεγμένου παιχνιδιού, να γυρίζει, όπου το θέμα έχει θέση γι' αυτό. Διαβάζει πρώτα το VMC του παιχνιδιού, μετά τις κάρτες μνήμης.
+-  NETBOOT_RESTART_NOW: Το πρωτόκολλο δικτύου αλλάζει μετά από επανεκκίνηση. Αποθήκευση ρυθμίσεων και επανεκκίνηση του OPL τώρα;
++  NETBOOT_RESTART_NOW: Το πρωτόκολλο δικτύου αλλάζει μετά από επανεκκίνηση. Αποθήκευση ρυθμίσεων και επανεκκίνηση του RIPPS2 τώρα;
+   HINT_NET_PROTOCOL: 'Ποια υπηρεσία δικτύου χρησιμοποιεί το RiptOPL: κοινόχρηστο SMB, UDPFS, UDPBD ή HTTP. Η ίδια ρύθμιση με τις Πηγές παιχνιδιών. Η αλλαγή από μία που ήδη τρέχει χρειάζεται επανεκκίνηση.'
+   HINT_UDPFS_ACCESS: Μόνο UDPFS. Τα Αρχεία διαβάζουν μεμονωμένα ISO από τον φάκελο παιχνιδιών του διακομιστή· το IMG διαβάζει εικόνα δίσκου ως δίσκο. Τα SMB και HTTP χρησιμοποιούν πάντα Αρχεία, το UDPBD πάντα IMG.
+   HINT_SMB_VERSION: Ποια έκδοση SMB θα μιλά με το κοινόχρηστο του υπολογιστή.
+diff --git a/lng_fork/Hungarian.yml b/lng_fork/Hungarian.yml
+index b2b342c3..01b267d4 100644
+--- a/lng_fork/Hungarian.yml
++++ b/lng_fork/Hungarian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "A POPS/POPSTARTER.ELF fájlt tároló eszköz PS1 VCD indításához. Alapértelmezett = indító eszköz (cwd), majd a VCD saját eszköze. A Custom szabad szövegű útvonalmezőt jelenít meg."
+   BDMA_APPLY: "VCD BDMA alkalmazása indításkor"
+   HINT_BDMA_APPLY: "Be: indítás előtt automatikusan felteszi a memóriakártyára az elindított VCD megfelelő exFAT illesztőprogramját (ajánlott). Ki: kezelje kézzel az alábbi BDMA Source/Mode választókkal."
+-  NETBOOT_RESTART: "Indítsa újra az OPL-t a hálózati indítási protokoll módosításának alkalmazásához."
++  NETBOOT_RESTART: "Indítsa újra a RIPPS2-t a hálózati indítási protokoll módosításának alkalmazásához."
+   UDPFS_MODE: "UDPFS-hozzáférés"
+   "MENU": "Menü"
+   "APPS": "Alkalmazások"
+@@ -459,7 +459,7 @@ translations:
+   AUTO_VMC_FAILED: A játék VMC-jét nem sikerült létrehozni. A játék VMC nélkül indul.
+   SAVE_ICONS: 3D mentésikonok
+   HINT_SAVE_ICONS: A kiválasztott játék mentésikonját forogva mutatja ott, ahol a téma helyet ad neki. Előbb a játék saját VMC-jét olvassa, aztán a memóriakártyákat.
+-  NETBOOT_RESTART_NOW: A hálózati protokoll újraindítás után változik. Mented a beállításokat, és most újraindítod az OPL-t?
++  NETBOOT_RESTART_NOW: A hálózati protokoll újraindítás után változik. Mented a beállításokat, és most újraindítod a RIPPS2-t?
+   HINT_NET_PROTOCOL: 'Melyik hálózati szolgáltatást használja a RiptOPL: SMB megosztás, UDPFS, UDPBD vagy HTTP. Ugyanaz a beállítás, mint a Játékforrásokban. Egy már futóról váltáshoz újraindítás kell.'
+   HINT_UDPFS_ACCESS: Csak UDPFS. A Fájlok a szerver játékmappájából olvas különálló ISO-kat; az IMG egy lemezképet meghajtóként olvas. Az SMB és a HTTP mindig Fájlokat, az UDPBD mindig IMG-t használ.
+   HINT_SMB_VERSION: Melyik SMB verzióval beszéljen a PC megosztásával.
+diff --git a/lng_fork/Indonesian.yml b/lng_fork/Indonesian.yml
+index 8cd7daa2..62a78390 100644
+--- a/lng_fork/Indonesian.yml
++++ b/lng_fork/Indonesian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Perangkat yang menyimpan POPS/POPSTARTER.ELF untuk peluncuran VCD PS1. Default = perangkat boot (cwd) lalu perangkat VCD itu sendiri. Kustom menampilkan jalur teks bebas."
+   BDMA_APPLY: "Terapkan VCD BDMA saat Peluncuran"
+   HINT_BDMA_APPLY: "Aktif: otomatis pasang driver exFAT yang cocok dengan VCD yang diluncurkan ke kartu memori sebelum boot (disarankan). Nonaktif: kelola sendiri dengan pemilih Sumber/Mode BDMA di bawah."
+-  NETBOOT_RESTART: "Mulai ulang OPL untuk menerapkan perubahan protokol boot jaringan."
++  NETBOOT_RESTART: "Mulai ulang RIPPS2 untuk menerapkan perubahan protokol boot jaringan."
+   UDPFS_MODE: "Akses UDPFS"
+   "MENU": "Menu"
+   "APPS": "Aplikasi"
+@@ -476,7 +476,7 @@ translations:
+   AUTO_VMC_FAILED: Tidak bisa membuat VMC game ini. Game dimulai tanpa VMC.
+   SAVE_ICONS: Ikon Simpanan 3D
+   HINT_SAVE_ICONS: Menampilkan ikon simpanan game yang dipilih, berputar, di tempat yang disediakan tema. Membaca VMC milik game lebih dulu, lalu kartu memori.
+-  NETBOOT_RESTART_NOW: Protokol jaringan berubah setelah mulai ulang. Simpan pengaturan dan mulai ulang OPL sekarang?
++  NETBOOT_RESTART_NOW: Protokol jaringan berubah setelah mulai ulang. Simpan pengaturan dan mulai ulang RIPPS2 sekarang?
+   HINT_NET_PROTOCOL: 'Layanan jaringan yang dipakai RiptOPL: share SMB, UDPFS, UDPBD, atau HTTP. Pengaturan yang sama dengan di Sumber Game. Beralih dari layanan yang sudah berjalan butuh mulai ulang.'
+   HINT_UDPFS_ACCESS: Hanya UDPFS. File membaca ISO lepas dari folder game di server; IMG membaca image disk sebagai drive. SMB dan HTTP selalu memakai File, UDPBD selalu IMG.
+   HINT_SMB_VERSION: Versi SMB yang dipakai untuk berbicara dengan share PC.
+diff --git a/lng_fork/Italian.yml b/lng_fork/Italian.yml
+index 0e061a28..07d05b66 100644
+--- a/lng_fork/Italian.yml
++++ b/lng_fork/Italian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Dispositivo che contiene POPS/POPSTARTER.ELF per gli avvii VCD PS1. Predefinito = dispositivo di avvio (cwd) poi il dispositivo del VCD stesso. Personalizzato mostra un percorso libero."
+   BDMA_APPLY: "Applica VCD BDMA all'avvio"
+   HINT_BDMA_APPLY: "On: equipaggia automaticamente il driver exFAT corrispondente del VCD avviato sulla memory card prima dell'avvio (consigliato). Off: gestiscilo manualmente con i selettori Sorgente/Modalità BDMA sotto."
+-  NETBOOT_RESTART: "Riavvia OPL per applicare la modifica del protocollo di avvio di rete."
++  NETBOOT_RESTART: "Riavvia RIPPS2 per applicare la modifica del protocollo di avvio di rete."
+   UDPFS_MODE: "Accesso UDPFS"
+   "MENU": "Menu"
+   "APPS": "App"
+@@ -452,7 +452,7 @@ translations:
+   AUTO_VMC_FAILED: Impossibile creare la VMC di questo gioco. Il gioco parte senza.
+   SAVE_ICONS: Icone di salvataggio 3D
+   HINT_SAVE_ICONS: Mostra l'icona di salvataggio del gioco scelto, che ruota, dove il tema prevede un posto per essa. Legge prima la VMC del gioco, poi le memory card.
+-  NETBOOT_RESTART_NOW: Il protocollo di rete cambia dopo un riavvio. Salvare le impostazioni e riavviare OPL ora?
++  NETBOOT_RESTART_NOW: Il protocollo di rete cambia dopo un riavvio. Salvare le impostazioni e riavviare RIPPS2 ora?
+   HINT_NET_PROTOCOL: 'Quale servizio di rete usa RiptOPL: una condivisione SMB, UDPFS, UDPBD o HTTP. La stessa impostazione di Sorgenti dei giochi. Lasciarne uno già in esecuzione richiede un riavvio.'
+   HINT_UDPFS_ACCESS: Solo UDPFS. File legge ISO sparse dalla cartella dei giochi del server; IMG legge un'immagine disco come un'unità. SMB e HTTP usano sempre File, UDPBD sempre IMG.
+   HINT_SMB_VERSION: Quale versione di SMB usare con la condivisione del PC.
+diff --git a/lng_fork/Japanese.yml b/lng_fork/Japanese.yml
+index e374b5d4..83d5a4bc 100644
+--- a/lng_fork/Japanese.yml
++++ b/lng_fork/Japanese.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "PS1 VCD 起動用の POPS/POPSTARTER.ELF を保持するデバイス。標準 = 起動デバイス（cwd）、次に VCD 自身のデバイス。カスタムで自由入力パスを表示します。"
+   BDMA_APPLY: "起動時に VCD BDMA を適用"
+   HINT_BDMA_APPLY: "オン: 起動する VCD に対応する exFAT ドライバを起動前にメモリーカードへ自動装備します（推奨）。オフ: 下の BDMA ソース/モード選択で手動管理します。"
+-  NETBOOT_RESTART: "ネットワーク起動プロトコルの変更を適用するには OPL を再起動してください。"
++  NETBOOT_RESTART: "ネットワーク起動プロトコルの変更を適用するには RIPPS2 を再起動してください。"
+   UDPFS_MODE: "UDPFS アクセス"
+   "MENU": "メニュー"
+   "APPS": "アプリ"
+@@ -451,7 +451,7 @@ translations:
+   AUTO_VMC_FAILED: このゲームの VMC を作成できませんでした。ゲームは VMC なしで起動します。
+   SAVE_ICONS: 3D セーブアイコン
+   HINT_SAVE_ICONS: テーマに場所があれば、選んだゲームのセーブアイコンを回転させて表示します。まずゲーム自身の VMC を、次にメモリーカードを読みます。
+-  NETBOOT_RESTART_NOW: ネットワークプロトコルは再起動後に変わります。今設定を保存して OPL を再起動しますか？
++  NETBOOT_RESTART_NOW: ネットワークプロトコルは再起動後に変わります。今設定を保存して RIPPS2 を再起動しますか？
+   HINT_NET_PROTOCOL: RiptOPL が使うネットワークサービス：SMB 共有、UDPFS、UDPBD、HTTP。ゲームソースの設定と同じです。動作中のものから切り替えるには再起動が必要です。
+   HINT_UDPFS_ACCESS: UDPFS のみ。「ファイル」はサーバーのゲームフォルダから個別の ISO を読み、IMG はディスクイメージをドライブとして読みます。SMB と HTTP は常に「ファイル」、UDPBD は常に IMG です。
+   HINT_SMB_VERSION: PC の共有と話す SMB のバージョン。
+diff --git a/lng_fork/Korean.yml b/lng_fork/Korean.yml
+index ce07e0f1..bb73f5dd 100644
+--- a/lng_fork/Korean.yml
++++ b/lng_fork/Korean.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "PS1 VCD 실행을 위해 POPS/POPSTARTER.ELF를 담고 있는 장치. 기본값 = 부팅 장치(cwd) 다음 VCD 자체 장치. 사용자 지정을 선택하면 자유 입력 경로가 표시됩니다."
+   BDMA_APPLY: "실행 시 VCD BDMA 적용"
+   HINT_BDMA_APPLY: "켜기: 부팅 전에 실행하는 VCD에 맞는 exFAT 드라이버를 메모리 카드에 자동 장착합니다(권장). 끄기: 아래 BDMA 소스/모드 선택기로 직접 관리합니다."
+-  NETBOOT_RESTART: "네트워크 부팅 프로토콜 변경을 적용하려면 OPL을 다시 시작하세요."
++  NETBOOT_RESTART: "네트워크 부팅 프로토콜 변경을 적용하려면 RIPPS2를 다시 시작하세요."
+   UDPFS_MODE: "UDPFS 액세스"
+   "MENU": "메뉴"
+   "APPS": "앱"
+@@ -451,7 +451,7 @@ translations:
+   AUTO_VMC_FAILED: 이 게임의 VMC를 만들 수 없었습니다. 게임은 VMC 없이 시작합니다.
+   SAVE_ICONS: 3D 세이브 아이콘
+   HINT_SAVE_ICONS: 테마에 자리가 있으면 고른 게임의 세이브 아이콘을 회전시켜 보여 줍니다. 먼저 게임 자체의 VMC를, 다음에 메모리 카드를 읽습니다.
+-  NETBOOT_RESTART_NOW: 네트워크 프로토콜은 재시작 후에 바뀝니다. 지금 설정을 저장하고 OPL을 재시작할까요?
++  NETBOOT_RESTART_NOW: 네트워크 프로토콜은 재시작 후에 바뀝니다. 지금 설정을 저장하고 RIPPS2를 재시작할까요?
+   HINT_NET_PROTOCOL: 'RiptOPL이 쓰는 네트워크 서비스: SMB 공유, UDPFS, UDPBD, HTTP. 게임 소스의 설정과 같습니다. 이미 실행 중인 것에서 바꾸려면 재시작해야 합니다.'
+   HINT_UDPFS_ACCESS: UDPFS 전용. 파일은 서버의 게임 폴더에서 낱개 ISO를 읽고, IMG는 디스크 이미지를 드라이브로 읽습니다. SMB와 HTTP는 항상 파일, UDPBD는 항상 IMG를 씁니다.
+   HINT_SMB_VERSION: PC 공유와 통신할 SMB 버전.
+diff --git a/lng_fork/Laotian.yml b/lng_fork/Laotian.yml
+index 7b7b22b6..7abf09ec 100644
+--- a/lng_fork/Laotian.yml
++++ b/lng_fork/Laotian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "ອຸປະກອນທີ່ເກັບ POPS/POPSTARTER.ELF ສຳລັບການເປີດ PS1 VCD. ຄ່າເລີ່ມຕົ້ນ = ອຸປະກອນບູດ (cwd) ຈາກນັ້ນອຸປະກອນຂອງ VCD ເອງ. ແບບກຳນົດເອງຈະສະແດງເສັ້ນທາງແບບພິມເອງ."
+   BDMA_APPLY: "ນຳໃຊ້ VCD BDMA ຕອນເປີດ"
+   HINT_BDMA_APPLY: "ເປີດ: ຕິດຕັ້ງໄດຣເວີ exFAT ທີ່ກົງກັບ VCD ທີ່ເປີດໃສ່ກາດຄວາມຈຳໂດຍອັດຕະໂນມັດກ່ອນບູດ (ແນະນຳ). ປິດ: ຈັດການເອງດ້ວຍຕົວເລືອກ Source/Mode ຂອງ BDMA ຂ້າງລຸ່ມ."
+-  NETBOOT_RESTART: "ຣີສະຕາດ OPL ເພື່ອນຳໃຊ້ການປ່ຽນໂປຣໂຕຄໍການບູດເຄືອຂ່າຍ."
++  NETBOOT_RESTART: "ຣີສະຕາດ RIPPS2 ເພື່ອນຳໃຊ້ການປ່ຽນໂປຣໂຕຄໍການບູດເຄືອຂ່າຍ."
+   UDPFS_MODE: "ການເຂົ້າເຖິງ UDPFS"
+   "MENU": "ເມນູ"
+   "APPS": "ແອັບ"
+@@ -528,7 +528,7 @@ translations:
+   AUTO_VMC_FAILED: ສ້າງ VMC ຂອງເກມນີ້ ບໍ່ໄດ້. ເກມເລີ່ມ ໂດຍບໍ່ມີມັນ.
+   SAVE_ICONS: ໄອຄອນເຊບ 3D
+   HINT_SAVE_ICONS: ສະແດງໄອຄອນເຊບ ຂອງເກມທີ່ເລືອກ, ໝູນຢູ່, ບ່ອນທີ່ທີມມີບ່ອນໃຫ້ມັນ. ອ່ານ VMC ຂອງເກມເອງ ກ່ອນ, ແລ້ວ ເມມໂມຣີກາດ.
+-  NETBOOT_RESTART_NOW: ໂປໂຕຄອນເຄືອຂ່າຍ ປ່ຽນ ຫຼັງເລີ່ມໃໝ່. ບັນທຶກການຕັ້ງຄ່າ ແລະ ເລີ່ມ OPL ໃໝ່ ດຽວນີ້ ບໍ?
++  NETBOOT_RESTART_NOW: ໂປໂຕຄອນເຄືອຂ່າຍ ປ່ຽນ ຫຼັງເລີ່ມໃໝ່. ບັນທຶກການຕັ້ງຄ່າ ແລະ ເລີ່ມ RIPPS2 ໃໝ່ ດຽວນີ້ ບໍ?
+   HINT_NET_PROTOCOL: 'ບໍລິການເຄືອຂ່າຍ ທີ່ RiptOPL ໃຊ້: ແຊ SMB, UDPFS, UDPBD ຫຼື HTTP. ການຕັ້ງຄ່າດຽວກັນ ກັບໃນ ແຫຼ່ງເກມ. ການປ່ຽນຈາກອັນທີ່ກຳລັງເຮັດວຽກ ຕ້ອງເລີ່ມໃໝ່.'
+   HINT_UDPFS_ACCESS: UDPFS ເທົ່ານັ້ນ. ໄຟລ໌ ອ່ານ ISO ແຍກ ຈາກໂຟນເດີເກມ ຂອງເຊີບເວີ; IMG ອ່ານຮູບດິສ ເປັນໄດຣຟ໌. SMB ແລະ HTTP ໃຊ້ ໄຟລ໌ ສະເໝີ, UDPBD ໃຊ້ IMG ສະເໝີ.
+   HINT_SMB_VERSION: ເວີຊັນ SMB ທີ່ໃຊ້ ສື່ສານກັບແຊ ຂອງ PC.
+diff --git a/lng_fork/Persian.yml b/lng_fork/Persian.yml
+index 5309e633..36b382c8 100644
+--- a/lng_fork/Persian.yml
++++ b/lng_fork/Persian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "دستگاه دارای POPS/POPSTARTER.ELF برای اجرای PS1 VCD. پیش‌فرض = دستگاه بوت (cwd) سپس دستگاه خودِ VCD. سفارشی یک مسیر متنی آزاد نمایش می‌دهد."
+   BDMA_APPLY: "اعمال VCD BDMA هنگام اجرا"
+   HINT_BDMA_APPLY: "روشن: تجهیز خودکار درایور exFAT متناظرِ VCD اجراشده روی کارت حافظه پیش از بوت (توصیه‌شده). خاموش: خودتان با انتخابگرهای Source/Mode مربوط به BDMA در زیر آن را مدیریت کنید."
+-  NETBOOT_RESTART: "برای اعمال تغییر پروتکل بوت شبکه، OPL را دوباره راه‌اندازی کنید."
++  NETBOOT_RESTART: "برای اعمال تغییر پروتکل بوت شبکه، RIPPS2 را دوباره راه‌اندازی کنید."
+   UDPFS_MODE: "دسترسی UDPFS"
+   "MENU": "منو"
+   "APPS": "برنامه‌ها"
+@@ -699,7 +699,7 @@ translations:
+   AUTO_VMC_FAILED: VMC این بازی ساخته نشد. بازی بدون آن شروع می‌شود.
+   SAVE_ICONS: آیکون‌های سه‌بعدی ذخیره
+   HINT_SAVE_ICONS: آیکون ذخیره بازی انتخاب‌شده را، در حال چرخش، جایی که پوسته برای آن جا دارد نشان می‌دهد. اول VMC خود بازی و سپس کارت‌های حافظه را می‌خواند.
+-  NETBOOT_RESTART_NOW: پروتکل شبکه پس از راه‌اندازی دوباره تغییر می‌کند. تنظیمات ذخیره و OPL اکنون دوباره راه‌اندازی شود؟
++  NETBOOT_RESTART_NOW: پروتکل شبکه پس از راه‌اندازی دوباره تغییر می‌کند. تنظیمات ذخیره و RIPPS2 اکنون دوباره راه‌اندازی شود؟
+   HINT_NET_PROTOCOL: 'RiptOPL از کدام سرویس شبکه استفاده کند: اشتراک SMB، UDPFS، UDPBD یا HTTP. همان تنظیم منابع بازی است. رفتن از سرویسی که در حال اجراست به راه‌اندازی دوباره نیاز دارد.'
+   HINT_UDPFS_ACCESS: فقط UDPFS. فایل‌ها، ISOهای جداگانه را از پوشه بازی‌های سرور می‌خواند؛ IMG یک تصویر دیسک را به‌عنوان درایو می‌خواند. SMB و HTTP همیشه از فایل‌ها، و UDPBD همیشه از IMG استفاده می‌کنند.
+   HINT_SMB_VERSION: با کدام نسخه SMB با اشتراک رایانه گفت‌وگو شود.
+diff --git a/lng_fork/Polish.yml b/lng_fork/Polish.yml
+index ebb87175..10ee9e66 100644
+--- a/lng_fork/Polish.yml
++++ b/lng_fork/Polish.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Urządzenie z POPS/POPSTARTER.ELF do uruchamiania VCD z PS1. Domyślnie = urządzenie startowe (cwd), następnie własne urządzenie VCD. Niestandardowe odsłania pole ścieżki."
+   BDMA_APPLY: "Zastosuj VCD BDMA przy starcie"
+   HINT_BDMA_APPLY: "Wł.: automatycznie instaluje pasujący sterownik exFAT uruchamianego VCD na karcie pamięci przed startem (zalecane). Wył.: zarządzaj tym samodzielnie za pomocą selektorów Źródło/Tryb BDMA poniżej."
+-  NETBOOT_RESTART: "Uruchom ponownie OPL, aby zastosować zmianę protokołu uruchamiania sieciowego."
++  NETBOOT_RESTART: "Uruchom ponownie RIPPS2, aby zastosować zmianę protokołu uruchamiania sieciowego."
+   UDPFS_MODE: "Dostęp UDPFS"
+   "MENU": "Menu"
+   "APPS": "Aplikacje"
+@@ -458,7 +458,7 @@ translations:
+   AUTO_VMC_FAILED: Nie udało się utworzyć VMC tej gry. Gra uruchomi się bez niego.
+   SAVE_ICONS: Ikony zapisów 3D
+   HINT_SAVE_ICONS: Pokazuje obracającą się ikonę zapisu wybranej gry tam, gdzie motyw ma na nią miejsce. Najpierw czyta własny VMC gry, potem karty pamięci.
+-  NETBOOT_RESTART_NOW: Protokół sieciowy zmieni się po ponownym uruchomieniu. Zapisać ustawienia i uruchomić teraz ponownie OPL?
++  NETBOOT_RESTART_NOW: Protokół sieciowy zmieni się po ponownym uruchomieniu. Zapisać ustawienia i uruchomić teraz ponownie RIPPS2?
+   HINT_NET_PROTOCOL: 'Której usługi sieciowej używa RiptOPL: udziału SMB, UDPFS, UDPBD lub HTTP. To samo ustawienie co w Źródłach gier. Zmiana z już działającej wymaga ponownego uruchomienia.'
+   HINT_UDPFS_ACCESS: Tylko UDPFS. Pliki czyta pojedyncze ISO z folderu gier na serwerze; IMG czyta obraz dysku jako dysk. SMB i HTTP zawsze używają Plików, UDPBD zawsze IMG.
+   HINT_SMB_VERSION: Którą wersją SMB rozmawiać z udziałem na PC.
+diff --git a/lng_fork/Portuguese.yml b/lng_fork/Portuguese.yml
+index 646d815c..b5a47abc 100644
+--- a/lng_fork/Portuguese.yml
++++ b/lng_fork/Portuguese.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Dispositivo com POPS/POPSTARTER.ELF para arranques VCD PS1. Predefinição = dispositivo de arranque (cwd) e depois o próprio dispositivo do VCD. Personalizado mostra um caminho livre."
+   BDMA_APPLY: "Aplicar VCD BDMA ao iniciar"
+   HINT_BDMA_APPLY: "Ligado: equipa automaticamente o controlador exFAT correspondente do VCD iniciado no cartão de memória antes do arranque (recomendado). Desligado: gira manualmente com os seletores de Origem/Modo BDMA abaixo."
+-  NETBOOT_RESTART: "Reinicie o OPL para aplicar a alteração do protocolo de arranque de rede."
++  NETBOOT_RESTART: "Reinicie o RIPPS2 para aplicar a alteração do protocolo de arranque de rede."
+   UDPFS_MODE: "Acesso UDPFS"
+   "MENU": "Menu"
+   "APPS": "Apps"
+@@ -454,7 +454,7 @@ translations:
+   AUTO_VMC_FAILED: Não foi possível criar a VMC deste jogo. O jogo inicia sem ela.
+   SAVE_ICONS: Ícones de save em 3D
+   HINT_SAVE_ICONS: Mostra o ícone de save do jogo escolhido, girando, onde o tema tem um lugar para ele. Lê primeiro a VMC do jogo, depois os cartões de memória.
+-  NETBOOT_RESTART_NOW: O protocolo de rede muda depois de reiniciar. Guardar as definições e reiniciar o OPL agora?
++  NETBOOT_RESTART_NOW: O protocolo de rede muda depois de reiniciar. Guardar as definições e reiniciar o RIPPS2 agora?
+   HINT_NET_PROTOCOL: 'Qual serviço de rede o RiptOPL usa: um compartilhamento SMB, UDPFS, UDPBD ou HTTP. O mesmo ajuste de Fontes de jogos. Sair de um que já está a correr precisa reiniciar.'
+   HINT_UDPFS_ACCESS: Só UDPFS. Ficheiros lê ISOs soltas da pasta de jogos do servidor; IMG lê uma imagem de disco como unidade. SMB e HTTP sempre usam Ficheiros, UDPBD sempre IMG.
+   HINT_SMB_VERSION: Qual versão do SMB usar com o compartilhamento do PC.
+diff --git a/lng_fork/Portuguese_BR.yml b/lng_fork/Portuguese_BR.yml
+index 8a0ee55d..ddef4617 100644
+--- a/lng_fork/Portuguese_BR.yml
++++ b/lng_fork/Portuguese_BR.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Dispositivo com POPS/POPSTARTER.ELF para iniciar VCDs de PS1. Padrão = dispositivo de boot (cwd) e depois o próprio dispositivo do VCD. Personalizado revela um caminho livre."
+   BDMA_APPLY: "Aplicar VCD BDMA ao Iniciar"
+   HINT_BDMA_APPLY: "Ligado: equipa automaticamente o driver exFAT do VCD iniciado no cartão de memória antes do boot (recomendado). Desligado: gerencie você mesmo pelos seletores de Origem/Modo BDMA abaixo."
+-  NETBOOT_RESTART: "Reinicie o OPL para aplicar a mudança do protocolo de boot de rede."
++  NETBOOT_RESTART: "Reinicie o RIPPS2 para aplicar a mudança do protocolo de boot de rede."
+   UDPFS_MODE: "Acesso UDPFS"
+   "MENU": "Menu"
+   "APPS": "Apps"
+@@ -477,7 +477,7 @@ translations:
+   AUTO_VMC_FAILED: Não foi possível criar a VMC deste jogo. O jogo inicia sem ela.
+   SAVE_ICONS: Ícones de save em 3D
+   HINT_SAVE_ICONS: Mostra o ícone de save do jogo escolhido, girando, onde o tema tem um lugar para ele. Lê primeiro a VMC do jogo, depois os cartões de memória.
+-  NETBOOT_RESTART_NOW: O protocolo de rede muda depois de reiniciar. Salvar as configurações e reiniciar o OPL agora?
++  NETBOOT_RESTART_NOW: O protocolo de rede muda depois de reiniciar. Salvar as configurações e reiniciar o RIPPS2 agora?
+   HINT_NET_PROTOCOL: 'Qual serviço de rede o RiptOPL usa: um compartilhamento SMB, UDPFS, UDPBD ou HTTP. O mesmo ajuste de Fontes de jogos. Sair de um que já está rodando precisa reiniciar.'
+   HINT_UDPFS_ACCESS: Só UDPFS. Arquivos lê ISOs soltas da pasta de jogos do servidor; IMG lê uma imagem de disco como unidade. SMB e HTTP sempre usam Arquivos, UDPBD sempre IMG.
+   HINT_SMB_VERSION: Qual versão do SMB usar com o compartilhamento do PC.
+diff --git a/lng_fork/Romana.yml b/lng_fork/Romana.yml
+index ce6620a7..1ea6c565 100644
+--- a/lng_fork/Romana.yml
++++ b/lng_fork/Romana.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Dispozitivul care conține POPS/POPSTARTER.ELF pentru pornirea PS1 VCD. Implicit = dispozitivul de pornire (cwd), apoi dispozitivul propriu al VCD-ului. Custom afișează un câmp liber pentru cale."
+   BDMA_APPLY: "Aplică VCD BDMA la pornire"
+   HINT_BDMA_APPLY: "Pornit: înainte de pornire pune automat pe cardul de memorie driverul exFAT potrivit al VCD-ului lansat (recomandat). Oprit: gestionați manual cu selectoarele BDMA Source/Mode de mai jos."
+-  NETBOOT_RESTART: "Reporniți OPL pentru a aplica modificarea protocolului de pornire din rețea."
++  NETBOOT_RESTART: "Reporniți RIPPS2 pentru a aplica modificarea protocolului de pornire din rețea."
+   UDPFS_MODE: "Acces UDPFS"
+   "MENU": "Meniu"
+   "APPS": "Aplicații"
+@@ -504,7 +504,7 @@ translations:
+   AUTO_VMC_FAILED: VMC-ul acestui joc nu a putut fi creat. Jocul pornește fără el.
+   SAVE_ICONS: Pictograme de salvare 3D
+   HINT_SAVE_ICONS: Arată pictograma de salvare a jocului ales, rotindu-se, acolo unde tema are loc pentru ea. Citește întâi VMC-ul jocului, apoi cardurile de memorie.
+-  NETBOOT_RESTART_NOW: Protocolul de rețea se schimbă după repornire. Salvezi setările și repornești OPL acum?
++  NETBOOT_RESTART_NOW: Protocolul de rețea se schimbă după repornire. Salvezi setările și repornești RIPPS2 acum?
+   HINT_NET_PROTOCOL: 'Ce serviciu de rețea folosește RiptOPL: o partajare SMB, UDPFS, UDPBD sau HTTP. Aceeași setare ca în Surse de jocuri. Trecerea de la unul care rulează deja cere repornire.'
+   HINT_UDPFS_ACCESS: Doar UDPFS. Fișiere citește ISO-uri separate din folderul de jocuri al serverului; IMG citește o imagine de disc ca unitate. SMB și HTTP folosesc mereu Fișiere, UDPBD mereu IMG.
+   HINT_SMB_VERSION: Ce versiune SMB să folosească pentru partajarea de pe PC.
+diff --git a/lng_fork/Russian.yml b/lng_fork/Russian.yml
+index 8b31749e..e3d621dd 100644
+--- a/lng_fork/Russian.yml
++++ b/lng_fork/Russian.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Устройство с POPS/POPSTARTER.ELF для запуска PS1 VCD. По умолчанию = загрузочное устройство (cwd), затем устройство самого VCD. Custom открывает свободный ввод пути."
+   BDMA_APPLY: "Применять VCD BDMA при запуске"
+   HINT_BDMA_APPLY: "Вкл.: автоматически ставить на карту памяти подходящий exFAT-драйвер запускаемого VCD перед загрузкой (рекомендуется). Выкл.: настраивайте вручную через пункты BDMA Source/Mode ниже."
+-  NETBOOT_RESTART: "Перезапустите OPL, чтобы применить изменение протокола сетевой загрузки."
++  NETBOOT_RESTART: "Перезапустите RIPPS2, чтобы применить изменение протокола сетевой загрузки."
+   UDPFS_MODE: "Доступ UDPFS"
+   "MENU": "Меню"
+   "APPS": "Приложения"
+@@ -451,7 +451,7 @@ translations:
+   AUTO_VMC_FAILED: Не удалось создать VMC для этой игры. Игра запустится без неё.
+   SAVE_ICONS: 3D-значки сохранений
+   HINT_SAVE_ICONS: Показывает вращающийся значок сохранения выбранной игры там, где у темы есть для него место. Сначала читает VMC игры, затем карты памяти.
+-  NETBOOT_RESTART_NOW: Сетевой протокол сменится после перезапуска. Сохранить настройки и перезапустить OPL сейчас?
++  NETBOOT_RESTART_NOW: Сетевой протокол сменится после перезапуска. Сохранить настройки и перезапустить RIPPS2 сейчас?
+   HINT_NET_PROTOCOL: 'Какой сетевой сервис использует RiptOPL: общий ресурс SMB, UDPFS, UDPBD или HTTP. Та же настройка, что в «Источниках игр». Уход с уже запущенного требует перезапуска.'
+   HINT_UDPFS_ACCESS: Только UDPFS. «Файлы» читает отдельные ISO из папки игр сервера; IMG читает образ диска как накопитель. SMB и HTTP всегда используют «Файлы», UDPBD всегда IMG.
+   HINT_SMB_VERSION: Какую версию SMB использовать с общей папкой ПК.
+diff --git a/lng_fork/Ryukyuan.yml b/lng_fork/Ryukyuan.yml
+index e4301b0f..845c5d03 100644
+--- a/lng_fork/Ryukyuan.yml
++++ b/lng_fork/Ryukyuan.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "PS1 VCDぬ起動んかいPOPS/POPSTARTER.ELF収みてぃある機器。既定＝ブート機器（cwd）ぬ後、VCD自身ぬ機器。カスタムやフリーテキストぬパス表示すん。"
+   BDMA_APPLY: "起動時んかいVCD BDMAを適用"
+   HINT_BDMA_APPLY: "オン：ブート前んかい起動さるVCDんかい合ーるexFATドライバーをメモリーカードんかい自動装備すん（推奨）。オフ：下ぬBDMA Source/Modeぬ選択っし自分し管理すん。"
+-  NETBOOT_RESTART: "ネットワークブートプロトコルぬ変更を適用すんちOPLを再起動さびら。"
++  NETBOOT_RESTART: "ネットワークブートプロトコルぬ変更を適用すんちRIPPS2を再起動さびら。"
+   UDPFS_MODE: "UDPFS アクセス"
+   "MENU": "メニュー"
+   "APPS": "アプリ"
+diff --git a/lng_fork/SChinese.yml b/lng_fork/SChinese.yml
+index 6f443a33..fb5eaa87 100644
+--- a/lng_fork/SChinese.yml
++++ b/lng_fork/SChinese.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "用于 PS1 VCD 启动、存放 POPS/POPSTARTER.ELF 的设备。默认 = 启动设备（cwd），其次为 VCD 自身设备。自定义会显示自由输入路径。"
+   BDMA_APPLY: "启动时应用 VCD BDMA"
+   HINT_BDMA_APPLY: "开启：启动前自动将所启动 VCD 对应的 exFAT 驱动装载到记忆卡（推荐）。关闭：使用下方的 BDMA 源/模式选择器自行管理。"
+-  NETBOOT_RESTART: "重启 OPL 以应用网络启动协议的更改。"
++  NETBOOT_RESTART: "重启 RIPPS2 以应用网络启动协议的更改。"
+   UDPFS_MODE: "UDPFS 访问"
+   "MENU": "菜单"
+   "APPS": "应用"
+@@ -452,7 +452,7 @@ translations:
+   AUTO_VMC_FAILED: 无法创建这个游戏的 VMC。游戏将在没有 VMC 的情况下启动。
+   SAVE_ICONS: 3D 存档图标
+   HINT_SAVE_ICONS: 在主题留有位置的地方显示所选游戏的旋转存档图标。先读取游戏的 VMC，再读取记忆卡。
+-  NETBOOT_RESTART_NOW: 网络协议会在重启后更改。现在保存设置并重启 OPL 吗？
++  NETBOOT_RESTART_NOW: 网络协议会在重启后更改。现在保存设置并重启 RIPPS2 吗？
+   HINT_NET_PROTOCOL: RiptOPL 使用哪种网络服务：SMB 共享、UDPFS、UDPBD 或 HTTP。与“游戏来源”中的设置相同。从已在运行的服务切换走需要重启。
+   HINT_UDPFS_ACCESS: 仅 UDPFS。“文件”从服务器的游戏文件夹读取单独的 ISO；IMG 把磁盘镜像当作驱动器读取。SMB 和 HTTP 始终使用“文件”，UDPBD 始终使用 IMG。
+   HINT_SMB_VERSION: 与电脑共享通信时使用的 SMB 版本。
+diff --git a/lng_fork/Serbian.yml b/lng_fork/Serbian.yml
+index fb3a5f8f..34d6a31b 100644
+--- a/lng_fork/Serbian.yml
++++ b/lng_fork/Serbian.yml
+@@ -142,7 +142,7 @@ translations:
+   BDMA_ERR_SPACE: Nema dovoljno mesta na memorijskoj kartici za BDMA module.
+   BDMA_ERR_IO: Greška pri upisivanju BDMA modula na memorijsku karticu.
+   UDPBD_NEEDS_STATIC_IP: UDPFS/UDPBD koriste sačuvanu statičku PS2 IP adresu. Za ove prenose nameće se statička; vaš DHCP izbor ostaje za SMB/HTTP.
+-  NETBOOT_RESTART: Ponovo pokrenite OPL da biste primenili promenu protokola mrežnog pokretanja.
++  NETBOOT_RESTART: Ponovo pokrenite RIPPS2 da biste primenili promenu protokola mrežnog pokretanja.
+   NET_UDPFS_TAB_HINT: 'UDPFS je uključen: izađite iz Podešavanja, otvorite stranicu UDPFS igre i pritisnite Potvrdi za povezivanje. Na računaru radi udpfsd -fsroot <games folder>.'
+   NET_UDPBD_TAB_HINT: 'Mrežni blok-uređaj je uključen: njegova kartica se pojavljuje kada server na računaru odgovori (udpfsd -bdpath za UDPFS sliku, udpbd-server za UDPBD).'
+   NEUTRINO_TOO_FRAGMENTED_NET: Previše fragmentisano za Neutrino (%d fragmenata, granica %d uklj. VMC-ove); defragmentirajte na računaru. Pokretanje je prekinuto.
+@@ -366,7 +366,7 @@ translations:
+   AUTO_VMC_FAILED: VMC ove igre nije mogao da se napravi. Igra počinje bez njega.
+   SAVE_ICONS: 3D ikone sačuvanih igara
+   HINT_SAVE_ICONS: Prikazuje ikonu sačuvane igre izabrane igre, kako se okreće, gde tema ima mesto za nju. Prvo čita sopstveni VMC igre, pa memorijske kartice.
+-  NETBOOT_RESTART_NOW: Mrežni protokol se menja posle ponovnog pokretanja. Sačuvati podešavanja i ponovo pokrenuti OPL sada?
++  NETBOOT_RESTART_NOW: Mrežni protokol se menja posle ponovnog pokretanja. Sačuvati podešavanja i ponovo pokrenuti RIPPS2 sada?
+   HINT_NET_PROTOCOL: 'Koju mrežnu uslugu RiptOPL koristi: SMB deljenje, UDPFS, UDPBD ili HTTP. Isto podešavanje kao u Izvorima igara. Prelazak sa usluge koja već radi zahteva ponovno pokretanje.'
+   HINT_UDPFS_ACCESS: Samo UDPFS. Datoteke čita pojedinačne ISO datoteke iz fascikle igara na serveru; IMG čita sliku diska kao uređaj. SMB i HTTP uvek koriste Datoteke, UDPBD uvek IMG.
+   HINT_SMB_VERSION: Kojom verzijom SMB-a se razgovara sa deljenjem na računaru.
+diff --git a/lng_fork/Spanish.yml b/lng_fork/Spanish.yml
+index 9cecf030..14b6f5fc 100644
+--- a/lng_fork/Spanish.yml
++++ b/lng_fork/Spanish.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Dispositivo que contiene POPS/POPSTARTER.ELF para los arranques VCD PS1. Predeterminado = dispositivo de arranque (cwd) y luego el dispositivo propio del VCD. Personalizado muestra una ruta libre."
+   BDMA_APPLY: "Aplicar VCD BDMA al iniciar"
+   HINT_BDMA_APPLY: "Activado: equipa automáticamente el controlador exFAT correspondiente del VCD iniciado en la tarjeta de memoria antes de arrancar (recomendado). Desactivado: gestiónalo tú mismo con los selectores de Origen/Modo BDMA de abajo."
+-  NETBOOT_RESTART: "Reinicia OPL para aplicar el cambio de protocolo de arranque de red."
++  NETBOOT_RESTART: "Reinicia RIPPS2 para aplicar el cambio de protocolo de arranque de red."
+   UDPFS_MODE: "Acceso UDPFS"
+   "MENU": "Menú"
+   "APPS": "Aplicaciones"
+@@ -473,7 +473,7 @@ translations:
+   AUTO_VMC_FAILED: No se pudo crear la VMC de este juego. El juego se inicia sin ella.
+   SAVE_ICONS: Iconos de partida en 3D
+   HINT_SAVE_ICONS: Muestra el icono de partida del juego elegido, girando, donde el tema tiene un sitio para él. Lee primero la VMC del juego y luego las tarjetas de memoria.
+-  NETBOOT_RESTART_NOW: El protocolo de red cambia tras reiniciar. ¿Guardar los ajustes y reiniciar OPL ahora?
++  NETBOOT_RESTART_NOW: El protocolo de red cambia tras reiniciar. ¿Guardar los ajustes y reiniciar RIPPS2 ahora?
+   HINT_NET_PROTOCOL: 'Qué servicio de red usa RiptOPL: un recurso compartido SMB, UDPFS, UDPBD o HTTP. El mismo ajuste que en Orígenes de juegos. Dejar uno que ya está en marcha requiere reiniciar.'
+   HINT_UDPFS_ACCESS: Solo UDPFS. Archivos lee ISO sueltas de la carpeta de juegos del servidor; IMG lee una imagen de disco como una unidad. SMB y HTTP siempre usan Archivos, UDPBD siempre IMG.
+   HINT_SMB_VERSION: Qué versión de SMB usar con el recurso compartido del PC.
+diff --git a/lng_fork/Swedish.yml b/lng_fork/Swedish.yml
+index c87a03ce..35c68b0d 100644
+--- a/lng_fork/Swedish.yml
++++ b/lng_fork/Swedish.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Enhet med POPS/POPSTARTER.ELF för start av PS1-VCD:er. Standard = startenhet (cwd) sedan VCD:ns egen enhet. Anpassad visar ett fritt sökvägsfält."
+   BDMA_APPLY: "Tillämpa VCD BDMA vid start"
+   HINT_BDMA_APPLY: "På: utrustar automatiskt den startade VCD:ns matchande exFAT-drivrutin på minneskortet före start (rekommenderas). Av: hantera det själv med BDMA-källa/läge-väljarna nedan."
+-  NETBOOT_RESTART: "Starta om OPL för att tillämpa ändringen av nätverksstartprotokollet."
++  NETBOOT_RESTART: "Starta om RIPPS2 för att tillämpa ändringen av nätverksstartprotokollet."
+   UDPFS_MODE: "UDPFS-åtkomst"
+   "MENU": "Meny"
+   "APPS": "Appar"
+@@ -472,7 +472,7 @@ translations:
+   AUTO_VMC_FAILED: Kunde inte skapa det här spelets VMC. Spelet startar utan.
+   SAVE_ICONS: 3D-sparikoner
+   HINT_SAVE_ICONS: Visar det valda spelets sparikon, snurrande, där temat har plats för den. Läser spelets egen VMC först, sedan minneskorten.
+-  NETBOOT_RESTART_NOW: Nätverksprotokollet ändras efter en omstart. Spara inställningarna och starta om OPL nu?
++  NETBOOT_RESTART_NOW: Nätverksprotokollet ändras efter en omstart. Spara inställningarna och starta om RIPPS2 nu?
+   HINT_NET_PROTOCOL: 'Vilken nätverkstjänst RiptOPL använder: en SMB-resurs, UDPFS, UDPBD eller HTTP. Samma inställning som i Spelkällor. Att byta från en som redan körs kräver en omstart.'
+   HINT_UDPFS_ACCESS: Bara UDPFS. Filer läser lösa ISO:er från serverns spelmapp; IMG läser en diskavbild som en enhet. SMB och HTTP använder alltid Filer, UDPBD alltid IMG.
+   HINT_SMB_VERSION: Vilken SMB-version som används mot PC-resursen.
+diff --git a/lng_fork/TChinese.yml b/lng_fork/TChinese.yml
+index 137b519d..90cd4f1e 100644
+--- a/lng_fork/TChinese.yml
++++ b/lng_fork/TChinese.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "用於 PS1 VCD 啟動、存放 POPS/POPSTARTER.ELF 的裝置。預設 = 啟動裝置（cwd），其次為 VCD 自身裝置。自訂會顯示自由輸入路徑。"
+   BDMA_APPLY: "啟動時套用 VCD BDMA"
+   HINT_BDMA_APPLY: "開啟：啟動前自動將所啟動 VCD 對應的 exFAT 驅動裝載到記憶卡（建議）。關閉：使用下方的 BDMA 來源/模式選擇器自行管理。"
+-  NETBOOT_RESTART: "重新啟動 OPL 以套用網路啟動協定的變更。"
++  NETBOOT_RESTART: "重新啟動 RIPPS2 以套用網路啟動協定的變更。"
+   UDPFS_MODE: "UDPFS 存取"
+   "MENU": "選單"
+   "APPS": "應用程式"
+@@ -461,7 +461,7 @@ translations:
+   AUTO_VMC_FAILED: 無法建立這個遊戲的 VMC。遊戲將在沒有 VMC 的情況下啟動。
+   SAVE_ICONS: 3D 存檔圖示
+   HINT_SAVE_ICONS: 在主題留有位置的地方顯示所選遊戲的旋轉存檔圖示。先讀取遊戲自己的 VMC，再讀取記憶卡。
+-  NETBOOT_RESTART_NOW: 網路協定會在重新啟動後變更。現在儲存設定並重新啟動 OPL 嗎？
++  NETBOOT_RESTART_NOW: 網路協定會在重新啟動後變更。現在儲存設定並重新啟動 RIPPS2 嗎？
+   HINT_NET_PROTOCOL: RiptOPL 使用哪種網路服務：SMB 共用、UDPFS、UDPBD 或 HTTP。與「遊戲來源」中的設定相同。從已在執行的服務切換走需要重新啟動。
+   HINT_UDPFS_ACCESS: 僅 UDPFS。「檔案」從伺服器的遊戲資料夾讀取個別的 ISO；IMG 把磁碟映像當作磁碟機讀取。SMB 與 HTTP 一律使用「檔案」，UDPBD 一律使用 IMG。
+   HINT_SMB_VERSION: 與電腦共用資料夾通訊時使用的 SMB 版本。
+diff --git a/lng_fork/Turkish.yml b/lng_fork/Turkish.yml
+index cf5214d8..1545c923 100644
+--- a/lng_fork/Turkish.yml
++++ b/lng_fork/Turkish.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "PS1 VCD başlatmaları için POPS/POPSTARTER.ELF içeren aygıt. Varsayılan = önyükleme aygıtı (cwd), ardından VCD'nin kendi aygıtı. Özel, serbest metin yolu gösterir."
+   BDMA_APPLY: "Başlatmada VCD BDMA Uygula"
+   HINT_BDMA_APPLY: "Açık: başlatılan VCD'ye uygun exFAT sürücüsünü önyüklemeden önce hafıza kartına otomatik yerleştir (önerilir). Kapalı: aşağıdaki BDMA Kaynak/Mod seçicileriyle kendiniz yönetin."
+-  NETBOOT_RESTART: "Ağ önyükleme protokolü değişikliğini uygulamak için OPL'yi yeniden başlatın."
++  NETBOOT_RESTART: "Ağ önyükleme protokolü değişikliğini uygulamak için RIPPS2'yi yeniden başlatın."
+   UDPFS_MODE: "UDPFS Erişimi"
+   "MENU": "Menü"
+   "APPS": "Uygulamalar"
+@@ -456,7 +456,7 @@ translations:
+   AUTO_VMC_FAILED: Bu oyunun VMC'si oluşturulamadı. Oyun VMC olmadan başlar.
+   SAVE_ICONS: 3D Kayıt Simgeleri
+   HINT_SAVE_ICONS: Temada yeri varsa seçili oyunun kayıt simgesini dönerek gösterir. Önce oyunun kendi VMC'sini, sonra hafıza kartlarını okur.
+-  NETBOOT_RESTART_NOW: Ağ protokolü yeniden başlatmadan sonra değişir. Ayarlar kaydedilip OPL şimdi yeniden başlatılsın mı?
++  NETBOOT_RESTART_NOW: Ağ protokolü yeniden başlatmadan sonra değişir. Ayarlar kaydedilip RIPPS2 şimdi yeniden başlatılsın mı?
+   HINT_NET_PROTOCOL: 'RiptOPL''nin kullandığı ağ hizmeti: bir SMB paylaşımı, UDPFS, UDPBD veya HTTP. Oyun Kaynakları''ndakiyle aynı ayar. Zaten çalışan birinden geçmek yeniden başlatma gerektirir.'
+   HINT_UDPFS_ACCESS: Yalnızca UDPFS. Dosyalar, sunucunun oyun klasöründen tek tek ISO'ları okur; IMG bir disk görüntüsünü sürücü olarak okur. SMB ve HTTP her zaman Dosyalar'ı, UDPBD her zaman IMG'yi kullanır.
+   HINT_SMB_VERSION: PC paylaşımıyla konuşurken kullanılacak SMB sürümü.
+diff --git a/lng_fork/Vietnamese.yml b/lng_fork/Vietnamese.yml
+index c65f5be1..ad0ec0e5 100644
+--- a/lng_fork/Vietnamese.yml
++++ b/lng_fork/Vietnamese.yml
+@@ -121,7 +121,7 @@ translations:
+   HINT_POPSTARTER_DEVICE: "Thiết bị chứa POPS/POPSTARTER.ELF để khởi chạy PS1 VCD. Mặc định = thiết bị khởi động (cwd) rồi đến thiết bị của chính VCD. Tùy chỉnh sẽ hiện ô nhập đường dẫn tự do."
+   BDMA_APPLY: "Áp dụng VCD BDMA khi khởi chạy"
+   HINT_BDMA_APPLY: "Bật: tự động nạp driver exFAT phù hợp của VCD được khởi chạy vào thẻ nhớ trước khi khởi động (khuyến nghị). Tắt: tự quản lý bằng bộ chọn Nguồn/Chế độ BDMA bên dưới."
+-  NETBOOT_RESTART: "Khởi động lại OPL để áp dụng thay đổi giao thức khởi động mạng."
++  NETBOOT_RESTART: "Khởi động lại RIPPS2 để áp dụng thay đổi giao thức khởi động mạng."
+   UDPFS_MODE: "Truy cập UDPFS"
+   "MENU": "Menu"
+   "APPS": "Ứng dụng"
+@@ -494,7 +494,7 @@ translations:
+   AUTO_VMC_FAILED: Không tạo được VMC của trò chơi này. Trò chơi chạy mà không có VMC.
+   SAVE_ICONS: Biểu tượng bản lưu 3D
+   HINT_SAVE_ICONS: Hiện biểu tượng bản lưu của trò chơi đang chọn, xoay tròn, ở chỗ chủ đề dành cho nó. Đọc VMC riêng của trò chơi trước, rồi tới thẻ nhớ.
+-  NETBOOT_RESTART_NOW: Giao thức mạng sẽ đổi sau khi khởi động lại. Lưu cài đặt và khởi động lại OPL ngay?
++  NETBOOT_RESTART_NOW: Giao thức mạng sẽ đổi sau khi khởi động lại. Lưu cài đặt và khởi động lại RIPPS2 ngay?
+   HINT_NET_PROTOCOL: 'Dịch vụ mạng mà RiptOPL dùng: thư mục chia sẻ SMB, UDPFS, UDPBD hoặc HTTP. Cùng cài đặt với ở Nguồn trò chơi. Đổi khỏi dịch vụ đang chạy cần khởi động lại.'
+   HINT_UDPFS_ACCESS: Chỉ UDPFS. Tệp đọc từng ISO rời từ thư mục trò chơi của máy chủ; IMG đọc một ảnh đĩa như một ổ. SMB và HTTP luôn dùng Tệp, UDPBD luôn dùng IMG.
+   HINT_SMB_VERSION: Phiên bản SMB dùng để nói chuyện với thư mục chia sẻ trên PC.
+diff --git a/lng_tmpl/_base.yml b/lng_tmpl/_base.yml
+index 321fcb58..a8585d8b 100644
+--- a/lng_tmpl/_base.yml
++++ b/lng_tmpl/_base.yml
+@@ -980,7 +980,7 @@ gui_strings:
+ - label: UDPBD_NEEDS_STATIC_IP
+   string: UDPFS/UDPBD use the saved static PS2 IP. Static is forced for these transports; your DHCP preference is kept for SMB/HTTP.
+ - label: NETBOOT_RESTART
+-  string: Restart OPL to apply the network boot protocol change.
++  string: Restart RIPPS2 to apply the network boot protocol change.
+ - label: NET_UDPFS_TAB_HINT
+   string: UDPFS on -- leave Settings, open the UDPFS Games page and press Confirm to connect. PC side runs udpfsd -fsroot <games folder>.
+ - label: NET_UDPBD_TAB_HINT
+@@ -1664,7 +1664,7 @@ gui_strings:
+ - label: HINT_SAVE_ICONS
+   string: "Shows the selected game's save icon, spinning, where the theme has a spot for it. Reads the game's own VMC first, then the memory cards."
+ - label: NETBOOT_RESTART_NOW
+-  string: "The network protocol changes after a restart. Save settings and restart OPL now?"
++  string: "The network protocol changes after a restart. Save settings and restart RIPPS2 now?"
+ - label: HINT_NET_PROTOCOL
+   string: "Which network service RiptOPL uses: an SMB share, UDPFS, UDPBD or HTTP. Switching away from one that is already running needs a restart."
+ - label: HINT_UDPFS_ACCESS
 diff --git a/src/gui.c b/src/gui.c
-index 2b9aa61a..ec754e50 100644
+index 2b9aa61a..254c2c55 100644
 --- a/src/gui.c
 +++ b/src/gui.c
-@@ -5835,6 +5835,38 @@ void guiDrawSubMenuHints(void)
+@@ -792,6 +792,10 @@ int guiNetProtocolNeedsRestart(void)
+ 
+     if (resident == NET_PROTO_OFF)
+         return 0;
++    // RIPPS2 (build 163): CHECK FOR UPDATES starts the network stack with the Protocol OFF. No game source is
++    // wanted then, the idle stack can stay, and there is nothing to restart for. A real switch (SMB to UDPFS) still asks.
++    if (gNetworkProtocol == NET_PROTO_OFF)
++        return 0;
+ 
+     return gNetworkProtocol != resident;
+ }
+@@ -5835,6 +5839,38 @@ void guiDrawSubMenuHints(void)
      guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[1] : subMenuIcons[0], subMenuHints[1], RIPPS2_UI_FONT, x, y, gTheme->textColor);
  }
  
