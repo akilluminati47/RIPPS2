@@ -4,17 +4,20 @@ From build 134 these files are **BIBLE**, akilluminati47's boot loader built on 
 BootLoader) by El Isra (israpps)** and saildot4k's PS2BBL Extended: its splash, its keys pages and its HD modes, from
 [github.com/akilluminati47/BIBLE](https://github.com/akilluminati47/BIBLE). Every build here was **signed by
 akilluminati47**, with kelftool on their own PC (build 133 and earlier carried El Isra's own PS2BBL 1.2.0 builds,
-unchanged). Build 155 carries BIBLE at commit `a060790`, signed 2026-11-07:
+unchanged). Build 163 carries BIBLE at commit `7671a5d`, signed 2026-11-09:
 
 | File here | BIBLE build | SHA-256 |
 |---|---|---|
-| `SYSTEM.XLF` | `PS2` (memory card KELF) | `7e1c919e7dca2e8629d183959afbda90ee5161df149b339fe9b5793b11679f43` |
-| `MX4SIO/SYSTEM.XLF` | `PS2_MX4SIO` (memory card KELF; also reads `mx4sio:/` in slot 2) | `245a63b9705f2fc95107820412ed2c35ec35e3a9d067c03097b55f16a6495831` |
-| `MMCE/SYSTEM.XLF` | `PS2_MMCE` (memory card KELF; also reads `mmce0:/` and `mmce1:/`, an SD2PSX or MemCard PRO 2) | `f5fe7e982ed34631de21e94ed0b37d7b89a2aba3d3c1ab93541d19812aea5009` |
-| `HSYSTEM.XLF` | `PS2_HDD` (for the HDD's boot area) | `adfff5c3a96564afa64032c205cf39d039a910f0bd981630f3658ae6bb19a9de` |
+| `SYSTEM.XLF` | `PS2` (memory card KELF) | `24d9338cf9b9841c6c7cc4bd6cd068b39cd71a697c990b29bebc36e038e64066` |
+| `MX4SIO/SYSTEM.XLF` | `PS2_MX4SIO` (memory card KELF; also reads `mx4sio:/` in slot 2) | `a0e09ff65138d5ddeeb712f16cc583b5dc9bd987527ecff9e7e59669903c73c6` |
+| `MMCE/SYSTEM.XLF` | `PS2_MMCE` (memory card KELF; also reads `mmce0:/` and `mmce1:/`, an SD2PSX or MemCard PRO 2) | `5e4810b94574c092e53c737a8e6a10afc26ea208eec126d3e0c26f0c91628444` |
+| `HSYSTEM.XLF` | `PS2_HDD` (for the HDD's boot area) | `64be4b7e3a801dc801979c3fd3bd6c637374db50cf24ece19585678d4fc65371` |
 | `bible.icn`, `icon.sys` | BIBLE's card icon and the colours and light it was checked under, from BIBLE's `assets/icon` (commit `c1e950c`) | |
 | `LICENSE.TXT` | GNU General Public License v3 | |
 
+- **Build 163 (BIBLE `7671a5d`):** the AUTO list waits for a drive that is not up yet: the first AUTO entry on each kind of
+  drive waits for it (MMCE 2 s, USB and the HDD 5 s, MX4SIO 3 s), then BIBLE moves on down the list, so an SD2PSX slow to
+  answer no longer stops the boot on Retry. Manage calls `a060790` older and offers the update.
 - **Build 155 (BIBLE `a060790`):** a card keeps one settings file, in BIBLE's own system folder. BIBLE reads it from this
   console's folder first, then the other regions' folders, then `mc?:/SYS-CONF` for a card set up before, so every region's copy
   of BIBLE on the card shares it. RIPPS2's install now writes BIBLE's settings, their backup and the boot sound in that one folder,

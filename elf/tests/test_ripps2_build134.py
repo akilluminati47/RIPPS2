@@ -35,9 +35,9 @@ for p, s in (('ripps2boot.c', boot), ('ripps2status.c', rd('src/ripps2status.c')
         if ('BBL 1.20' in line or 'PS2BBL 1.2.0' in line) and '_t("' in line:
             fail.append('%s still says the old loader on screen: %s' % (p, line.strip()[:80]))
 
-sums = {'SYSTEM.XLF': '7e1c919e7dca2e8629d183959afbda90ee5161df149b339fe9b5793b11679f43',
-        'MX4SIO/SYSTEM.XLF': '245a63b9705f2fc95107820412ed2c35ec35e3a9d067c03097b55f16a6495831',
-        'HSYSTEM.XLF': 'adfff5c3a96564afa64032c205cf39d039a910f0bd981630f3658ae6bb19a9de'}
+sums = {'SYSTEM.XLF': '24d9338cf9b9841c6c7cc4bd6cd068b39cd71a697c990b29bebc36e038e64066',
+        'MX4SIO/SYSTEM.XLF': 'a0e09ff65138d5ddeeb712f16cc583b5dc9bd987527ecff9e7e59669903c73c6',
+        'HSYSTEM.XLF': '64be4b7e3a801dc801979c3fd3bd6c637374db50cf24ece19585678d4fc65371'}
 for name, want in sums.items():
     data = (elf / 'bible' / name).read_bytes()
     if hashlib.sha256(data).hexdigest() != want:

@@ -44,8 +44,8 @@ bound = boot[j:boot.find('SecrInit();', j)]
 if 'l1 = blCardInfo(port, NULL), l2 = blCardInfo(port, NULL)' not in bound or 'card login after the restart' not in bound:
     fail.append('the card logs in twice before the bind, and DIAG.TXT says how')
 
-sums = {'MMCE/SYSTEM.XLF': 'f5fe7e982ed34631de21e94ed0b37d7b89a2aba3d3c1ab93541d19812aea5009',
-        'MX4SIO/SYSTEM.XLF': '245a63b9705f2fc95107820412ed2c35ec35e3a9d067c03097b55f16a6495831'}
+sums = {'MMCE/SYSTEM.XLF': '5e4810b94574c092e53c737a8e6a10afc26ea208eec126d3e0c26f0c91628444',
+        'MX4SIO/SYSTEM.XLF': 'a0e09ff65138d5ddeeb712f16cc583b5dc9bd987527ecff9e7e59669903c73c6'}
 readme = (elf / 'bible' / 'README.md').read_text(encoding='utf-8')
 for name, want in sums.items():
     if hashlib.sha256((elf / 'bible' / name).read_bytes()).hexdigest() != want:

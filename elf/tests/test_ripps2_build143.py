@@ -23,11 +23,12 @@ def body(text, name):
     return text[a:text.find('\n}\n', a)] if a >= 0 else ''
 
 
-# ---- the four signed files, and what they were signed from (build 155: BIBLE a060790, signed 11/07, in f5705eb's place)
-sums = {'SYSTEM.XLF': ('7e1c919e7dca2e8629d183959afbda90ee5161df149b339fe9b5793b11679f43', 116744),
-        'MMCE/SYSTEM.XLF': ('f5fe7e982ed34631de21e94ed0b37d7b89a2aba3d3c1ab93541d19812aea5009', 169720),
-        'MX4SIO/SYSTEM.XLF': ('245a63b9705f2fc95107820412ed2c35ec35e3a9d067c03097b55f16a6495831', 166952),
-        'HSYSTEM.XLF': ('adfff5c3a96564afa64032c205cf39d039a910f0bd981630f3658ae6bb19a9de', 160328)}
+# ---- the four signed files, and what they were signed from (build 155: BIBLE a060790, signed 11/07, in f5705eb's place; build 163:
+# 7671a5d, signed 11/09, in a060790's)
+sums = {'SYSTEM.XLF': ('24d9338cf9b9841c6c7cc4bd6cd068b39cd71a697c990b29bebc36e038e64066', 116808),
+        'MMCE/SYSTEM.XLF': ('5e4810b94574c092e53c737a8e6a10afc26ea208eec126d3e0c26f0c91628444', 169640),
+        'MX4SIO/SYSTEM.XLF': ('a0e09ff65138d5ddeeb712f16cc583b5dc9bd987527ecff9e7e59669903c73c6', 166984),
+        'HSYSTEM.XLF': ('64be4b7e3a801dc801979c3fd3bd6c637374db50cf24ece19585678d4fc65371', 160328)}
 for name, (want, size) in sums.items():
     d = (here / 'bible' / name).read_bytes()
     if hashlib.sha256(d).hexdigest() != want or len(d) != size:
@@ -73,7 +74,7 @@ for size, crc, name in ((169428, 0xFA50666C, 'MMCE'), (166692, 0x79D0611C, 'MX4S
         fail.append('blBiblePlain has %s %d' % (name, size))
 for name, f in (('MMCE', 'MMCE/SYSTEM.XLF'), ('MX4SIO', 'MX4SIO/SYSTEM.XLF'), ('memory card', 'SYSTEM.XLF')):
     d = (here / 'bible' / f).read_bytes()
-    if len(d) - 148 not in (169572, 166804, 116596):  # build 155: a060790's plain ELFs (f5705eb's are 169428, 166692, 116436)
+    if len(d) - 148 not in (169492, 166836, 116660):  # build 163: 7671a5d's plain ELFs (a060790's 169572, 166804, 116596)
         fail.append('%s: the signed file is its plain ELF plus 148 bytes' % name)
 fn = body(boot, 'static const char *blPlainBibleOf(int port)')
 if 'mc%d:/BOOT/BOOT.ELF' not in fn or 'crc32(0L, buf, size)' not in fn:

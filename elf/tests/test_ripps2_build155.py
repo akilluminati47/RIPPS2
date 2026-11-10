@@ -14,15 +14,15 @@ mk = (root / 'Makefile').read_text(encoding='utf-8').replace('\r\n', '\n')
 readme = (here / 'bible' / 'README.md').read_text(encoding='utf-8')
 fail = []
 
-# ---- the four signed files: a060790's plain ELF plus the 148-byte KELF wrapper
-signed = {'SYSTEM.XLF': ('7e1c919e7dca2e8629d183959afbda90ee5161df149b339fe9b5793b11679f43', 116596),
-          'MMCE/SYSTEM.XLF': ('f5fe7e982ed34631de21e94ed0b37d7b89a2aba3d3c1ab93541d19812aea5009', 169572),
-          'MX4SIO/SYSTEM.XLF': ('245a63b9705f2fc95107820412ed2c35ec35e3a9d067c03097b55f16a6495831', 166804),
-          'HSYSTEM.XLF': ('adfff5c3a96564afa64032c205cf39d039a910f0bd981630f3658ae6bb19a9de', 160180)}
+# ---- the four signed files: the carried BIBLE's plain ELF plus the 148-byte KELF wrapper (build 163: 7671a5d's, in a060790's place)
+signed = {'SYSTEM.XLF': ('24d9338cf9b9841c6c7cc4bd6cd068b39cd71a697c990b29bebc36e038e64066', 116660),
+          'MMCE/SYSTEM.XLF': ('5e4810b94574c092e53c737a8e6a10afc26ea208eec126d3e0c26f0c91628444', 169492),
+          'MX4SIO/SYSTEM.XLF': ('a0e09ff65138d5ddeeb712f16cc583b5dc9bd987527ecff9e7e59669903c73c6', 166836),
+          'HSYSTEM.XLF': ('64be4b7e3a801dc801979c3fd3bd6c637374db50cf24ece19585678d4fc65371', 160180)}
 for name, (want, plain) in signed.items():
     d = (here / 'bible' / name).read_bytes()
     if hashlib.sha256(d).hexdigest() != want:
-        fail.append('elf/bible/%s is BIBLE a060790, signed 11/07' % name)
+        fail.append('elf/bible/%s is the BIBLE carried (build 163: 7671a5d, signed 11/09)' % name)
     if len(d) != plain + 148:
         fail.append('elf/bible/%s is its plain ELF (%d) plus 148 bytes' % (name, plain))
     if want not in readme:

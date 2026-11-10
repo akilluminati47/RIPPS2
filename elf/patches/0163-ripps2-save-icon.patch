@@ -1,0 +1,1698 @@
+diff --git a/.github/scripts/test_save_icons.py b/.github/scripts/test_save_icons.py
+index 72490de8..c466256f 100644
+--- a/.github/scripts/test_save_icons.py
++++ b/.github/scripts/test_save_icons.py
+@@ -524,12 +524,15 @@ if 'needsSaveIconConfig = 1' not in init or 'drawSaveIcon' not in init:
+     failures.append('themes.c: SaveIcon must ask for its per-game config and draw with drawSaveIcon')
+ draw = themes[themes.index('static void drawSaveIcon('):]
+ draw = draw[:draw.index('\n}\n')]
++# RIPPS2 build 163: the row's target (boot file, VMCs, PS1 folder) is worked out by thmSaveIconTarget, shared with the game page
++target = themes[themes.index('int thmSaveIconTarget('):]
++draw += target[:target.index('\n}\n')]
+ for needle, why in (('gEnableSaveIcons', 'the setting must gate the element'),
+-                    ('libListRowView(support, item->item.id) != LIB_VIEW_ISO', 'exclude non-game rows from PS2 save lookup'),
++                    ('libListRowView(support, id) != LIB_VIEW_ISO', 'exclude non-game rows from PS2 save lookup'),
+                     ('APP_MODE', 'apps have no saves'),
+                     ('configGetVMCDisable', 'a slot switched off is not where the save is'),
+                     ('favGetItemPrefix', "a favourite's VMC is on its source device"),
+-                    ('saveIconSelect(', 'the selection must reach the loader'),
++                    ('saveIconSelectTarget(', 'the selection must reach the loader'),
+                     ('saveIconDraw(', 'the icon must be drawn')):
+     if needle not in draw:
+         failures.append('themes.c drawSaveIcon: %s (%s missing)' % (why, needle))
+diff --git a/Makefile b/Makefile
+index d38fd5ef..edcccb6e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -140,7 +140,7 @@ ifneq ($(GIT_TAG),latest)
+ endif
+ endif
+ 
+-FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
++FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
+ 		dia.o ioman.o texcache.o themes.o supportbase.o bdmsupport.o netsupport.o ethsupport.o httpcatalog.o httpsupport.o udpfssupport.o udpfslist.o hddsupport.o zso.o lz4.o launchdiag.o \
+ 		appsupport.o mmcesupport.o artindex.o vcdsupport.o cuesupport.o libview.o retrogem.o folderbrowse.o gui.o guigame.o vmcrebuild.o vmc_groups.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o tar.o saveicon.o cfgtitle.o
+ 
+diff --git a/include/gui.h b/include/gui.h
+index d5bbfcee..c28cbc60 100644
+--- a/include/gui.h
++++ b/include/gui.h
+@@ -155,6 +155,7 @@ void guiDrawBGPlasma();
+ int guiDrawIconAndText(int iconId, int textId, int font, int x, int y, u64 color);
+ int guiDrawIconAndTextA(int iconId, int textId, int font, int x, int y, u64 color, u64 iconColor); // RIPPS2: icon colour given
+ void guiDrawSubMenuHints(void);
++void guiDrawSubMenuHintsWith(int iconId, const char *text); // RIPPS2 build 163: one more hint in front (RIPPS2's words)
+ 
+ int guiAlignMenuHints(menu_hint_item_t *hint, int font, int width);
+ int guiAlignSubMenuHints(int hintCount, int *textID, int *iconID, int font, int width, int align);
+diff --git a/include/ripps2.h b/include/ripps2.h
+index acf54c23..05c890cc 100644
+--- a/include/ripps2.h
++++ b/include/ripps2.h
+@@ -33,6 +33,10 @@ int ripps2DiscRipInput(void);   // ...SELECT held on it; 1 when it took the pad
+ int ripps2DiscRipHere(const char *dir, char *made, int size); // Memory Files' PASTE of RIPPED media: 1 done, 2 done (name it), 0 not
+ void ripps2FilesRipped(const char *what, const char *dir);    // ripps2files.c: RIPPED media on the clipboard, the browser on dir
+ void ripps2FilesOpenAt(const char *dir);                      // build 161: Memory Files on a folder (the updater's "make room here")
++// build 163: Memory Files on a game's save, from its settings page: dir (a folder, inside the card image vmc when it is not ""),
++// the cursor on keep ("" for the first entry). Back from that folder, or out of Memory Files any other way, returns to that page
++// (returnScreen). 0 when it could not open there (the browser busy, not a card image)
++int ripps2FilesOpenSave(const char *dir, const char *keep, const char *vmc, int returnScreen);
+ void ripps2WriteReadme(const char *base, int media);          // base's AUDIO/README.txt (0) or MEDIA/README.txt (1), when missing
+ void ripps2PillarMusic(int on); // ripps2bg.c: the towers settle and light up to what is playing
+ 
+@@ -112,8 +116,13 @@ void ripps2PaletteSync(void);   // build 81: recompute it (each frame, and as Co
+ // build 81: the Colors and More rows the user has changed, saved as ripps2_userset. A theme's default for
+ // a row (conf_theme.cfg) shows only while the user has never changed it and it holds its own default.
+ enum { RIPPS2_SET_PALETTE = 1, RIPPS2_SET_CATBAR = 2, RIPPS2_SET_HINTS = 4, RIPPS2_SET_GLYPHS = 8,
+-       RIPPS2_SET_SRCNAME = 16, RIPPS2_SET_CATSWAP = 32 };
++       RIPPS2_SET_SRCNAME = 16, RIPPS2_SET_CATSWAP = 32,
++       RIPPS2_SET_SAVEICON = 64 }; // build 163: Memory Files' Save Icon in Game Options
+ extern int gRipps2UserSet;
++// build 163: Save Icon in Game Options (Memory Files > ORBIT SETTINGS), the game's save icon on its settings page and the way
++// from it into Memory Files: 1 on (the default). In effect: the user's, once picked, else the theme's game_menu_save_icon
++extern int gRipps2GameSaveIcon;
++int ripps2GameSaveIconOn(void);
+ int ripps2ColorsShown(int bit); // what a row shows: the value in effect, a theme's default included
+ extern int gRipps2Hints;   // the button hints along the bottom of the three tabs
+ extern int gRipps2CatBar;  // LAUNCH DISC | STORAGE | MEMORY FILES along the top
+diff --git a/include/ripps2gameicon.h b/include/ripps2gameicon.h
+new file mode 100644
+index 00000000..9353cce1
+--- /dev/null
++++ b/include/ripps2gameicon.h
+@@ -0,0 +1,46 @@
++#ifndef __RIPPS2_GAMEICON_H
++#define __RIPPS2_GAMEICON_H
++
++/* RIPPS2 build 163: the game's 3D save icon on its settings page (the PS2 game page and the PS1 page), beside the centred list
++   with no panel (src/ripps2gameicon.c). The layout, the breath, the caption and the way into Memory Files build on the PC too
++   (RIPPS2_GAMEICON_HOST_TEST). */
++
++#include "include/saveicon.h"
++
++typedef struct
++{
++    int areaL, areaR, areaT, areaB; // the area's bar (lit while it is chosen), in 640 x 480 units
++    int iconCx, iconCy, iconBox;    // the icon's box: its centre and its side at the fullest swell (x narrowed where drawn)
++    int textCx, textRoom;           // the caption's centre and width
++    int line1Y, line2Y, hintY;      // its lines' centres: the card and size, the date, "Open in Memory Files"
++    int rowRoom;                    // the width each of the list's rows is fitted to, centred on x 320
++} ripps2_gi_layout_t;
++
++#define RIPPS2_GI_SWELL 1.08f // the icon at its fullest while the chosen area breathes; at rest it is the box over this
++
++// Where everything goes: xScale narrows x at 16:9 (1 at 4:3), usedHeight is the theme's (480 unless use_real_height)
++void ripps2GameIconLayout(float xScale, int usedHeight, ripps2_gi_layout_t *l);
++// The breath t seconds after the area was chosen, 0..1: nothing for the first second, then in and out; the hint's strength and the
++// swell's share
++float ripps2GameIconBreath(float t);
++// Line 1: the card and the save's size, "mc0 · 412 KB" ("VMC 0 · 412 KB" in a game's own card); kb is "%u KB" in the language
++// shown. Line 2: the save's time as the card keeps it, "2026-11-09  21:14", "" when it did not say
++void ripps2GameIconCaption(const saveicon_info_t *info, const char *kb, char *line1, int size1, char *line2, int size2);
++// Where Memory Files opens on that save: the folder (dir, ending in '/'), the entry the cursor lands on (keep, "" for the first)
++// and the card image it is inside (vmc, "" for none). 0: Memory Files does not list its drive (a network share, a partition
++// mounted only to read it), or a name will not fit
++int ripps2GameIconFilesTarget(const saveicon_info_t *info, char *dir, int dirSize, char *keep, int keepSize, char *vmc, int vmcSize);
++
++// GUI thread, on the page itself (menusys.c), while Save Icon in Game Options is on (ripps2GameSaveIconOn):
++void ripps2GameIconReset(void); // a game's page opens: the list has the choice, the icon faces front
++// Each frame, before the rows: looks for t's save and draws it, with its area and caption when chosen. The rows' room, or 0 when
++// the page is today's (no save shown)
++int ripps2GameIconRender(const saveicon_target_t *t, int vmcKnown);
++int ripps2GameIconChosen(void);       // the area has the choice: the list's rows are drawn unlit
++const char *ripps2GameIconHint(void); // the stick's hint while a 3D icon is shown, else NULL
++// The page's input, first: 1 when it took the press (Right onto the area, Left off it, confirm on it). returnScreen: the page,
++// where Memory Files comes back to
++int ripps2GameIconInput(int returnScreen);
++void ripps2GameIconReturned(void); // ripps2files.c: back from Memory Files, the area chosen, the save read again
++
++#endif
+diff --git a/include/saveicon.h b/include/saveicon.h
+index 2f6972ae..7bf1c8c1 100644
+--- a/include/saveicon.h
++++ b/include/saveicon.h
+@@ -82,6 +82,42 @@ int saveIconFromCardImage(saveicon_read_t readFn, void *ctx, unsigned int imageS
+ int saveIconFromPs1CardImage(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
+                              saveicon_model_t *model);
+ 
++// RIPPS2 build 163: where the save on screen is, for the game page's caption and its way into Memory Files
++enum { SAVEICON_ON_CARD = 1, SAVEICON_IN_VMC, SAVEICON_IN_PS1_CARD };
++typedef struct
++{
++    int where;                     // SAVEICON_ON_CARD, SAVEICON_IN_VMC or SAVEICON_IN_PS1_CARD
++    int slot;                      // the card's port (mc0, mc1), the game's VMC slot, or the PS1 card's (0, 1)
++    int ember;                     // IN_PS1_CARD: Ember's card (MC1.vmc, MC2.vmc), not POPSTARTER's (SLOT0.VMC, SLOT1.VMC)
++    int partition;                 // IN_PS1_CARD: on an APA partition, mounted only while it was read
++    unsigned int bytes;            // the save's files added up (a PS1 save: its blocks); 0 when unknown
++    unsigned char stamp[8];        // the save folder's time as the card keeps it (unused, s, min, h, day, month, year LE16)
++    char path[SAVEICON_PATH_SIZE]; // ON_CARD: "mc0:/BASLUS-20062GAME"; IN_VMC: the card image; IN_PS1_CARD: the card's file
++    char save[33];                 // IN_VMC: the save folder inside the image
++} saveicon_info_t;
++// The same two readers, telling where the save is: the card image's save folder, its time and its files added up (info->save,
++// stamp, bytes; info may be NULL), and a PS1 save's size (bytes may be NULL)
++int saveIconFromCardImageEx(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
++                            saveicon_model_t *model, saveicon_light_t *light, saveicon_info_t *info);
++int saveIconFromPs1CardImageEx(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
++                               saveicon_model_t *model, unsigned int *bytes);
++// RIPPS2 build 163: the model's measure over every shape: its pivot (the middle of its extent), the square of its radius about
++// the vertical axis, its half height, and the square of the radius of the sphere about the pivot that holds it at any turn and
++// tilt (squares, so this half needs no maths library)
++void saveIconMeasure(const saveicon_model_t *model, float pivot[3], float *radius2, float *halfHeight, float *sphere2);
++// A point about the pivot turned by yaw about the vertical axis, then tipped by pitch about the horizontal one (+x right, +y down
++// the screen, +z into it), each angle given as its cosine and sine
++void saveIconTurn(const float p[3], float cosYaw, float sinYaw, float cosPitch, float sinPitch, float out[3]);
++
++// RIPPS2 build 163: what a row's save is looked for by (themes.c thmSaveIconTarget fills it, for the SaveIcon element and the
++// game page alike)
++typedef struct saveicon_target_s
++{
++    const char *startup;             // PS2: the boot file; PS1: the game's name; NULL: nothing to look for
++    int ps1, ember;                  // a PS1 game, and one Ember starts
++    char vmc[2][SAVEICON_PATH_SIZE]; // PS2: its per-game VMCs ("" for a slot without one); PS1: its folder and APA partition
++} saveicon_target_t;
++
+ // GUI thread, every frame the element draws. startup = the selected PS2 game's boot file (NULL or ""
+ // for none); vmc0/vmc1 = full paths of its per-game VMCs ("" for a slot without one), meaningful only
+ // when vmcKnown (its per-game config has loaded). Cheap; the cards are read once the row settles.
+@@ -93,6 +129,17 @@ int saveIconPs1Directory(const char *root, const char *name, int ember, char *ou
+ // GUI thread. Draws the selected game's icon, once loaded, centred on (cx, cy) and fitted to a w x h
+ // box, all in virtual 640x480 units; xScale narrows x for a 16:9 display (1.0 at 4:3).
+ void saveIconDraw(int cx, int cy, int w, int h, float xScale);
++// RIPPS2 build 163 (GUI thread): saveIconSelect or saveIconSelectPs1, as the target says
++void saveIconSelectTarget(const saveicon_target_t *t, int vmcKnown);
++// The same icon turned by hand: yaw about the vertical axis, then pitch about the horizontal one (radians), fitted by its
++// sphere so no turn or tilt leaves the box. A PS1 icon is drawn flat, as saveIconDraw draws it
++void saveIconDrawTurned(int cx, int cy, int w, int h, float xScale, float yaw, float pitch);
++// What the selected game's save is (GUI thread): SAVEICON_SHOWN, its model drawn and *info filled (info may be NULL);
++// SAVEICON_NONE, looked and none; SAVEICON_LOOKING, nothing known yet (or nothing asked)
++enum { SAVEICON_LOOKING = 0, SAVEICON_SHOWN, SAVEICON_NONE };
++int saveIconInfo(saveicon_info_t *info);
++// Read the selected game's save again (Memory Files may have changed it); the icon stays on screen until the answer comes
++void saveIconRefresh(void);
+ // Forget everything: the setting turned off, or shutdown. GUI thread.
+ void saveIconReset(void);
+ 
+diff --git a/include/themes.h b/include/themes.h
+index 21d983f2..b0f69958 100644
+--- a/include/themes.h
++++ b/include/themes.h
+@@ -264,6 +264,7 @@ typedef struct theme
+     // RIPPS2 build 81: the theme's defaults for Colors and More (-1: none), each standing in while the
+     // setting is at its own default: color_theme, category_bar, button_hints, dpad_glyphs, source_name
+     int paletteDef, catBarDef, hintsDef, glyphsDef, srcNameDef, catSwapDef; // catSwapDef: category_order
++    int gameSaveIconDef;                // build 163: game_menu_save_icon (1 unless the theme says 0)
+     // RIPPS2 build 90: the hint bar and the glyphs as the theme sets them (ripps2hints.c reads these)
+     int hintsHide;                      // hints_hide: bits 1 << RIPPS2_HINT_*
+     int hintsOrder[8], hintsOrderCount; // hints_order (8 = RIPPS2_HINT_COUNT)
+@@ -376,6 +377,10 @@ theme_element_t *thmResolveItemsList(theme_elems_t *family, theme_element_t *fal
+ // the list that view navigated with before the family existed.
+ theme_element_t *thmFamilyItemsList(theme_elems_t *family, theme_element_t *fallback, int iconId);
+ 
++// RIPPS2 build 163: what a row's save is looked for by, for the SaveIcon element and the game page (1: something to look for)
++struct saveicon_target_s;
++int thmSaveIconTarget(struct _item_list_t *support, int id, config_set_t *config, struct saveicon_target_s *t);
++
+ // Indices are shifted in GUI, as we add the internal default theme at 0
+ int thmSetGuiValue(int themeID, int reload);
+ // RIPPS2 build 162: one theme folder just installed (thmDir "massN:/THM", folder "thm_Name"), listed now, never twice. 1 = added
+diff --git a/src/gui.c b/src/gui.c
+index 2b9aa61a..ec754e50 100644
+--- a/src/gui.c
++++ b/src/gui.c
+@@ -5835,6 +5835,38 @@ void guiDrawSubMenuHints(void)
+     guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[1] : subMenuIcons[0], subMenuHints[1], RIPPS2_UI_FONT, x, y, gTheme->textColor);
+ }
+ 
++// RIPPS2 build 163: the same with one hint in front of them (the game page's save icon: R3's glyph and "Turn Icon"), in RIPPS2's
++// words; text NULL, or a row too wide for the screen with it: the two alone
++void guiDrawSubMenuHintsWith(int iconId, const char *text)
++{
++    int subMenuHints[2] = {_STR_SELECT, _STR_GAMES_LIST};
++    int subMenuIcons[2] = {CIRCLE_ICON, CROSS_ICON};
++    GSTEXTURE *iconTex = thmGetTexture(iconId);
++    int font = guiHintFont(RIPPS2_UI_FONT), w = iconTex != NULL && iconTex->Height > 0 ? (iconTex->Width * 20) / iconTex->Height : 0;
++    int x, y = gTheme->usedHeight - 32, extra;
++
++    if (gProbeFrameActive)
++        return;
++    if (text == NULL || text[0] == '\0') {
++        guiDrawSubMenuHints();
++        return;
++    }
++    extra = (w > 0 ? rmWideScale(w) + 2 : 0) + rmUnScaleX(fntCalcDimensions(font, text)) + 12;
++    x = guiAlignSubMenuHints(2, subMenuHints, subMenuIcons, RIPPS2_UI_FONT, 12, 2) - extra;
++    if (x < 20) {
++        guiDrawSubMenuHints();
++        return;
++    }
++    if (iconTex != NULL && iconTex->Mem != NULL && w > 0) {
++        rmDrawPixmap(iconTex, x, y + 10, ALIGN_VCENTER, w, 20, SCALING_RATIO, gDefaultCol, 0);
++        x += rmWideScale(w) + 2;
++    }
++    x = fntRenderString(font, x, y + 10, ALIGN_VCENTER, 0, 0, text, gTheme->textColor) + 12;
++    x = guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[0] : subMenuIcons[1], subMenuHints[0], RIPPS2_UI_FONT, x, y, gTheme->textColor);
++    x += 12;
++    guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[1] : subMenuIcons[0], subMenuHints[1], RIPPS2_UI_FONT, x, y, gTheme->textColor);
++}
++
+ static int endIntro = 0;           // Break intro loop and start 'Last Played Auto Start' countdown
+ static int gIntroSplashActive = 0; // The intro is a splash, never a generic I/O-spinner screen.
+ static void guiDrawOverlays()
+diff --git a/src/menusys.c b/src/menusys.c
+index 906b288b..1ab9bf37 100644
+--- a/src/menusys.c
++++ b/src/menusys.c
+@@ -36,6 +36,8 @@
+ #include "include/ripps2games.h" // RIPPS2 build 114: Hide Game, Delete (LAST RITES)
+ #include "include/mixsupport.h"  // RIPPS2 build 115: an All Games row renamed on its own drive
+ #include "include/ripps2tr.h" // RIPPS2 build 104: _t
++#include "include/saveicon.h"     // RIPPS2 build 163: the game's save icon on its page
++#include "include/ripps2gameicon.h"
+ #include <assert.h>
+ #include <stdlib.h> // RIPPS2: rand() for the random game
+ #include <time.h>   // RIPPS2: clock() seeds it
+@@ -942,6 +944,7 @@ void menuInitGameMenu(item_list_t *support)
+ #endif
+ 
+     gameMenuCurrent = gameMenu;
++    ripps2GameIconReset(); // build 163: the list chosen, the save icon facing front
+ }
+ 
+ void menuInitAppMenu(void)
+@@ -960,6 +963,7 @@ void menuInitAppMenu(void)
+         submenuAppendItem(&appMenu, -1, NULL, APP_DELETE, _STR_DELETE);
+ 
+     appMenuCurrent = appMenu;
++    ripps2GameIconReset(); // build 163
+ }
+ 
+ void menuInitVcdMenu(int isEmber)
+@@ -988,6 +992,7 @@ void menuInitVcdMenu(int isEmber)
+ #endif
+ 
+     appMenuCurrent = appMenu;
++    ripps2GameIconReset(); // build 163: a PS1 game's page shows its card's icon the same way
+ }
+ 
+ #ifdef RETROACHIEVEMENTS
+@@ -2972,17 +2977,31 @@ void menuRenderGameMenu()
+     char *cfgSource = gameConfigSource();
+     fntRenderStringFit(gTheme->diaTipFont, 320, 72, ALIGN_CENTER, 600, cfgSource, gTheme->textColor, 0);
+ 
++    // build 163 (the user, 11/08): the game's save icon to the right of the list, no panel (Save Icon in Game Options); the rows,
++    // still centred, fitted short of it
++    int rowRoom = 0, iconOn = ripps2GameSaveIconOn();
++    if (iconOn) {
++        saveicon_target_t target;
++        thmSaveIconTarget((item_list_t *)selected_item->item->userdata, selected_item->item->current->item.id, itemConfig, &target);
++        rowRoom = ripps2GameIconRender(&target, itemConfig != NULL);
++    }
++    int listLit = !(iconOn && ripps2GameIconChosen()); // the icon's area chosen: no row is
++
+     // settings list
+     for (it = gameMenu; it; it = it->next, cp++) {
+         // render, advance
+-        fntRenderString(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, 0, 0, submenuItemGetText(&it->item), (cp == sitem) ? gTheme->selTextColor : gTheme->textColor);
++        u64 rowColor = (cp == sitem && listLit) ? gTheme->selTextColor : gTheme->textColor;
++        if (rowRoom > 0) // build 163: the chosen row slides through when a translation runs longer than its room
++            fntRenderStringFit(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, rowRoom, submenuItemGetText(&it->item), rowColor, cp == sitem);
++        else
++            fntRenderString(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, 0, 0, submenuItemGetText(&it->item), rowColor);
+         y += spacing;
+         if (cp == (GAME_SAVE_CHANGES - 1) || cp == (GAME_REMOVE_CHANGES - 1))
+             y += spacing / 2;
+     }
+ 
+-    // hints
+-    guiDrawSubMenuHints();
++    // hints (build 163: and the icon's stick while one is shown)
++    guiDrawSubMenuHintsWith(R3_ICON, iconOn ? ripps2GameIconHint() : NULL);
+ }
+ 
+ // Is the effective launch core for the selected game Neutrino? Per-game Cheats/GSM/PADEMU/OSD are
+@@ -3096,6 +3115,10 @@ void menuHandleInputGameMenu()
+     if (!gameMenuCurrent)
+         gameMenuCurrent = gameMenu;
+ 
++    // build 163: the save icon first: its stick and R3, and Right onto its area, Left off it and confirm on it
++    if (ripps2GameSaveIconOn() && ripps2GameIconInput(GUI_SCREEN_GAME_MENU))
++        return;
++
+     if (getKey(KEY_UP)) {
+         sfxPlay(SFX_CURSOR);
+         if (gameMenuCurrent->prev)
+@@ -3290,14 +3313,27 @@ void menuRenderAppMenu()
+         fntRenderStringFit(gTheme->diaTipFont, 320, 72, ALIGN_CENTER, 600,
+                            _l(_STR_PS1_SAVE_GUIDANCE), gTheme->textColor, 1);
+ 
++    // build 163: a PS1 game's card icon beside the list, as the PS2 game page has its save's (an app has none)
++    int rowRoom = 0, iconOn = ripps2GameSaveIconOn();
++    if (iconOn) {
++        saveicon_target_t target;
++        thmSaveIconTarget((item_list_t *)selected_item->item->userdata, selected_item->item->current->item.id, NULL, &target);
++        rowRoom = ripps2GameIconRender(&target, 0);
++    }
++    int listLit = !(iconOn && ripps2GameIconChosen());
++
+     for (it = appMenu; it; it = it->next, cp++) {
+         // render, advance
+-        fntRenderString(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, 0, 0, submenuItemGetText(&it->item), (cp == sitem) ? gTheme->selTextColor : gTheme->textColor);
++        u64 rowColor = (cp == sitem && listLit) ? gTheme->selTextColor : gTheme->textColor;
++        if (rowRoom > 0)
++            fntRenderStringFit(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, rowRoom, submenuItemGetText(&it->item), rowColor, cp == sitem);
++        else
++            fntRenderString(RIPPS2_MENU_FONT, 320, y, ALIGN_CENTER, 0, 0, submenuItemGetText(&it->item), rowColor);
+         y += spacing;
+     }
+ 
+     // hints
+-    guiDrawSubMenuHints();
++    guiDrawSubMenuHintsWith(R3_ICON, iconOn ? ripps2GameIconHint() : NULL);
+ }
+ 
+ #ifdef RETROACHIEVEMENTS
+@@ -3362,6 +3398,10 @@ void menuHandleInputAppMenu()
+     if (!appMenuCurrent)
+         appMenuCurrent = appMenu;
+ 
++    // build 163: the PS1 game's card icon first, as on the PS2 game page
++    if (ripps2GameSaveIconOn() && ripps2GameIconInput(GUI_SCREEN_APP_MENU))
++        return;
++
+     if (getKey(KEY_UP)) {
+         sfxPlay(SFX_CURSOR);
+         if (appMenuCurrent->prev)
+diff --git a/src/opl.c b/src/opl.c
+index 1f83253c..2ccf99a4 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -4074,6 +4074,8 @@ static void _loadConfig()
+                 gRipps2OrbPaths = value;
+             if (configGetInt(configOPL, "ripps2_orb_height", &value) && value >= 0 && value <= 2)
+                 gRipps2OrbHeight = value;
++            if (configGetInt(configOPL, "ripps2_game_save_icon", &value) && (value == 0 || value == 1))
++                gRipps2GameSaveIcon = value; // build 163: Save Icon in Game Options
+             // RIPPS2 build 70: RIPPSettings. A settings file from before it (no ripps2_glyphs) still
+             // on the old default scroll speed, Medium, moves to the new one, Fast.
+             if (configGetInt(configOPL, "ripps2_glyphs", &value)) {
+@@ -4889,6 +4891,7 @@ static void _saveConfig()
+         configSetInt(configOPL, "ripps2_orb_speed", gRipps2OrbSpeed);
+         configSetInt(configOPL, "ripps2_orb_paths", gRipps2OrbPaths);
+         configSetInt(configOPL, "ripps2_orb_height", gRipps2OrbHeight);
++        configSetInt(configOPL, "ripps2_game_save_icon", gRipps2GameSaveIcon); // build 163
+         configSetInt(configOPL, "ripps2_glyphs", gRipps2Glyphs); // RIPPS2 build 70: RIPPSettings
+         configSetInt(configOPL, "ripps2_palette", gRipps2Palette);
+         configSetInt(configOPL, "ripps2_hints", gRipps2Hints);
+diff --git a/src/ripps2boot.c b/src/ripps2boot.c
+index df31f50e..9f8b4057 100644
+--- a/src/ripps2boot.c
++++ b/src/ripps2boot.c
+@@ -356,6 +356,7 @@ static const struct
+     unsigned int crc;
+     const char *name;
+ } blBibleOlder[] = {
++    {169720, 0x8324DDC2u, "MMCE"}, {166952, 0xE489CD5Fu, "MX4SIO"}, {116744, 0x44CFA933u, "memory card"}, // a060790 (builds 155 to 162)
+     {169576, 0xA690AAE8u, "MMCE"}, {166840, 0x7CF44EA7u, "MX4SIO"}, {116584, 0x5AAC1709u, "memory card"}, // f5705eb (builds 143 to 154)
+     {179176, 0xEB932B45u, "MMCE"}, {176456, 0xA2BF1298u, "MX4SIO"}, {117160, 0x7B820870u, "memory card"}, // 3282396 (RIPPS2 1.3.9 to 1.4.2)
+     {169016, 0x0EEFE882u, "MMCE"}, {166264, 0xE42D0CA8u, "MX4SIO"},                                       // a1ffb0b (RIPPS2 1.3.8)
+@@ -408,6 +409,7 @@ static const struct
+     unsigned int crc;
+     const char *name;
+ } blBiblePlain[] = {
++    {169492, 0xFB1265BFu, "MMCE"}, {166836, 0x55F32EE7u, "MX4SIO"}, {116660, 0x0A4016A1u, "memory card"}, {160180, 0x18F59971u, "HDD"}, // 7671a5d
+     {169572, 0xFB4EA6A7u, "MMCE"}, {166804, 0x0366135Fu, "MX4SIO"}, {116596, 0x9A125C91u, "memory card"}, {160180, 0xB0D7C11Au, "HDD"}, // a060790
+     {169428, 0xFA50666Cu, "MMCE"}, {166692, 0x79D0611Cu, "MX4SIO"}, {116436, 0x6930956Au, "memory card"}, {160036, 0x9510BFF7u, "HDD"}, // f5705eb
+     {179060, 0x3ABBDFB0u, "MMCE"}, {176404, 0x7B0DCE86u, "MX4SIO"}, {117028, 0x93D37D70u, "memory card"},                               // 301de13, the first test
+diff --git a/src/ripps2files.c b/src/ripps2files.c
+index 582f8950..8143e4ad 100644
+--- a/src/ripps2files.c
++++ b/src/ripps2files.c
+@@ -74,6 +74,7 @@
+ #include "include/ripps2tr.h" // build 104: _t, RIPPS2's words in the chosen language
+ #include "include/ripps2shot.h" // build 108: the RIPSHOT rolls in MEDIA
+ #include "include/ripps2artpack.h" // build 123: MERGE A .TAR INTO THIS
++#include "include/ripps2gameicon.h" // build 163: back to a game's page, its save icon's area still chosen
+ 
+ #define FB_MAX      400 // entries in one folder
+ #define FB_NAME     128
+@@ -115,6 +116,11 @@ static int fbMmceSlot[2] = {0, 0};      // START DRIVES found an MMCE in that sl
+ static int fbPicking = 0, fbPickDone = 0;
+ static const char *fbPickTitle = NULL;
+ static char fbPicked[256];
++// build 163: the browser opened on a game's save from its settings page (ripps2FilesOpenSave): that page's screen (-1: none) and
++// the folder it opened on. Back from that folder, or from where Memory Files would leave for its own page, goes back there
++static int fbReturnScreen = -1;
++static char fbReturnPath[256];
++static int fbReturnToGame(void);
+ 
+ // what happened last, shown top right for a moment
+ static char fbToast[64];
+@@ -1568,6 +1574,7 @@ static void fbRestoreCursor(void)
+ // From the Memory Files page: back where it was left, read fresh (the cursor stays on its entry)
+ void ripps2FilesEnter(void)
+ {
++    fbReturnScreen = -1; // build 163
+     if (!fbBusy) {
+         if (fbCount > 0 && fbCursor < fbCount)
+             snprintf(fbKeepName, sizeof(fbKeepName), "%s", fbList[fbCursor].name);
+@@ -1583,6 +1590,7 @@ void ripps2FilesEnter(void)
+ void ripps2FilesRipped(const char *what, const char *dir)
+ {
+     char text[80];
++    fbReturnScreen = -1; // build 163
+     snprintf(fbRipWhat, sizeof(fbRipWhat), "%s", what);
+     fbClipCount = 0;
+     fbClipWhat(text, sizeof(text));
+@@ -1596,6 +1604,7 @@ void ripps2FilesRipped(const char *what, const char *dir)
+ // build 161: Memory Files on a folder, from outside (UPDATE RIPPS2 found too little room there)
+ void ripps2FilesOpenAt(const char *dir)
+ {
++    fbReturnScreen = -1; // build 163
+     if (!fbBusy)
+         fbOpenPath(dir, NULL);
+     guiSwitchScreen(GUI_SCREEN_RIPPS2_FILES);
+@@ -1608,6 +1617,10 @@ static void fbUp(void)
+     int len = strlen(fbPath), i;
+ 
+     sfxPlay(SFX_CANCEL);
++    // build 163: opened on a game's save: back from that folder, or from the drive list (where the browser would leave for its
++    // own page), goes back to the game's settings page
++    if (!fbPicking && fbReturnScreen >= 0 && (len == 0 || !strcmp(fbPath, fbReturnPath)) && fbReturnToGame())
++        return;
+     if (len == 0) { // the drive list: back to the orbs
+         guiSwitchScreen(GUI_SCREEN_RIPPS2_MEMORY);
+         ripps2CategoryFollow(RIPPS2_CAT_MEMORY); // build 156: and the bar on MEMORY FILES with them
+@@ -2543,6 +2556,44 @@ static void fbGridShow(int open)
+     fbGridAt = clock();
+ }
+ 
++// ---- build 163: a game's save, opened from its settings page ----
++int ripps2FilesOpenSave(const char *dir, const char *keep, const char *vmc, int returnScreen)
++{
++    if (fbBusy || fbPicking || dir == NULL || dir[0] == '\0')
++        return 0;
++    if (vmc != NULL && vmc[0] != '\0') { // a save inside the game's own card image, opened as the browser opens one
++        int kind = ripps2VmcProbe(vmc);
++        if (kind == 0)
++            return 0;
++        snprintf(fbVmc, sizeof(fbVmc), "%s", vmc);
++        fbVmcRO = kind == 2;
++    }
++    fbGridOpen = fbGridClosing = 0;
++    fbMenuOpen = 0;
++    fbDevForce = 1; // the drive list, if it is walked up to, read fresh
++    fbOpenPath(dir, keep != NULL && keep[0] != '\0' ? keep : NULL);
++    snprintf(fbReturnPath, sizeof(fbReturnPath), "%s", dir);
++    fbReturnScreen = returnScreen;
++    guiSwitchScreen(GUI_SCREEN_RIPPS2_FILES);
++    ripps2CategoryFollow(RIPPS2_CAT_MEMORY); // the orbs behind the browser, as when it is opened from Memory Files
++    return 1;
++}
++
++// Back to the game's page, its save icon's area chosen (and its save read again: it may have been changed here). 0: no visit
++static int fbReturnToGame(void)
++{
++    int screen = fbReturnScreen;
++    if (screen < 0)
++        return 0;
++    fbReturnScreen = -1;
++    fbGridOpen = fbGridClosing = 0;
++    fbMenuOpen = 0;
++    guiSwitchScreen(screen);
++    ripps2CategoryFollow(RIPPS2_CAT_STORAGE); // the game page belongs to the game list
++    ripps2GameIconReturned();
++    return 1;
++}
++
+ // ---- SEARCH (build 107): any file or folder by name, on every drive the browser lists ----
+ // Folders are walked breadth first from each drive's top (a queue on the heap, one folder open at a time, so a memory
+ // card's or an MMCE's driver never holds more than one), up to 10 levels down; a name containing what was typed
+@@ -2738,18 +2789,23 @@ static void fbSearch(void)
+ }
+ 
+ // ---- ORBIT SETTINGS: over the orbs themselves, every change seen as it is made ----
+-#define OB_X     34
+-#define OB_W     292
+-#define OB_Y     58
+-#define OB_ROW_H 22
++// build 163: and Memory Files' one setting outside the browser, Save Icon in Game Options (the user, 11/08: "beside Memory Files'
++// other settings"), its rows a little closer so every formation still fits above the hints
++#define OB_X        34
++#define OB_W        292
++#define OB_Y        58
++#define OB_ROW_H    20
++#define OB_SET_ROWS 5 // the rows with a value; the formations follow
++#define OB_SAVEICON 4 // Save Icon in Game Options
+ 
+ static void fbOrbitsPage(void)
+ {
+-    static const char *const rowName[4] = {N_("CYCLE"), N_("SPEED"), N_("PATH LINES"), N_("HEIGHT")};
+-    static const char *const values[4][4] = {{N_("OFF"), "30 S", N_("1 MIN"), N_("3 MIN")}, {N_("SLOW"), N_("NORMAL"), N_("FAST"), NULL}, {N_("WITH L2"), N_("FAINT"), N_("ALWAYS"), NULL}, {N_("CENTER"), N_("LOW"), N_("HIGH"), NULL}};
+-    static const int valueCount[4] = {4, 3, 3, 3};
+-    int *setting[4] = {&gRipps2OrbCycle, &gRipps2OrbSpeed, &gRipps2OrbPaths, &gRipps2OrbHeight};
+-    int formations = ripps2FormationCount(), rows = 4 + formations, sel = 0, changed = 0, i;
++    static const char *const rowName[OB_SET_ROWS] = {N_("CYCLE"), N_("SPEED"), N_("PATH LINES"), N_("HEIGHT"), N_("SAVE ICON IN GAME OPTIONS")};
++    static const char *const values[OB_SET_ROWS][4] = {{N_("OFF"), "30 S", N_("1 MIN"), N_("3 MIN")}, {N_("SLOW"), N_("NORMAL"), N_("FAST"), NULL}, {N_("WITH L2"), N_("FAINT"), N_("ALWAYS"), NULL}, {N_("CENTER"), N_("LOW"), N_("HIGH"), NULL}, {N_("OFF"), N_("ON"), NULL, NULL}};
++    static const int valueCount[OB_SET_ROWS] = {4, 3, 3, 3, 2};
++    int saveIcon = ripps2GameSaveIconOn(); // what is in effect: the user's, else the theme's
++    int *setting[OB_SET_ROWS] = {&gRipps2OrbCycle, &gRipps2OrbSpeed, &gRipps2OrbPaths, &gRipps2OrbHeight, &saveIcon};
++    int formations = ripps2FormationCount(), rows = OB_SET_ROWS + formations, sel = 0, changed = 0, i;
+     int openKey = gSelectButton == KEY_CIRCLE ? KEY_CIRCLE : KEY_CROSS, backKey = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
+     char toast[48] = "";
+     clock_t toastAt = 0;
+@@ -2766,28 +2822,29 @@ static void fbOrbitsPage(void)
+         fntRenderString(gTheme->fonts[4], OB_X, 34, ALIGN_VCENTER, 0, 0, _t("ORBIT SETTINGS"), FB_LIT);
+         rmDrawLine(OB_X, 48, OB_X + OB_W, 48, FB_PRIM(0x4A, 0x72, 0xDC, 0x60));
+         for (i = 0; i < rows; i++) {
+-            int y = OB_Y + i * OB_ROW_H + (i >= 4 ? 20 : 0), cur = i == sel;
+-            if (i == 4)
++            int y = OB_Y + i * OB_ROW_H + (i >= OB_SET_ROWS ? 20 : 0), cur = i == sel, mid = y + OB_ROW_H / 2 - 1;
++            if (i == OB_SET_ROWS)
+                 fntRenderString(gTheme->fonts[5], OB_X, y - 9, ALIGN_VCENTER, 0, 0, _t("FORMATIONS IN USE"), FB_DIM);
+             if (cur) {
+                 rmDrawRect(OB_X - 6, y - 1, OB_W + 12, OB_ROW_H - 2, FB_PRIM(0x1E, 0x3C, 0x96, 0x58));
+                 rmDrawRect(OB_X - 6, y - 1, 3, OB_ROW_H - 2, FB_PRIM(0x6A, 0x9A, 0xFF, 0x80));
+             }
+-            if (i < 4) {
++            if (i < OB_SET_ROWS) {
+                 const char *v = _t(values[i][*setting[i] % valueCount[i]]);
+-                fntRenderString(gTheme->fonts[8], OB_X + 6, y + 10, ALIGN_VCENTER, 0, 0, _t(rowName[i]), cur ? FB_LIT : FB_SOFT);
+                 int vw = fntCalcDimensions(gTheme->fonts[5], v), vx = OB_X + OB_W - vw - (cur ? 14 : 0);
+-                fntRenderString(gTheme->fonts[5], vx, y + 10, ALIGN_VCENTER, 0, 0, v, cur ? FB_LIT : FB_DIM);
++                // build 163: a long name (Save Icon in Game Options, or a translation) stops short of its value
++                fntRenderStringFit(gTheme->fonts[8], OB_X + 6, mid, ALIGN_VCENTER, vx - 16 - (OB_X + 6), _t(rowName[i]), cur ? FB_LIT : FB_SOFT, cur);
++                fntRenderString(gTheme->fonts[5], vx, mid, ALIGN_VCENTER, 0, 0, v, cur ? FB_LIT : FB_DIM);
+                 if (cur) { // Left / Right change it
+                     u64 c = FB_PRIM(0x9C, 0xB8, 0xFF, 0x80);
+-                    rmDrawQuadGouraud(vx - 12, y + 10, c, vx - 6, y + 5, c, vx - 12, y + 10, c, vx - 6, y + 15, c);
+-                    rmDrawQuadGouraud(OB_X + OB_W - 2, y + 10, c, OB_X + OB_W - 8, y + 5, c, OB_X + OB_W - 2, y + 10, c, OB_X + OB_W - 8, y + 15, c);
++                    rmDrawQuadGouraud(vx - 12, mid, c, vx - 6, mid - 5, c, vx - 12, mid, c, vx - 6, mid + 5, c);
++                    rmDrawQuadGouraud(OB_X + OB_W - 2, mid, c, OB_X + OB_W - 8, mid - 5, c, OB_X + OB_W - 2, mid, c, OB_X + OB_W - 8, mid + 5, c);
+                 }
+             } else {
+-                int f = i - 4, on = !(gRipps2OrbOff & (1 << f));
+-                rmDrawRect(OB_X + 6, y + 5, 10, 10, FB_PRIM(0x4A, 0x72, 0xDC, 0x80));
+-                rmDrawRect(OB_X + 7, y + 6, 8, 8, on ? FB_PRIM(0x9C, 0xB8, 0xFF, 0x80) : FB_PRIM(0x03, 0x08, 0x22, 0x80));
+-                fntRenderString(gTheme->fonts[8], OB_X + 26, y + 10, ALIGN_VCENTER, 0, 0, ripps2FormationName(f),
++                int f = i - OB_SET_ROWS, on = !(gRipps2OrbOff & (1 << f));
++                rmDrawRect(OB_X + 6, mid - 5, 10, 10, FB_PRIM(0x4A, 0x72, 0xDC, 0x80));
++                rmDrawRect(OB_X + 7, mid - 4, 8, 8, on ? FB_PRIM(0x9C, 0xB8, 0xFF, 0x80) : FB_PRIM(0x03, 0x08, 0x22, 0x80));
++                fntRenderString(gTheme->fonts[8], OB_X + 26, mid, ALIGN_VCENTER, 0, 0, ripps2FormationName(f),
+                                 cur ? FB_LIT : on ? FB_SOFT : FB_DIM);
+             }
+         }
+@@ -2795,7 +2852,7 @@ static void fbOrbitsPage(void)
+             fntRenderString(RIPPS2_NOTE_FONT, OB_X, 432, ALIGN_VCENTER, 0, 0, toast, FB_SOFT); // build 115: the notifications' face
+         {
+             int hx = OB_X, hy = 448;
+-            if (sel < 4)
++            if (sel < OB_SET_ROWS)
+                 fbHint(gSelectButton == KEY_CIRCLE ? CIRCLE_ICON : CROSS_ICON, _t("CHANGE"), &hx, hy);
+             else
+                 fbHint(gSelectButton == KEY_CIRCLE ? CIRCLE_ICON : CROSS_ICON, _t("IN / OUT"), &hx, hy);
+@@ -2809,13 +2866,17 @@ static void fbOrbitsPage(void)
+         } else if (getKey(KEY_DOWN) && sel < rows - 1) {
+             sel++;
+             sfxPlay(SFX_CURSOR);
+-        } else if (sel < 4 && (getKeyOn(KEY_LEFT) || getKeyOn(KEY_RIGHT) || getKeyOn(openKey))) {
++        } else if (sel < OB_SET_ROWS && (getKeyOn(KEY_LEFT) || getKeyOn(KEY_RIGHT) || getKeyOn(openKey))) {
+             int dir = getKeyOn(KEY_LEFT) ? -1 : 1;
+             *setting[sel] = (*setting[sel] + dir + valueCount[sel]) % valueCount[sel];
++            if (sel == OB_SAVEICON) { // build 163: picked here, it is the user's, over any theme's game_menu_save_icon
++                gRipps2GameSaveIcon = saveIcon;
++                gRipps2UserSet |= RIPPS2_SET_SAVEICON;
++            }
+             changed = 1;
+             sfxPlay(SFX_CURSOR);
+-        } else if (sel >= 4 && getKeyOn(openKey)) {
+-            int f = sel - 4, off = gRipps2OrbOff ^ (1 << f);
++        } else if (sel >= OB_SET_ROWS && getKeyOn(openKey)) {
++            int f = sel - OB_SET_ROWS, off = gRipps2OrbOff ^ (1 << f);
+             if (off == (1 << formations) - 1) { // the last one in stays in
+                 sfxPlay(SFX_ERROR);
+                 snprintf(toast, sizeof(toast), _t("ONE FORMATION STAYS IN"));
+@@ -2832,8 +2893,8 @@ static void fbOrbitsPage(void)
+             break;
+         }
+         // on a formation's row, the orbs take that formation (when it is in), so the choice is seen
+-        if (sel >= 4 && !(gRipps2OrbOff & (1 << (sel - 4))) && gRipps2Formation != sel - 4) {
+-            gRipps2Formation = sel - 4;
++        if (sel >= OB_SET_ROWS && !(gRipps2OrbOff & (1 << (sel - OB_SET_ROWS))) && gRipps2Formation != sel - OB_SET_ROWS) {
++            gRipps2Formation = sel - OB_SET_ROWS;
+             changed = 1;
+         }
+     }
+@@ -2881,6 +2942,8 @@ static void fbTile(int t)
+         case FB_TILE_EXIT: // back to the orbs: the tree and the grid step away
+             sfxPlay(SFX_CANCEL);
+             fbGridOpen = 0;
++            if (fbReturnToGame()) // build 163: or to the game's page the browser was opened from
++                break;
+             guiSwitchScreen(GUI_SCREEN_RIPPS2_MEMORY);
+             ripps2CategoryFollow(RIPPS2_CAT_MEMORY); // build 156
+             break;
+diff --git a/src/ripps2gameicon.c b/src/ripps2gameicon.c
+new file mode 100644
+index 00000000..14cc090b
+--- /dev/null
++++ b/src/ripps2gameicon.c
+@@ -0,0 +1,388 @@
++/*
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  RIPPS2 build 163 (the user, 11/08 and 11/09): the game's 3D save icon on its settings page, the PS2 game page and the PS1 page,
++  for every theme (Memory Files > ORBIT SETTINGS > Save Icon in Game Options, else the theme's game_menu_save_icon, on unless it
++  says 0).
++
++  - The list stays centred; the icon stands to its right with no panel, the rows fitted short of it. It turns slowly on its own;
++    the right stick turns and tilts it as Memory Files' icon viewer does, the slow turn coming back three seconds after the stick is
++    let go, and R3 puts it back.
++  - Right from the list chooses the icon's area (Left goes back, Up or Down back to the list and on along it): it lights as the
++    theme's chosen row does and shows the card and the save's size, then its date. After a second "Open in Memory Files" (words
++    only) breathes in and out under them, the icon swelling about 8% with it on the same breath. Confirm opens Memory Files on that
++    save; back from there lands here with the area still chosen.
++  - No save: no icon and no area, the page as it always was. A PS2 game whose card an MMCE switches in as it starts (GameID) says
++    so where the icon would be.
++
++  The save is found and read by saveicon.c (the theme element's loader); this file is the page around it. The pure half (layout,
++  breath, caption, Memory Files' target) builds on the PC with RIPPS2_GAMEICON_HOST_TEST.
++*/
++
++#include <stdio.h>
++#include <string.h>
++#include <math.h>
++#include "include/ripps2gameicon.h"
++
++// ---- the pure half (host-tested) --------------------------------------------------------------
++
++#define GI_RIGHT      618  // the area's right edge, inside the page's glass (14..626)
++#define GI_AREA_W     168  // its width at 4:3, narrowed at 16:9 as the icon is
++#define GI_BOX        160  // the icon's box at the fullest swell
++#define GI_EDGE       3    // the bar's light leading edge
++#define GI_PAD        8    // the bar beyond the box, above it and below the caption
++#define GI_CAP_GAP    6    // between the box and the caption
++#define GI_LINE       19   // a caption line's pitch
++#define GI_TEXT_PAD   5    // the caption kept off the bar's sides
++#define GI_GAP        10   // between the rows' room and the area
++#define GI_LIST_X     320  // the list's centre
++#define GI_DROP       10   // the area sits this much below the page's middle, as the list does under its title
++#define GI_TOP        96   // never higher than under the title and its line
++#define GI_HINT_AFTER 1.0f // the hint (and the swell) wait this long after the area is chosen
++#define GI_BREATH_S   2.8f // one breath, in and out
++#define GI_DOT        "\xC2\xB7"
++
++void ripps2GameIconLayout(float xScale, int usedHeight, ripps2_gi_layout_t *l)
++{
++    int w, height = GI_PAD + GI_BOX + GI_CAP_GAP + 3 * GI_LINE + GI_PAD;
++
++    if (!(xScale > 0.0f) || xScale > 1.0f)
++        xScale = 1.0f;
++    w = (int)(GI_AREA_W * xScale + 0.5f);
++    l->areaR = GI_RIGHT;
++    l->areaL = GI_RIGHT - w;
++    l->areaT = usedHeight / 2 + GI_DROP - height / 2;
++    if (l->areaT < GI_TOP)
++        l->areaT = GI_TOP;
++    l->areaB = l->areaT + height;
++    l->iconCx = l->textCx = (l->areaL + GI_EDGE + l->areaR) / 2;
++    l->iconCy = l->areaT + GI_PAD + GI_BOX / 2;
++    l->iconBox = GI_BOX;
++    l->textRoom = l->areaR - (l->areaL + GI_EDGE) - 2 * GI_TEXT_PAD;
++    l->line1Y = l->areaT + GI_PAD + GI_BOX + GI_CAP_GAP + GI_LINE / 2;
++    l->line2Y = l->line1Y + GI_LINE;
++    l->hintY = l->line2Y + GI_LINE;
++    l->rowRoom = 2 * (l->areaL - GI_GAP - GI_LIST_X);
++}
++
++float ripps2GameIconBreath(float t)
++{
++    if (!(t > GI_HINT_AFTER))
++        return 0.0f;
++    t = fmodf(t - GI_HINT_AFTER, GI_BREATH_S);
++    return 0.5f - 0.5f * cosf(t * (6.2831853f / GI_BREATH_S));
++}
++
++void ripps2GameIconCaption(const saveicon_info_t *info, const char *kb, char *line1, int size1, char *line2, int size2)
++{
++    char where[16], size[32];
++    const unsigned char *t = info->stamp;
++    unsigned int k = info->bytes / 1024 + (info->bytes % 1024 != 0);
++    int year = t[6] | (t[7] << 8);
++
++    // a memory card by its device, a game's own card by its slot (a PS1 card by the number in its file's name: SLOT0, MC1)
++    if (info->where == SAVEICON_ON_CARD)
++        snprintf(where, sizeof(where), "mc%d", info->slot & 1);
++    else
++        snprintf(where, sizeof(where), "VMC %d", (info->slot & 1) + (info->where == SAVEICON_IN_PS1_CARD && info->ember));
++    if (info->bytes > 0 && kb != NULL) {
++        snprintf(size, sizeof(size), kb, k);
++        snprintf(line1, size1, "%s " GI_DOT " %s", where, size);
++    } else
++        snprintf(line1, size1, "%s", where);
++    // the card's own time, as Memory Files shows it
++    if (year >= 1980 && year <= 2100 && t[5] >= 1 && t[5] <= 12 && t[4] >= 1 && t[4] <= 31 && t[3] < 24 && t[2] < 60)
++        snprintf(line2, size2, "%04d-%02d-%02d  %02d:%02d", year, t[5], t[4], t[3], t[2]);
++    else if (size2 > 0)
++        line2[0] = '\0';
++}
++
++// A drive Memory Files lists: a memory card, a BDM drive, an MMCE, the HDD's OPL partition
++static int giListed(const char *p)
++{
++    return !strncmp(p, "mc0:", 4) || !strncmp(p, "mc1:", 4) || (!strncmp(p, "mass", 4) && p[4] >= '0' && p[4] <= '9' && p[5] == ':') ||
++           (!strncmp(p, "mmce", 4) && (p[4] == '0' || p[4] == '1') && p[5] == ':') || !strncmp(p, "pfs0:", 5);
++}
++
++// p in the browser's own form, the drive followed by '/' ("pfs0:VMC/x.bin" -> "pfs0:/VMC/x.bin"); 0 for a drive it does not list
++static int giBrowserPath(const char *p, char *out, int size)
++{
++    const char *colon = strchr(p, ':');
++    int n;
++
++    if (colon == NULL || strchr(p, '\\') != NULL || !giListed(p))
++        return 0;
++    if (colon[1] == '/')
++        n = snprintf(out, size, "%s", p);
++    else
++        n = snprintf(out, size, "%.*s/%s", (int)(colon - p) + 1, p, colon + 1);
++    return n > 0 && n < size;
++}
++
++int ripps2GameIconFilesTarget(const saveicon_info_t *info, char *dir, int dirSize, char *keep, int keepSize, char *vmc, int vmcSize)
++{
++    char path[SAVEICON_PATH_SIZE + 2];
++    const char *slash;
++    int n = 0, ok = 0;
++
++    if (dirSize <= 0 || keepSize <= 0 || vmcSize <= 0)
++        return 0;
++    dir[0] = keep[0] = vmc[0] = '\0';
++    if (info != NULL && giBrowserPath(info->path, path, sizeof(path))) {
++        switch (info->where) {
++            case SAVEICON_ON_CARD: // the save folder itself
++                n = snprintf(dir, dirSize, "%s/", path);
++                ok = 1;
++                break;
++            case SAVEICON_IN_VMC: // the save folder inside the game's card image, opened as the browser opens one
++                if (info->save[0] != '\0' && strchr(info->save, '/') == NULL && strcmp(info->save, ".") && strcmp(info->save, "..") &&
++                    snprintf(vmc, vmcSize, "%s", path) < vmcSize) {
++                    n = snprintf(dir, dirSize, "%s/%s/", path, info->save);
++                    ok = 1;
++                }
++                break;
++            case SAVEICON_IN_PS1_CARD: // the game's folder, the cursor on its card (PS1 cards are not opened as folders)
++                slash = strrchr(path, '/');
++                if (!info->partition && slash != NULL && slash[1] != '\0' && snprintf(keep, keepSize, "%s", slash + 1) < keepSize) {
++                    n = snprintf(dir, dirSize, "%.*s", (int)(slash - path) + 1, path);
++                    ok = 1;
++                }
++                break;
++        }
++    }
++    if (!ok || n <= 0 || n >= dirSize) {
++        dir[0] = keep[0] = vmc[0] = '\0';
++        return 0;
++    }
++    return 1;
++}
++
++#ifndef RIPPS2_GAMEICON_HOST_TEST
++// ---- the page (GUI thread) ----------------------------------------------------------------------
++
++#include "include/opl.h"
++#include "include/renderman.h"
++#include "include/fntsys.h"
++#include "include/themes.h"
++#include "include/pad.h"
++#include "include/sound.h"
++#include "include/gui.h"
++#include "include/ripps2.h"
++#include "include/ripps2tr.h"
++#include "include/mmcesupport.h" // mmceModulesLoaded: GameID's card is switched in as the game starts
++
++#define GI_SPIN_S       6.0f  // the slow turn: one turn, as the theme element's and the icon viewer's
++#define GI_STICK_REST_S 3.0f  // it comes back this long after the stick is let go
++#define GI_SETTLE_S     0.3f  // the swell eases back over this when the choice leaves
++#define GI_DEAD         24    // the stick at rest, as the icon viewer reads it
++#define GI_PITCH_MAX    1.4f  // the tilt either way
++#define GI_TAU          6.2831853f
++
++static struct
++{
++    int chosen;              // the area has the choice, not the list
++    double chosenAt;         // since when: the hint and the swell wait a second
++    float yaw, pitch;        // the turn (the slow one adds to yaw) and the tilt
++    double stickAt;          // the stick last moved, or R3 put it back
++    double drawnAt, readAt;  // the last frame drawn, the last input read (their steps)
++    float swell;             // 0..1 of the swell, eased back when the choice leaves
++    int state;               // SAVEICON_* as the last frame found it
++    int openable;            // Memory Files can open the save shown
++    int flat;                // a PS1 card's icon: drawn flat, nothing for the stick to turn
++} giNow;
++
++void ripps2GameIconReset(void)
++{
++    memset(&giNow, 0, sizeof(giNow));
++    giNow.stickAt = -100.0;
++}
++
++static float giStep(double now, double *last)
++{
++    float dt = (float)(now - *last);
++    int first = *last <= 0.0;
++
++    *last = now;
++    return first || dt < 0.0f || dt > 0.25f ? 0.0f : dt; // the first frame, or the screen was elsewhere: no jump
++}
++
++static u64 giAlpha(u64 c, float k)
++{
++    u64 a = (c >> 24) & 0xFF;
++
++    if (k >= 1.0f)
++        return c;
++    if (k < 0.0f)
++        k = 0.0f;
++    return (c & ~((u64)0xFF << 24)) | ((u64)((float)a * k) << 24);
++}
++
++// A sentence in a few lines (at most four, broken at spaces) no wider than room, centred on (cx, cy)
++static void giWrapped(int font, int cx, int cy, int room, const char *text, u64 colour)
++{
++    char lines[4][128], trial[128];
++    const char *p = text;
++    int n = 0, i;
++
++    memset(lines, 0, sizeof(lines));
++    while (*p != '\0') {
++        const char *e;
++        int len;
++        while (*p == ' ')
++            p++;
++        for (e = p; *e != '\0' && *e != ' '; e++)
++            ;
++        len = (int)(e - p);
++        if (len == 0)
++            break;
++        if (snprintf(trial, sizeof(trial), "%s%s%.*s", lines[n], lines[n][0] ? " " : "", len, p) >= (int)sizeof(trial))
++            break;
++        if (lines[n][0] && rmUnScaleX(fntCalcDimensions(font, trial)) > room) {
++            if (n == 3)
++                break;
++            n++;
++            if (snprintf(lines[n], sizeof(lines[n]), "%.*s", len, p) >= (int)sizeof(lines[n]))
++                break;
++        } else
++            memcpy(lines[n], trial, sizeof(lines[n]));
++        p = e;
++    }
++    for (i = 0; i <= n; i++)
++        fntRenderStringFit(font, cx, cy + (2 * i - n) * GI_LINE / 2, ALIGN_CENTER, room, lines[i], colour, 0);
++}
++
++int ripps2GameIconRender(const saveicon_target_t *t, int vmcKnown)
++{
++    ripps2_gi_layout_t l;
++    saveicon_info_t info;
++    char dir[SAVEICON_PATH_SIZE + 40], keep[64], vmc[SAVEICON_PATH_SIZE + 2];
++    double now = ripps2Seconds();
++    float dt = giStep(now, &giNow.drawnAt), xScale = rmWideScale(1024) / 1024.0f, k;
++    int side;
++
++    saveIconSelectTarget(t, vmcKnown);
++    giNow.state = t->startup != NULL ? saveIconInfo(&info) : SAVEICON_NONE;
++    ripps2GameIconLayout(xScale, gTheme->usedHeight, &l);
++
++    if (giNow.state != SAVEICON_SHOWN) {
++        giNow.chosen = giNow.openable = 0;
++        giNow.swell = 0.0f;
++        // MMCE GameID: the card this game uses is switched in as it starts, so there is none to look at now
++        if (giNow.state == SAVEICON_NONE && t->startup != NULL && !t->ps1 && t->vmc[0][0] == '\0' && t->vmc[1][0] == '\0' &&
++            gMMCEEnableGameID && mmceModulesLoaded()) {
++            giWrapped(gTheme->diaTipFont, l.textCx, l.iconCy, l.textRoom, _t("An MMCE switches in this game's memory card as it starts (GameID)."),
++                      giAlpha(gTheme->textColor, 0.6f));
++            return l.rowRoom;
++        }
++        return 0;
++    }
++    giNow.flat = info.where == SAVEICON_IN_PS1_CARD;
++    giNow.openable = ripps2GameIconFilesTarget(&info, dir, sizeof(dir), keep, sizeof(keep), vmc, sizeof(vmc));
++    if (!giNow.openable)
++        giNow.chosen = 0;
++
++    // the slow turn, once the stick has rested
++    if (now - giNow.stickAt >= GI_STICK_REST_S)
++        giNow.yaw = fmodf(giNow.yaw + dt * (GI_TAU / GI_SPIN_S), GI_TAU);
++    // the breath: the hint's strength and the swell, one phase for both; the swell eases back when the choice leaves
++    k = giNow.chosen ? ripps2GameIconBreath((float)(now - giNow.chosenAt)) : 0.0f;
++    if (giNow.chosen)
++        giNow.swell = k;
++    else
++        giNow.swell = giNow.swell > dt / GI_SETTLE_S ? giNow.swell - dt / GI_SETTLE_S : 0.0f;
++
++    if (giNow.chosen) { // lit as the theme's chosen row is: the list's bar and its light leading edge
++        rmDrawRect(l.areaL, l.areaT, l.areaR - l.areaL, l.areaB - l.areaT, GS_SETREG_RGBAQ(0x1E, 0x3C, 0x9C, 0x5C, 0x00));
++        rmDrawRect(l.areaL, l.areaT, GI_EDGE, l.areaB - l.areaT, GS_SETREG_RGBAQ(0xB4, 0xC8, 0xFF, 0x80, 0x00));
++    }
++    side = (int)((float)l.iconBox / RIPPS2_GI_SWELL * (1.0f + (RIPPS2_GI_SWELL - 1.0f) * giNow.swell));
++    saveIconDrawTurned(l.iconCx, l.iconCy, side, side, xScale, giNow.yaw, giNow.pitch);
++    if (giNow.chosen) {
++        char line1[64], line2[40];
++        ripps2GameIconCaption(&info, _t("%u KB"), line1, sizeof(line1), line2, sizeof(line2));
++        fntRenderStringFit(RIPPS2_MENU_FONT, l.textCx, l.line1Y, ALIGN_CENTER, l.textRoom, line1, gTheme->selTextColor, 0);
++        if (line2[0] != '\0')
++            fntRenderStringFit(gTheme->diaTipFont, l.textCx, l.line2Y, ALIGN_CENTER, l.textRoom, line2, gTheme->selTextColor, 0);
++        if (k > 0.004f) // words only, no glyph: they breathe in and out while the area stays chosen
++            fntRenderStringFit(gTheme->diaTipFont, l.textCx, l.hintY, ALIGN_CENTER, l.textRoom, _t("Open in Memory Files"),
++                               giAlpha(gTheme->selTextColor, k), 1);
++    }
++    return l.rowRoom;
++}
++
++int ripps2GameIconChosen(void)
++{
++    return giNow.chosen && giNow.state == SAVEICON_SHOWN;
++}
++
++const char *ripps2GameIconHint(void)
++{
++    return giNow.state == SAVEICON_SHOWN && !giNow.flat ? _t("Turn Icon") : NULL;
++}
++
++int ripps2GameIconInput(int returnScreen)
++{
++    double now = ripps2Seconds();
++    float dt = giStep(now, &giNow.readAt);
++    int rx = 0, ry = 0;
++
++    if (giNow.state != SAVEICON_SHOWN)
++        return 0;
++    if (!giNow.flat) { // the right stick turns and tilts it, as Memory Files' icon viewer does; R3 puts it back
++        padGetRightStick(&rx, &ry);
++        if (rx < -GI_DEAD || rx > GI_DEAD) {
++            giNow.yaw = fmodf(giNow.yaw - dt * (rx / 127.0f) * 2.5f, GI_TAU);
++            giNow.stickAt = now;
++        }
++        if (ry < -GI_DEAD || ry > GI_DEAD) {
++            giNow.pitch += dt * (ry / 127.0f) * 2.0f;
++            giNow.pitch = giNow.pitch > GI_PITCH_MAX ? GI_PITCH_MAX : giNow.pitch < -GI_PITCH_MAX ? -GI_PITCH_MAX : giNow.pitch;
++            giNow.stickAt = now;
++        }
++        if (getKeyOn(KEY_R3)) {
++            giNow.yaw = giNow.pitch = 0.0f;
++            giNow.stickAt = now;
++            sfxPlay(SFX_CURSOR);
++        }
++    }
++    if (!giNow.chosen) {
++        if (giNow.openable && getKeyOn(KEY_RIGHT)) {
++            giNow.chosen = 1;
++            giNow.chosenAt = now;
++            sfxPlay(SFX_CURSOR);
++            return 1;
++        }
++        return 0;
++    }
++    if (getKeyOn(KEY_LEFT)) {
++        giNow.chosen = 0;
++        sfxPlay(SFX_CURSOR);
++        return 1;
++    }
++    if (getKeyOn(KEY_UP) || getKeyOn(KEY_DOWN)) { // back to the list, the press moving along it from where it was
++        giNow.chosen = 0;
++        return 0;
++    }
++    if (getKeyOn(gSelectButton)) {
++        saveicon_info_t info;
++        char dir[SAVEICON_PATH_SIZE + 40], keep[64], vmc[SAVEICON_PATH_SIZE + 2];
++        if (saveIconInfo(&info) == SAVEICON_SHOWN && ripps2GameIconFilesTarget(&info, dir, sizeof(dir), keep, sizeof(keep), vmc, sizeof(vmc)) &&
++            ripps2FilesOpenSave(dir, keep, vmc, returnScreen))
++            sfxPlay(SFX_CONFIRM);
++        else
++            sfxPlay(SFX_ERROR);
++        return 1;
++    }
++    return 0;
++}
++
++void ripps2GameIconReturned(void)
++{
++    giNow.chosen = 1;
++    giNow.chosenAt = ripps2Seconds(); // the hint comes in again a second after the page is back
++    giNow.drawnAt = giNow.readAt = 0.0;
++    saveIconRefresh(); // the save may have been copied, changed or deleted in there
++}
++#endif // RIPPS2_GAMEICON_HOST_TEST
+diff --git a/src/ripps2ui.c b/src/ripps2ui.c
+index 8c811520..92d14b1c 100644
+--- a/src/ripps2ui.c
++++ b/src/ripps2ui.c
+@@ -112,6 +112,7 @@ int gRipps2Glyphs = RIPPS2_GLYPHS_HIDDEN, gRipps2Palette = 0, gRipps2Hints = RIP
+ int gRipps2SrcName = RIPPS2_SHOW_ON, gRipps2Recents = 10; // build 71; build 115: Recent Games, 10 to start
+ int gRipps2PaletteShown = 0; // build 81: the Color Theme drawn (ripps2tint.h): the setting, or the theme's color_theme
+ int gRipps2UserSet = 0;      // build 81: RIPPS2_SET_* bits, the Colors and More rows the user has changed (saved)
++int gRipps2GameSaveIcon = 1; // build 163: Save Icon in Game Options (on); the theme's game_menu_save_icon until the user picks
+ 
+ // build 81: a theme's own defaults for Colors and More (conf_theme.cfg: color_theme, category_bar,
+ // button_hints, dpad_glyphs, category_order, source_name). The user always wins: a theme's value shows
+@@ -144,6 +145,12 @@ static int catSwapMode(void)
+     return themeDefault(gRipps2CatSwap, 0, gTheme != NULL ? gTheme->catSwapDef : -1, RIPPS2_SET_CATSWAP);
+ }
+ 
++// build 163: the game page's save icon: the user's choice once made, else the theme's (on unless it says 0)
++int ripps2GameSaveIconOn(void)
++{
++    return themeDefault(gRipps2GameSaveIcon, 1, gTheme != NULL ? gTheme->gameSaveIconDef : -1, RIPPS2_SET_SAVEICON) != 0;
++}
++
+ static void tintFrame(int p); // build 114: what this frame draws in (below, with the palette)
+ 
+ void ripps2PaletteSync(void)
+diff --git a/src/saveicon.c b/src/saveicon.c
+index 18d90bfd..5e6250fb 100644
+--- a/src/saveicon.c
++++ b/src/saveicon.c
+@@ -325,6 +325,45 @@ float saveIconShapeWeights(const saveicon_model_t *model, float t, float *weight
+     return sum;
+ }
+ 
++// RIPPS2 build 163: the measure the drawing fits by (squares: this half links without the maths library)
++void saveIconMeasure(const saveicon_model_t *model, float pivot[3], float *radius2, float *halfHeight, float *sphere2)
++{
++    int i, k, n = model->shapes * model->verts;
++    float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f};
++
++    for (i = 0; i < n; i++) {
++        for (k = 0; k < 3; k++) {
++            float c = model->pos[i * 3 + k];
++            if (c < lo[k])
++                lo[k] = c;
++            if (c > hi[k])
++                hi[k] = c;
++        }
++    }
++    for (k = 0; k < 3; k++)
++        pivot[k] = (lo[k] + hi[k]) * 0.5f;
++    *radius2 = *sphere2 = 1.0f;
++    for (i = 0; i < n; i++) {
++        float dx = model->pos[i * 3] - pivot[0], dy = model->pos[i * 3 + 1] - pivot[1], dz = model->pos[i * 3 + 2] - pivot[2];
++        if (dx * dx + dz * dz > *radius2)
++            *radius2 = dx * dx + dz * dz;
++        if (dx * dx + dy * dy + dz * dz > *sphere2)
++            *sphere2 = dx * dx + dy * dy + dz * dz;
++    }
++    *halfHeight = (hi[1] - lo[1]) * 0.5f;
++    if (*halfHeight < 1.0f)
++        *halfHeight = 1.0f;
++}
++
++void saveIconTurn(const float p[3], float cosYaw, float sinYaw, float cosPitch, float sinPitch, float out[3])
++{
++    float x1 = p[0] * cosYaw + p[2] * sinYaw, z1 = p[2] * cosYaw - p[0] * sinYaw;
++
++    out[0] = x1;
++    out[1] = p[1] * cosPitch - z1 * sinPitch;
++    out[2] = p[1] * sinPitch + z1 * cosPitch;
++}
++
+ // ---- the card filesystem inside a VMC image (pure, host-tested) ------------------------------
+ 
+ #define SI_MC_ENTRY        512 // one directory entry
+@@ -352,6 +391,9 @@ typedef struct
+     unsigned int cluster, length;
+     unsigned long long stamp;
+     int found;
++    char folder[33];      // build 163: the save folder found, its time as the card keeps it,
++    unsigned char raw[8]; // and (siVisitSum) its files added up
++    unsigned int bytes;
+ } si_find_t;
+ 
+ // count clusters from absolute cluster first, the first `bytes` of them, into out.
+@@ -468,6 +510,8 @@ static int siVisitSave(const unsigned char *entry, si_find_t *find)
+         find->stamp = stamp;
+         find->cluster = siRd32(entry + 0x10);
+         find->length = siRd32(entry + 0x04);
++        memcpy(find->folder, name, sizeof(find->folder));
++        memcpy(find->raw, entry + 0x18, sizeof(find->raw));
+     }
+     return 0; // keep walking: the newest save wins
+ }
+@@ -482,8 +526,24 @@ static int siVisitFile(const unsigned char *entry, si_find_t *find)
+     return 1;
+ }
+ 
++// build 163: a save folder's files added up (held at the largest count rather than wrapping on a damaged length)
++static int siVisitSum(const unsigned char *entry, si_find_t *find)
++{
++    unsigned int length = siRd32(entry + 0x04);
++
++    if (siRd16u(entry) & SI_MC_IS_FILE)
++        find->bytes = length > 0xFFFFFFFFu - find->bytes ? 0xFFFFFFFFu : find->bytes + length;
++    return 0;
++}
++
+ int saveIconFromCardImage(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
+                           saveicon_model_t *model, saveicon_light_t *light)
++{
++    return saveIconFromCardImageEx(readFn, ctx, imageSize, serial, model, light, NULL);
++}
++
++int saveIconFromCardImageEx(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
++                            saveicon_model_t *model, saveicon_light_t *light, saveicon_info_t *info)
+ {
+     unsigned char sb[0x150], *data = NULL;
+     si_card_t *card;
+@@ -558,6 +618,15 @@ int saveIconFromCardImage(saveicon_read_t readFn, void *ctx, unsigned int imageS
+     data = malloc(file.length);
+     if (data != NULL && siCardReadChain(card, file.cluster, data, file.length))
+         ok = saveIconParseModel(data, (int)file.length, model) == 0;
++    if (ok && info != NULL) { // build 163: the game page's caption: the folder, its time and its size
++        si_find_t sum;
++        memset(&sum, 0, sizeof(sum));
++        if (!siCardWalk(card, save.cluster, save.length, &siVisitSum, &sum))
++            sum.bytes = 0; // a size the walk could not finish is not said, and never costs the icon
++        info->bytes = sum.bytes;
++        memcpy(info->save, save.folder, sizeof(info->save));
++        memcpy(info->stamp, save.raw, sizeof(info->stamp));
++    }
+ 
+ done:
+     free(data);
+@@ -577,6 +646,12 @@ static int siPs1Checksum(const unsigned char *frame)
+ 
+ int saveIconFromPs1CardImage(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
+                              saveicon_model_t *model)
++{
++    return saveIconFromPs1CardImageEx(readFn, ctx, imageSize, serial, model, NULL);
++}
++
++int saveIconFromPs1CardImageEx(saveicon_read_t readFn, void *ctx, unsigned int imageSize, const char *serial,
++                               saveicon_model_t *model, unsigned int *bytesOut)
+ {
+     unsigned char directory[16][128], data[512];
+     int block, pass;
+@@ -635,6 +710,8 @@ int saveIconFromPs1CardImage(saveicon_read_t readFn, void *ctx, unsigned int ima
+                 model->texels[pixel] = color == 0 ? 0 : color | 0x8000;
+             }
+             model->ps1Frames = frames;
++            if (bytesOut != NULL)
++                *bytesOut = bytes; // build 163: its blocks, 8 KB each
+             return 1;
+         }
+     }
+@@ -646,6 +723,7 @@ int saveIconFromPs1CardImage(saveicon_read_t readFn, void *ctx, unsigned int ima
+ #define NEWLIB_PORT_AWARE // Only APA mount/unmount use fileXio; every file read uses POSIX.
+ #include <fileXio_rpc.h>
+ #include <io_common.h>
++#include <iox_stat.h> // build 163: a save folder's time (fileXioGetStat)
+ 
+ int saveIconPs1Directory(const char *root, const char *name, int ember, char *out, int outSize)
+ {
+@@ -710,8 +788,43 @@ static int siFdRead(void *ctx, unsigned int offset, void *buf, int size)
+     return read(fd, buf, size);
+ }
+ 
++// build 163: a file's or a folder's time as the drive keeps it (zeros when it does not say)
++static void siStampOf(const char *path, unsigned char *stamp)
++{
++    iox_stat_t st;
++
++    memset(&st, 0, sizeof(st));
++    memset(stamp, 0, 8);
++    if (fileXioGetStat(path, &st) >= 0)
++        memcpy(stamp, st.mtime, 8);
++}
++
++// build 163: a memory card save folder's files added up (a save keeps no folders of its own). The folder is opened as Memory
++// Files opens one to copy it, "mc0:/NAME/"
++static unsigned int siFolderBytes(const char *folder)
++{
++    char dir[SAVEICON_PATH_SIZE], path[SAVEICON_PATH_SIZE];
++    unsigned int total = 0;
++    struct dirent *de;
++    DIR *d;
++
++    if (snprintf(dir, sizeof(dir), "%s/", folder) >= (int)sizeof(dir) || (d = opendir(dir)) == NULL)
++        return 0;
++    while ((de = readdir(d)) != NULL) {
++        struct stat st;
++        if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, ".."))
++            continue;
++        if (snprintf(path, sizeof(path), "%s%s", dir, de->d_name) >= (int)sizeof(path))
++            continue;
++        if (stat(path, &st) == 0 && !S_ISDIR(st.st_mode) && st.st_size > 0)
++            total += (unsigned int)st.st_size;
++    }
++    closedir(d);
++    return total;
++}
++
+ // The game's own per-game VMC.
+-static int siLoadFromVmc(const char *path, const char *serial, saveicon_model_t *model, saveicon_light_t *light)
++static int siLoadFromVmc(const char *path, const char *serial, saveicon_model_t *model, saveicon_light_t *light, saveicon_info_t *info)
+ {
+     int fd, size, ok;
+ 
+@@ -719,20 +832,24 @@ static int siLoadFromVmc(const char *path, const char *serial, saveicon_model_t
+     if (fd < 0)
+         return 0;
+     size = lseek(fd, 0, SEEK_END);
+-    ok = size > 0 && saveIconFromCardImage(&siFdRead, &fd, (unsigned int)size, serial, model, light);
++    ok = size > 0 && saveIconFromCardImageEx(&siFdRead, &fd, (unsigned int)size, serial, model, light, info);
+     close(fd);
+     LOG("SAVEICON %s in %s: %s\n", serial, path, ok ? "loaded" : "none");
++    if (ok) {
++        info->where = SAVEICON_IN_VMC;
++        snprintf(info->path, sizeof(info->path), "%s", path);
++    }
+     return ok;
+ }
+ 
+ // The memory cards: the newest save folder of that product code on either, by modification time.
+-static int siLoadFromCards(const char *serial, saveicon_model_t *model, saveicon_light_t *light)
++static int siLoadFromCards(const char *serial, saveicon_model_t *model, saveicon_light_t *light, saveicon_info_t *info)
+ {
+-    char best[96], path[96], listName[64];
++    char best[96], path[96], listName[64], bestFolder[40];
+     saveicon_light_t candidate;
+     time_t bestTime = 0;
+     unsigned char *data;
+-    int port, size = 0, ok, found = 0;
++    int port, size = 0, ok, found = 0, bestPort = 0;
+ 
+     for (port = 0; port < 2; port++) {
+         char root[8];
+@@ -765,6 +882,8 @@ static int siLoadFromCards(const char *serial, saveicon_model_t *model, saveicon
+             if (!ok)
+                 continue;
+             snprintf(best, sizeof(best), "mc%d:/%s/%s", port, de->d_name, listName);
++            snprintf(bestFolder, sizeof(bestFolder), "%.32s", de->d_name); // build 163: where it is, for the game page
++            bestPort = port;
+             bestTime = mtime;
+             *light = candidate;
+             found = 1;
+@@ -779,6 +898,14 @@ static int siLoadFromCards(const char *serial, saveicon_model_t *model, saveicon
+     ok = saveIconParseModel(data, size, model) == 0;
+     free(data);
+     LOG("SAVEICON %s: %s %s\n", serial, best, ok ? "loaded" : "unreadable");
++    if (ok) { // build 163: the folder, its time (fileXio's own form, "mc0:NAME") and its files added up
++        info->where = SAVEICON_ON_CARD;
++        info->slot = bestPort;
++        snprintf(path, sizeof(path), "mc%d:%s", bestPort, bestFolder);
++        siStampOf(path, info->stamp);
++        snprintf(info->path, sizeof(info->path), "mc%d:/%s", bestPort, bestFolder);
++        info->bytes = siFolderBytes(info->path);
++    }
+     return ok;
+ }
+ 
+@@ -803,6 +930,7 @@ static char siPendingKey[SI_KEY_SIZE];
+ static int siPendingState;
+ static saveicon_model_t siPending;
+ static saveicon_light_t siPendingLight;
++static saveicon_info_t siPendingInfo; // build 163
+ 
+ // GUI thread only.
+ static char siSelStartup[16]; // the row the element last asked about
+@@ -812,11 +940,13 @@ static char siShownKey[SI_KEY_SIZE];
+ static int siShownState;
+ static saveicon_model_t siShown;
+ static saveicon_light_t siShownLight;
++static saveicon_info_t siShownInfo; // build 163: where it is (the game page's caption and its way into Memory Files)
++static int siRefresh;               // build 163: read the shown save again (Memory Files may have changed it)
+ static int siShownLit;
+ static GSTEXTURE siTex;
+ static GSTEXTURE siPs1Tex[3];
+ static clock_t siShownSince;
+-static float siPivot[3], siRadius, siHalfHeight;
++static float siPivot[3], siRadius, siHalfHeight, siSphere; // build 163: the sphere, for a turn by hand
+ // The model last replaced, kept two more frames: a hires frame can still be drawing from it.
+ static saveicon_model_t siRetired;
+ static int siRetiredFrames;
+@@ -847,6 +977,7 @@ static void siLoadAction(void)
+     char key[SI_KEY_SIZE], startup[16], vmc[2][SAVEICON_PATH_SIZE], serial[16];
+     saveicon_model_t model;
+     saveicon_light_t light;
++    saveicon_info_t info;
+     int found = 0, slot, ps1;
+ 
+     siLock();
+@@ -860,6 +991,7 @@ static void siLoadAction(void)
+ 
+     memset(&model, 0, sizeof(model));
+     memset(&light, 0, sizeof(light));
++    memset(&info, 0, sizeof(info));
+     if (ps1) {
+         char directory[SAVEICON_PATH_SIZE], path[SAVEICON_PATH_SIZE];
+         int mounted = 0;
+@@ -907,8 +1039,16 @@ static void siLoadAction(void)
+                 if (fd < 0)
+                     continue;
+                 size = lseek(fd, 0, SEEK_END);
+-                found = size > 0 && saveIconFromPs1CardImage(&siFdRead, &fd, size, NULL, &model);
++                found = size > 0 && saveIconFromPs1CardImageEx(&siFdRead, &fd, size, NULL, &model, &info.bytes);
+                 close(fd);
++                if (found) { // build 163: the card file, its time and its number, while it can still be asked
++                    info.where = SAVEICON_IN_PS1_CARD;
++                    info.slot = slot;
++                    info.ember = ps1 == 2;
++                    info.partition = vmc[1][0] != '\0';
++                    snprintf(info.path, sizeof(info.path), "%s", path);
++                    siStampOf(path, info.stamp);
++                }
+             }
+         }
+         if (mounted)
+@@ -916,11 +1056,11 @@ static void siLoadAction(void)
+     } else if (saveIconSerialForStartup(startup, serial, sizeof(serial))) {
+         // The game's own VMC first: when it has one, that is where its saves are.
+         for (slot = 0; slot < 2 && !found; slot++) {
+-            if (vmc[slot][0] != '\0')
+-                found = siLoadFromVmc(vmc[slot], serial, &model, &light);
++            if (vmc[slot][0] != '\0' && (found = siLoadFromVmc(vmc[slot], serial, &model, &light, &info)))
++                info.slot = slot;
+         }
+         if (!found)
+-            found = siLoadFromCards(serial, &model, &light);
++            found = siLoadFromCards(serial, &model, &light, &info);
+     }
+ 
+     siLock();
+@@ -931,6 +1071,7 @@ static void siLoadAction(void)
+         if (found) {
+             siPending = model;
+             siPendingLight = light;
++            siPendingInfo = info;
+             found = 0; // handed over
+         }
+         memcpy(siPendingKey, key, sizeof(siPendingKey));
+@@ -961,6 +1102,7 @@ static void siRetireShown(void)
+     }
+     memset(&siTex, 0, sizeof(siTex));
+     memset(siPs1Tex, 0, sizeof(siPs1Tex));
++    memset(&siShownInfo, 0, sizeof(siShownInfo));
+     siShownState = SI_NONE;
+     siShownKey[0] = '\0';
+ }
+@@ -968,30 +1110,11 @@ static void siRetireShown(void)
+ // The pivot and the extent over every shape, so no frame of the animation leaves the box.
+ static void siMeasure(void)
+ {
+-    int i, k, n = siShown.shapes * siShown.verts;
+-    float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f};
++    float radius2, sphere2;
+ 
+-    for (i = 0; i < n; i++) {
+-        for (k = 0; k < 3; k++) {
+-            float c = siShown.pos[i * 3 + k];
+-            if (c < lo[k])
+-                lo[k] = c;
+-            if (c > hi[k])
+-                hi[k] = c;
+-        }
+-    }
+-    for (k = 0; k < 3; k++)
+-        siPivot[k] = (lo[k] + hi[k]) * 0.5f;
+-    siRadius = 1.0f;
+-    for (i = 0; i < n; i++) {
+-        float dx = siShown.pos[i * 3] - siPivot[0], dz = siShown.pos[i * 3 + 2] - siPivot[2];
+-        float r = sqrtf(dx * dx + dz * dz);
+-        if (r > siRadius)
+-            siRadius = r;
+-    }
+-    siHalfHeight = (hi[1] - lo[1]) * 0.5f;
+-    if (siHalfHeight < 1.0f)
+-        siHalfHeight = 1.0f;
++    saveIconMeasure(&siShown, siPivot, &radius2, &siHalfHeight, &sphere2);
++    siRadius = sqrtf(radius2);
++    siSphere = sqrtf(sphere2);
+ }
+ 
+ // icon.sys lights, used only when they hold something: an all-zero (or unreadable) set leaves the
+@@ -1037,6 +1160,7 @@ static void siAdoptPending(void)
+             if (siPendingState == SI_MODEL) {
+                 siShown = siPending;
+                 siShownLight = siPendingLight;
++                siShownInfo = siPendingInfo;
+                 if (siShown.ps1Frames) {
+                     int frame;
+                     for (frame = 0; frame < siShown.ps1Frames; frame++) {
+@@ -1109,11 +1233,13 @@ void saveIconSelect(const char *startup, const char *vmc0, const char *vmc1, int
+     if (strcmp(key, siWantKey) != 0)
+         siSetWant(key, startup, vmc0, vmc1);
+     // Read once the cursor has settled, so scrolling past games never touches the cards.
+-    if ((clock() - siSelSince) >= (clock_t)SI_SETTLE_US && strcmp(siWantKey, siShownKey) != 0 &&
++    if ((clock() - siSelSince) >= (clock_t)SI_SETTLE_US && (strcmp(siWantKey, siShownKey) != 0 || siRefresh) &&
+         strcmp(siWantKey, siQueuedKey) != 0) {
+         memcpy(siQueuedKey, siWantKey, sizeof(siQueuedKey));
+         if (ioPutRequestUnlessWaiting(IO_CUSTOM_SIMPLEACTION, (void *)&siLoadAction) != IO_OK)
+             siQueuedKey[0] = '\0'; // try again next frame
++        else
++            siRefresh = 0;
+     }
+ }
+ 
+@@ -1139,13 +1265,42 @@ void saveIconSelectPs1(const char *directory, const char *partition, int ember)
+         siWantPs1 = kind;
+         siUnlock();
+     }
+-    if (clock() - siSelSince >= (clock_t)SI_SETTLE_US && strcmp(key, siShownKey) != 0 && strcmp(key, siQueuedKey) != 0) {
++    if (clock() - siSelSince >= (clock_t)SI_SETTLE_US && (strcmp(key, siShownKey) != 0 || siRefresh) && strcmp(key, siQueuedKey) != 0) {
+         snprintf(siQueuedKey, sizeof(siQueuedKey), "%s", key);
+         if (ioPutRequestUnlessWaiting(IO_CUSTOM_SIMPLEACTION, (void *)&siLoadAction) != IO_OK)
+             siQueuedKey[0] = '\0';
++        else
++            siRefresh = 0;
+     }
+ }
+ 
++void saveIconSelectTarget(const saveicon_target_t *t, int vmcKnown)
++{
++    if (t->ps1 && t->startup != NULL)
++        saveIconSelectPs1(t->vmc[0], t->vmc[1], t->ember);
++    else
++        saveIconSelect(t->startup, t->vmc[0], t->vmc[1], vmcKnown);
++}
++
++int saveIconInfo(saveicon_info_t *info)
++{
++    siAdoptPending();
++    if (siWantKey[0] == '\0' || strcmp(siShownKey, siWantKey) != 0)
++        return SAVEICON_LOOKING;
++    if (siShownState == SI_MODEL) {
++        if (info != NULL)
++            *info = siShownInfo;
++        return SAVEICON_SHOWN;
++    }
++    return siShownState == SI_MISSING ? SAVEICON_NONE : SAVEICON_LOOKING;
++}
++
++void saveIconRefresh(void)
++{
++    siRefresh = 1;
++    siQueuedKey[0] = '\0';
++}
++
+ static void siFreeBuffers(void)
+ {
+     free(siX);
+@@ -1202,6 +1357,7 @@ void saveIconReset(void)
+     siFreeBuffers();
+     siSelStartup[0] = '\0';
+     siQueuedKey[0] = '\0';
++    siRefresh = 0;
+ }
+ 
+ // ---- drawing (GUI thread) ---------------------------------------------------------------------
+@@ -1232,9 +1388,11 @@ static u64 siShade(const unsigned char *rgba, float nx, float ny, float nz)
+     return GS_SETREG_RGBAQ(c[0], c[1], c[2], 0x80, 0x00);
+ }
+ 
+-void saveIconDraw(int cx, int cy, int w, int h, float xScale)
++// handTurned: the game page's turn and tilt (yaw, pitch), fitted by the sphere; else the clock's turn, fitted as the element
++// always was (its spin axis and height)
++static void siDraw(int cx, int cy, int w, int h, float xScale, int handTurned, float yaw, float pitch)
+ {
+-    float weights[SAVEICON_MAX_SHAPES], sum, seconds, angle, cosA, sinA, scale, t;
++    float weights[SAVEICON_MAX_SHAPES], sum, seconds, angle, cosA, sinA, cosP, sinP, scale, t;
+     int v, s, i, k, tris;
+ 
+     siAdoptPending();
+@@ -1262,18 +1420,24 @@ void saveIconDraw(int cx, int cy, int w, int h, float xScale)
+     }
+ 
+     seconds = (float)(clock() - siShownSince) / (float)CLOCKS_PER_SEC;
+-    angle = fmodf(seconds, SI_SPIN_SECONDS) * (2.0f * 3.14159265f / SI_SPIN_SECONDS);
++    angle = handTurned ? yaw : fmodf(seconds, SI_SPIN_SECONDS) * (2.0f * 3.14159265f / SI_SPIN_SECONDS);
+     cosA = cosf(angle);
+     sinA = sinf(angle);
++    cosP = handTurned ? cosf(pitch) : 1.0f;
++    sinP = handTurned ? sinf(pitch) : 0.0f;
+     t = 0.0f;
+     if (siShown.frameLength > 1)
+         t = fmodf(seconds * 60.0f * siShown.speed, (float)siShown.frameLength);
+     sum = saveIconShapeWeights(&siShown, t, weights);
+ 
+-    // The whole animation's extent around the spin axis fits the box at every angle.
+-    scale = (w * 0.5f) / siRadius;
+-    if ((h * 0.5f) / siHalfHeight < scale)
+-        scale = (h * 0.5f) / siHalfHeight;
++    if (handTurned) // build 163: any turn and tilt: the sphere that holds every shape fits the box
++        scale = ((w < h ? w : h) * 0.5f) / siSphere;
++    else {
++        // The whole animation's extent around the spin axis fits the box at every angle.
++        scale = (w * 0.5f) / siRadius;
++        if ((h * 0.5f) / siHalfHeight < scale)
++            scale = (h * 0.5f) / siHalfHeight;
++    }
+ 
+     for (v = 0; v < siShown.verts; v++) {
+         const short *n = &siShown.normal[v * 3];
+@@ -1288,12 +1452,15 @@ void saveIconDraw(int cx, int cy, int w, int h, float xScale)
+         }
+         for (k = 0; k < 3; k++)
+             p[k] = p[k] / sum - siPivot[k];
+-        // A turn about the vertical axis; icon space already has +y down the screen.
+-        siX[v] = cx + (p[0] * cosA + p[2] * sinA) * scale * xScale;
+-        siY[v] = cy + p[1] * scale;
+-        siZ[v] = p[2] * cosA - p[0] * sinA;
+-        siCol[v] = siShade(&siShown.rgba[v * 4], (n[0] * cosA + n[2] * sinA) / 4096.0f, n[1] / 4096.0f,
+-                           (n[2] * cosA - n[0] * sinA) / 4096.0f);
++        // A turn about the vertical axis, then (build 163) a tip about the horizontal one; icon space already has +y down
++        // the screen. The normal turns with it.
++        float q[3], nn[3] = {n[0] / 4096.0f, n[1] / 4096.0f, n[2] / 4096.0f}, nq[3];
++        saveIconTurn(p, cosA, sinA, cosP, sinP, q);
++        saveIconTurn(nn, cosA, sinA, cosP, sinP, nq);
++        siX[v] = cx + q[0] * scale * xScale;
++        siY[v] = cy + q[1] * scale;
++        siZ[v] = q[2];
++        siCol[v] = siShade(&siShown.rgba[v * 4], nq[0], nq[1], nq[2]);
+     }
+ 
+     // Painter's order, far first: +z points into the screen. Insertion sort, because last frame's
+@@ -1325,4 +1492,14 @@ void saveIconDraw(int cx, int cy, int w, int h, float xScale)
+     rmDrawTriangles(siShown.texels != NULL ? &siTex : NULL, tris, siDrawXY, siDrawUV, siDrawCol);
+ }
+ 
++void saveIconDraw(int cx, int cy, int w, int h, float xScale)
++{
++    siDraw(cx, cy, w, h, xScale, 0, 0.0f, 0.0f);
++}
++
++void saveIconDrawTurned(int cx, int cy, int w, int h, float xScale, float yaw, float pitch)
++{
++    siDraw(cx, cy, w, h, xScale, 1, yaw, pitch);
++}
++
+ #endif // SAVEICON_HOST_TEST
+diff --git a/src/themes.c b/src/themes.c
+index cae11b1e..8c4df184 100644
+--- a/src/themes.c
++++ b/src/themes.c
+@@ -4817,38 +4817,32 @@ static void initItemsList(const char *themePath, config_set_t *themeConfig, them
+     elem->drawElem = &drawItemsList;
+ }
+ 
+-// SaveIcon (fork-gaps OR1): the selected PS2 game's save icon -- from the game's own VMC, else a
+-// memory card -- spinning in the element's box. Draws nothing while 3D Save Icons is off, on a row
+-// that is not a PS2 game, or when no save is found, so a theme can place it unconditionally.
+-static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, config_set_t *config, struct theme_element *elem)
++// What a row's save is looked for by (build 163: shared by the SaveIcon element and the game page): a PS2 game's boot file
++// and its per-game VMCs (in config, its per-game config), or a PS1 game's folder. t->startup stays NULL for anything else:
++// no support, an app, a row that is not a game. 1 = something to look for.
++int thmSaveIconTarget(item_list_t *support, int id, config_set_t *config, saveicon_target_t *t)
+ {
+-    char vmc[2][SAVEICON_PATH_SIZE];
+-    const char *startup = NULL;
+-    item_list_t *support = NULL;
+-    float xScale;
+-    int w, h, cx, cy, slot, ps1 = 0, ember = 0;
++    int slot;
+ 
+-    vmc[0][0] = vmc[1][0] = '\0';
+-    if (gEnableSaveIcons && menu != NULL && menu->item != NULL && item != NULL)
+-        support = menu->item->userdata;
++    memset(t, 0, sizeof(*t));
+     if (support != NULL && support->itemGetStartup != NULL && support->mode != APP_MODE) {
+-        startup = support->itemGetStartup(support, item->item.id);
+-        ps1 = libListRowView(support, item->item.id) == LIB_VIEW_PS1;
+-        if (ps1) {
++        t->startup = support->itemGetStartup(support, id);
++        t->ps1 = libListRowView(support, id) == LIB_VIEW_PS1;
++        if (t->ps1) {
+             if (support->mode == FAV_MODE)
+-                ember = favGetItemKind(item->item.id) == FAV_KIND_CUE;
++                t->ember = favGetItemKind(id) == FAV_KIND_CUE;
+             else if (support->itemGet != NULL)
+-                ember = cueIsCueEntry(support->itemGet(support, item->item.id));
++                t->ember = cueIsCueEntry(support->itemGet(support, id));
+             if (support->itemGetPs1SaveDir == NULL ||
+-                !support->itemGetPs1SaveDir(support, item->item.id, startup, ember,
+-                                            vmc[0], sizeof(vmc[0]), vmc[1], sizeof(vmc[1])))
+-                startup = NULL;
+-        } else if (libListRowView(support, item->item.id) != LIB_VIEW_ISO)
+-            startup = NULL;
++                !support->itemGetPs1SaveDir(support, id, t->startup, t->ember,
++                                            t->vmc[0], sizeof(t->vmc[0]), t->vmc[1], sizeof(t->vmc[1])))
++                t->startup = NULL;
++        } else if (libListRowView(support, id) != LIB_VIEW_ISO)
++            t->startup = NULL;
+     }
+-    if (startup != NULL && !ps1 && config != NULL) {
++    if (t->startup != NULL && !t->ps1 && config != NULL) {
+         // The same path itemCheckVMC opens: <device prefix>VMC<separator><name>.bin.
+-        char *prefix = support->mode == FAV_MODE ? favGetItemPrefix(item->item.id) :
++        char *prefix = support->mode == FAV_MODE ? favGetItemPrefix(id) :
+                                                    (support->itemGetPrefix != NULL ? support->itemGetPrefix(support) : NULL);
+         for (slot = 0; slot < 2 && prefix != NULL; slot++) {
+             char name[32];
+@@ -4857,14 +4851,29 @@ static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, conf
+             configGetVMC(config, name, sizeof(name), slot);
+             configGetVMCDisable(config, slot, &disabled);
+             if (name[0] != '\0' && !disabled)
+-                snprintf(vmc[slot], sizeof(vmc[slot]), "%sVMC%s%s.bin", prefix, (len > 0 && prefix[len - 1] == '\\') ? "\\" : "/", name);
++                snprintf(t->vmc[slot], sizeof(t->vmc[slot]), "%sVMC%s%s.bin", prefix, (len > 0 && prefix[len - 1] == '\\') ? "\\" : "/", name);
+         }
+     }
+-    if (ps1 && startup != NULL)
+-        saveIconSelectPs1(vmc[0], vmc[1], ember);
+-    else
+-        saveIconSelect(startup, vmc[0], vmc[1], config != NULL);
+-    if (startup == NULL)
++    if (t->startup == NULL)
++        t->ps1 = t->ember = 0;
++    return t->startup != NULL;
++}
++
++// SaveIcon (fork-gaps OR1): the selected PS2 game's save icon -- from the game's own VMC, else a
++// memory card -- spinning in the element's box. Draws nothing while 3D Save Icons is off, on a row
++// that is not a PS2 game, or when no save is found, so a theme can place it unconditionally.
++static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, config_set_t *config, struct theme_element *elem)
++{
++    saveicon_target_t target;
++    item_list_t *support = NULL;
++    float xScale;
++    int w, h, cx, cy;
++
++    if (gEnableSaveIcons && menu != NULL && menu->item != NULL && item != NULL)
++        support = menu->item->userdata;
++    thmSaveIconTarget(support, item != NULL ? item->item.id : -1, config, &target);
++    saveIconSelectTarget(&target, config != NULL);
++    if (target.startup == NULL)
+         return;
+ 
+     // The element's box, placed the way rmSetupQuad places an image of that size.
+@@ -6928,6 +6937,11 @@ static int thmLoad(const char *themePath)
+             newT->hintsFlankGap = intValue;
+         if (configGetStr(themeConfig, "category_order", &v) && v != NULL) // launch_disc_first | memory_files_first
+             newT->catSwapDef = !strcasecmp(v, "memory_files_first") ? 1 : !strcasecmp(v, "launch_disc_first") ? 0 : -1;
++        // build 163: game_menu_save_icon=0|1, the game's save icon on its settings page: on for every theme that does not say,
++        // legacy themes too (Memory Files' Save Icon in Game Options, once the user picks, wins over it)
++        newT->gameSaveIconDef = 1;
++        if (configGetInt(themeConfig, "game_menu_save_icon", &intValue))
++            newT->gameSaveIconDef = intValue != 0;
+     }
+     // RIPPS2 build 90: the hint bar and the glyphs (ripps2hints.c has the whole list): hints_hide=star,view
+     // hints_order=run,info,menu hints_labels=0|1 hints_layout=row|column hints_spacing=28
