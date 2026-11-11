@@ -46,11 +46,15 @@ if 'thmTarRead(filePath, 0, &size)' not in body(tex, 'static int texLoad(GSTEXTU
     fail.append('texLoad: a theme picture is not read out of the tar')
 if 'thmTarRead(filePath, 0, &size)' not in body(tex, 'static int texLoadPicture(GSTEXTURE *texture, const char *filePath, int maxW, int maxH)'):
     fail.append('texLoadPicture: a theme picture is not read out of the tar')
-rf = body(util, 'void *readFile(char *path, int align, int *size)')
-if rf.find('return thmTarRead(path, align, size);') < 0 or rf.find('thmTarRead') > rf.find('openFile(path, O_RDONLY)'):
-    fail.append('readFile: a theme font is not read out of the tar before any open')
-if 'if (thmTarIsMemberPath(fullPath))\n        return 1;' not in body(art, 'int artIndexMayExist(const char *fullPath)'):
-    fail.append('artIndexMayExist: a tar member may be taken as absent')
+fnt = rd('src/fntsys.c')
+if 'buffer = thmTarIsMemberPath(path) ? thmTarRead(path, -1, bufferSize) : readFile(path, -1, bufferSize);' not in body(fnt, 'static void *fntReadData(char *path, int *bufferSize, int *owned)'):
+    fail.append('fntReadData: a theme font is not read out of the tar')
+if 'thmTar' in util:
+    fail.append('util.c readFile reads tars: keep it plain (its own host tests compile it alone)')
+if 'if (strncasecmp(t, ".tar/", 5) == 0)\n            return 1;' not in body(art, 'int artIndexMayExist(const char *fullPath)') or 'ripps2thmtar.h' in art:
+    fail.append('artIndexMayExist: a tar member may be taken as absent (or artindex.c leans on the tar module)')
+if '#include <tamtypes.h>' in rd('include/ripps2thmtar.h'):
+    fail.append('ripps2thmtar.h needs a PS2 header: host tests that compile its includers break')
 sr = body(snd, 'static int sfxRead(const char *full_path, struct sfxEffect *sfx)')
 if sr.find('thmTarRead(full_path, 0, &size)') < 0 or sr.find('thmTarRead') > sr.find('adpcm = open(full_path, O_RDONLY);'):
     fail.append('sfxRead: a theme sound is not read out of the tar')
@@ -76,6 +80,7 @@ HARNESS = r'''
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tamtypes.h>
 #include "include/ripps2thmtar.h"
 static int bad = 0;
 #define CHECK(c, m) do { if (!(c)) { printf("FAIL: %s\n", m); bad = 1; } } while (0)
@@ -140,7 +145,7 @@ static inline int CreateSema(ee_sema_t *s) { (void)s; return 1; }
 static inline int WaitSema(int id) { (void)id; return 0; }
 static inline int SignalSema(int id) { (void)id; return 0; }
 '''
-STUB_TAMTYPES = '#pragma once\n#include <stdint.h>\ntypedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef uint64_t u64;\n'
+STUB_TAMTYPES = '#pragma once\ntypedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long long u64;\n'
 
 
 def add(t, name, data):

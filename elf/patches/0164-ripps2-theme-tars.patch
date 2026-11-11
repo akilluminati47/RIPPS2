@@ -13,14 +13,12 @@ index edcccb6e..409a3313 100644
  
 diff --git a/include/ripps2thmtar.h b/include/ripps2thmtar.h
 new file mode 100644
-index 00000000..d15e60b4
+index 00000000..bbda749b
 --- /dev/null
 +++ b/include/ripps2thmtar.h
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,23 @@
 +#ifndef __RIPPS2_THMTAR_H
 +#define __RIPPS2_THMTAR_H
-+
-+#include <tamtypes.h>
 +
 +// RIPPS2 build 164: a theme read straight from thm_<Name>.tar in THM, no unpacking (ripps2thmtar.c). A tar theme's path is
 +// "<THM>/thm_<Name>.tar/", so every file name the theme loader builds holds ".tar/" and the member after it.
@@ -31,11 +29,11 @@ index 00000000..d15e60b4
 +// entry is the size expected, as util.c readFile's
 +void *thmTarRead(const char *path, int align, int *size);
 +// The member's place in its tar, for a reader that streams (bgm.ogg): the tar's path, the data's offset and size. 1 or 0
-+int thmTarRange(const char *path, char *tar, int tarSize, u32 *offset, u32 *size);
++int thmTarRange(const char *path, char *tar, int tarSize, unsigned int *offset, unsigned int *size);
 +// The theme name a thm_<Name>.tar holds: its top folder "thm_<Name>/", else its file name. 1 or 0 (not a theme tar)
 +int thmTarThemeName(const char *tarPath, char *name, int nameSize);
 +// A member's stat: 1 when it is there (its size in *size, when not NULL)
-+int thmTarStat(const char *path, u32 *size);
++int thmTarStat(const char *path, unsigned int *size);
 +// 1 when the tar holds anything under the folder path names ("<x>.tar/sound")
 +int thmTarHasDir(const char *path);
 +// The held index goes (a tar written over: the THEMES page's install)
@@ -55,33 +53,48 @@ index 2682a82e..70f3bb1f 100644
  
  // RIPPS2 build 98: a layout of the Grid: columns, rows, one cover, the gap, the top
 diff --git a/src/artindex.c b/src/artindex.c
-index 360d8df0..f7523a7c 100644
+index 360d8df0..fa07b7b1 100644
 --- a/src/artindex.c
 +++ b/src/artindex.c
-@@ -15,6 +15,7 @@
- #include "include/opl.h"
- #include "include/ioman.h" // LOG
- #include "include/artindex.h"
-+#include "include/ripps2thmtar.h" // build 164
- 
- // See artindex.h for why this exists. Everything below is in service of one rule: an uncertain answer
- // is always "go and look".
-@@ -379,6 +380,9 @@ int artIndexMayExist(const char *fullPath)
+@@ -379,6 +379,10 @@ int artIndexMayExist(const char *fullPath)
      // cannot stat one entry, which this index would take as "every later cover is absent".
      if (strchr(fullPath, '\\') != NULL || !strncmp(fullPath, "smb", 3) || !strncmp(fullPath, "udpfs", 5))
          return 1;
-+    // RIPPS2 build 164: a member of a theme's tar has no folder to list: always look
-+    if (thmTarIsMemberPath(fullPath))
-+        return 1;
++    // RIPPS2 build 164: a member of a theme's tar ("<THM>/thm_<Name>.tar/<member>") has no folder to list: always look
++    for (const char *t = fullPath; (t = strchr(t, '.')) != NULL; t++)
++        if (strncasecmp(t, ".tar/", 5) == 0)
++            return 1;
  
      // Not the owner thread: never touch the slots at all. See gArtIndexOwnerThread.
      if (gArtIndexOwnerThread < 0 || GetThreadId() != gArtIndexOwnerThread) {
+diff --git a/src/fntsys.c b/src/fntsys.c
+index 82ebd999..123b87de 100644
+--- a/src/fntsys.c
++++ b/src/fntsys.c
+@@ -12,6 +12,7 @@
+ #include "include/util.h"
+ #include "include/atlas.h"
+ #include "include/ripps2tr.h" // build 104: letter case past ASCII
++#include "include/ripps2thmtar.h" // build 164: a theme's font read straight from its tar
+ 
+ #include <sys/types.h>
+ #include <time.h> // clock(): fntRenderStringFit's scroll timing
+@@ -512,7 +513,8 @@ static void *fntReadData(char *path, int *bufferSize, int *owned)
+         return &ripps2roboto_raw;
+     }
+ 
+-    buffer = readFile(path, -1, bufferSize);
++    // RIPPS2 build 164: a theme kept as thm_<Name>.tar: its font is read out of the tar
++    buffer = thmTarIsMemberPath(path) ? thmTarRead(path, -1, bufferSize) : readFile(path, -1, bufferSize);
+     if (!buffer) {
+         LOG("FNTSYS Font file loading failed: %s\n", path);
+         return NULL;
 diff --git a/src/ripps2thmtar.c b/src/ripps2thmtar.c
 new file mode 100644
-index 00000000..6ba51bd7
+index 00000000..6e967295
 --- /dev/null
 +++ b/src/ripps2thmtar.c
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,365 @@
 +/* RIPPS2 build 164 (the user, 11/09: "themes read straight from a thm_<Name>.tar in THM, no unpacking; loose thm_ folders
 +   still work"): a theme's files read out of its tar.
 +
@@ -102,6 +115,7 @@ index 00000000..6ba51bd7
 +#include <stdlib.h>
 +#include <string.h>
 +#include <strings.h>
++#include <tamtypes.h>
 +#include <unistd.h>
 +
 +#include "include/ripps2thmtar.h"
@@ -777,26 +791,3 @@ index 462a63b7..f43547f8 100644
      }
  
      int intValue;
-diff --git a/src/util.c b/src/util.c
-index 283f6138..1a340818 100644
---- a/src/util.c
-+++ b/src/util.c
-@@ -7,6 +7,7 @@
- #include "include/opl.h"
- #include "include/util.h"
- #include "include/ioman.h"
-+#include "include/ripps2thmtar.h" // build 164: a file of a theme read straight from its tar
- #include "include/system.h"
- #include <string.h>
- #include <unistd.h>
-@@ -306,6 +307,10 @@ void *readFile(char *path, int align, int *size)
- {
-     void *buffer = NULL;
- 
-+    // RIPPS2 build 164: "<THM>/thm_<Name>.tar/<member>" (a theme's font) is read out of the tar
-+    if (thmTarIsMemberPath(path))
-+        return thmTarRead(path, align, size);
-+
-     int fd = openFile(path, O_RDONLY);
-     if (fd >= 0) {
-         // lseek can fail on an unavailable device. Never cast -1 to an

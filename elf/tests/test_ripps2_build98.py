@@ -144,7 +144,7 @@ if cc:
 #include <stdlib.h>
 #include <time.h>
 #define BGM_REOPEN_TRIES 4
-typedef struct { FILE *f; long pos; long size; char path[256]; int fixSerial; unsigned char serial[4];
+typedef struct { FILE *f; long pos; long size; long base; char path[256]; int fixSerial; unsigned char serial[4];
                  unsigned char *cache; long cacheBase, cacheLen, cacheCap, cacheNext; int noCache;
                  int paced; int pieces, notes; } bgm_source_t; /* build 99: the RAM pieces; build 156: paced, noted */
 static int DelayThread(int us) { (void)us; return 0; }
@@ -157,7 +157,7 @@ int main(int argc, char **argv)
     FILE *e = fopen(argv[2], "rb");
     long n = (long)fread(want, 1, sizeof(want), e), i;
     fclose(e);
-    bgm_source_t s = {fopen(argv[1], "rb"), 0, n, "", 1, {0xCD, 0xAB, 0x34, 0x92}};
+    bgm_source_t s = {fopen(argv[1], "rb"), 0, n, 0, "", 1, {0xCD, 0xAB, 0x34, 0x92}};
     size_t r;
     while ((r = bgmFixedRead(&s, got + s.pos, 2048)) > 0)
         ;

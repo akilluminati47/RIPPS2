@@ -45,7 +45,8 @@ if snd.count('->paced = !strncasecmp(') != 2:
 fill = body(snd, 'static int bgmCacheFill(bgm_source_t *src, long at)')
 if 'got = bgmSourceGet(src, src->cache, (size_t)want);' not in fill or 'bgmReadNote(src, got, clock() - t0);' not in fill:
     fail.append('bgmCacheFill reads through bgmSourceGet and notes the speed')
-if 'got = bgmSourceGet(src, buf + done, n - done);' not in body(snd, 'static size_t bgmCacheRead('):
+rd156 = body(snd, 'static size_t bgmCacheRead(')
+if 'got = bgmSourceGet(src, buf + done, ask);' not in rd156 or 'size_t got = 0, ask = n - done;' not in rd156:  # build 164: clamped
     fail.append('the no-memory path reads in pieces too')
 
 # ---- DIAG.TXT
