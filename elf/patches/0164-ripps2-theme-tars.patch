@@ -1,0 +1,802 @@
+diff --git a/Makefile b/Makefile
+index edcccb6e..409a3313 100644
+--- a/Makefile
++++ b/Makefile
+@@ -140,7 +140,7 @@ ifneq ($(GIT_TAG),latest)
+ endif
+ endif
+ 
+-FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
++FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2thmtar.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
+ 		dia.o ioman.o texcache.o themes.o supportbase.o bdmsupport.o netsupport.o ethsupport.o httpcatalog.o httpsupport.o udpfssupport.o udpfslist.o hddsupport.o zso.o lz4.o launchdiag.o \
+ 		appsupport.o mmcesupport.o artindex.o vcdsupport.o cuesupport.o libview.o retrogem.o folderbrowse.o gui.o guigame.o vmcrebuild.o vmc_groups.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o tar.o saveicon.o cfgtitle.o
+ 
+diff --git a/include/ripps2thmtar.h b/include/ripps2thmtar.h
+new file mode 100644
+index 00000000..d15e60b4
+--- /dev/null
++++ b/include/ripps2thmtar.h
+@@ -0,0 +1,25 @@
++#ifndef __RIPPS2_THMTAR_H
++#define __RIPPS2_THMTAR_H
++
++#include <tamtypes.h>
++
++// RIPPS2 build 164: a theme read straight from thm_<Name>.tar in THM, no unpacking (ripps2thmtar.c). A tar theme's path is
++// "<THM>/thm_<Name>.tar/", so every file name the theme loader builds holds ".tar/" and the member after it.
++
++// 1 when path names a member of a tar ("<x>.tar/<member>")
++int thmTarIsMemberPath(const char *path);
++// The member read whole into RAM (memalign 64 when align > 0), its size in *size; NULL when it is not there. *size > 0 on
++// entry is the size expected, as util.c readFile's
++void *thmTarRead(const char *path, int align, int *size);
++// The member's place in its tar, for a reader that streams (bgm.ogg): the tar's path, the data's offset and size. 1 or 0
++int thmTarRange(const char *path, char *tar, int tarSize, u32 *offset, u32 *size);
++// The theme name a thm_<Name>.tar holds: its top folder "thm_<Name>/", else its file name. 1 or 0 (not a theme tar)
++int thmTarThemeName(const char *tarPath, char *name, int nameSize);
++// A member's stat: 1 when it is there (its size in *size, when not NULL)
++int thmTarStat(const char *path, u32 *size);
++// 1 when the tar holds anything under the folder path names ("<x>.tar/sound")
++int thmTarHasDir(const char *path);
++// The held index goes (a tar written over: the THEMES page's install)
++void thmTarForget(void);
++
++#endif
+diff --git a/include/themes.h b/include/themes.h
+index 2682a82e..70f3bb1f 100644
+--- a/include/themes.h
++++ b/include/themes.h
+@@ -194,6 +194,7 @@ typedef struct
+ {
+     char *filePath;
+     char *name;
++    int isTar; // RIPPS2 build 164: read straight from thm_<Name>.tar (filePath "<THM>/thm_<Name>.tar/")
+ } theme_file_t;
+ 
+ // RIPPS2 build 98: a layout of the Grid: columns, rows, one cover, the gap, the top
+diff --git a/src/artindex.c b/src/artindex.c
+index 360d8df0..f7523a7c 100644
+--- a/src/artindex.c
++++ b/src/artindex.c
+@@ -15,6 +15,7 @@
+ #include "include/opl.h"
+ #include "include/ioman.h" // LOG
+ #include "include/artindex.h"
++#include "include/ripps2thmtar.h" // build 164
+ 
+ // See artindex.h for why this exists. Everything below is in service of one rule: an uncertain answer
+ // is always "go and look".
+@@ -379,6 +380,9 @@ int artIndexMayExist(const char *fullPath)
+     // cannot stat one entry, which this index would take as "every later cover is absent".
+     if (strchr(fullPath, '\\') != NULL || !strncmp(fullPath, "smb", 3) || !strncmp(fullPath, "udpfs", 5))
+         return 1;
++    // RIPPS2 build 164: a member of a theme's tar has no folder to list: always look
++    if (thmTarIsMemberPath(fullPath))
++        return 1;
+ 
+     // Not the owner thread: never touch the slots at all. See gArtIndexOwnerThread.
+     if (gArtIndexOwnerThread < 0 || GetThreadId() != gArtIndexOwnerThread) {
+diff --git a/src/ripps2thmtar.c b/src/ripps2thmtar.c
+new file mode 100644
+index 00000000..6ba51bd7
+--- /dev/null
++++ b/src/ripps2thmtar.c
+@@ -0,0 +1,364 @@
++/* RIPPS2 build 164 (the user, 11/09: "themes read straight from a thm_<Name>.tar in THM, no unpacking; loose thm_ folders
++   still work"): a theme's files read out of its tar.
++
++   A tar theme's path is "<THM>/thm_<Name>.tar/", a separator after it as a folder theme's has, so every name the theme
++   loader builds from it ("<path>conf_theme.cfg", "<path>vmode/ntsc_Vmode.png", "<path>sound/bgm.ogg") holds ".tar/" and the
++   member after it. The readers that take such a name (util.c readFile, textures.c texLoad and texLoadPicture, the theme's
++   config, sound.c) ask here first.
++
++   The tar is plain ustar, as RIPPS2-themes' release makes it: every member under one top folder "thm_<Name>/" (a tar made
++   without that folder works too). One tar's index is held at a time, the theme's being read: a header walk, 512 bytes a
++   member, when a theme loads. Names are matched without regard to case, as a FAT or exFAT folder's are. Members are read
++   whole into RAM; bgm.ogg streams from its range in the tar instead (thmTarRange). */
++#include <errno.h>
++#include <fcntl.h>
++#include <kernel.h>
++#include <malloc.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
++#include <unistd.h>
++
++#include "include/ripps2thmtar.h"
++
++#define TT_NAME_MAX 256     // a ustar name: 155 of prefix, a slash, 100 of name
++#define TT_ENTRIES_MAX 4096 // a theme holds a few hundred files at most
++#define TT_BLOCK 512
++
++typedef struct
++{
++    char *name; // without the tar's top folder
++    u32 offset; // of the data
++    u32 size;
++} tt_entry_t;
++
++static char ttPath[256]; // the tar whose index is held ("" for none)
++static tt_entry_t *ttEntries = NULL;
++static int ttCount = 0;
++static int ttSema = -1;
++
++static void ttLock(void)
++{
++    if (ttSema < 0) {
++        ee_sema_t s;
++        s.init_count = 1;
++        s.max_count = 1;
++        s.option = 0;
++        s.attr = 0;
++        ttSema = CreateSema(&s);
++    }
++    if (ttSema >= 0)
++        WaitSema(ttSema);
++}
++
++static void ttUnlock(void)
++{
++    if (ttSema >= 0)
++        SignalSema(ttSema);
++}
++
++// The tar's path into tar (up to and with ".tar"), and the member after its separator; NULL when path names no member
++static const char *ttSplit(const char *path, char *tar, int tarSize)
++{
++    const char *p;
++
++    if (path == NULL)
++        return NULL;
++    for (p = path; (p = strchr(p, '.')) != NULL; p++) {
++        if (strncasecmp(p, ".tar", 4) == 0 && (p[4] == '/' || p[4] == '\\') && p[5] != '\0') {
++            int n = (int)(p + 4 - path);
++            if (n >= tarSize)
++                return NULL;
++            memcpy(tar, path, n);
++            tar[n] = '\0';
++            return p + 5;
++        }
++    }
++    return NULL;
++}
++
++int thmTarIsMemberPath(const char *path)
++{
++    char tar[256];
++    return ttSplit(path, tar, sizeof(tar)) != NULL;
++}
++
++static u32 ttOctal(const unsigned char *p, int n)
++{
++    u32 v = 0;
++    int i;
++    for (i = 0; i < n && p[i] == ' '; i++)
++        ;
++    for (; i < n && p[i] >= '0' && p[i] <= '7'; i++)
++        v = (v << 3) + (u32)(p[i] - '0');
++    return v;
++}
++
++static void ttDrop(void)
++{
++    int i;
++    for (i = 0; i < ttCount; i++)
++        free(ttEntries[i].name);
++    free(ttEntries);
++    ttEntries = NULL;
++    ttCount = 0;
++    ttPath[0] = '\0';
++}
++
++// The full name of a ustar header (prefix "/" name), as it is in the archive
++static void ttHeaderName(const unsigned char *h, char *out, int outSize)
++{
++    char name[101], prefix[156];
++
++    memcpy(name, h, 100);
++    name[100] = '\0';
++    prefix[0] = '\0';
++    if (memcmp(h + 257, "ustar", 5) == 0) {
++        memcpy(prefix, h + 345, 155);
++        prefix[155] = '\0';
++    }
++    if (prefix[0] != '\0')
++        snprintf(out, outSize, "%s/%s", prefix, name);
++    else
++        snprintf(out, outSize, "%s", name);
++}
++
++// A walk of the tar's headers: its regular files with their data's place. The caller holds the lock
++static int ttIndex(const char *tar)
++{
++    unsigned char h[TT_BLOCK];
++    char name[TT_NAME_MAX], longName[TT_NAME_MAX], top[TT_NAME_MAX];
++    int fd, cap = 0, haveLong = 0, sameTop = 1, topLen = 0, i;
++    u32 off = 0;
++
++    if (ttEntries != NULL && strcmp(ttPath, tar) == 0)
++        return 1;
++    ttDrop();
++    if ((fd = open(tar, O_RDONLY)) < 0)
++        return 0;
++    top[0] = '\0';
++    while (ttCount < TT_ENTRIES_MAX) {
++        int got = 0, r;
++        u32 size;
++        char type;
++
++        if (lseek(fd, off, SEEK_SET) != (int)off)
++            break;
++        while (got < TT_BLOCK && (r = read(fd, h + got, TT_BLOCK - got)) > 0)
++            got += r;
++        if (got < TT_BLOCK)
++            break;
++        for (i = 0; i < TT_BLOCK && h[i] == 0; i++)
++            ;
++        if (i == TT_BLOCK) // the end-of-archive block
++            break;
++        size = ttOctal(h + 124, 12);
++        type = (char)h[156];
++        if (type == 'L') { // a GNU long name: the next member's, in this one's data
++            int want = size < TT_NAME_MAX - 1 ? (int)size : TT_NAME_MAX - 1;
++            got = 0;
++            while (got < want && (r = read(fd, longName + got, want - got)) > 0)
++                got += r;
++            longName[got] = '\0';
++            haveLong = 1;
++        } else if (type == '0' || type == '\0') {
++            if (haveLong)
++                snprintf(name, sizeof(name), "%s", longName);
++            else
++                ttHeaderName(h, name, sizeof(name));
++            haveLong = 0;
++            while (!strncmp(name, "./", 2))
++                memmove(name, name + 2, strlen(name + 2) + 1);
++            if (ttCount == cap) {
++                tt_entry_t *grown = realloc(ttEntries, (cap ? cap * 2 : 128) * sizeof(tt_entry_t));
++                if (grown == NULL)
++                    break;
++                ttEntries = grown;
++                cap = cap ? cap * 2 : 128;
++            }
++            if ((ttEntries[ttCount].name = strdup(name)) == NULL)
++                break;
++            ttEntries[ttCount].offset = off + TT_BLOCK;
++            ttEntries[ttCount].size = size;
++            // one top folder for every member? ("thm_<Name>/...")
++            {
++                const char *slash = strchr(name, '/');
++                int len = slash != NULL ? (int)(slash - name) : 0;
++                if (ttCount == 0) {
++                    if (len > 0) {
++                        memcpy(top, name, len);
++                        top[len] = '\0';
++                        topLen = len;
++                    } else
++                        sameTop = 0;
++                } else if (sameTop && (len != topLen || strncmp(name, top, topLen) != 0))
++                    sameTop = 0;
++            }
++            ttCount++;
++        } else
++            haveLong = 0; // a folder, a link, a pax header: nothing a theme reads
++        off += TT_BLOCK + ((size + TT_BLOCK - 1) / TT_BLOCK) * TT_BLOCK;
++    }
++    close(fd);
++    if (ttCount == 0) {
++        ttDrop();
++        return 0;
++    }
++    if (sameTop && topLen > 0) // the names as the theme asks for them
++        for (i = 0; i < ttCount; i++)
++            memmove(ttEntries[i].name, ttEntries[i].name + topLen + 1, strlen(ttEntries[i].name + topLen + 1) + 1);
++    snprintf(ttPath, sizeof(ttPath), "%s", tar);
++    return 1;
++}
++
++// A member by name (any case, either separator). The caller holds the lock
++static const tt_entry_t *ttFind(const char *member)
++{
++    char want[TT_NAME_MAX];
++    int i;
++
++    snprintf(want, sizeof(want), "%s", member);
++    for (i = 0; want[i]; i++)
++        if (want[i] == '\\')
++            want[i] = '/';
++    for (i = 0; i < ttCount; i++)
++        if (strcasecmp(ttEntries[i].name, want) == 0)
++            return &ttEntries[i];
++    return NULL;
++}
++
++void *thmTarRead(const char *path, int align, int *size)
++{
++    char tar[256];
++    const char *member = ttSplit(path, tar, sizeof(tar));
++    const tt_entry_t *e;
++    void *buf = NULL;
++    u32 offset = 0, len = 0;
++    int fd, got = 0, r;
++
++    if (member == NULL)
++        return NULL;
++    ttLock();
++    if (ttIndex(tar) && (e = ttFind(member)) != NULL) {
++        offset = e->offset;
++        len = e->size;
++    }
++    ttUnlock();
++    if (len == 0 || (*size > 0 && *size != (int)len)) {
++        *size = 0;
++        errno = ENOENT;
++        return NULL;
++    }
++    buf = align > 0 ? memalign(64, len) : malloc(len);
++    if (buf == NULL) {
++        *size = 0;
++        errno = ENOMEM;
++        return NULL;
++    }
++    if ((fd = open(tar, O_RDONLY)) >= 0) {
++        if (lseek(fd, offset, SEEK_SET) == (int)offset)
++            while (got < (int)len && (r = read(fd, (char *)buf + got, len - got)) > 0)
++                got += r;
++        close(fd);
++    }
++    if (got != (int)len) {
++        free(buf);
++        *size = 0;
++        errno = EIO;
++        return NULL;
++    }
++    *size = (int)len;
++    return buf;
++}
++
++int thmTarRange(const char *path, char *tar, int tarSize, u32 *offset, u32 *size)
++{
++    const char *member = ttSplit(path, tar, tarSize);
++    const tt_entry_t *e;
++    int ok = 0;
++
++    if (member == NULL)
++        return 0;
++    ttLock();
++    if (ttIndex(tar) && (e = ttFind(member)) != NULL) {
++        *offset = e->offset;
++        *size = e->size;
++        ok = 1;
++    }
++    ttUnlock();
++    return ok;
++}
++
++int thmTarThemeName(const char *tarPath, char *name, int nameSize)
++{
++    unsigned char h[TT_BLOCK];
++    char first[TT_NAME_MAX];
++    const char *base = strrchr(tarPath, '/'), *b2 = strrchr(tarPath, '\\'), *slash;
++    int fd, got = 0, r, len;
++
++    if (b2 != NULL && (base == NULL || b2 > base))
++        base = b2;
++    base = base != NULL ? base + 1 : tarPath;
++    len = strlen(base);
++    if (len < 9 || strncasecmp(base, "thm_", 4) != 0 || strcasecmp(base + len - 4, ".tar") != 0)
++        return 0;
++    // its file name first ("thm_Korium_Coverflow.tar"), the top folder's after when the tar has one ("thm_Korium Coverflow/")
++    snprintf(name, nameSize, "%.*s", len - 8, base + 4);
++    if ((fd = open(tarPath, O_RDONLY)) < 0)
++        return 0;
++    while (got < TT_BLOCK && (r = read(fd, h + got, TT_BLOCK - got)) > 0)
++        got += r;
++    close(fd);
++    if (got < TT_BLOCK || memcmp(h + 257, "ustar", 5) != 0)
++        return 0; // not a tar RIPPS2 can read
++    ttHeaderName(h, first, sizeof(first));
++    if (strncasecmp(first, "thm_", 4) == 0 && (slash = strchr(first, '/')) != NULL && slash > first + 4)
++        snprintf(name, nameSize, "%.*s", (int)(slash - first - 4), first + 4);
++    return name[0] != '\0';
++}
++
++int thmTarStat(const char *path, u32 *size)
++{
++    char tar[256];
++    const char *member = ttSplit(path, tar, sizeof(tar));
++    const tt_entry_t *e;
++    int ok = 0;
++
++    if (member == NULL)
++        return 0;
++    ttLock();
++    if (ttIndex(tar) && (e = ttFind(member)) != NULL) {
++        if (size != NULL)
++            *size = e->size;
++        ok = 1;
++    }
++    ttUnlock();
++    return ok;
++}
++
++int thmTarHasDir(const char *path)
++{
++    char tar[256], want[TT_NAME_MAX];
++    const char *member = ttSplit(path, tar, sizeof(tar));
++    int i, n, ok = 0;
++
++    if (member == NULL)
++        return 0;
++    n = snprintf(want, sizeof(want), "%s", member);
++    while (n > 0 && (want[n - 1] == '/' || want[n - 1] == '\\'))
++        want[--n] = '\0';
++    ttLock();
++    if (n > 0 && ttIndex(tar))
++        for (i = 0; i < ttCount && !ok; i++)
++            ok = !strncasecmp(ttEntries[i].name, want, n) && ttEntries[i].name[n] == '/';
++    ttUnlock();
++    return ok;
++}
++
++void thmTarForget(void)
++{
++    ttLock();
++    ttDrop();
++    ttUnlock();
++}
+diff --git a/src/sound.c b/src/sound.c
+index 08cae87b..990486c8 100644
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -24,6 +24,7 @@
+ 
+ #include "include/sound.h"
+ #include "include/ripps2diag.h" // build 115: the boot's steps in DIAG.TXT
++#include "include/ripps2thmtar.h" // build 164: a theme's sounds read straight from its tar
+ void ripps2BootLockPrefetch(void); // ripps2boot.c (build 159)
+ int ripps2FilesDriveUp(const char *root); // ripps2files.c (build 123)
+ int hddModulesAreLoaded(void); // hddsupport.c (build 159: the APA HDD among the drive roots)
+@@ -372,6 +373,27 @@ static int sfxRead(const char *full_path, struct sfxEffect *sfx)
+     int adpcm, ret, size, ms;
+     void *buffer;
+ 
++    // RIPPS2 build 164: a sound of a theme kept as thm_<Name>.tar, read out of the tar
++    if (thmTarIsMemberPath(full_path)) {
++        void *member;
++        size = 0;
++        if ((member = thmTarRead(full_path, 0, &size)) == NULL)
++            return -ENOENT;
++        if (size < 32 || size > SFX_MAX_BYTES || (ms = sfxHeaderMs((const unsigned char *)member, size)) == 0 ||
++            (buffer = memalign(64, size + 16)) == NULL) { // build 140: room for sfxSealEnd's block
++            LOG("SFX: %s is not a playable .adp (%d bytes): skipped\n", full_path, size);
++            free(member);
++            return -EINVAL;
++        }
++        memcpy(buffer, member, size);
++        free(member);
++        sfx->buffer = buffer;
++        sfx->size = sfxSealEnd((unsigned char *)buffer, size);
++        sfx->baked = 0;
++        sfx->duration_ms = ms;
++        return 0;
++    }
++
+     adpcm = open(full_path, O_RDONLY);
+     if (adpcm < 0)
+         return -ENOENT;
+@@ -917,7 +939,13 @@ static unsigned int sfxSetSignature(const char *themeDir, const char *audioDir)
+         found = 0;
+         if (themeDir != NULL) {
+             snprintf(path, sizeof(path), "%s/%s", themeDir, sfx_files[i].name);
+-            found = fromTheme[i] = stat(path, &st) == 0;
++            if (thmTarIsMemberPath(path)) { // build 164: out of the theme's tar (its size; no time to compare)
++                u32 sz = 0;
++                memset(&st, 0, sizeof(st));
++                found = fromTheme[i] = thmTarStat(path, &sz);
++                st.st_size = sz;
++            } else
++                found = fromTheme[i] = stat(path, &st) == 0;
+         }
+         for (covered = 0, f = sfxFallback[i]; f >= 0 && f < SFX_COUNT && !covered; f = sfxFallback[f])
+             covered = fromTheme[f];
+@@ -958,10 +986,14 @@ int sfxInit(int bootSnd)
+     char *thmPath = thmGetFilePath(themeID);
+     if (thmPath != NULL && !gThemeSoundsAudio) { // a disk theme's own sound folder (build 102: unless sounds=audio)
+         snprintf(sound_path, sizeof(sound_path), "%ssound", thmPath);
+-        DIR *dir = opendir(sound_path);
+-        if (dir != NULL) {
+-            themeSfx = 1;
+-            closedir(dir);
++        if (thmTarIsMemberPath(sound_path)) // build 164: a theme kept as thm_<Name>.tar
++            themeSfx = thmTarHasDir(sound_path);
++        else {
++            DIR *dir = opendir(sound_path);
++            if (dir != NULL) {
++                themeSfx = 1;
++                closedir(dir);
++            }
+         }
+     }
+     if (ripps2AudioBase(audio_path, sizeof(audio_path) - 6, 0)) { // build 74: beside RIPPS2, or on a drive
+@@ -1691,7 +1723,7 @@ static void audioThemeLateTick(void)
+     if (!gEnableBGM || thmPath == NULL || !isBgmPlaying())
+         return;
+     snprintf(path, sizeof(path), "%ssound/bgm.ogg", thmPath);
+-    if (stat(path, &st) != 0)
++    if (thmTarIsMemberPath(path) ? !thmTarStat(path, NULL) : stat(path, &st) != 0) // build 164: or in its tar
+         return;
+     bgmStop();
+     bgmStart(); // waits for the stopped stream's decoder if it must (bgmStartWaiting)
+@@ -2611,6 +2643,7 @@ typedef struct
+     FILE *f;
+     long pos;  // where the decoder believes it is
+     long size; // -1 when the size could not be read
++    long base; // build 164: where the stream starts in the file (a theme's bgm.ogg inside its thm_<Name>.tar), 0 for a file
+     char path[256];
+     int fixSerial;           // build 98: the stream's serial has its top bit set (see bgmFixPages)
+     unsigned char serial[4]; // ...and this is it, as the file has it
+@@ -2682,7 +2715,7 @@ static int bgmSourceReopen(bgm_source_t *src)
+     for (tries = 0; tries < BGM_REOPEN_TRIES; tries++) {
+         FILE *f = bgmOpenFile(src->path);
+         if (f != NULL) {
+-            if (fseek(f, src->pos, SEEK_SET) == 0) {
++            if (fseek(f, src->base + src->pos, SEEK_SET) == 0) {
+                 // Only now close the dead handle: the open above left the card's descriptor state
+                 // whole, so this close reaches the right file instead of leaking it.
+                 fclose(src->f);
+@@ -2806,7 +2839,7 @@ static int bgmCacheFill(bgm_source_t *src, long at)
+     for (;;) {
+         size_t got = 0;
+         clock_t t0 = clock(); // build 156
+-        if (fseek(src->f, start, SEEK_SET) == 0)
++        if (fseek(src->f, src->base + start, SEEK_SET) == 0)
+             got = bgmSourceGet(src, src->cache, (size_t)want);
+         if (got > 0) {
+             bgmReadNote(src, got, clock() - t0);
+@@ -2845,9 +2878,11 @@ static size_t bgmCacheRead(bgm_source_t *src, long off, unsigned char *buf, size
+         if (r == 0)
+             break;
+         src->noCache = 1; // no memory for it: straight from the drive, as before
+-        size_t got = 0;
+-        if (fseek(src->f, at, SEEK_SET) == 0)
+-            got = bgmSourceGet(src, buf + done, n - done); // build 156: in pieces, as the cache
++        size_t got = 0, ask = n - done;
++        if (src->size >= 0 && (long)ask > src->size - at) // build 164: never past the stream's end (a tar's next member)
++            ask = (size_t)(src->size - at);
++        if (fseek(src->f, src->base + at, SEEK_SET) == 0)
++            got = bgmSourceGet(src, buf + done, ask); // build 156: in pieces, as the cache
+         if (got > 0) {
+             done += got;
+             continue;
+@@ -3029,7 +3064,13 @@ int bgmHoldsPath(const char *path)
+ static int bgmTryLoadPath(const char *bgmPath, const char *source)
+ {
+     bgm_source_t *src;
+-    FILE *bgmFile = bgmOpenFile(bgmPath); // build 156: unbuffered
++    // build 164: a theme kept as thm_<Name>.tar: its bgm.ogg streams from its range in the tar (base, size)
++    char tarPath[256];
++    u32 memberOff = 0, memberSize = 0;
++    int inTar = thmTarIsMemberPath(bgmPath) && thmTarRange(bgmPath, tarPath, sizeof(tarPath), &memberOff, &memberSize);
++    if (thmTarIsMemberPath(bgmPath) && !inTar)
++        return 0;
++    FILE *bgmFile = bgmOpenFile(inTar ? tarPath : bgmPath); // build 156: unbuffered
+ 
+     if (bgmFile == NULL) {
+         LOG("BGM: %s BGM not found: %s\n", source, bgmPath);
+@@ -3044,12 +3085,15 @@ static int bgmTryLoadPath(const char *bgmPath, const char *source)
+     memset(src, 0, sizeof(*src)); // build 99: no piece in RAM yet
+     src->f = bgmFile;
+     src->pos = 0;
+-    snprintf(src->path, sizeof(src->path), "%s", bgmPath);
++    snprintf(src->path, sizeof(src->path), "%s", inTar ? tarPath : bgmPath); // what bgmSourceReopen opens again
+     src->paced = !strncasecmp(bgmPath, "mmce", 4); // build 156
+     src->size = -1;
+-    if (fseek(bgmFile, 0, SEEK_END) == 0)
++    src->base = inTar ? (long)memberOff : 0;
++    if (inTar)
++        src->size = (long)memberSize;
++    else if (fseek(bgmFile, 0, SEEK_END) == 0)
+         src->size = ftell(bgmFile);
+-    if (fseek(bgmFile, 0, SEEK_SET) != 0) {
++    if (fseek(bgmFile, src->base, SEEK_SET) != 0) {
+         bgmSourceClose(src);
+         return 0;
+     }
+@@ -3063,7 +3107,7 @@ static int bgmTryLoadPath(const char *bgmPath, const char *source)
+             memcpy(src->serial, head + 14, 4);
+             LOG("BGM: %s has a top-bit serial: cleared as it is read\n", bgmPath);
+         }
+-        if (fseek(bgmFile, 0, SEEK_SET) != 0) {
++        if (fseek(bgmFile, src->base, SEEK_SET) != 0) {
+             bgmSourceClose(src);
+             return 0;
+         }
+diff --git a/src/textures.c b/src/textures.c
+index d38f9218..3d9f0149 100644
+--- a/src/textures.c
++++ b/src/textures.c
+@@ -1,6 +1,7 @@
+ #include "include/opl.h"
+ #include "include/textures.h"
+ #include "include/artindex.h"
++#include "include/ripps2thmtar.h" // build 164: a theme's pictures read straight from its tar
+ #include "include/util.h"
+ #include "include/ioman.h"
+ #include "include/sound.h" // gBgmInRead -- BGM bypasses ioman but shares the fileXio channel
+@@ -1122,6 +1123,16 @@ static int texLoadAll(GSTEXTURE *texture, const char *filePath, int texId, const
+ 
+ static int texLoad(GSTEXTURE *texture, const char *filePath)
+ {
++    // RIPPS2 build 164: a picture of a theme kept as thm_<Name>.tar comes out of the tar and is decoded from RAM
++    if (thmTarIsMemberPath(filePath)) {
++        int size = 0, result;
++        void *buf = thmTarRead(filePath, 0, &size);
++        if (buf == NULL)
++            return ERR_BAD_FILE;
++        result = texLoadAll(texture, NULL, -1, buf, size);
++        free(buf);
++        return result;
++    }
+     return texLoadAll(texture, filePath, -1, NULL, 0);
+ }
+ 
+@@ -1188,21 +1199,31 @@ static int texLoadPicture(GSTEXTURE *texture, const char *filePath, int maxW, in
+ 
+     if (texLoadAbortRequested())
+         return ERR_LOAD_ABORTED;
+-    errno = 0;
+-    if ((fd = open(filePath, O_RDONLY)) < 0)
+-        return texStagedOpenIsAbsence(filePath, errno) ? ERR_BAD_FILE : ERR_FILE_IO;
+-    size = lseek(fd, 0, SEEK_END);
+-    lseek(fd, 0, SEEK_SET);
+-    if (size <= 0 || size > TEX_JPG_MAX_FILE || (buf = malloc(size)) == NULL) {
++    if (thmTarIsMemberPath(filePath)) { // RIPPS2 build 164: out of a theme's tar
++        size = 0;
++        if ((buf = thmTarRead(filePath, 0, &size)) == NULL)
++            return ERR_BAD_FILE;
++        if (size > TEX_JPG_MAX_FILE) {
++            free(buf);
++            return ERR_BAD_FILE;
++        }
++    } else {
++        errno = 0;
++        if ((fd = open(filePath, O_RDONLY)) < 0)
++            return texStagedOpenIsAbsence(filePath, errno) ? ERR_BAD_FILE : ERR_FILE_IO;
++        size = lseek(fd, 0, SEEK_END);
++        lseek(fd, 0, SEEK_SET);
++        if (size <= 0 || size > TEX_JPG_MAX_FILE || (buf = malloc(size)) == NULL) {
++            close(fd);
++            return ERR_BAD_FILE;
++        }
++        while (got < size && (r = read(fd, buf + got, size - got)) > 0)
++            got += r;
+         close(fd);
+-        return ERR_BAD_FILE;
+-    }
+-    while (got < size && (r = read(fd, buf + got, size - got)) > 0)
+-        got += r;
+-    close(fd);
+-    if (got != size) { // the device stopped short: try again later, the file is there
+-        free(buf);
+-        return ERR_FILE_IO;
++        if (got != size) { // the device stopped short: try again later, the file is there
++            free(buf);
++            return ERR_FILE_IO;
++        }
+     }
+     if (!ripps2DecodePicture(buf, size, maxW, maxH, &rgba, &w, &h, &ow, &oh, NULL)) {
+         free(buf);
+diff --git a/src/themes.c b/src/themes.c
+index 462a63b7..f43547f8 100644
+--- a/src/themes.c
++++ b/src/themes.c
+@@ -13,6 +13,7 @@
+ #include "include/texcache.h"
+ #include "include/favsupport.h"
+ #include "include/vcdsupport.h" // vcdDisplayName -- display-only VCD game-ID prefix hide
++#include "include/ripps2thmtar.h" // build 164: a theme read straight from thm_<Name>.tar
+ #include "include/libview.h"    // libViewActive / libListViewActive -- which list this page shows
+ #include "include/ripps2.h"     // RIPPS2: art panel layers
+ #include "include/supportbase.h" // RIPPS2 build 115: a page whose list changed pulses its SELECT hint
+@@ -6074,6 +6075,17 @@ static int thmReadEntry(int index, const char *path, const char *separator, cons
+     // (name + 4), so a mid-string "thm_" match always produced a garbage theme name anyway.
+     if (isDir && strncasecmp(name, "thm_", 4) == 0) {
+         theme_file_t *currTheme = &themes[nThemes + index];
++        int j;
++
++        // RIPPS2 build 164: a folder of a name already listed from its tar takes the tar's place (the folder wins)
++        for (j = nThemes; j < nThemes + index; j++)
++            if (themes[j].isTar && !strcasecmp(themes[j].name, name + 4)) {
++                free(themes[j].name);
++                free(themes[j].filePath);
++                currTheme = &themes[j];
++                index--;
++                break;
++            }
+ 
+         int length = strlen(name) - 4 + 1;
+         currTheme->name = (char *)malloc(length * sizeof(char));
+@@ -6083,9 +6095,35 @@ static int thmReadEntry(int index, const char *path, const char *separator, cons
+         length = strlen(path) + 1 + strlen(name) + 1 + 1;
+         currTheme->filePath = (char *)malloc(length * sizeof(char));
+         sprintf(currTheme->filePath, "%s%s%s%s", path, separator, name, separator);
++        currTheme->isTar = 0;
+ 
+         LOG("THEMES Theme found: %s\n", currTheme->filePath);
+ 
++        index++;
++    } else if (!isDir && strncasecmp(name, "thm_", 4) == 0 && strlen(name) > 8 && !strcasecmp(name + strlen(name) - 4, ".tar")) {
++        // RIPPS2 build 164 (the user, 11/09: "themes read straight from a thm_<Name>.tar in THM"): the tar is the theme,
++        // named by its top folder ("thm_Korium Coverflow/" in thm_Korium_Coverflow.tar), its files read out of it
++        char tarPath[256], themeName[64];
++        int j;
++
++        snprintf(tarPath, sizeof(tarPath), "%s%s%s", path, separator, name);
++        if (!thmTarThemeName(tarPath, themeName, sizeof(themeName)))
++            return index;
++        for (j = nThemes; j < nThemes + index; j++)
++            if (!strcasecmp(themes[j].name, themeName))
++                return index; // a folder of that name (or another tar of it) is there already: the first stays
++
++        theme_file_t *currTheme = &themes[nThemes + index];
++        currTheme->name = strdup(themeName);
++        currTheme->filePath = (char *)malloc(strlen(tarPath) + strlen(separator) + 1);
++        if (currTheme->name == NULL || currTheme->filePath == NULL) {
++            free(currTheme->name);
++            free(currTheme->filePath);
++            return index;
++        }
++        sprintf(currTheme->filePath, "%s%s", tarPath, separator);
++        currTheme->isTar = 1;
++        LOG("THEMES Theme found in a tar: %s\n", currTheme->filePath);
+         index++;
+     }
+     return index;
+@@ -6629,8 +6667,20 @@ static int thmLoad(const char *themePath)
+             configReadBuffer(themeConfig, &conf_theme_OPL_cfg, size_conf_theme_OPL_cfg);
+     } else {
+         snprintf(path, sizeof(path), "%sconf_theme.cfg", themePath);
+-        themeConfig = configAlloc(0, NULL, path);
+-        configRead(themeConfig); // try to load the theme config file. If it does not exist, defaults will be used.
++        if (thmTarIsMemberPath(path)) { // RIPPS2 build 164: a theme kept as thm_<Name>.tar
++            int size = 0;
++            void *buf;
++            thmTarForget(); // read the tar afresh: the THEMES page may have written a new one over it
++            buf = thmTarRead(path, 0, &size);
++            themeConfig = configAlloc(0, NULL, NULL);
++            if (buf != NULL) {
++                configReadBuffer(themeConfig, buf, size);
++                free(buf);
++            }
++        } else {
++            themeConfig = configAlloc(0, NULL, path);
++            configRead(themeConfig); // try to load the theme config file. If it does not exist, defaults will be used.
++        }
+     }
+ 
+     int intValue;
+diff --git a/src/util.c b/src/util.c
+index 283f6138..1a340818 100644
+--- a/src/util.c
++++ b/src/util.c
+@@ -7,6 +7,7 @@
+ #include "include/opl.h"
+ #include "include/util.h"
+ #include "include/ioman.h"
++#include "include/ripps2thmtar.h" // build 164: a file of a theme read straight from its tar
+ #include "include/system.h"
+ #include <string.h>
+ #include <unistd.h>
+@@ -306,6 +307,10 @@ void *readFile(char *path, int align, int *size)
+ {
+     void *buffer = NULL;
+ 
++    // RIPPS2 build 164: "<THM>/thm_<Name>.tar/<member>" (a theme's font) is read out of the tar
++    if (thmTarIsMemberPath(path))
++        return thmTarRead(path, align, size);
++
+     int fd = openFile(path, O_RDONLY);
+     if (fd >= 0) {
+         // lseek can fail on an unavailable device. Never cast -1 to an
