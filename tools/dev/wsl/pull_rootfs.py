@@ -2,10 +2,12 @@
 Docker Hub's registry (anonymous pull, no Docker needed). Layers are merged in order with their whiteouts applied, so the
 WSL distro has exactly the files a CI container starts with.
 
-    python tools/dev/wsl/pull_rootfs.py B:/WSL/ripps2-build/ps2dev-rootfs.tar [--env-only]
+    python tools/dev/wsl/pull_rootfs.py B:/WSL/ripps2-build/ps2dev-rootfs.tar [--env-only] [--image repo@digest | repo:tag]
 
 A container starts with its image's ENV (PS2DEV, PS2SDK, GSKIT, PATH); a rootfs does not carry it, so it is written beside
 the tar as <out>.env (`export KEY='value'` lines) for setup.ps1 to put in the distro. --env-only fetches just that.
+--image pulls another image (tests_setup.ps1: library/ubuntu, the host tests' system); a tag is resolved and its digest
+printed, so the caller can pin it.
 """
 import gzip
 import hashlib
@@ -41,11 +43,14 @@ def write_env(base, tok, m, out):
     print('env', out + '.env', ', '.join(e.split('=', 1)[0] for e in env))
 
 
-def main(out, env_only=False):
+def main(out, env_only=False, repo=REPO, ref=DIGEST):
     tok = json.load(urllib.request.urlopen(urllib.request.Request(
-        'https://auth.docker.io/token?service=registry.docker.io&scope=repository:%s:pull' % REPO, headers={'User-Agent': UA})))['token']
-    base = 'https://registry-1.docker.io/v2/%s/' % REPO
-    m = json.load(get(base + 'manifests/' + DIGEST, tok, ACCEPT))
+        'https://auth.docker.io/token?service=registry.docker.io&scope=repository:%s:pull' % repo, headers={'User-Agent': UA})))['token']
+    base = 'https://registry-1.docker.io/v2/%s/' % repo
+    with get(base + 'manifests/' + ref, tok, ACCEPT) as r:
+        if not ref.startswith('sha256:'):
+            print('image', '%s@%s' % (repo, r.headers['Docker-Content-Digest']))
+        m = json.load(r)
     if 'manifests' in m:  # an index: the linux/amd64 image
         d = next(x['digest'] for x in m['manifests'] if x.get('platform', {}).get('architecture') == 'amd64'
                  and x.get('platform', {}).get('os') == 'linux')
@@ -101,4 +106,12 @@ def main(out, env_only=False):
     print('rootfs', out, '%.1f MB' % (os.path.getsize(out) / 1e6), len(owner), 'paths')
 
 
-main(sys.argv[1], '--env-only' in sys.argv[2:])
+def image_arg(args):
+    if '--image' not in args:
+        return REPO, DIGEST
+    img = args[args.index('--image') + 1]
+    repo, ref = img.split('@', 1) if '@' in img else img.rsplit(':', 1)
+    return (repo if '/' in repo else 'library/' + repo), ref
+
+
+main(sys.argv[1], '--env-only' in sys.argv[2:], *image_arg(sys.argv[2:]))
