@@ -24,7 +24,15 @@ if (-not (Test-Path $rootfs)) {
 }
 if (-not ((wsl -l -q) -replace "`0", '' | Where-Object { $_ -eq 'ripps2-build' })) {
     Write-Host 'Importing ripps2-build...'
-    wsl --import ripps2-build (Join-Path $root 'disk') $rootfs --version 2
+    $env:WSL_UTF8 = '1'
+    $out = & wsl.exe --import ripps2-build (Join-Path $root 'disk') $rootfs --version 2 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host $out.Trim()
+        if ($out -match 'HCS_E_SERVICE_NOT_AVAILABLE|required feature is not installed') {
+            Write-Host 'WSL''s virtual machine feature starts after a restart: restart Windows, then run this script again.'
+        }
+        return
+    }
 }
 # clean: no Windows PATH inside, the host's own packages only; then CI's host dependencies (build-elf.yml)
 wsl -d ripps2-build -u root -- sh -c "printf '[interop]\nappendWindowsPath=false\n[automount]\noptions=metadata\n' > /etc/wsl.conf"
