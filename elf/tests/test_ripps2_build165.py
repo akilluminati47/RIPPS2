@@ -56,11 +56,13 @@ if not (run.find('igrmPadsCall(&igrmPads, PADEMU_CTL_GET)') < run.find('off.mapO
 res = run[run.index('if (result == IGR_MENU_RESUME) {'):]
 if 'igrmPads.mapOn = 1;\n            igrmPadsCall(&igrmPads, PADEMU_CTL_SET);' not in res:
     fail.append('IGR_MenuRun: the map is not put on at RESUME')
-if 'igrmPadCd.server = NULL;' not in run:
-    fail.append('IGR_MenuRun: the RPC is not bound afresh (the game may have reset the IOP)')
 call = body(menu, 'static int igrmPadsCall(pademu_ctl_t *c, int op)')
-if 'SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC' not in call or call.count('IGRM_SECOND') < 2 or 'FlushCache(0);' not in call:
-    fail.append('igrmPadsCall: no deadline (a busy IOP must not hold the pause) or the answer may be read from the cache')
+if 'oplIGRCall(PADEMU_CTL_RPC_FNO, &igrmPadX, sizeof(igrmPadX))' not in call or 'UNCACHED_SEG(&igrmPadX)' not in call:
+    fail.append('igrmPadsCall: not on the shared client, or the answer may be read from the cache')
+rpc = rd('ee_core/src/cd_igr_rpc.c')
+oc = body(rpc, 'int oplIGRCall(int fno, void *buf, int size)')
+if 'igrBind(start)' not in oc or 'igrWait(start) < 0' not in oc or 'SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC' not in oc:
+    fail.append('oplIGRCall: no deadline (a busy IOP must not hold the pause)')
 
 PAGES = r"""
 #include <stdio.h>
@@ -145,7 +147,7 @@ int main(int argc, char **argv)
 
     /* CONTROLLERS second (no cheats), its info */
     if (igrmTestPage(&a, 0, 1, 0, 2, 2, "", buf) != 252 || igrmItems != 6 || igrmIds[1] != IT_PADS) return 2;
-    if (!has("CONTROLLERS") || !has("3 BUTTONS CHANGED") || !has("CHANGES APPLY ON RESUME") || !fits() || !apart()) return 3;
+    if (!has("CONTROLLERS") || !has("3 CHANGED") || !has("CHANGES APPLY ON RESUME") || !fits() || !apart()) return 3;
     ppm(out, "menu", 252);
 
     /* with cheats too: seven items, six rows at a time, every one reachable between the separators */

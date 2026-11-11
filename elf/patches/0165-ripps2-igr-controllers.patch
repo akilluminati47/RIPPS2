@@ -1,8 +1,73 @@
+diff --git a/ee_core/include/cd_igr_rpc.h b/ee_core/include/cd_igr_rpc.h
+index 3e89c020..d0383d1e 100644
+--- a/ee_core/include/cd_igr_rpc.h
++++ b/ee_core/include/cd_igr_rpc.h
+@@ -1 +1,4 @@
+ int oplIGRShutdown(int poff);
++// RIPPS2 build 165: one call to the in-game RPC server (0x80000598), buf sent and the answer read back into it; buf
++// 64-byte aligned and read through UNCACHED_SEG by the caller. 0 when it answered
++int oplIGRCall(int fno, void *buf, int size);
+diff --git a/ee_core/src/cd_igr_rpc.c b/ee_core/src/cd_igr_rpc.c
+index 2ede8b31..1e786717 100644
+--- a/ee_core/src/cd_igr_rpc.c
++++ b/ee_core/src/cd_igr_rpc.c
+@@ -28,9 +28,9 @@ static int igrWait(u32 start)
+     return 0;
+ }
+ 
+-int oplIGRShutdown(int poff)
++// bound afresh each time (the game may have reset the IOP since), within the deadline from start
++static int igrBind(u32 start)
+ {
+-    u32 start = igrTicks();
+     int r;
+ 
+     igrClient.server = NULL;
+@@ -39,6 +39,15 @@ int oplIGRShutdown(int poff)
+         if (r < 0 || igrWait(start) < 0)
+             return -E_SIF_RPC_BIND;
+     } while (!igrClient.server);
++    return 0;
++}
++
++int oplIGRShutdown(int poff)
++{
++    u32 start = igrTicks();
++
++    if (igrBind(start) < 0)
++        return -E_SIF_RPC_BIND;
+ 
+     *(s32 *)UNCACHED_SEG(&igrPoweroff) = poff;
+     if (SifCallRpc(&igrClient, 1, SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC,
+@@ -48,3 +57,15 @@ int oplIGRShutdown(int poff)
+ 
+     return 0;
+ }
++
++// RIPPS2 build 165: the in-game menu's CONTROLLERS (pademu_ctl.h), with the same deadlines
++int oplIGRCall(int fno, void *buf, int size)
++{
++    u32 start = igrTicks();
++
++    if (igrBind(start) < 0)
++        return -E_SIF_RPC_BIND;
++    if (SifCallRpc(&igrClient, fno, SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC, buf, size, buf, size, NULL, NULL) < 0 || igrWait(start) < 0)
++        return -E_SIF_RPC_CALL;
++    return 0;
++}
 diff --git a/ee_core/src/igrmenu.c b/ee_core/src/igrmenu.c
-index 8eaf3ed7..7a69745f 100644
+index 8eaf3ed7..73ec539d 100644
 --- a/ee_core/src/igrmenu.c
 +++ b/ee_core/src/igrmenu.c
-@@ -58,6 +58,7 @@
+@@ -48,6 +48,7 @@
+ #include "ee_core.h"
+ #include "coreconfig.h"
+ #include "padhook.h"
++#include "cd_igr_rpc.h" // build 165: CONTROLLERS' calls (oplIGRCall)
+ #include "ripshot.h" // build 108: the shown frame (rsFrame), the hold, the silent menu
+ #include "cheat_engine.h" // build 126: CHEATS writes the engine's code list
+ #ifdef RETROACHIEVEMENTS
+@@ -58,6 +59,7 @@
  #include "igrmenu.h"
  #include "igrcheats.h" // build 126: the CHEATS page's list, as the launcher packed it
  #include "../../modules/iopcore/common/ripshot_roll.h" // build 108: RIPSHOT's roll and states
@@ -10,7 +75,7 @@ index 8eaf3ed7..7a69745f 100644
  
  // ---- the panel, in its own units (one font pixel at scale 1): 160 x 126, or 320 x 252 at scale 2
  #define PW             160
-@@ -70,7 +71,8 @@
+@@ -70,7 +72,8 @@
  #define ROW_INFO0      73
  #define INFO_STEP      10
  #define ROW_HINT       115
@@ -20,7 +85,7 @@ index 8eaf3ed7..7a69745f 100644
  #define SH             16 // build 108: the KEEP strip's height, the panel's width
  #define TEXT_X     8
  #define ITEM_X     20
-@@ -130,6 +132,7 @@ typedef struct
+@@ -130,6 +133,7 @@ typedef struct
      igr_cheats_t *cheats;  // build 126: the CHEATS page's list (its rows' ON is what the menu changes), NULL: none
      int cheatsBusy;        // the last change waits: a game thread was paused inside the engine's pass
      int cheatsIdle;        // the engine's hook has not run once this game: no cheat is being applied
@@ -28,7 +93,7 @@ index 8eaf3ed7..7a69745f 100644
  } igrm_info_t;
  
  #define IGRM_LINES 24 // build 126: CHEATS' page, a name and its ON / OFF on each of its 9 rows
-@@ -307,11 +310,13 @@ static void igrmComposeHunt(const igrm_info_t *in, int at)
+@@ -307,11 +311,13 @@ static void igrmComposeHunt(const igrm_info_t *in, int at)
  // ---- the pages
  
  // Build 108: SCREENSHOT sits between EXIT GAME and ACHIEVEMENTS (the user's order) and is not there with RIPSHOT off.
@@ -45,7 +110,7 @@ index 8eaf3ed7..7a69745f 100644
  
  static void igrmListItems(const igrm_info_t *in)
  {
-@@ -319,7 +324,7 @@ static void igrmListItems(const igrm_info_t *in)
+@@ -319,7 +325,7 @@ static void igrmListItems(const igrm_info_t *in)
  
      igrmItems = 0;
      for (i = IT_RESUME; i <= IT_POWER; i++)
@@ -54,7 +119,7 @@ index 8eaf3ed7..7a69745f 100644
              igrmIds[igrmItems++] = i;
  }
  
-@@ -386,11 +391,13 @@ static void igrmRows(const char *const *names, int n, int sel)
+@@ -386,11 +392,13 @@ static void igrmRows(const char *const *names, int n, int sel)
          step = ITEM_STEP - 1;
          igrmBarH = 9;
      }
@@ -72,7 +137,7 @@ index 8eaf3ed7..7a69745f 100644
      }
  }
  
-@@ -432,6 +439,20 @@ static void igrmCompose(const igrm_info_t *in, int sel, int armed)
+@@ -432,6 +440,15 @@ static void igrmCompose(const igrm_info_t *in, int sel, int armed)
                  igrmText(y + 3 * INFO_STEP, TEXT_X, C_DIM, "WRITTEN VALUES STAY");
              }
              break;
@@ -80,20 +145,15 @@ index 8eaf3ed7..7a69745f 100644
 +            int b, n = 0;
 +            for (b = 0; b < 16; b++)
 +                n += igrmPadTarget(in->pads, b) != b;
-+            if (n == 0)
-+                igrmText(y, TEXT_X, C_TEXT, "EVERY BUTTON AS NORMAL");
-+            else {
-+                igrmCat(igrmNum(s, n), n == 1 ? " BUTTON CHANGED" : " BUTTONS CHANGED");
-+                igrmText(y, TEXT_X, C_GOLD, s);
-+            }
++            igrmCat(igrmNum(s, n), " CHANGED");
++            igrmText(y, TEXT_X, n ? C_GOLD : C_TEXT, s);
 +            igrmText(y + INFO_STEP, TEXT_X, C_DIM, "CHANGES APPLY ON RESUME");
-+            igrmText(y + 2 * INFO_STEP, TEXT_X, C_DIM, "UNTIL THE GAME IS LEFT");
 +            break;
 +        }
          case IT_SHOT: // build 108: RIPSHOT
              if (in->shot == RIPSHOT_READY && igrmLeft(in) > 0) {
                  igrmText(y, TEXT_X, C_TEXT, "SAVE THIS FRAME");
-@@ -605,6 +626,121 @@ static void igrmComposeCheats(const igrm_info_t *in, int top, int sel)
+@@ -605,6 +622,121 @@ static void igrmComposeCheats(const igrm_info_t *in, int top, int sel)
      igrmText(ROW_HINT, TEXT_X, C_DIM, s);
  }
  
@@ -195,9 +255,9 @@ index 8eaf3ed7..7a69745f 100644
 +    // GAME GETS: the buttons held now, under the map, as many as the line holds (TEXT_CHARS)
 +    held = igrmPadApply(c, held);
 +    p = igrmCat(s, "GAME GETS");
-+    for (i = 0, t = 0; i < 16; i++) {
++    for (i = 0, t = 0; i < 16 && t < 2; i++) { // two: "GAME GETS TRIANGLE SQUARE" is the longest that fits
 +        b = igrmPadOrder[i];
-+        if ((held & (1 << b)) && igrmLen(s) + 1 + igrmLen(igrmPadName[b]) <= TEXT_CHARS) {
++        if (held & (1 << b)) {
 +            p = igrmCat(igrmCat(p, " "), igrmPadName[b]);
 +            t++;
 +        }
@@ -215,7 +275,7 @@ index 8eaf3ed7..7a69745f 100644
  // Build 108: the KEEP strip, one line in the middle
  static void igrmComposeStrip(const char *msg)
  {
-@@ -696,7 +832,9 @@ int igrmTestPage(const igrm_info_t *in, int page, int sel, int armed, int sx, in
+@@ -696,7 +828,9 @@ int igrmTestPage(const igrm_info_t *in, int page, int sel, int armed, int sx, in
      igrmSy = sy;
      igrmBpp = 3;
      igrmListItems(in);
@@ -226,7 +286,7 @@ index 8eaf3ed7..7a69745f 100644
          igrmComposeCheats(in, sel >= CHEAT_ROWS ? sel - CHEAT_ROWS + 1 : 0, sel);
      else if (page == 2)
          igrmComposeStrip(msg);
-@@ -753,9 +891,63 @@ extern u64 GSMSourceGSRegs[11];
+@@ -753,9 +887,44 @@ extern u64 GSMSourceGSRegs[11];
  #define PAD_DOWN   0x0040
  #define PAD_CIRCLE 0x2000
  #define PAD_CROSS  0x4000
@@ -235,42 +295,23 @@ index 8eaf3ed7..7a69745f 100644
  
  #define IGRM_SECOND 294912000u // COP0 Count ticks: the EE's clock
  
-+/* Build 165: CONTROLLERS. PADEMU through CDVDFSV's in-game RPC server (pademu_ctl.h), bound afresh each time the menu
-+   opens (the game may have reset the IOP since), with deadlines: a busy IOP costs the page, never the pause. 1 when
-+   PADEMU answered; *c then holds its ports and its map as they are now */
-+static SifRpcClientData_t igrmPadCd __attribute__((aligned(64)));
-+static pademu_ctl_t igrmPadTx __attribute__((aligned(64)));
-+static pademu_ctl_t igrmPadRx __attribute__((aligned(64)));
++/* Build 165: CONTROLLERS. PADEMU through CDVDFSV's in-game RPC server (pademu_ctl.h), on cd_igr_rpc.c's client (bound
++   afresh, deadlines: a busy IOP costs the page, never the pause). One buffer, written and read uncached. 1 when PADEMU
++   answered; *c then holds its ports and its map as they are now */
++static pademu_ctl_t igrmPadX __attribute__((aligned(64)));
 +static pademu_ctl_t igrmPads; // the map being made, and the ports (igrm_info_t.pads)
-+static inline u32 igrmCount(void); // below
 +
 +static int igrmPadsCall(pademu_ctl_t *c, int op)
 +{
-+    u32 t0 = igrmCount();
++    pademu_ctl_t *x = (pademu_ctl_t *)UNCACHED_SEG(&igrmPadX);
 +
-+    while (igrmPadCd.server == NULL) {
-+        if (SifBindRpc(&igrmPadCd, 0x80000598, SIF_RPC_M_NOWAIT) < 0)
-+            return 0;
-+        while (SifCheckStatRpc(&igrmPadCd))
-+            if (igrmCount() - t0 > IGRM_SECOND / 2)
-+                return 0;
-+        if (igrmPadCd.server == NULL && igrmCount() - t0 > IGRM_SECOND / 2)
-+            return 0;
-+    }
-+    igrmPadTx = *c;
-+    igrmPadTx.magic = PADEMU_CTL_MAGIC;
-+    igrmPadTx.op = (unsigned char)op;
-+    igrmPadTx.ok = 0;
-+    FlushCache(0); // nothing of the answer may sit dirty in the cache while the SIF writes it
-+    if (SifCallRpc(&igrmPadCd, PADEMU_CTL_RPC_FNO, SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC, &igrmPadTx, sizeof(igrmPadTx), &igrmPadRx,
-+                   sizeof(igrmPadRx), NULL, NULL) < 0)
++    *x = *c;
++    x->magic = PADEMU_CTL_MAGIC;
++    x->op = (unsigned char)op;
++    x->ok = 0;
++    if (oplIGRCall(PADEMU_CTL_RPC_FNO, &igrmPadX, sizeof(igrmPadX)) < 0 || x->magic != PADEMU_CTL_MAGIC || !x->ok)
 +        return 0;
-+    while (SifCheckStatRpc(&igrmPadCd))
-+        if (igrmCount() - t0 > IGRM_SECOND)
-+            return 0;
-+    if (igrmPadRx.magic != PADEMU_CTL_MAGIC || !igrmPadRx.ok)
-+        return 0;
-+    *c = igrmPadRx;
++    *c = *x;
 +    return 1;
 +}
 +
@@ -290,7 +331,7 @@ index 8eaf3ed7..7a69745f 100644
  static u32 igrmBp, igrmBw, igrmPsm, igrmX, igrmY, igrmStripY;
  static rs_frame_t igrmF; // the shown frame (build 108: RIPSHOT reads it back)
  
-@@ -1132,6 +1324,8 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1132,6 +1301,8 @@ int IGR_MenuRun(u16 (*buttons)(void))
      u16 held, now, pressed, ok, back;
      int sel = 0, armed = 0, result = IGR_MENU_RESUME, presses = 0, power = 1, i, hunt = -1, page = 0, psel = 0;
      int cheat = -1, cpos = 0, ctop = 0, changed = 0; // build 126: CHEATS' cursor (-1: closed), its top row
@@ -299,7 +340,7 @@ index 8eaf3ed7..7a69745f 100644
      igr_cheat_t *row = NULL;
      char gameId[CORE_GAME_ID_MAX_LEN + 1];
      igrm_line_t lines[IGRM_LINES];
-@@ -1218,6 +1412,20 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1218,6 +1389,19 @@ int IGR_MenuRun(u16 (*buttons)(void))
              info.cheatsIdle = codestate == 0;
          }
      }
@@ -308,7 +349,6 @@ index 8eaf3ed7..7a69745f 100644
 +    info.pads = NULL;
 +    if (config->EnablePadEmuOp) {
 +        pademu_ctl_t off;
-+        igrmPadCd.server = NULL;
 +        igrmPads = (pademu_ctl_t){0};
 +        if (igrmPadsCall(&igrmPads, PADEMU_CTL_GET)) {
 +            off = igrmPads;
@@ -320,7 +360,7 @@ index 8eaf3ed7..7a69745f 100644
      ok = info.confirmCircle ? PAD_CIRCLE : PAD_CROSS;
      back = info.confirmCircle ? PAD_CROSS : PAD_CIRCLE;
  
-@@ -1261,6 +1469,29 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1261,6 +1445,29 @@ int IGR_MenuRun(u16 (*buttons)(void))
                  dirty = 1;
              } else if (pressed & PAD_START)
                  break;
@@ -350,7 +390,7 @@ index 8eaf3ed7..7a69745f 100644
          } else if (page) { // build 108: RIPSHOT's path step
              if (pressed & (PAD_UP | PAD_DOWN)) {
                  psel = (psel + ((pressed & PAD_UP) ? 2 : 1)) % 3;
-@@ -1284,6 +1515,9 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1284,6 +1491,9 @@ int IGR_MenuRun(u16 (*buttons)(void))
              if (id == IT_CHEATS) { // build 126
                  cheat = cpos;
                  dirty = 1;
@@ -360,7 +400,7 @@ index 8eaf3ed7..7a69745f 100644
              } else if (id == IT_EXIT || (id == IT_POWER && info.canPowerOff)) { // a second press: progress is lost
                  if (armed) {
                      result = id == IT_EXIT ? IGR_MENU_EXIT : IGR_MENU_POWEROFF;
-@@ -1319,6 +1553,10 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1319,6 +1529,10 @@ int IGR_MenuRun(u16 (*buttons)(void))
                  igrmComposeHunt(&info, hunt);
              else if (cheat >= 0)
                  igrmComposeCheats(&info, ctop, cheat);
@@ -371,7 +411,7 @@ index 8eaf3ed7..7a69745f 100644
              else if (page)
                  igrmComposePath(&info, psel);
              else
-@@ -1332,6 +1570,11 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1332,6 +1546,11 @@ int IGR_MenuRun(u16 (*buttons)(void))
          // engine's pass nothing changes yet, and the menu says so next time (the ticks stay as they are)
          if ((changed || igrmPending) && info.cheats != NULL)
              igrmPending = !igrmCheatsWrite(info.cheats);
