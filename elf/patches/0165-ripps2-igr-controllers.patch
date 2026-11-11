@@ -1,0 +1,638 @@
+diff --git a/ee_core/src/igrmenu.c b/ee_core/src/igrmenu.c
+index 8eaf3ed7..b9c51f64 100644
+--- a/ee_core/src/igrmenu.c
++++ b/ee_core/src/igrmenu.c
+@@ -58,6 +58,7 @@
+ #include "igrmenu.h"
+ #include "igrcheats.h" // build 126: the CHEATS page's list, as the launcher packed it
+ #include "../../modules/iopcore/common/ripshot_roll.h" // build 108: RIPSHOT's roll and states
++#include "../../modules/iopcore/common/pademu_ctl.h"   // build 165: CONTROLLERS and PADEMU
+ 
+ // ---- the panel, in its own units (one font pixel at scale 1): 160 x 126, or 320 x 252 at scale 2
+ #define PW             160
+@@ -70,7 +71,8 @@
+ #define ROW_INFO0      73
+ #define INFO_STEP      10
+ #define ROW_HINT       115
+-#define IGRM_ITEMS_MAX 6  // RESUME, CHEATS (build 126), EXIT GAME, SCREENSHOT (build 108), ACHIEVEMENTS, POWER OFF (build 106)
++#define IGRM_ITEMS_MAX 7  // RESUME, CHEATS (build 126), CONTROLLERS (build 165), EXIT GAME, SCREENSHOT (build 108), ACHIEVEMENTS,
++                          // POWER OFF (build 106)
+ #define SH             16 // build 108: the KEEP strip's height, the panel's width
+ #define TEXT_X     8
+ #define ITEM_X     20
+@@ -130,6 +132,7 @@ typedef struct
+     igr_cheats_t *cheats;  // build 126: the CHEATS page's list (its rows' ON is what the menu changes), NULL: none
+     int cheatsBusy;        // the last change waits: a game thread was paused inside the engine's pass
+     int cheatsIdle;        // the engine's hook has not run once this game: no cheat is being applied
++    pademu_ctl_t *pads;    // build 165: CONTROLLERS (PADEMU's ports and the map being made), NULL: no pad emulator here
+ } igrm_info_t;
+ 
+ #define IGRM_LINES 24 // build 126: CHEATS' page, a name and its ON / OFF on each of its 9 rows
+@@ -307,11 +310,13 @@ static void igrmComposeHunt(const igrm_info_t *in, int at)
+ // ---- the pages
+ 
+ // Build 108: SCREENSHOT sits between EXIT GAME and ACHIEVEMENTS (the user's order) and is not there with RIPSHOT off.
+-// Build 126: CHEATS comes after RESUME, only when the launch brought the game's cheats
+-enum { IT_RESUME, IT_CHEATS, IT_EXIT, IT_SHOT, IT_ACH, IT_POWER };
+-static const char *const igrmName[6] = {"RESUME", "CHEATS", "EXIT GAME", "SCREENSHOT", "ACHIEVEMENTS", "POWER OFF"};
++// Build 126: CHEATS comes after RESUME, only when the launch brought the game's cheats. Build 165: CONTROLLERS after it,
++// only when the game runs with the pad emulator (PADEMU answered)
++enum { IT_RESUME, IT_CHEATS, IT_PADS, IT_EXIT, IT_SHOT, IT_ACH, IT_POWER };
++static const char *const igrmName[7] = {"RESUME", "CHEATS", "CONTROLLERS", "EXIT GAME", "SCREENSHOT", "ACHIEVEMENTS", "POWER OFF"};
+ static u8 igrmIds[IGRM_ITEMS_MAX];
+ static int igrmItems;
++static int igrmPadTarget(const pademu_ctl_t *c, int b); // build 165: CONTROLLERS (below)
+ 
+ static void igrmListItems(const igrm_info_t *in)
+ {
+@@ -319,7 +324,7 @@ static void igrmListItems(const igrm_info_t *in)
+ 
+     igrmItems = 0;
+     for (i = IT_RESUME; i <= IT_POWER; i++)
+-        if ((i != IT_SHOT || in->shot != RIPSHOT_OFF) && (i != IT_CHEATS || in->cheats != NULL))
++        if ((i != IT_SHOT || in->shot != RIPSHOT_OFF) && (i != IT_CHEATS || in->cheats != NULL) && (i != IT_PADS || in->pads != NULL))
+             igrmIds[igrmItems++] = i;
+ }
+ 
+@@ -386,11 +391,13 @@ static void igrmRows(const char *const *names, int n, int sel)
+         step = ITEM_STEP - 1;
+         igrmBarH = 9;
+     }
+-    igrmBarY = row0 + sel * step - (igrmBarH == 11 ? 2 : 1);
+-    for (i = 0; i < n; i++) {
++    // build 165: seven (CONTROLLERS with CHEATS and SCREENSHOT): six rows at a time, scrolling with the cursor
++    int first = n > 6 ? (sel < 5 ? 0 : sel - 5 > n - 6 ? n - 6 : sel - 5) : 0;
++    igrmBarY = row0 + (sel - first) * step - (igrmBarH == 11 ? 2 : 1);
++    for (i = first; i < n && i < first + 6; i++) {
+         if (i == sel)
+-            igrmText(row0 + i * step, TEXT_X, C_SEL, "\x03");
+-        igrmText(row0 + i * step, ITEM_X, i == sel ? C_SEL : C_ITEM, names[i]);
++            igrmText(row0 + (i - first) * step, TEXT_X, C_SEL, "\x03");
++        igrmText(row0 + (i - first) * step, ITEM_X, i == sel ? C_SEL : C_ITEM, names[i]);
+     }
+ }
+ 
+@@ -432,6 +439,20 @@ static void igrmCompose(const igrm_info_t *in, int sel, int armed)
+                 igrmText(y + 3 * INFO_STEP, TEXT_X, C_DIM, "WRITTEN VALUES STAY");
+             }
+             break;
++        case IT_PADS: { // build 165
++            int b, n = 0;
++            for (b = 0; b < 16; b++)
++                n += igrmPadTarget(in->pads, b) != b;
++            if (n == 0)
++                igrmText(y, TEXT_X, C_TEXT, "EVERY BUTTON AS NORMAL");
++            else {
++                igrmCat(igrmNum(s, n), n == 1 ? " BUTTON CHANGED" : " BUTTONS CHANGED");
++                igrmText(y, TEXT_X, C_GOLD, s);
++            }
++            igrmText(y + INFO_STEP, TEXT_X, C_DIM, "CHANGES APPLY ON RESUME");
++            igrmText(y + 2 * INFO_STEP, TEXT_X, C_DIM, "UNTIL THE GAME IS LEFT");
++            break;
++        }
+         case IT_SHOT: // build 108: RIPSHOT
+             if (in->shot == RIPSHOT_READY && igrmLeft(in) > 0) {
+                 igrmText(y, TEXT_X, C_TEXT, "SAVE THIS FRAME");
+@@ -605,6 +626,121 @@ static void igrmComposeCheats(const igrm_info_t *in, int top, int sel)
+     igrmText(ROW_HINT, TEXT_X, C_DIM, s);
+ }
+ 
++/* Build 165 (the user, 11/11: "in game menu gains Controllers submenu to ... map on the fly/test"): CONTROLLERS. Each of
++   the pad's 16 buttons on a row, what the game gets for it at the right; Left/Right changes that, RESET TO NORMAL puts every
++   one back. PADEMU applies the map to the pads it emulates (pademu_ctl.h); while the menu is open the map is off, so the
++   menu reads the buttons as they are, and the GAME GETS line shows what the game will get for those held now. */
++#define PADS_ROWS 17 // the 16 buttons, then RESET TO NORMAL
++#define PADS_VIEW 8  // rows in view: a line's room left above GAME GETS
++// the rows' buttons (DS2 bit numbers, pademu_ctl.h), face buttons first
++static const u8 igrmPadOrder[16] = {14, 13, 15, 12, 10, 11, 8, 9, 1, 2, 3, 0, 4, 6, 7, 5};
++static const char *const igrmPadName[16] = {"SELECT", "L3", "R3", "START", "UP", "RIGHT", "DOWN", "LEFT",
++                                            "L2", "R2", "L1", "R1", "TRIANGLE", "CIRCLE", "CROSS", "SQUARE"};
++
++// what the game gets for DS2 button b: itself, another (0-15), or nothing (PADEMU_CTL_NOTHING)
++static int igrmPadTarget(const pademu_ctl_t *c, int b)
++{
++    u8 t = c->map[b];
++    return t == PADEMU_CTL_ITSELF ? b : t;
++}
++
++// the buttons held (bit n = DS2 button n, pressed = 1) as the game will get them under the map
++static u16 igrmPadApply(const pademu_ctl_t *c, u16 held)
++{
++    u16 out = 0;
++    int b, t;
++
++    for (b = 0; b < 16; b++)
++        if (held & (1 << b)) {
++            t = igrmPadTarget(c, b);
++            if (t >= 0 && t < 16)
++                out |= 1 << t;
++        }
++    return out;
++}
++
++static const char *igrmPadKind(const pademu_ctl_port_t *p)
++{
++    static const char *const kinds[] = {"--", "DS3", "DS4", "GUITAR", "GUITAR", "DS3 CLONE", "USB", "BLUETOOTH"};
++    return p->kind < sizeof(kinds) / sizeof(kinds[0]) ? kinds[p->kind] : "--";
++}
++
++static char *igrmHex4(char *d, unsigned v)
++{
++    int i;
++    for (i = 3; i >= 0; i--)
++        *d++ = "0123456789ABCDEF"[(v >> (i * 4)) & 15];
++    *d = '\0';
++    return d;
++}
++
++// the page, PADS_ROWS rows from `top` (PADS_VIEW at a time), the cursor on `sel`; held: the buttons held now
++static void igrmComposePads(const igrm_info_t *in, int top, int sel, u16 held)
++{
++    const pademu_ctl_t *c = in->pads;
++    char s[40], *p, ok[2] = {in->confirmCircle ? 2 : 1, 0}, back[2] = {in->confirmCircle ? 1 : 2, 0};
++    int i, y, b, t, port;
++
++    igrmLines = 0;
++    igrmH = PH;
++    igrmSep1 = ROW_SEP1;
++    igrmSep2 = -1;
++    igrmBarH = 11;
++    igrmText(ROW_TITLE, TEXT_X, C_TITLE, "CONTROLLERS");
++    // what PADEMU has on each port it emulates ("1 USB 2563:0575"; a port it leaves alone is not shown)
++    for (port = 0, p = s, *p = '\0'; port < 2; port++) {
++        const pademu_ctl_port_t *pp = &c->port[port];
++        if (!(c->ports & (1 << port)))
++            continue;
++        if (p != s)
++            p = igrmCat(p, " ");
++        *p++ = (char)('1' + port);
++        *p = '\0';
++        p = igrmCat(p, " ");
++        p = igrmCat(p, pp->kind == PCTL_GENERIC ? "" : igrmPadKind(pp));
++        if (pp->kind == PCTL_GENERIC) {
++            p = igrmHex4(p, pp->vid);
++            *p++ = ':';
++            p = igrmHex4(p, pp->pid);
++        }
++    }
++    igrmText(ROW_TITLE, PW - TEXT_X - (igrmLen(s) * 6 - 1), C_DIM, s);
++    igrmBarY = ROW_ITEM0 + (sel - top) * ITEM_STEP - 2;
++    for (i = 0; i < PADS_VIEW && top + i < PADS_ROWS; i++) {
++        y = ROW_ITEM0 + i * ITEM_STEP;
++        if (top + i == sel)
++            igrmText(y, TEXT_X, C_SEL, "\x03");
++        if (top + i == PADS_ROWS - 1) {
++            igrmText(y, ITEM_X, top + i == sel ? C_SEL : C_ITEM, "RESET TO NORMAL");
++            continue;
++        }
++        b = igrmPadOrder[top + i];
++        t = igrmPadTarget(c, b);
++        igrmText(y, ITEM_X, top + i == sel ? C_SEL : C_ITEM, igrmPadName[b]);
++        // the game's button: dim when it is the button itself, gold when changed, NONE in the warning colour
++        const char *name = t >= 0 && t < 16 ? igrmPadName[t] : "NONE";
++        igrmText(y, PW - TEXT_X - (igrmLen(name) * 6 - 1), t == b ? C_DIM : t >= 16 ? C_WARN : C_GOLD, name);
++    }
++    // GAME GETS: the buttons held now, under the map, as many as the line holds (TEXT_CHARS)
++    held = igrmPadApply(c, held);
++    p = igrmCat(s, "GAME GETS");
++    for (i = 0, t = 0; i < 16; i++) {
++        b = igrmPadOrder[i];
++        if ((held & (1 << b)) && igrmLen(s) + 1 + igrmLen(igrmPadName[b]) <= TEXT_CHARS) {
++            p = igrmCat(igrmCat(p, " "), igrmPadName[b]);
++            t++;
++        }
++    }
++    if (t == 0)
++        igrmCat(p, " -");
++    igrmText(ROW_ITEM0 + PADS_VIEW * ITEM_STEP + 2, TEXT_X, C_TEXT, s);
++    if (sel == PADS_ROWS - 1)
++        igrmCat(igrmCat(igrmCat(igrmCat(s, ok), " RESET   "), back), " BACK");
++    else
++        igrmCat(igrmCat(igrmCat(s, "LEFT RIGHT CHANGE "), back), " BACK"); // 24 characters
++    igrmText(ROW_HINT, TEXT_X, C_DIM, s);
++}
++
+ // Build 108: the KEEP strip, one line in the middle
+ static void igrmComposeStrip(const char *msg)
+ {
+@@ -696,7 +832,9 @@ int igrmTestPage(const igrm_info_t *in, int page, int sel, int armed, int sx, in
+     igrmSy = sy;
+     igrmBpp = 3;
+     igrmListItems(in);
+-    if (page == 3)
++    if (page == 4) // build 165: CONTROLLERS, the cursor on sel, armed: the buttons held
++        igrmComposePads(in, sel >= PADS_VIEW ? sel - PADS_VIEW + 1 : 0, sel, (u16)armed);
++    else if (page == 3)
+         igrmComposeCheats(in, sel >= CHEAT_ROWS ? sel - CHEAT_ROWS + 1 : 0, sel);
+     else if (page == 2)
+         igrmComposeStrip(msg);
+@@ -753,9 +891,62 @@ extern u64 GSMSourceGSRegs[11];
+ #define PAD_DOWN   0x0040
+ #define PAD_CIRCLE 0x2000
+ #define PAD_CROSS  0x4000
++#define PAD_RIGHT  0x0020 // build 165: CONTROLLERS changes a button with Left/Right
++#define PAD_LEFT   0x0080
+ 
+ #define IGRM_SECOND 294912000u // COP0 Count ticks: the EE's clock
+ 
++/* Build 165: CONTROLLERS. PADEMU through CDVDFSV's in-game RPC server (pademu_ctl.h), bound afresh each time the menu
++   opens (the game may have reset the IOP since), with deadlines: a busy IOP costs the page, never the pause. 1 when
++   PADEMU answered; *c then holds its ports and its map as they are now */
++static SifRpcClientData_t igrmPadCd __attribute__((aligned(64)));
++static pademu_ctl_t igrmPadTx __attribute__((aligned(64)));
++static pademu_ctl_t igrmPadRx __attribute__((aligned(64)));
++static pademu_ctl_t igrmPads; // the map being made, and the ports (igrm_info_t.pads)
++
++static int igrmPadsCall(pademu_ctl_t *c, int op)
++{
++    u32 t0 = igrmCount();
++
++    while (igrmPadCd.server == NULL) {
++        if (SifBindRpc(&igrmPadCd, 0x80000598, SIF_RPC_M_NOWAIT) < 0)
++            return 0;
++        while (SifCheckStatRpc(&igrmPadCd))
++            if (igrmCount() - t0 > IGRM_SECOND / 2)
++                return 0;
++        if (igrmPadCd.server == NULL && igrmCount() - t0 > IGRM_SECOND / 2)
++            return 0;
++    }
++    igrmPadTx = *c;
++    igrmPadTx.magic = PADEMU_CTL_MAGIC;
++    igrmPadTx.op = (unsigned char)op;
++    igrmPadTx.ok = 0;
++    FlushCache(0); // nothing of the answer may sit dirty in the cache while the SIF writes it
++    if (SifCallRpc(&igrmPadCd, PADEMU_CTL_RPC_FNO, SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC, &igrmPadTx, sizeof(igrmPadTx), &igrmPadRx,
++                   sizeof(igrmPadRx), NULL, NULL) < 0)
++        return 0;
++    while (SifCheckStatRpc(&igrmPadCd))
++        if (igrmCount() - t0 > IGRM_SECOND)
++            return 0;
++    if (igrmPadRx.magic != PADEMU_CTL_MAGIC || !igrmPadRx.ok)
++        return 0;
++    *c = igrmPadRx;
++    return 1;
++}
++
++// Left/Right on button b's row: the next (dir 1) or the one before in the rows' order, then NONE, round again
++static void igrmPadStep(pademu_ctl_t *c, int b, int dir)
++{
++    int t = igrmPadTarget(c, b), at = 16, i;
++
++    for (i = 0; i < 16; i++)
++        if (igrmPadOrder[i] == t)
++            at = i;
++    at = (at + dir + 17) % 17;
++    t = at == 16 ? PADEMU_CTL_NOTHING : igrmPadOrder[at];
++    c->map[b] = t == b ? PADEMU_CTL_ITSELF : (u8)t;
++}
++
+ static u32 igrmBp, igrmBw, igrmPsm, igrmX, igrmY, igrmStripY;
+ static rs_frame_t igrmF; // the shown frame (build 108: RIPSHOT reads it back)
+ 
+@@ -1132,6 +1323,8 @@ int IGR_MenuRun(u16 (*buttons)(void))
+     u16 held, now, pressed, ok, back;
+     int sel = 0, armed = 0, result = IGR_MENU_RESUME, presses = 0, power = 1, i, hunt = -1, page = 0, psel = 0;
+     int cheat = -1, cpos = 0, ctop = 0, changed = 0; // build 126: CHEATS' cursor (-1: closed), its top row
++    int pad = -1, ppos = 0, ptop = 0;                // build 165: CONTROLLERS' cursor (-1: closed), its top row
++    u16 padHeld = 0;                                 // the buttons GAME GETS was drawn for
+     igr_cheat_t *row = NULL;
+     char gameId[CORE_GAME_ID_MAX_LEN + 1];
+     igrm_line_t lines[IGRM_LINES];
+@@ -1218,6 +1411,20 @@ int IGR_MenuRun(u16 (*buttons)(void))
+             info.cheatsIdle = codestate == 0;
+         }
+     }
++    // build 165: CONTROLLERS, when the game runs with the pad emulator and it answers: its map as it is becomes the one
++    // being made, and it is off while the menu is open, so the menu reads the buttons as they are (RESUME puts it on)
++    info.pads = NULL;
++    if (config->EnablePadEmuOp) {
++        pademu_ctl_t off;
++        igrmPadCd.server = NULL;
++        igrmPads = (pademu_ctl_t){0};
++        if (igrmPadsCall(&igrmPads, PADEMU_CTL_GET)) {
++            off = igrmPads;
++            off.mapOn = 0;
++            if (igrmPadsCall(&off, PADEMU_CTL_SET))
++                info.pads = &igrmPads;
++        }
++    }
+     ok = info.confirmCircle ? PAD_CIRCLE : PAD_CROSS;
+     back = info.confirmCircle ? PAD_CROSS : PAD_CIRCLE;
+ 
+@@ -1261,6 +1468,29 @@ int IGR_MenuRun(u16 (*buttons)(void))
+                 dirty = 1;
+             } else if (pressed & PAD_START)
+                 break;
++        } else if (pad >= 0) { // build 165: CONTROLLERS
++            if (pressed & (PAD_UP | PAD_DOWN)) {
++                pad = (pad + ((pressed & PAD_UP) ? PADS_ROWS - 1 : 1)) % PADS_ROWS;
++                if (pad < ptop)
++                    ptop = pad;
++                else if (pad >= ptop + PADS_VIEW)
++                    ptop = pad - PADS_VIEW + 1;
++                dirty = 1;
++            } else if ((pressed & (PAD_LEFT | PAD_RIGHT)) && pad < PADS_ROWS - 1) {
++                igrmPadStep(&igrmPads, igrmPadOrder[pad], (pressed & PAD_RIGHT) ? 1 : -1);
++                dirty = 1;
++            } else if ((pressed & ok) && pad == PADS_ROWS - 1) { // RESET TO NORMAL
++                for (i = 0; i < PADEMU_CTL_BUTTONS; i++)
++                    igrmPads.map[i] = PADEMU_CTL_ITSELF;
++                dirty = 1;
++            } else if (pressed & back) {
++                ppos = pad;
++                pad = -1;
++                dirty = 1;
++            } else if (pressed & PAD_START)
++                break;
++            else if (now != padHeld) // GAME GETS follows the buttons held
++                dirty = 1;
+         } else if (page) { // build 108: RIPSHOT's path step
+             if (pressed & (PAD_UP | PAD_DOWN)) {
+                 psel = (psel + ((pressed & PAD_UP) ? 2 : 1)) % 3;
+@@ -1284,6 +1514,9 @@ int IGR_MenuRun(u16 (*buttons)(void))
+             if (id == IT_CHEATS) { // build 126
+                 cheat = cpos;
+                 dirty = 1;
++            } else if (id == IT_PADS) { // build 165
++                pad = ppos;
++                dirty = 1;
+             } else if (id == IT_EXIT || (id == IT_POWER && info.canPowerOff)) { // a second press: progress is lost
+                 if (armed) {
+                     result = id == IT_EXIT ? IGR_MENU_EXIT : IGR_MENU_POWEROFF;
+@@ -1319,6 +1552,10 @@ int IGR_MenuRun(u16 (*buttons)(void))
+                 igrmComposeHunt(&info, hunt);
+             else if (cheat >= 0)
+                 igrmComposeCheats(&info, ctop, cheat);
++            else if (pad >= 0) {
++                padHeld = now;
++                igrmComposePads(&info, ptop, pad, now);
++            }
+             else if (page)
+                 igrmComposePath(&info, psel);
+             else
+@@ -1332,6 +1569,11 @@ int IGR_MenuRun(u16 (*buttons)(void))
+         // engine's pass nothing changes yet, and the menu says so next time (the ticks stay as they are)
+         if ((changed || igrmPending) && info.cheats != NULL)
+             igrmPending = !igrmCheatsWrite(info.cheats);
++        // build 165: the map as CONTROLLERS left it goes on (PADEMU keeps it off when every button is itself)
++        if (info.pads != NULL) {
++            igrmPads.mapOn = 1;
++            igrmPadsCall(&igrmPads, PADEMU_CTL_SET);
++        }
+         // the button that closed the menu must not reach the game
+         t = igrmCount();
+         while (buttons() && igrmCount() - t < 3 * IGRM_SECOND)
+diff --git a/modules/iopcore/cdvdfsv/cdvdfsv.c b/modules/iopcore/cdvdfsv/cdvdfsv.c
+index 6bd9857b..5300577a 100644
+--- a/modules/iopcore/cdvdfsv/cdvdfsv.c
++++ b/modules/iopcore/cdvdfsv/cdvdfsv.c
+@@ -6,6 +6,7 @@
+ 
+ #include "cdvdfsv-internal.h"
+ #include "ripshot_io.h" // RIPPS2 build 108
++#include "pademu_ctl.h" // RIPPS2 build 165: the in-game menu's CONTROLLERS page
+ #ifdef INGAMEDIAG
+ #include "freeze_diag.h"
+ #endif
+@@ -48,7 +49,7 @@ static u8 cdinit_rpcbuf[16];
+ static u8 cddiskready_rpcbuf[16];
+ static u8 cddiskready2_rpcbuf[16];
+ static u8 S596_rpcbuf[16];
+-static u8 shutdown_rpcbuf[16];
++static u8 shutdown_rpcbuf[64] __attribute__((aligned(16))); // build 165: 16 -> 64 (pademu_ctl_t is 48)
+ 
+ static int rpc0_thread_id, rpc1_thread_id, rpc2_thread_id, rpc_sd_thread_id;
+ 
+@@ -239,6 +240,23 @@ static void *cbrpc_shutdown(int fno, void *buf, int size)
+     }
+ #endif
+ 
++    // RIPPS2 build 165: the in-game menu's CONTROLLERS page and PADEMU (pademu_ctl.h). PADEMU loads after this module, so
++    // its export table is found by name now; without PADEMU (the game runs without the pad emulator) ok stays 0
++    if (fno == PADEMU_CTL_RPC_FNO) {
++        pademu_ctl_t *b = (pademu_ctl_t *)buf;
++        iop_library_t lib;
++        void **exp;
++
++        b->ok = 0;
++        memset(&lib, 0, sizeof(lib));
++        lib.version = 0x101;
++        memcpy(lib.name, "pademu", 6);
++        exp = (void **)QueryLibraryEntryTable(&lib);
++        if (exp != NULL && exp[PADEMU_CTL_EXPORT] != NULL)
++            ((int (*)(pademu_ctl_t *))exp[PADEMU_CTL_EXPORT])(b);
++        return buf;
++    }
++
+     if (fno == RIPSHOT_RPC_FNO) { // RIPPS2 build 108: ee_core's RIPSHOT mailbox (ripshot_io.h), at an IOP reset
+         value = *(int *)buf;
+         *(int *)buf = sceCdSC(CDSC_RIPSHOT_INIT, &value);
+diff --git a/modules/iopcore/cdvdfsv/imports.lst b/modules/iopcore/cdvdfsv/imports.lst
+index 4619d5f4..b18e4822 100644
+--- a/modules/iopcore/cdvdfsv/imports.lst
++++ b/modules/iopcore/cdvdfsv/imports.lst
+@@ -45,6 +45,7 @@ intrman_IMPORTS_end
+ 
+ loadcore_IMPORTS_start
+ I_RegisterLibraryEntries
++I_QueryLibraryEntryTable
+ loadcore_IMPORTS_end
+ 
+ sifcmd_IMPORTS_start
+diff --git a/modules/iopcore/common/pademu_ctl.h b/modules/iopcore/common/pademu_ctl.h
+new file mode 100644
+index 00000000..5c3117b8
+--- /dev/null
++++ b/modules/iopcore/common/pademu_ctl.h
+@@ -0,0 +1,45 @@
++#ifndef PADEMU_CTL_H
++#define PADEMU_CTL_H
++
++/* RIPPS2 build 165 (the user, 11/11: "in game menu gains Controllers submenu to map on the fly/test"): the in-game menu's
++   CONTROLLERS page and PADEMU. ee_core calls CDVDFSV's in-game RPC server (0x80000598) with PADEMU_CTL_RPC_FNO and this
++   block; CDVDFSV finds PADEMU's export table by name at that moment (PADEMU loads after it, so it cannot import it) and
++   calls export PADEMU_CTL_EXPORT, pademu_control(block). No PADEMU (the game runs without the pad emulator): ok stays 0.
++   Plain C types: built for the EE, the IOP and the PC (host tests). 48 bytes, a multiple of 16 for the SIF. */
++
++#define PADEMU_CTL_RPC_FNO 0x165
++#define PADEMU_CTL_EXPORT  5 // after _start, _retonly, _exit, _retonly, pademu_hookSio2man
++
++#define PADEMU_CTL_GET 1 // fill the block: the ports, the map
++#define PADEMU_CTL_SET 2 // take map[] and mapOn (0: the map off, the pads as they are)
++
++#define PADEMU_CTL_MAGIC 0x50 // 'P'
++#define PADEMU_CTL_BUTTONS 16 // PAD_B_COUNT: DS2 bit order (0 select ... 15 square)
++#define PADEMU_CTL_ITSELF  0xFF
++#define PADEMU_CTL_NOTHING 0xFE
++
++// what is on a port, as PADEMU sees it
++enum { PCTL_NONE = 0, PCTL_DS3, PCTL_DS4, PCTL_GUITAR_GH, PCTL_GUITAR_RB, PCTL_SHANWAN, PCTL_GENERIC, PCTL_BT };
++
++typedef struct
++{
++    unsigned char kind;  // PCTL_*
++    unsigned char ready; // 1: connected and running
++    unsigned short vid, pid;
++    unsigned short rsv;
++} pademu_ctl_port_t; // 8 bytes
++
++typedef struct
++{
++    unsigned char magic; // PADEMU_CTL_MAGIC
++    unsigned char op;    // PADEMU_CTL_GET / _SET
++    unsigned char ok;    // out: 1 when PADEMU answered
++    unsigned char mapOn; // the game map applies
++    unsigned char ports; // in the answer: bit 0 port 1, bit 1 port 2: ports PADEMU emulates
++    unsigned char rsv[3];
++    unsigned char map[PADEMU_CTL_BUTTONS]; // for DS2 button n, the one the game gets (ITSELF, NOTHING, or 0-15)
++    pademu_ctl_port_t port[2];
++    unsigned char pad[8];
++} __attribute__((aligned(16))) pademu_ctl_t;
++
++#endif
+diff --git a/modules/pademu/ds34usb.c b/modules/pademu/ds34usb.c
+index d773ab92..d96c51a1 100644
+--- a/modules/pademu/ds34usb.c
++++ b/modules/pademu/ds34usb.c
+@@ -135,6 +135,8 @@ int usb_connect(int devId)
+     interface = (UsbInterfaceDescriptor *)((char *)config + config->bLength);
+ 
+     ds34pad[pad].profile = -1;
++    ds34pad[pad].vid = device->idVendor; // build 165
++    ds34pad[pad].pid = device->idProduct;
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN; // checked first: its PID would otherwise fall through to DS4
+         epCount = interface->bNumEndpoints - 1;
+@@ -577,6 +579,20 @@ int ds34usb_get_status(int port)
+     return ret;
+ }
+ 
++// RIPPS2 build 165: what is on a port, for the in-game menu's CONTROLLERS page (pademu_control)
++int ds34usb_get_info(int port, u8 *type, u16 *vid, u16 *pid)
++{
++    int ret;
++
++    WaitSema(ds34pad[port].sema);
++    ret = ds34pad[port].status;
++    *type = ds34pad[port].type;
++    *vid = ds34pad[port].vid;
++    *pid = ds34pad[port].pid;
++    SignalSema(ds34pad[port].sema);
++    return ret;
++}
++
+ int ds34usb_get_model(int port)
+ {
+     int ret;
+diff --git a/modules/pademu/ds34usb.h b/modules/pademu/ds34usb.h
+index 808d3958..c778bad8 100644
+--- a/modules/pademu/ds34usb.h
++++ b/modules/pademu/ds34usb.h
+@@ -36,6 +36,7 @@ typedef struct _usb_ds34
+     u8 update_rum;
+     u8 data_pending; // a report transfer is queued
+     s8 profile;      // RIPPS2 build 129: GENERIC's .pad profile
++    u16 vid, pid;    // RIPPS2 build 165: as the device said at connect (the in-game menu's CONTROLLERS page)
+     union
+     {
+         struct ds2report ds2;
+@@ -82,6 +83,7 @@ enum eHID {
+ int ds34usb_init(u8 pads, u8 options);
+ int ds34usb_get_status(int port);
+ int ds34usb_get_model(int port);
++int ds34usb_get_info(int port, u8 *type, u16 *vid, u16 *pid); // build 165: the status; the type and IDs
+ void ds34usb_reset();
+ int ds34usb_get_data(u8 *dst, int size, int port);
+ void ds34usb_set_rumble(u8 lrum, u8 rrum, int port);
+diff --git a/modules/pademu/exports.tab b/modules/pademu/exports.tab
+index 40c6386e..10a76b5c 100644
+--- a/modules/pademu/exports.tab
++++ b/modules/pademu/exports.tab
+@@ -5,6 +5,7 @@ DECLARE_EXPORT_TABLE(pademu, 1, 1)
+ 	DECLARE_EXPORT(_exit)
+ 	DECLARE_EXPORT(_retonly)
+ 	DECLARE_EXPORT(pademu_hookSio2man)
++	DECLARE_EXPORT(pademu_control)
+ END_EXPORT_TABLE
+ 
+ void _retonly() {}
+diff --git a/modules/pademu/pademu.c b/modules/pademu/pademu.c
+index 785f1431..c2755f5c 100644
+--- a/modules/pademu/pademu.c
++++ b/modules/pademu/pademu.c
+@@ -9,6 +9,7 @@
+ #include "pademu.h"
+ #include "padmacro.h"
+ #include "padprofile.h" // RIPPS2 build 129: .pad
++#include "modules/iopcore/common/pademu_ctl.h" // RIPPS2 build 165: the in-game menu's CONTROLLERS page
+ 
+ #ifdef BT
+ 
+@@ -157,6 +158,54 @@ void _exit(int mode)
+     PAD_RESET();
+ }
+ 
++/* RIPPS2 build 165: the in-game menu's CONTROLLERS page (modules/iopcore/common/pademu_ctl.h), through CDVDFSV's in-game RPC
++   server, which finds this export by name. SET takes the game's button map (switched off while it is copied, so a report in
++   between never meets half of it); every call answers with the map as it is and what is on each port. */
++int pademu_control(pademu_ctl_t *b)
++{
++    int i;
++
++    if (b == NULL || b->magic != PADEMU_CTL_MAGIC)
++        return 0;
++    if (b->op == PADEMU_CTL_SET) {
++        padGameMapOn = 0;
++        for (i = 0; i < PAD_B_COUNT; i++)
++            padGameMap[i] = b->map[i];
++        padGameMapOn = b->mapOn && !padMapIsSame(padGameMap);
++    }
++    for (i = 0; i < PAD_B_COUNT; i++)
++        b->map[i] = padGameMap[i];
++    b->mapOn = padGameMapOn ? 1 : 0;
++    b->ports = pad_enable;
++    for (i = 0; i < 2; i++) {
++        pademu_ctl_port_t *p = &b->port[i];
++        p->kind = PCTL_NONE;
++        p->ready = 0;
++        p->vid = p->pid = p->rsv = 0;
++#ifdef BT
++        if (PAD_GET_STATUS(i) & PAD_STATE_RUNNING) {
++            p->kind = PCTL_BT;
++            p->ready = 1;
++        }
++#else
++        {
++            u8 type = 0;
++            u16 vid = 0, pid = 0;
++            int st = ds34usb_get_info(i, &type, &vid, &pid);
++            static const u8 kinds[] = {PCTL_DS3, PCTL_DS4, PCTL_GUITAR_GH, PCTL_GUITAR_RB, PCTL_SHANWAN, PCTL_GENERIC};
++            if (st != DS34USB_STATE_DISCONNECTED && type < sizeof(kinds)) {
++                p->kind = kinds[type];
++                p->ready = (st & PAD_STATE_RUNNING) != 0;
++                p->vid = vid;
++                p->pid = pid;
++            }
++        }
++#endif
++    }
++    b->ok = 1;
++    return 1;
++}
++
+ int install_sio2hook()
+ {
+     register void *exp;
+diff --git a/modules/pademu/padprofile.h b/modules/pademu/padprofile.h
+index dd26f460..5f43e55c 100644
+--- a/modules/pademu/padprofile.h
++++ b/modules/pademu/padprofile.h
+@@ -9,6 +9,8 @@
+ 
+ extern pad_def_t padProfiles[PAD_DEFS_MAX];
+ extern int padProfileCount;
++extern unsigned char padGameMap[PAD_B_COUNT]; // build 165: the in-game menu changes them (pademu_control)
++extern int padGameMapOn;
+ 
+ void padProfilesLoad(const unsigned char *block);                                          // NULL: none
+ int padProfileFind(unsigned vid, unsigned pid);                                             // the profile's index, or -1
