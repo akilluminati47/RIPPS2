@@ -2,7 +2,10 @@
 Docker Hub's registry (anonymous pull, no Docker needed). Layers are merged in order with their whiteouts applied, so the
 WSL distro has exactly the files a CI container starts with.
 
-    python tools/dev/wsl/pull_rootfs.py B:/WSL/ripps2-build/ps2dev-rootfs.tar
+    python tools/dev/wsl/pull_rootfs.py B:/WSL/ripps2-build/ps2dev-rootfs.tar [--env-only]
+
+A container starts with its image's ENV (PS2DEV, PS2SDK, GSKIT, PATH); a rootfs does not carry it, so it is written beside
+the tar as <out>.env (`export KEY='value'` lines) for setup.ps1 to put in the distro. --env-only fetches just that.
 """
 import gzip
 import hashlib
@@ -26,7 +29,19 @@ def get(url, token, accept=None):
     return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=120)
 
 
-def main(out):
+def write_env(base, tok, m, out):
+    d = m['config']['digest']
+    raw = get(base + 'blobs/' + d, tok).read()
+    assert hashlib.sha256(raw).hexdigest() == d.split(':')[1], d
+    env = json.loads(raw).get('config', {}).get('Env') or []
+    with open(out + '.env', 'w', newline='\n') as f:
+        for e in env:
+            k, v = e.split('=', 1)
+            f.write("export %s='%s'\n" % (k, v.replace("'", "'\\''")))
+    print('env', out + '.env', ', '.join(e.split('=', 1)[0] for e in env))
+
+
+def main(out, env_only=False):
     tok = json.load(urllib.request.urlopen(urllib.request.Request(
         'https://auth.docker.io/token?service=registry.docker.io&scope=repository:%s:pull' % REPO, headers={'User-Agent': UA})))['token']
     base = 'https://registry-1.docker.io/v2/%s/' % REPO
@@ -35,6 +50,9 @@ def main(out):
         d = next(x['digest'] for x in m['manifests'] if x.get('platform', {}).get('architecture') == 'amd64'
                  and x.get('platform', {}).get('os') == 'linux')
         m = json.load(get(base + 'manifests/' + d, tok, ACCEPT))
+    write_env(base, tok, m, out)
+    if env_only:
+        return
     layers = [x['digest'] for x in m['layers']]
     work = os.path.join(os.path.dirname(os.path.abspath(out)), 'layers')
     os.makedirs(work, exist_ok=True)
@@ -83,4 +101,4 @@ def main(out):
     print('rootfs', out, '%.1f MB' % (os.path.getsize(out) / 1e6), len(owner), 'paths')
 
 
-main(sys.argv[1])
+main(sys.argv[1], '--env-only' in sys.argv[2:])

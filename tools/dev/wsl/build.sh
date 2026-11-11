@@ -3,6 +3,9 @@
 # filesystem (no spaces, no slow mount), with CI's warning gate. The ELF and the language pack land in
 # B:\WSL\ripps2-build\out\<commit>\. Extra make flags: RIPPS2_MAKE_FLAGS, as in CI.
 set -eo pipefail
+# the image's ENV as a CI container has it (PS2DEV, PS2SDK, GSKIT, PATH); setup.ps1 puts it here
+[ -f /etc/ps2dev-image.env ] || { echo "no /etc/ps2dev-image.env: run tools/dev/wsl/setup.ps1 again"; exit 1; }
+. /etc/ps2dev-image.env
 SRC="/mnt/b/Webpages - Projects/ps2-pillars"
 REF="${1:-HEAD}"
 W=/root/ps2-pillars

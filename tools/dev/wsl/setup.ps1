@@ -22,6 +22,10 @@ if (-not (Test-Path $rootfs)) {
     Write-Host 'Fetching the ps2dev image (CI''s pinned one) as a root filesystem...'
     python -X utf8 -I (Join-Path $pillars 'tools\dev\wsl\pull_rootfs.py') $rootfs
 }
+if (-not (Test-Path "$rootfs.env")) {  # the image's ENV (PS2DEV, PS2SDK, GSKIT, PATH): a rootfs does not carry it
+    python -X utf8 -I (Join-Path $pillars 'tools\dev\wsl\pull_rootfs.py') $rootfs --env-only
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Fetching the image''s ENV failed (network?): run this script again.'; return }
+}
 if (-not ((wsl -l -q) -replace "`0", '' | Where-Object { $_ -eq 'ripps2-build' })) {
     Write-Host 'Importing ripps2-build...'
     $env:WSL_UTF8 = '1'
@@ -36,7 +40,13 @@ if (-not ((wsl -l -q) -replace "`0", '' | Where-Object { $_ -eq 'ripps2-build' }
 }
 # clean: no Windows PATH inside, the host's own packages only; then CI's host dependencies (build-elf.yml)
 wsl -d ripps2-build -u root -- sh -c "printf '[interop]\nappendWindowsPath=false\n[automount]\noptions=metadata\n' > /etc/wsl.conf"
+if ($LASTEXITCODE -ne 0) { Write-Host 'Writing /etc/wsl.conf failed.'; return }
+wsl -d ripps2-build -u root -- cp /mnt/b/WSL/ripps2-build/ps2dev-rootfs.tar.env /etc/ps2dev-image.env
+if ($LASTEXITCODE -ne 0) { Write-Host 'Copying the image''s ENV failed.'; return }
 wsl --terminate ripps2-build
 wsl -d ripps2-build -u root -- apk add --no-cache bash make git zip unzip tar gzip xz python3 py3-pip py3-yaml gmp mpfr4 mpc1 perl cmake pkgconf coreutils findutils grep sed gawk diffutils
-wsl -d ripps2-build -u root -- sh -c 'git config --global --add safe.directory "*" && echo ready'
+if ($LASTEXITCODE -ne 0) { Write-Host 'apk add failed (network?): run this script again.'; return }
+# 5.1 drops double quotes inside a native argument, so the inner quotes are single ('*' must not glob)
+wsl -d ripps2-build -u root -- sh -c "git config --global --replace-all safe.directory '*'"
+if ($LASTEXITCODE -ne 0) { Write-Host 'git config failed.'; return }
 Write-Host 'ripps2-build is ready. Build with tools\dev\wsl\build.ps1'
