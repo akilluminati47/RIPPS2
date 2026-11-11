@@ -45,6 +45,21 @@ index d5bbfcee..c28cbc60 100644
  
  int guiAlignMenuHints(menu_hint_item_t *hint, int font, int width);
  int guiAlignSubMenuHints(int hintCount, int *textID, int *iconID, int font, int width, int align);
+diff --git a/include/mixsupport.h b/include/mixsupport.h
+index 8f7b8baf..bee36c9b 100644
+--- a/include/mixsupport.h
++++ b/include/mixsupport.h
+@@ -10,6 +10,10 @@ item_list_t *recentGetObject(int initOnly); // build 115: Recent Games
+ 
+ // A game source's list changed: rebuild All Games (one queued pass however many sources change)
+ void mixRequestUpdate(void);
++// build 163: All Games' rows built aside (IO thread, off the GUI lock: the master list is written), how many; then published
++// under the GUI lock with the page's rebuild, so no frame draws the old page against the new rows (opl.c)
++int mixStageUpdate(item_list_t *itemList);
++void mixPublishStaged(item_list_t *itemList);
+ // build 115 (issue #4): All Games shows PS1 rows (Game Display is not PS2 only): every source fills its PS1 list
+ int mixWantsPs1(void);
+ 
 diff --git a/include/mmcesupport.h b/include/mmcesupport.h
 index 87e84271..363c27e8 100644
 --- a/include/mmcesupport.h
@@ -1204,60 +1219,69 @@ index 906b288b..1ab9bf37 100644
          sfxPlay(SFX_CURSOR);
          if (appMenuCurrent->prev)
 diff --git a/src/mixsupport.c b/src/mixsupport.c
-index e657102c..e980bb98 100644
+index e657102c..7a26179a 100644
 --- a/src/mixsupport.c
 +++ b/src/mixsupport.c
-@@ -97,6 +97,8 @@ typedef struct
+@@ -97,6 +97,11 @@ typedef struct
      mix_rec_t *arr;  // the rows, published whole under mixSema
      int count;
      int forceUpdate; // the first deferred pass builds the list
-+    mix_rec_t *retired; // build 164: the rows before the last swap, freed at the next (the page's submenu aliased them)
++    mix_rec_t *retired; // build 163: the rows before the last swap, freed at the next (the page's submenu aliased them)
 +    int retiredCount;
++    mix_rec_t *staged; // build 163: rows built aside, published with the page's rebuild (mixStageUpdate, mixPublishStaged)
++    int stagedCount;
++    int hasStaged;
  } mix_set_t;
  #define MIX_PAGES 6 // build 116: the drive pages that show their saved games before their drive starts
  static mix_set_t mixSets[2 + MIX_PAGES] = {{NULL, 0, 1}, {NULL, 0, 1}, {NULL, 0, 1}, {NULL, 0, 1},
-@@ -471,14 +473,17 @@ static void mixFreeRecords(mix_rec_t *arr, int count)
+@@ -471,14 +476,21 @@ static void mixFreeRecords(mix_rec_t *arr, int count)
  static void mixFreeArray(mix_set_t *set)
  {
      mixLock();
 -    mix_rec_t *arr = set->arr;
 -    int count = set->count;
-+    mix_rec_t *arr = set->arr, *old = set->retired;
-+    int count = set->count, oldCount = set->retiredCount;
++    mix_rec_t *arr = set->arr, *old = set->retired, *staged = set->hasStaged ? set->staged : NULL;
++    int count = set->count, oldCount = set->retiredCount, stagedCount = set->stagedCount;
  
      // readers see an empty list before anything is freed, and the art worker is not inside it
      set->arr = NULL;
      set->count = 0;
 +    set->retired = NULL;
 +    set->retiredCount = 0;
++    set->staged = NULL; // build 163: rows built aside and never published go too
++    set->stagedCount = 0;
++    set->hasStaged = 0;
      mixUnlock();
      mixFreeRecords(arr, count);
 +    mixFreeRecords(old, oldCount);
++    mixFreeRecords(staged, stagedCount);
  }
  
  // ---- building ----
-@@ -751,20 +756,30 @@ static int mixBuildRows(item_list_t *itemList, mix_rec_t **out, int save)
+@@ -751,21 +763,69 @@ static int mixBuildRows(item_list_t *itemList, mix_rec_t **out, int save)
      return shown;
  }
  
-+// Build 164 (the user, 11/10, on the reel: "the initial boot and gui load flashes"): the new rows are built first and swapped
+-static int mixUpdateItemList(item_list_t *itemList)
++// Build 163 (the user, 11/10, on the reel: "the initial boot and gui load flashes"): the new rows are built first and swapped
 +// in whole, and the old ones are kept until the next swap, as the page's submenu aliases their text until the page is built
-+// again (opl.c updateMenuFromGameList now asks for this before it clears the page). Up to 163 the old rows were freed
-+// first, and All Games stood empty (its header, no rows, no art) for the half second the new list took at boot.
- static int mixUpdateItemList(item_list_t *itemList)
++// again. Up to 162 the old rows were freed first, and All Games stood empty (its header, no rows, no art) for the half
++// second the new list took at boot.
++static void mixPublish(mix_set_t *set, mix_rec_t *arr, int shown)
  {
-     mix_set_t *set = mixSetFor(itemList);
+-    mix_set_t *set = mixSetFor(itemList);
 -    mix_rec_t *arr;
 -    int shown;
-+    mix_rec_t *arr, *drop;
-+    int shown, dropCount;
++    mix_rec_t *drop;
++    int dropCount;
  
 -    mixFreeArray(set);
-     shown = mixBuildRows(itemList, &arr, 1);
+-    shown = mixBuildRows(itemList, &arr, 1);
 -    if (arr == NULL)
+-        return 0;
 +    if (arr == NULL) {
 +        mixFreeArray(set);
-         return 0;
++        return;
 +    }
      mixLock();
 +    drop = set->retired;
@@ -1267,10 +1291,52 @@ index e657102c..e980bb98 100644
      set->arr = arr; // published whole, after it is complete
      set->count = shown;
      mixUnlock();
+-    return shown;
 +    mixFreeRecords(drop, dropCount);
-     return shown;
++}
++
++static int mixUpdateItemList(item_list_t *itemList)
++{
++    mix_rec_t *arr;
++    int shown = mixBuildRows(itemList, &arr, 1);
++
++    mixPublish(mixSetFor(itemList), arr, shown);
++    return arr != NULL ? shown : 0;
++}
++
++/* Build 163 (the lab's burst grabs over the boot, 11/11: with the empty frame gone, the swap from the saved list to the
++   drives' still showed one frame of PS1 rows under their file names, then three of the rows in file-name order, PS1 last,
++   with the cursor on the first): the rows were published on the IO thread while a frame still drew the old page (whose
++   PS1 rows then read the new rows' kind and kept their game ID), and the page was rebuilt row by row with its sort queued
++   after the CFG Title pass. opl.c updateMenuFromGameList now builds the rows here, off the GUI lock (the master list is
++   written to the card), then publishes them, clears the page, appends and sorts it in one step under the GUI lock */
++int mixStageUpdate(item_list_t *itemList)
++{
++    mix_set_t *set = mixSetFor(itemList);
++    mix_rec_t *arr;
++    int shown = mixBuildRows(itemList, &arr, 1);
++
++    if (set->hasStaged) // never published: the newer rows win
++        mixFreeRecords(set->staged, set->stagedCount);
++    set->staged = arr;
++    set->stagedCount = arr != NULL ? shown : 0;
++    set->hasStaged = 1;
++    return set->stagedCount;
++}
++
++void mixPublishStaged(item_list_t *itemList)
++{
++    mix_set_t *set = mixSetFor(itemList);
++
++    if (!set->hasStaged)
++        return;
++    set->hasStaged = 0;
++    mixPublish(set, set->staged, set->stagedCount);
++    set->staged = NULL;
++    set->stagedCount = 0;
  }
  
+ // build 115 (the user, 10/26: "get Auto to be dry with the trust fast cache"): a source answering with the very titles a
 diff --git a/src/mmcesupport.c b/src/mmcesupport.c
 index 7ab1e91a..d19f499c 100644
 --- a/src/mmcesupport.c
@@ -1319,25 +1385,121 @@ index 7ab1e91a..d19f499c 100644
      }
  
 diff --git a/src/opl.c b/src/opl.c
-index 1f83253c..df7f71d3 100644
+index 1f83253c..e9748a4b 100644
 --- a/src/opl.c
 +++ b/src/opl.c
-@@ -1625,6 +1625,14 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+@@ -1084,20 +1084,25 @@ static void initMenuForListSupport(opl_io_module_t *mod)
+     }
+ }
+ 
+-static void clearMenuGameList(opl_io_module_t *mdl)
++// The caller holds the GUI lock (build 163: All Games' rebuild clears its page inside a longer locked step)
++static void clearMenuGameListLocked(opl_io_module_t *mdl)
+ {
+     if (mdl->subMenu != NULL) {
+-        // lock - gui has to be unused here
+-        guiLock();
+-
+         submenuDestroy(&mdl->subMenu);
+         mdl->menuItem.submenu = NULL;
+         mdl->menuItem.current = NULL;
+         mdl->menuItem.pagestart = NULL;
+         mdl->menuItem.last = NULL; // coverflow wrap tail (list clear/refresh must reset it)
+         mdl->menuItem.remindLast = 0;
++    }
++}
+ 
+-        // unlock
++static void clearMenuGameList(opl_io_module_t *mdl)
++{
++    if (mdl->subMenu != NULL) {
++        // lock - gui has to be unused here
++        guiLock();
++        clearMenuGameListLocked(mdl);
+         guiUnlock();
+     }
+ }
+@@ -1625,7 +1630,23 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
              snprintf(keepStartup, sizeof(keepStartup), "%s", s);
      }
  
-+    // build 164 (the boot flash): All Games builds its new rows before the page is cleared, so the page goes from the old list
-+    // straight to the new one (mixUpdateItemList swaps them whole and keeps the old rows alive until the next swap); only
-+    // with no view change waiting, which the rows are built for after the clear
+-    clearMenuGameList(mdl);
++    // build 163 (the boot flash): All Games builds its new rows before the page is cleared, so the page goes from the old list
++    // straight to the new one; only with no view change waiting, which the rows are built for after the clear. The lab's
++    // burst grabs (11/11) then still showed one frame of the old page drawn against the new rows (PS1 rows with their game
++    // ID) and three of the new rows before their sort: so the rows are built aside, off the GUI lock (the master list is
++    // written to the card), and their publishing, the clear, the new rows and their sort are one step under the GUI lock
++    // (drained below, before any frame can draw a part of it)
++    int mixAtomic = 0;
 +    if (preCount < 0 && shown == mdl->support && mdl->support->mode == MIX_MODE && !libViewPending(MIX_MODE)) {
 +        ripps2ShroudReload(mdl->support->mode);
-+        preCount = mdl->support->itemUpdate(mdl->support);
-+    }
-+
-     clearMenuGameList(mdl);
++        preCount = mixStageUpdate(mdl->support);
++        cfgTitleForget(mdl->support); // it takes the GUI lock itself: before the step below
++        mixAtomic = 1;
++        guiLock();
++        clearMenuGameListLocked(mdl);
++        mixPublishStaged(mdl->support);
++    } else
++        clearMenuGameList(mdl);
      if (shown != mdl->support) { // build 116: the drive lists: its own list from now on
          guiLock();
-@@ -4074,6 +4082,8 @@ static void _loadConfig()
+         mdl->menuItem.userdata = mdl->support;
+@@ -1633,11 +1654,14 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+         mixPageForget(shown);
+         moduleUpdateMenuInternal(mdl, 0, 0);
+     }
+-    ripps2ShroudReload(mdl->support->mode); // RIPPS2 build 114: the drive's hidden list, read with its games
++    if (!mixAtomic)                             // (read above, before the lock, for All Games)
++        ripps2ShroudReload(mdl->support->mode); // RIPPS2 build 114: the drive's hidden list, read with its games
+     // An L3 transition is staged while the old submenu is still live. Commit only after that submenu
+     // is gone, then every array read below and every newly queued row belongs to the same new view.
+-    viewTransition = libViewPending(mdl->support->mode);
+-    libViewCommitPending(mdl->support->mode);
++    // (Build 163: All Games' locked step never takes one staged since; it waits for the next pass.)
++    viewTransition = mixAtomic ? 0 : libViewPending(mdl->support->mode);
++    if (!mixAtomic)
++        libViewCommitPending(mdl->support->mode);
+ 
+     // NO cacheInvalidateFailMemo() HERE, and this is deliberate -- it used to sit on this line.
+     //
+@@ -1672,7 +1696,8 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+ 
+     // Optional CFG Titles (#918): drop the old list's titles before its rows are replaced, so a new row
+     // never borrows the title of the old row with the same index. They are read again below.
+-    cfgTitleForget(mdl->support);
++    if (!mixAtomic) // (All Games: dropped above, before the lock)
++        cfgTitleForget(mdl->support);
+ 
+     // Folder browsing: while inside a subfolder, show the breadcrumb ("Device: RPGs/SNES") as the page
+     // title. folderGetSub() points at persistent static state, so the char* stays valid. At the device
+@@ -1768,13 +1793,25 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+         moduleUpdateMenuInternal(mdl, 0, 0);
+     }
+ 
++    // build 163: All Games' rows and their sort go in now, in the locked step begun above, so the first frame after it
++    // draws the whole new page in its order with the cursor already on its game
++    if (mixAtomic) {
++        if (gAutosort && (gup = guiOpCreate(GUI_OP_SORT)) != NULL) {
++            gup->menu.menu = &mdl->menuItem;
++            gup->menu.subMenu = &mdl->subMenu;
++            guiDeferUpdate(gup);
++        }
++        guiExecDeferredOps();
++        guiUnlock();
++    }
++
+     // Optional CFG Titles (#918, off by default): with the rows already on screen under their file
+     // names, read each game's CFG Title once, here on the I/O thread; the sort queued next then orders
+     // the list by what it shows. Display only: the row text stays the game's own name, which rename,
+     // Favorites, art and launching key on.
+     cfgTitleRefresh(mdl->support, count);
+ 
+-    if (gAutosort) {
++    if (gAutosort && (!mixAtomic || gCfgTitlesInLists)) { // build 163: All Games is sorted already unless titles change it
+         gup = guiOpCreate(GUI_OP_SORT);
+         if (gup) { // OOM: an unsorted list beats dereferencing NULL, same as the append loop above
+             gup->menu.menu = &mdl->menuItem;
+@@ -4074,6 +4111,8 @@ static void _loadConfig()
                  gRipps2OrbPaths = value;
              if (configGetInt(configOPL, "ripps2_orb_height", &value) && value >= 0 && value <= 2)
                  gRipps2OrbHeight = value;
@@ -1346,7 +1508,7 @@ index 1f83253c..df7f71d3 100644
              // RIPPS2 build 70: RIPPSettings. A settings file from before it (no ripps2_glyphs) still
              // on the old default scroll speed, Medium, moves to the new one, Fast.
              if (configGetInt(configOPL, "ripps2_glyphs", &value)) {
-@@ -4889,6 +4899,7 @@ static void _saveConfig()
+@@ -4889,6 +4928,7 @@ static void _saveConfig()
          configSetInt(configOPL, "ripps2_orb_speed", gRipps2OrbSpeed);
          configSetInt(configOPL, "ripps2_orb_paths", gRipps2OrbPaths);
          configSetInt(configOPL, "ripps2_orb_height", gRipps2OrbHeight);

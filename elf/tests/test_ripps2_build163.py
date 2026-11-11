@@ -555,12 +555,14 @@ if 'mmceSwitchAskedAt = clock()' not in body(mmce, 'int mmceSendGameID(const cha
 #     asks for them before it clears the page.
 mixs = rd('src/mixsupport.c')
 upd = body(mixs, 'static int mixUpdateItemList(item_list_t *itemList)')
-if upd.find('mixBuildRows(') < 0 or (0 <= upd.find('mixFreeArray(set);') < upd.find('mixBuildRows(')):
+pub = body(mixs, 'static void mixPublish(mix_set_t *set, mix_rec_t *arr, int shown)')
+if upd.find('mixBuildRows(') < 0 or upd.find('mixPublish(') < upd.find('mixBuildRows(') or 'mixFreeArray(' in upd:
     fail.append('mixUpdateItemList: the old rows are freed before the new ones are built (the page stands empty)')
-if 'set->retired = set->arr;' not in upd:
-    fail.append('mixUpdateItemList: the old rows are not kept for the page that still aliases them')
-if 'mixFreeRecords(old, oldCount);' not in body(mixs, 'static void mixFreeArray(mix_set_t *set)'):
-    fail.append('mixFreeArray: the retired rows leak')
+if 'set->retired = set->arr;' not in pub or pub.find('set->arr = arr;') < pub.find('set->retired = set->arr;'):
+    fail.append('mixPublish: the old rows are not kept for the page that still aliases them')
+fra = body(mixs, 'static void mixFreeArray(mix_set_t *set)')
+if 'mixFreeRecords(old, oldCount);' not in fra or 'mixFreeRecords(staged, stagedCount);' not in fra:
+    fail.append('mixFreeArray: the retired or staged rows leak')
 umg = body(opl, 'static void updateMenuFromGameList(opl_io_module_t *mdl)')
 early, clear = umg.find('mdl->support->mode == MIX_MODE && !libViewPending(MIX_MODE)'), umg.find('clearMenuGameList(mdl);')
 if early < 0 or early > clear or umg.find('char keepStartup') > early:
@@ -576,6 +578,32 @@ if 'elem->width + 12, rowStep - 2' in dil or 'barEnd - (posX - 12), rowStep - 2'
     fail.append('drawItemsList: the chosen row\'s bar still spans the whole list width')
 if dil.find('barEnd - (posX - 12), rowStep - 2') > dil.find('textEndX = fntRenderString'):
     fail.append('drawItemsList: the bar is drawn over the title')
+
+# 14. The boot flash, part 2 (the lab's burst grabs, 11/11): no frame draws the old page against the new rows (PS1 rows kept
+#     their game ID for a frame) or the new rows before their sort (three frames in file-name order, the cursor on the
+#     first). All Games' rows are built off the GUI lock; publishing them, the clear, the rows and their sort are one step
+#     under it, drained there; nothing in that step takes the GUI lock again (cfgTitleForget does: it goes before).
+stg = body(mixs, 'int mixStageUpdate(item_list_t *itemList)')
+if 'mixBuildRows(itemList, &arr, 1)' not in stg or 'mixPublish(' in stg or 'set->hasStaged = 1;' not in stg:
+    fail.append('mixStageUpdate: the rows are not built aside (or are published at once)')
+ps = body(mixs, 'void mixPublishStaged(item_list_t *itemList)')
+if 'mixPublish(set, set->staged, set->stagedCount);' not in ps or ps.find('set->hasStaged = 0;') > ps.find('mixPublish('):
+    fail.append('mixPublishStaged: the staged rows are not published (or mixFreeArray could free them twice)')
+umg = body(opl, 'static void updateMenuFromGameList(opl_io_module_t *mdl)')
+i_stage, i_forget, i_lock = umg.find('preCount = mixStageUpdate(mdl->support);'), umg.find('cfgTitleForget(mdl->support); // it takes'), umg.find('guiLock();\n        clearMenuGameListLocked(mdl);\n        mixPublishStaged(mdl->support);')
+if min(i_stage, i_forget, i_lock) < 0 or not (i_stage < i_forget < i_lock):
+    fail.append('updateMenuFromGameList: All Games is not built, then cleared and published in one locked step')
+i_sort, i_drain, i_unlock, i_titles = umg.find('if (gAutosort && (gup = guiOpCreate(GUI_OP_SORT)) != NULL) {'), umg.find('guiExecDeferredOps();\n        guiUnlock();'), umg.find('guiUnlock();\n    }\n\n    // Optional CFG Titles'), umg.find('cfgTitleRefresh(mdl->support, count);')
+if min(i_sort, i_drain, i_unlock, i_titles) < 0 or not (i_lock < i_sort < i_drain < i_titles) or i_unlock > i_titles:
+    fail.append('updateMenuFromGameList: All Games\' rows and sort are not drained under the lock before the CFG Title pass')
+locked = umg[i_lock:i_drain]
+for bad in ('ripps2ShroudReload(mdl->support->mode);\n', 'clearMenuGameList(mdl);', 'libViewCommitPending('):
+    if bad in locked.replace('if (!mixAtomic)                             // (read above, before the lock, for All Games)\n        ripps2ShroudReload(mdl->support->mode);', '').replace('if (!mixAtomic)\n        libViewCommitPending(', '').replace('} else\n        clearMenuGameList(mdl);', ''):
+        fail.append('updateMenuFromGameList: the locked step reads the card or takes the GUI lock again (%s)' % bad.strip())
+if 'if (!mixAtomic) // (All Games: dropped above, before the lock)\n        cfgTitleForget(mdl->support);' not in umg:
+    fail.append('updateMenuFromGameList: cfgTitleForget runs inside the locked step (it takes the GUI lock: a deadlock)')
+if 'guiLock' in body(rd('src/cfgtitle.c'), 'const char *cfgTitleDisplayName(item_list_t *support, int id, const char *text)'):
+    fail.append('cfgTitleDisplayName takes the GUI lock: the locked sort would deadlock')
 
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
