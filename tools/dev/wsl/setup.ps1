@@ -4,12 +4,14 @@
 #   1. In an ELEVATED PowerShell:  & "B:\Webpages - Projects\ps2-pillars\tools\dev\wsl\setup.ps1"
 #      (the first run installs WSL itself; if Windows asks for a restart, restart and run it again)
 #   2. Build:  & "B:\Webpages - Projects\ps2-pillars\tools\dev\wsl\build.ps1"
-$ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 turns a native command's stderr into an error record: with 'Stop' the first wsl message ended the
+# script (11/10), so native calls run under 'Continue' and are judged by their exit codes
+$ErrorActionPreference = 'Continue'
 $root = 'B:\WSL\ripps2-build'
 $rootfs = Join-Path $root 'ps2dev-rootfs.tar'
 $pillars = 'B:\Webpages - Projects\ps2-pillars'
 
-wsl --status *> $null
+$null = & wsl.exe --status 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'Installing WSL (no Linux distribution of its own)...'
     wsl --install --no-distribution
