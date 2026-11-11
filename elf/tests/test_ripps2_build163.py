@@ -550,6 +550,22 @@ if 'ripps2DiagBeforeLaunchAfterSwitch();' not in mmce:
 if 'mmceSwitchAskedAt = clock()' not in body(mmce, 'int mmceSendGameID(const char *startup, const char *protectMcPath, int vmcSlotMask)'):
     fail.append('mmceSendGameID: the switch is not remembered')
 
+# 12. The boot flash (the user, 11/10, on the reel): All Games never stands empty between its cached list and the drives'.
+#     The new rows are built before anything is freed and swapped in whole; the old ones live until the next swap; the menu
+#     asks for them before it clears the page.
+mixs = rd('src/mixsupport.c')
+upd = body(mixs, 'static int mixUpdateItemList(item_list_t *itemList)')
+if upd.find('mixBuildRows(') < 0 or (0 <= upd.find('mixFreeArray(set);') < upd.find('mixBuildRows(')):
+    fail.append('mixUpdateItemList: the old rows are freed before the new ones are built (the page stands empty)')
+if 'set->retired = set->arr;' not in upd:
+    fail.append('mixUpdateItemList: the old rows are not kept for the page that still aliases them')
+if 'mixFreeRecords(old, oldCount);' not in body(mixs, 'static void mixFreeArray(mix_set_t *set)'):
+    fail.append('mixFreeArray: the retired rows leak')
+umg = body(opl, 'static void updateMenuFromGameList(opl_io_module_t *mdl)')
+early, clear = umg.find('mdl->support->mode == MIX_MODE && !libViewPending(MIX_MODE)'), umg.find('clearMenuGameList(mdl);')
+if early < 0 or early > clear or umg.find('char keepStartup') > early:
+    fail.append('updateMenuFromGameList: All Games is not built before the page is cleared (after the cursor is kept)')
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)

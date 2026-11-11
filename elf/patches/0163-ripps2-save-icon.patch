@@ -1200,6 +1200,74 @@ index 906b288b..1ab9bf37 100644
      if (getKey(KEY_UP)) {
          sfxPlay(SFX_CURSOR);
          if (appMenuCurrent->prev)
+diff --git a/src/mixsupport.c b/src/mixsupport.c
+index e657102c..e980bb98 100644
+--- a/src/mixsupport.c
++++ b/src/mixsupport.c
+@@ -97,6 +97,8 @@ typedef struct
+     mix_rec_t *arr;  // the rows, published whole under mixSema
+     int count;
+     int forceUpdate; // the first deferred pass builds the list
++    mix_rec_t *retired; // build 164: the rows before the last swap, freed at the next (the page's submenu aliased them)
++    int retiredCount;
+ } mix_set_t;
+ #define MIX_PAGES 6 // build 116: the drive pages that show their saved games before their drive starts
+ static mix_set_t mixSets[2 + MIX_PAGES] = {{NULL, 0, 1}, {NULL, 0, 1}, {NULL, 0, 1}, {NULL, 0, 1},
+@@ -471,14 +473,17 @@ static void mixFreeRecords(mix_rec_t *arr, int count)
+ static void mixFreeArray(mix_set_t *set)
+ {
+     mixLock();
+-    mix_rec_t *arr = set->arr;
+-    int count = set->count;
++    mix_rec_t *arr = set->arr, *old = set->retired;
++    int count = set->count, oldCount = set->retiredCount;
+ 
+     // readers see an empty list before anything is freed, and the art worker is not inside it
+     set->arr = NULL;
+     set->count = 0;
++    set->retired = NULL;
++    set->retiredCount = 0;
+     mixUnlock();
+     mixFreeRecords(arr, count);
++    mixFreeRecords(old, oldCount);
+ }
+ 
+ // ---- building ----
+@@ -751,20 +756,30 @@ static int mixBuildRows(item_list_t *itemList, mix_rec_t **out, int save)
+     return shown;
+ }
+ 
++// Build 164 (the user, 11/10, on the reel: "the initial boot and gui load flashes"): the new rows are built first and swapped
++// in whole, and the old ones are kept until the next swap, as the page's submenu aliases their text until the page is built
++// again (opl.c updateMenuFromGameList now asks for this before it clears the page). Up to 163 the old rows were freed
++// first, and All Games stood empty (its header, no rows, no art) for the half second the new list took at boot.
+ static int mixUpdateItemList(item_list_t *itemList)
+ {
+     mix_set_t *set = mixSetFor(itemList);
+-    mix_rec_t *arr;
+-    int shown;
++    mix_rec_t *arr, *drop;
++    int shown, dropCount;
+ 
+-    mixFreeArray(set);
+     shown = mixBuildRows(itemList, &arr, 1);
+-    if (arr == NULL)
++    if (arr == NULL) {
++        mixFreeArray(set);
+         return 0;
++    }
+     mixLock();
++    drop = set->retired;
++    dropCount = set->retiredCount;
++    set->retired = set->arr;
++    set->retiredCount = set->count;
+     set->arr = arr; // published whole, after it is complete
+     set->count = shown;
+     mixUnlock();
++    mixFreeRecords(drop, dropCount);
+     return shown;
+ }
+ 
 diff --git a/src/mmcesupport.c b/src/mmcesupport.c
 index 7ab1e91a..d19f499c 100644
 --- a/src/mmcesupport.c
@@ -1248,10 +1316,25 @@ index 7ab1e91a..d19f499c 100644
      }
  
 diff --git a/src/opl.c b/src/opl.c
-index 1f83253c..2ccf99a4 100644
+index 1f83253c..df7f71d3 100644
 --- a/src/opl.c
 +++ b/src/opl.c
-@@ -4074,6 +4074,8 @@ static void _loadConfig()
+@@ -1625,6 +1625,14 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+             snprintf(keepStartup, sizeof(keepStartup), "%s", s);
+     }
+ 
++    // build 164 (the boot flash): All Games builds its new rows before the page is cleared, so the page goes from the old list
++    // straight to the new one (mixUpdateItemList swaps them whole and keeps the old rows alive until the next swap); only
++    // with no view change waiting, which the rows are built for after the clear
++    if (preCount < 0 && shown == mdl->support && mdl->support->mode == MIX_MODE && !libViewPending(MIX_MODE)) {
++        ripps2ShroudReload(mdl->support->mode);
++        preCount = mdl->support->itemUpdate(mdl->support);
++    }
++
+     clearMenuGameList(mdl);
+     if (shown != mdl->support) { // build 116: the drive lists: its own list from now on
+         guiLock();
+@@ -4074,6 +4082,8 @@ static void _loadConfig()
                  gRipps2OrbPaths = value;
              if (configGetInt(configOPL, "ripps2_orb_height", &value) && value >= 0 && value <= 2)
                  gRipps2OrbHeight = value;
@@ -1260,7 +1343,7 @@ index 1f83253c..2ccf99a4 100644
              // RIPPS2 build 70: RIPPSettings. A settings file from before it (no ripps2_glyphs) still
              // on the old default scroll speed, Medium, moves to the new one, Fast.
              if (configGetInt(configOPL, "ripps2_glyphs", &value)) {
-@@ -4889,6 +4891,7 @@ static void _saveConfig()
+@@ -4889,6 +4899,7 @@ static void _saveConfig()
          configSetInt(configOPL, "ripps2_orb_speed", gRipps2OrbSpeed);
          configSetInt(configOPL, "ripps2_orb_paths", gRipps2OrbPaths);
          configSetInt(configOPL, "ripps2_orb_height", gRipps2OrbHeight);
