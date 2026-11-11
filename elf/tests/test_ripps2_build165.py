@@ -64,6 +64,68 @@ oc = body(rpc, 'int oplIGRCall(int fno, void *buf, int size)')
 if 'igrBind(start)' not in oc or 'igrWait(start) < 0' not in oc or 'SIF_RPC_M_NOWAIT | SIF_RPC_M_NOWBDC' not in oc:
     fail.append('oplIGRCall: no deadline (a busy IOP must not hold the pause)')
 
+# ee_core's room: at build 164 it was full (the stack had its 3 KB floor, ee_core/linkfile), so OPL's game patch list left it
+# for the launcher (ee_core/include/patchlist.h, src/ripps2gamepatch.c), which hands ee_core the game's entries
+pl, pch, cfg = rd('ee_core/include/patchlist.h'), rd('ee_core/src/patches.c'), rd('ee_core/include/coreconfig.h')
+gp, sysc, mk = rd('src/ripps2gamepatch.c'), rd('src/system.c'), rd('Makefile')
+if 'patch_list' in pch or 'patchlist_t' in pch or '#include "patchlist.h"' not in pch:
+    fail.append('patches.c: the patch list is still in ee_core')
+ap = body(pch, 'void apply_patches(const char *path)')
+if 'for (i = 0; i < config->GamePatchCount && i < GAME_PATCHES_MAX; i++) {' not in ap or 'p = &config->GamePatch[i];' not in ap:
+    fail.append('apply_patches: not the entries the launcher picked')
+if '#ifdef PATCHLIST_TABLE' not in pl or pl.index('#ifdef PATCHLIST_TABLE') > pl.index('static const patchlist_t patch_list[] = {'):
+    fail.append('patchlist.h: the list must come only with PATCHLIST_TABLE (ee_core takes the codes alone)')
+tail = cfg[cfg.index('struct EECoreConfig_t\n{'):]
+tail = tail[:tail.index('\n};\n')]
+if not tail.rstrip().endswith('struct GamePatch_t GamePatch[GAME_PATCHES_MAX];\n    int GamePatchCount;'):
+    fail.append('coreconfig.h: GamePatch is not APPENDED')
+if '#define PATCHLIST_TABLE' not in gp or 'config->GamePatchCount = n;' not in gp:
+    fail.append('ripps2gamepatch.c: the launcher does not pick the entries')
+la = sysc[sysc.index('strncpy(config->GameID, filename, CORE_GAME_ID_MAX_LEN);'):]
+if 'ripps2GamePatches(config)' not in la[:400] or sysc.index('strncpy(config->GameModeDesc, mode_str') > sysc.index('ripps2GamePatches(config)'):
+    fail.append('system.c: the entries are picked before the game ID and mode are in the config')
+if ' ripps2gamepatch.o ' not in mk:
+    fail.append('Makefile: ripps2gamepatch.o is not built')
+
+PICK = r"""
+#include <stdio.h>
+#include <string.h>
+#include "ripps2gamepatch.c"
+int main(int argc, char **argv)
+{
+    static struct EECoreConfig_t c;
+    int i, a, n = 0;
+    for (a = 2; a + 1 < argc; a += 2) {
+        memset(&c, 0, sizeof(c));
+        strcpy(c.GameID, argv[a]);
+        strcpy(c.GameModeDesc, argv[a + 1]);
+        n = ripps2GamePatches(&c);
+        printf("%s %s", argv[a], argv[a + 1]);
+        for (i = 0; i < n; i++) printf(" %x,%x,%x", c.GamePatch[i].addr, c.GamePatch[i].val, c.GamePatch[i].check);
+        printf("\n");
+    }
+    return argc > 1 && n == c.GamePatchCount ? 0 : 1;
+}
+"""
+
+
+def picks_expected():
+    """ee_core's own pick before build 165: the game's ID, the entry's mode ALL_MODE, or HDD_MODE / ETH_MODE for those
+    modes (main.c: GameModeDesc HDD_MODE / ETH_MODE), BDM_MODE for every other mode."""
+    import re
+    codes = {m[0]: int(m[1], 0) for m in re.findall(r'#define (PATCH_\w+)\s+(0x[0-9A-Fa-f]+)', pl)}
+    rows = re.findall(r'\{"(\w+\.\d+)", (\w+), \{(\w+), (\w+), (\w+)\}\}', pl[pl.index('patch_list[] = {'):])
+    val = lambda t: codes[t] if t in codes else int(t, 0)
+    modes = ('BDM_USB_MODE', 'BDM_ILK_MODE', 'BDM_M4S_MODE', 'BDM_ATA_MODE', 'BDM_CF_MODE', 'HTTP_MODE', 'MMCE_MODE',
+             'DISC_MODE', 'HDD_MODE', 'ETH_MODE')
+    want = {}
+    for gid in sorted({r[0] for r in rows}) + ['SLUS_999.99']:
+        for md in modes:
+            m = 'HDD_MODE' if md == 'HDD_MODE' else 'ETH_MODE' if md == 'ETH_MODE' else 'BDM_MODE'
+            want[(gid, md)] = ['%x,%x,%x' % (val(r[2]), val(r[3]), val(r[4])) for r in rows if r[0] == gid and r[1] in ('ALL_MODE', m)]
+    return rows, want
+
+
 PAGES = r"""
 #include <stdio.h>
 #include <string.h>
@@ -185,7 +247,7 @@ cc = shutil.which('gcc') or shutil.which('cc')
 if cc and not fail:
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        (td / 'tamtypes.h').write_text('typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long long u64;\n')
+        (td / 'tamtypes.h').write_text('typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long long u64; typedef short s16; typedef int s32;\n')
         (td / 'p.c').write_text(PAGES)
         exe = td / 'p.exe'
         r = subprocess.run([cc, '-DIGR_MENU_HOST_TEST', '-I', str(td), '-I', str(root / 'ee_core/include'),
@@ -196,6 +258,24 @@ if cc and not fail:
             r = subprocess.run([str(exe), os.environ.get('RIPPS2_IGR_PPM', '')], capture_output=True, text=True)
             if r.returncode:
                 fail.append('the CONTROLLERS pages failed check %d %s' % (r.returncode, r.stdout[-600:]))
+        # the launcher's pick, for every game of the list in every mode (and one not in it), is ee_core's old one
+        (td / 'osd_config.h').write_text('typedef struct { int spdifMode, screenType, videoOutput, japLanguage, ps1drvConfig, version, language, timezoneOffset; } ConfigParam;\n')
+        (td / 'k.c').write_text(PICK)
+        exe = td / 'k.exe'
+        r = subprocess.run([cc, '-Wall', '-Wextra', '-Werror', '-I', str(td), '-I', str(root), '-I', str(root / 'src'),
+                            str(td / 'k.c'), '-o', str(exe)], capture_output=True, text=True)
+        if r.returncode:
+            fail.append('ripps2gamepatch.c must build on the PC: ' + r.stderr[-1200:])
+        else:
+            rows, want = picks_expected()
+            args = [x for k in want for x in k]
+            r = subprocess.run([str(exe), 'x'] + args, capture_output=True, text=True)
+            got = {tuple(l.split()[:2]): l.split()[2:] for l in r.stdout.splitlines()}
+            bad = [k for k in want if got.get(k) != want[k]]
+            if r.returncode or len(rows) < 100 or len(got) != len(want) or bad:
+                fail.append('the launcher picks other patches than ee_core did: %d rows, %s' % (len(rows), bad[:4]))
+            if max(len(v) for v in want.values()) > 4:
+                fail.append('a game has more patches than GAME_PATCHES_MAX')
 elif not cc:
     print('build165: no host C compiler, the compiled checks are skipped')
 

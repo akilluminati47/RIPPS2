@@ -1,3 +1,50 @@
+diff --git a/.github/scripts/test_ra_disc.py b/.github/scripts/test_ra_disc.py
+index 5de4ca4c..0d0e2a04 100644
+--- a/.github/scripts/test_ra_disc.py
++++ b/.github/scripts/test_ra_disc.py
+@@ -357,22 +357,22 @@ prefix=r'''
+ #define Skip_BIK_Videos() 0
+ #define Skip_Videos_sceMpegIsEnd() ((void)0)
+ enum { DISC_MODE=30,HDD_MODE,ETH_MODE,BDM_MODE,ALL_MODE,COMPAT_MODE_4=1 };
+-static struct { int GameMode; char GameID[16]; } cfg;
++struct GamePatch_t { uintptr_t addr,check,val; };
++#define GAME_PATCHES_MAX 16
++static struct { int GameMode; char GameID[16]; struct GamePatch_t GamePatch[GAME_PATCHES_MAX]; int GamePatchCount; } cfg;
+ #define USE_LOCAL_EECORE_CONFIG __typeof__(cfg) *config=&cfg
+ static int g_compat_mask;
+-typedef struct { const char *game; int mode; struct { uintptr_t addr,check,val; } patch; } patchlist_t;
+ '''
+ prefix+='enum { '+', '.join(c for c,f in cases)+' };\n'
+ prefix+='static int hits[16];\n'
+ for c,f in cases:
+     prefix+=f'#define {f}(...) (hits[{c}]++)\n'
+-prefix+='static const patchlist_t patch_list[]={\n'
+-for c,_ in cases:
+-    prefix+='{"TEST_000.00",ALL_MODE,{'+c+',0,0}},\n'
+-prefix+='{NULL,0,{0,0,0}}};\n'
++# RIPPS2 build 165: the launcher hands ee_core the game's entries of the patch list (config GamePatch): one per case here
++prefix+='static void fill(void) { static const int codes[]={'+','.join(c for c,_ in cases)+'};\n'
++prefix+='    for(int i=0;i<16;i++) cfg.GamePatch[i].addr=codes[i];\n    cfg.GamePatchCount=16; }\n'
+ run('patch_selection',prefix+s+r'''
+ int main(void) {
+-    strcpy(cfg.GameID,"TEST_000.00");cfg.GameMode=DISC_MODE;
++    strcpy(cfg.GameID,"TEST_000.00");cfg.GameMode=DISC_MODE;fill();
+     apply_patches("cdrom0:\\TEST_000.00;1");
+     for(int i=0;i<16;i++) assert(hits[i]==(i==PATCH_EUTECHNYX_WU_TID || i==PATCH_PRO_SNOWBOARDER || i==PATCH_DOT_HACK));
+     memset(hits,0,sizeof(hits));cfg.GameMode=BDM_MODE;
+diff --git a/Makefile b/Makefile
+index 409a3313..b3c78030 100644
+--- a/Makefile
++++ b/Makefile
+@@ -140,7 +140,7 @@ ifneq ($(GIT_TAG),latest)
+ endif
+ endif
+ 
+-FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2thmtar.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
++FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2thmtar.o ripps2gamepatch.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
+ 		dia.o ioman.o texcache.o themes.o supportbase.o bdmsupport.o netsupport.o ethsupport.o httpcatalog.o httpsupport.o udpfssupport.o udpfslist.o hddsupport.o zso.o lz4.o launchdiag.o \
+ 		appsupport.o mmcesupport.o artindex.o vcdsupport.o cuesupport.o libview.o retrogem.o folderbrowse.o gui.o guigame.o vmcrebuild.o vmc_groups.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o tar.o saveicon.o cfgtitle.o
+ 
 diff --git a/ee_core/include/cd_igr_rpc.h b/ee_core/include/cd_igr_rpc.h
 index 3e89c020..d0383d1e 100644
 --- a/ee_core/include/cd_igr_rpc.h
@@ -7,6 +54,201 @@ index 3e89c020..d0383d1e 100644
 +// RIPPS2 build 165: one call to the in-game RPC server (0x80000598), buf sent and the answer read back into it; buf
 +// 64-byte aligned and read through UNCACHED_SEG by the caller. 0 when it answered
 +int oplIGRCall(int fno, void *buf, int size);
+diff --git a/ee_core/include/coreconfig.h b/ee_core/include/coreconfig.h
+index ae6d6c15..2e736c53 100644
+--- a/ee_core/include/coreconfig.h
++++ b/ee_core/include/coreconfig.h
+@@ -28,6 +28,15 @@ struct GsmConfig_t
+ };
+ 
+ 
++// RIPPS2 build 165: an entry of the game patch list (patchlist.h): a PATCH_ code or an address, then its values
++struct GamePatch_t
++{
++    u32 addr;
++    u32 val;
++    u32 check;
++};
++#define GAME_PATCHES_MAX 4 // the most one game has is 3 (patchlist.h)
++
+ struct EECoreConfig_t
+ {
+     u32 magic[2];
+@@ -147,6 +156,12 @@ struct EECoreConfig_t
+     char *PadEmuArgs;
+ 
+     char MmceReturnArgs[MMCE_RETURN_ARG_SIZE];
++
++    /* RIPPS2 build 165: the game's entries of OPL's patch list (ee_core/include/patchlist.h), picked by the launcher
++       (src/ripps2gamepatch.c) for the game's ID and mode, in the list's order; ee_core applies them (patches.c). The
++       whole list no longer fits ee_core. APPENDED, like the above. */
++    struct GamePatch_t GamePatch[GAME_PATCHES_MAX];
++    int GamePatchCount;
+ };
+ 
+ #define IGR_MENU_STACK_SIZE (4 * 1024)
+diff --git a/ee_core/include/patchlist.h b/ee_core/include/patchlist.h
+new file mode 100644
+index 00000000..e15fba6b
+--- /dev/null
++++ b/ee_core/include/patchlist.h
+@@ -0,0 +1,156 @@
++/*
++  Copyright 2006-2008 Polo
++  Copyright 2009-2010, ifcaro, jimmikaelkael & Polo
++  Copyright 2016 doctorxyz
++  Licenced under Academic Free License version 3.0
++  Review Open-Ps2-Loader README & LICENSE files for further details.
++*/
++
++/* RIPPS2 build 165: OPL's game patch list, moved here from ee_core/src/patches.c. The launcher (src/ripps2gamepatch.c)
++   picks the game's entries and hands them to ee_core (EECoreConfig_t GamePatch), which applies them as before: the whole
++   list took 3.2 KB of ee_core's room, which the in-game menu's CONTROLLERS needed. ee_core includes the codes only;
++   PATCHLIST_TABLE brings the list. */
++#ifndef PATCHLIST_H
++#define PATCHLIST_H
++
++// Keep patch codes unique!
++#define PATCH_GENERIC_NIS        0xDEADBEE0
++#define PATCH_GENERIC_CAPCOM     0xBABECAFE
++#define PATCH_GENERIC_AC9B       0xDEADBEE1
++#define PATCH_GENERIC_SLOW_READS 0xDEADBEE2
++#define PATCH_VIRTUA_QUEST       0xDEADBEE3
++#define PATCH_SDF_MACROSS        0x00065405
++#define PATCH_SRW_IMPACT         0x0021E808
++#define PATCH_RNC_UYA            0x00398498
++#define PATCH_ZOMBIE_ZONE        0xEEE62525
++#define PATCH_DOT_HACK           0x0D074A37
++#define PATCH_SOS                0x30303030
++#define PATCH_ULT_PRO_PINBALL    0xBA11BA11
++#define PATCH_EUTECHNYX_WU_TID   0x0012FCC8
++#define PATCH_PRO_SNOWBOARDER    0x01020199
++#define PATCH_SHADOW_MAN_2       0x01020413
++#define PATCH_HARVEST_MOON_AWL   0xFF025421
++#define PATCH_MTV_PMR_V200_ADDR  0x001F3AB8 // MTV Pimp My Ride v2.00 patch address
++#define PATCH_SRS_V200_ADDR      0x0033B744 // SRS Stree Racing Syndicate v2.00 patch address
++
++#ifdef PATCHLIST_TABLE
++// the entries' modes: ALL_MODE for every mode, BDM_MODE for every mode but HDD_MODE and ETH_MODE (ee_core.h's GAME_MODE)
++#define ALL_MODE -1
++#define BDM_MODE -2
++#define ETH_MODE 4
++#define HDD_MODE 5
++
++typedef struct
++{
++    const char *game;
++    int mode;
++    struct GamePatch_t patch;
++} patchlist_t;
++
++static const patchlist_t patch_list[] = {
++    {"SLES_524.58", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Disgaea Hour of Darkness PAL - disable cdvd timeout stuff
++    {"SLUS_206.66", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Disgaea Hour of Darkness NTSC U - disable cdvd timeout stuff
++    {"SLPS_202.51", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea NTSC J - disable cdvd timeout stuff
++    {"SLPS_202.50", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea (limited edition) NTSC J - disable cdvd timeout stuff
++    {"SLPS_731.03", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea (PlayStation2 the Best) NTSC J - disable cdvd timeout stuff
++    {"SLES_529.51", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave PAL - disable cdvd timeout stuff
++    {"SLUS_209.55", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave NTSC U - disable cdvd timeout stuff
++    {"SLPS_203.45", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave NTSC J - disable cdvd timeout stuff
++    {"SLPS_203.44", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave (limited edition) NTSC J - disable cdvd timeout stuff
++    {"SLPS_731.08", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave: 2-shuume Hajime Mashita (PlayStation 2 the Best) NTSC J - disable cdvd timeout stuff
++    {"SLUS_213.17", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00149210, 0x00000000}},     // SFA anthology US
++    {"SLES_540.85", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00148db0, 0x00000000}},     // SFA anthology EUR
++    {"SLPM_664.09", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00149210, 0x00000000}},     // SFZ Generation JP
++    {"SLPM_659.98", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00146fd0, 0x00000000}},     // Vampire: Darkstakers collection JP
++    {"SLUS_212.00", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker NTSC U - skip failing case on binding a RPC server
++    {"SLES_538.19", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker PAL - skip failing case on binding a RPC server
++    {"SLPS_254.08", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker NTSC J - skip failing case on binding a RPC server
++    {"SLUS_210.05", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac514}}, // Kingdom Hearts 2 US - [Gummi mission freezing fix (check addr is where to patch,
++    {"SLES_541.14", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 UK - val is the amount of delay cycles)]
++    {"SLES_542.32", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 FR
++    {"SLES_542.33", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 DE
++    {"SLES_542.34", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 IT
++    {"SLES_542.35", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 ES
++    {"SLPM_662.33", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac44c}}, // Kingdom Hearts 2 JPN
++    {"SLPM_666.75", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00149210, 0x001adf64}}, // Kingdom Hearts 2 Final Mix JPN
++    {"SLUS_212.87", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x006cd15c}}, // Prince of Persia: The Two Thrones NTSC U - slow down cdvd reads
++    {"SLUS_212.87", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x006cd15c}}, // Prince of Persia: The Two Thrones NTSC U - slow down cdvd reads
++    {"SLES_537.77", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x006cd6dc}}, // Prince of Persia: The Two Thrones PAL - slow down cdvd reads
++    {"SLES_537.77", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x006cd6dc}}, // Prince of Persia: The Two Thrones PAL - slow down cdvd reads
++    {"SLUS_210.22", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x0060f42c}}, // Prince of Persia: Warrior Within NTSC U - slow down cdvd reads
++    {"SLUS_210.22", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x0060f42c}}, // Prince of Persia: Warrior Within NTSC U - slow down cdvd reads
++    {"SLES_528.22", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x0060f4dc}}, // Prince of Persia: Warrior Within PAL - slow down cdvd reads
++    {"SLES_528.22", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x0060f4dc}}, // Prince of Persia: Warrior Within PAL - slow down cdvd reads
++    {"SLUS_214.32", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00080000, 0x002baf34}}, // NRA Gun Club NTSC U
++    {"SLUS_209.77", ALL_MODE, {PATCH_VIRTUA_QUEST, 0x00000000, 0x00000000}},       // Virtua Quest
++    {"SLPM_656.32", ALL_MODE, {PATCH_VIRTUA_QUEST, 0x00000000, 0x00000000}},       // Virtua Fighter Cyber Generation: Judgment Six No Yabou
++    {"SLPM_654.05", HDD_MODE, {PATCH_SDF_MACROSS, 0x00200000, 0x00249b84}},        // Super Dimensional Fortress Macross JPN
++    {"SLUS_202.30", ALL_MODE, {0x00132d14, 0x10000018, 0x0c046744}},               // Max Payne NTSC U - skip IOP reset before to exec demo elfs
++    {"SLES_503.25", ALL_MODE, {0x00132ce4, 0x10000018, 0x0c046744}},               // Max Payne PAL - skip IOP reset before to exec demo elfs
++    {"SLUS_204.40", ALL_MODE, {0x0021bb00, 0x03e00008, 0x27bdff90}},               // Kya: Dark Lineage NTSC U - disable game debug prints
++    {"SLES_514.73", ALL_MODE, {0x0021bd10, 0x03e00008, 0x27bdff90}},               // Kya: Dark Lineage PAL - disable game debug prints
++    {"SLUS_204.96", ALL_MODE, {0x00104900, 0x03e00008, 0x27bdff90}},               // V-Rally 3 NTSC U - disable game debug prints
++    {"SLES_507.25", ALL_MODE, {0x00104518, 0x03e00008, 0x27bdff70}},               // V-Rally 3 PAL - disable game debug prints
++    {"SLUS_201.99", ALL_MODE, {0x0012a6d0, 0x24020001, 0x0c045e0a}},               // Shaun Palmer's Pro Snowboarder NTSC U
++    {"SLUS_201.99", ALL_MODE, {0x0013c55c, 0x10000012, 0x04400012}},               // Shaun Palmer's Pro Snowboarder NTSC U
++    {"SLES_553.46", ALL_MODE, {0x0035414C, 0x2402FFFF, 0x0C0EE74E}},               // Rugby League 2: World Cup Edition PAL
++    {"SLPS_251.03", ALL_MODE, {PATCH_SRW_IMPACT, 0x00000000, 0x00000000}},         // Super Robot Wars IMPACT Limited Edition
++    {"SLPS_251.04", ALL_MODE, {PATCH_SRW_IMPACT, 0x00000000, 0x00000000}},         // Super Robot Wars IMPACT
++    {"SCUS_973.53", ALL_MODE, {PATCH_RNC_UYA, 0x0084c645, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal NTSC
++    {"SCES_524.56", ALL_MODE, {PATCH_RNC_UYA, 0x0084c726, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal PAL
++    {"SCPS_150.84", ALL_MODE, {PATCH_RNC_UYA, 0x00851883, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal JAP
++    {"SCKA_200.37", ALL_MODE, {PATCH_RNC_UYA, 0x0086cf08, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal KOR
++    {"SLES_533.98", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b2c08, 0x00000000}},        // Zombie Zone
++    {"SLES_544.61", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b3e20, 0x00000000}},        // Zombie Hunters
++    {"SLPM_625.25", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b1dc0, 0x00000000}},        // Simple 2000 Series Vol. 61: The Oneechanbara
++    {"SLPM_626.38", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b355c, 0x00000000}},        // Simple 2000 Series Vol. 80: The Oneechanpuruu
++    {"SLES_522.37", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Infection PAL
++    {"SLES_524.67", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Mutation PAL
++    {"SLES_524.69", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Outbreak PAL
++    {"SLES_524.68", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Quarantine PAL
++    {"SLUS_205.61", ALL_MODE, {PATCH_SOS, 0x00000001, 0x00000000}},                // Disaster Report
++    {"SLES_513.01", ALL_MODE, {PATCH_SOS, 0x00000002, 0x00000000}},                // SOS: The Final Escape
++    {"SLPS_251.13", ALL_MODE, {PATCH_SOS, 0x00000000, 0x00000000}},                // Zettai Zetsumei Toshi
++    {"SLES_535.08", ALL_MODE, {PATCH_ULT_PRO_PINBALL, 0x00000000, 0x00000000}},    // Ultimate Pro Pinball
++    {"SLUS_200.02", BDM_MODE, {0x002c7758, 0x0000182d, 0x8c436d18}},               // Ridge Racer V (NTSC-U/C) - workaround disabling (bugged?) streaming code in favour of processing all data at once, for USB devices.
++    {"SCES_500.00", BDM_MODE, {0x002c9760, 0x0000182d, 0x8c43a2f8}},               // Ridge Racer V (PAL) - workaround by disabling (bugged?) streaming code in favour of processing all data at once, for USB devices.
++    {"SLES_552.94", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0012fcc8, 0x00000000}},   // Ferrari Challenge: Trofeo Pirelli (PAL)
++    {"SLUS_217.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0012fcb0, 0x00000000}},   // Ferrari Challenge: Trofeo Pirelli (NTSC-U/C)
++    {"SLUS_205.82", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0033b534, 0x00000000}},   // SRS: Street Racing Syndicate (NTSC-U/C)
++    {"SLES_530.45", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0033fbfc, 0x00000000}},   // SRS: Street Racing Syndicate (PAL)
++    {"SLUS_214.49", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00361dfc, 0x00000000}},   // The Fast and the Furious (NTSC-U/C)
++    {"SLES_544.83", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00363c4c, 0x00000000}},   // The Fast and the Furious (PAL)
++    {"SLUS_214.38", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0034c944, 0x00000000}},   // Cartoon Network Racing (NTSC-U/C)
++    {"SLES_543.06", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0034c8A4, 0x00000000}},   // Cartoon Network Racing (PAL)
++    {"SLUS_216.28", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0023cbc8, 0x00000000}},   // Hot Wheels - Beat That! (NTSC-U/C)
++    {"SLES_549.71", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0023d7b8, 0x00000000}},   // Hot Wheels - Beat That! (PAL)
++    {"SLUS_213.57", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00386b14, 0x00000000}},   // Hummer Badlands (NTSC-U/C)
++    {"SLES_541.58", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00388a84, 0x00000000}},   // Hummer Badlands (PAL)
++    {"SLUS_211.62", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00144bcc, 0x00000000}},   // Ford Mustang - The Legend Lives (NTSC-U/C)
++    {"SLES_532.96", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00144cc4, 0x00000000}},   // Ford Mustang - The Legend Lives (PAL)
++    {"SLUS_212.76", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00332814, 0x00000000}},   // Ford vs. Chevy (NTSC-U/C)
++    {"SLES_536.98", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00335674, 0x00000000}},   // Ford vs. Chevy  (PAL)
++    {"SLUS_210.86", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001462fc, 0x00000000}},   // Big Mutha Truckers 2 (NTSC-U/C)
++    {"SLES_529.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00146124, 0x00000000}},   // Big Mutha Truckers 2 - Truck Me Harder (PAL)
++    {"SLES_546.32", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001f60f8, 0x00000000}},   // MTV Pimp My Ride (PAL)
++    {"SLES_546.07", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001f37d0, 0x00000000}},   // MTV Pimp My Ride (PAL-Australia)
++    {"SLUS_215.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x01f52d8, 0x00000000}},    // MTV Pimp My Ride (v1.00/default) (NTSC-U/C)
++    {"SLUS_201.99", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (NTSC-U/C)
++    {"SLES_504.00", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL)
++    {"SLES_504.01", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL French)
++    {"SLES_504.02", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL German)
++    {"SLPM_651.98", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (NTSC-J) - Untested
++    {"SLUS_204.13", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000001, 0x00000000}},       // Shadow Man: 2econd Coming (NTSC-U/C)
++    {"SLES_504.46", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000002, 0x00000000}},       // Shadow Man: 2econd Coming (PAL)
++    {"SLES_506.08", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000003, 0x00000000}},       // Shadow Man: 2econd Coming (PAL German)
++    {"SLPS_254.21", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J) (First Print Edition)
++    {"SLPS_254.31", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J)
++    {"SLPS_732.22", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J) (PlayStation 2 The Best)
++    {"SLUS_211.71", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000001, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-U/C)
++    {"SLES_534.80", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000002, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-PAL)
++    {"SLPS_254.78", ALL_MODE, {0x00365BC0, 0x1040FFFD, 0x1440FFFD}},               // Kidou Senshi Gundam Ichinen Sensou sceSifSyncIop() != 0 to == 0 return check fix.
++    {NULL, 0, {0x00000000, 0x00000000, 0x00000000}}                                // terminator
++};
++#endif
++
++#endif
 diff --git a/ee_core/src/cd_igr_rpc.c b/ee_core/src/cd_igr_rpc.c
 index 2ede8b31..1e786717 100644
 --- a/ee_core/src/cd_igr_rpc.c
@@ -423,6 +665,339 @@ index 8eaf3ed7..73ec539d 100644
          // the button that closed the menu must not reach the game
          t = igrmCount();
          while (buttons() && igrmCount() - t < 3 * IGRM_SECOND)
+diff --git a/ee_core/src/patches.c b/ee_core/src/patches.c
+index a0f457b8..de76582f 100644
+--- a/ee_core/src/patches.c
++++ b/ee_core/src/patches.c
+@@ -14,147 +14,7 @@
+ #include "modmgr.h"
+ #include "coreconfig.h"
+ 
+-#define ALL_MODE -1
+-#define BDM_MODE -2
+-
+-typedef struct
+-{
+-    u32 addr;
+-    u32 val;
+-    u32 check;
+-} game_patch_t;
+-
+-typedef struct
+-{
+-    char *game;
+-    int mode;
+-    game_patch_t patch;
+-} patchlist_t;
+-
+-// Keep patch codes unique!
+-#define PATCH_GENERIC_NIS        0xDEADBEE0
+-#define PATCH_GENERIC_CAPCOM     0xBABECAFE
+-#define PATCH_GENERIC_AC9B       0xDEADBEE1
+-#define PATCH_GENERIC_SLOW_READS 0xDEADBEE2
+-#define PATCH_VIRTUA_QUEST       0xDEADBEE3
+-#define PATCH_SDF_MACROSS        0x00065405
+-#define PATCH_SRW_IMPACT         0x0021E808
+-#define PATCH_RNC_UYA            0x00398498
+-#define PATCH_ZOMBIE_ZONE        0xEEE62525
+-#define PATCH_DOT_HACK           0x0D074A37
+-#define PATCH_SOS                0x30303030
+-#define PATCH_ULT_PRO_PINBALL    0xBA11BA11
+-#define PATCH_EUTECHNYX_WU_TID   0x0012FCC8
+-#define PATCH_PRO_SNOWBOARDER    0x01020199
+-#define PATCH_SHADOW_MAN_2       0x01020413
+-#define PATCH_HARVEST_MOON_AWL   0xFF025421
+-#define PATCH_MTV_PMR_V200_ADDR  0x001F3AB8 // MTV Pimp My Ride v2.00 patch address
+-#define PATCH_SRS_V200_ADDR      0x0033B744 // SRS Stree Racing Syndicate v2.00 patch address
+-
+-static const patchlist_t patch_list[] = {
+-    {"SLES_524.58", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Disgaea Hour of Darkness PAL - disable cdvd timeout stuff
+-    {"SLUS_206.66", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Disgaea Hour of Darkness NTSC U - disable cdvd timeout stuff
+-    {"SLPS_202.51", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea NTSC J - disable cdvd timeout stuff
+-    {"SLPS_202.50", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea (limited edition) NTSC J - disable cdvd timeout stuff
+-    {"SLPS_731.03", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Makai Senki Disgaea (PlayStation2 the Best) NTSC J - disable cdvd timeout stuff
+-    {"SLES_529.51", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave PAL - disable cdvd timeout stuff
+-    {"SLUS_209.55", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave NTSC U - disable cdvd timeout stuff
+-    {"SLPS_203.45", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave NTSC J - disable cdvd timeout stuff
+-    {"SLPS_203.44", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave (limited edition) NTSC J - disable cdvd timeout stuff
+-    {"SLPS_731.08", BDM_MODE, {PATCH_GENERIC_NIS, 0x00000000, 0x00000000}},        // Phantom Brave: 2-shuume Hajime Mashita (PlayStation 2 the Best) NTSC J - disable cdvd timeout stuff
+-    {"SLUS_213.17", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00149210, 0x00000000}},     // SFA anthology US
+-    {"SLES_540.85", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00148db0, 0x00000000}},     // SFA anthology EUR
+-    {"SLPM_664.09", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00149210, 0x00000000}},     // SFZ Generation JP
+-    {"SLPM_659.98", ALL_MODE, {PATCH_GENERIC_CAPCOM, 0x00146fd0, 0x00000000}},     // Vampire: Darkstakers collection JP
+-    {"SLUS_212.00", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker NTSC U - skip failing case on binding a RPC server
+-    {"SLES_538.19", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker PAL - skip failing case on binding a RPC server
+-    {"SLPS_254.08", BDM_MODE, {PATCH_GENERIC_AC9B, 0x00000000, 0x00000000}},       // Armored Core Nine Breaker NTSC J - skip failing case on binding a RPC server
+-    {"SLUS_210.05", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac514}}, // Kingdom Hearts 2 US - [Gummi mission freezing fix (check addr is where to patch,
+-    {"SLES_541.14", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 UK - val is the amount of delay cycles)]
+-    {"SLES_542.32", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 FR
+-    {"SLES_542.33", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 DE
+-    {"SLES_542.34", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 IT
+-    {"SLES_542.35", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac60c}}, // Kingdom Hearts 2 ES
+-    {"SLPM_662.33", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00110000, 0x001ac44c}}, // Kingdom Hearts 2 JPN
+-    {"SLPM_666.75", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00149210, 0x001adf64}}, // Kingdom Hearts 2 Final Mix JPN
+-    {"SLUS_212.87", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x006cd15c}}, // Prince of Persia: The Two Thrones NTSC U - slow down cdvd reads
+-    {"SLUS_212.87", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x006cd15c}}, // Prince of Persia: The Two Thrones NTSC U - slow down cdvd reads
+-    {"SLES_537.77", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x006cd6dc}}, // Prince of Persia: The Two Thrones PAL - slow down cdvd reads
+-    {"SLES_537.77", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x006cd6dc}}, // Prince of Persia: The Two Thrones PAL - slow down cdvd reads
+-    {"SLUS_210.22", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x0060f42c}}, // Prince of Persia: Warrior Within NTSC U - slow down cdvd reads
+-    {"SLUS_210.22", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x0060f42c}}, // Prince of Persia: Warrior Within NTSC U - slow down cdvd reads
+-    {"SLES_528.22", ETH_MODE, {PATCH_GENERIC_SLOW_READS, 0x000c0000, 0x0060f4dc}}, // Prince of Persia: Warrior Within PAL - slow down cdvd reads
+-    {"SLES_528.22", HDD_MODE, {PATCH_GENERIC_SLOW_READS, 0x00040000, 0x0060f4dc}}, // Prince of Persia: Warrior Within PAL - slow down cdvd reads
+-    {"SLUS_214.32", ALL_MODE, {PATCH_GENERIC_SLOW_READS, 0x00080000, 0x002baf34}}, // NRA Gun Club NTSC U
+-    {"SLUS_209.77", ALL_MODE, {PATCH_VIRTUA_QUEST, 0x00000000, 0x00000000}},       // Virtua Quest
+-    {"SLPM_656.32", ALL_MODE, {PATCH_VIRTUA_QUEST, 0x00000000, 0x00000000}},       // Virtua Fighter Cyber Generation: Judgment Six No Yabou
+-    {"SLPM_654.05", HDD_MODE, {PATCH_SDF_MACROSS, 0x00200000, 0x00249b84}},        // Super Dimensional Fortress Macross JPN
+-    {"SLUS_202.30", ALL_MODE, {0x00132d14, 0x10000018, 0x0c046744}},               // Max Payne NTSC U - skip IOP reset before to exec demo elfs
+-    {"SLES_503.25", ALL_MODE, {0x00132ce4, 0x10000018, 0x0c046744}},               // Max Payne PAL - skip IOP reset before to exec demo elfs
+-    {"SLUS_204.40", ALL_MODE, {0x0021bb00, 0x03e00008, 0x27bdff90}},               // Kya: Dark Lineage NTSC U - disable game debug prints
+-    {"SLES_514.73", ALL_MODE, {0x0021bd10, 0x03e00008, 0x27bdff90}},               // Kya: Dark Lineage PAL - disable game debug prints
+-    {"SLUS_204.96", ALL_MODE, {0x00104900, 0x03e00008, 0x27bdff90}},               // V-Rally 3 NTSC U - disable game debug prints
+-    {"SLES_507.25", ALL_MODE, {0x00104518, 0x03e00008, 0x27bdff70}},               // V-Rally 3 PAL - disable game debug prints
+-    {"SLUS_201.99", ALL_MODE, {0x0012a6d0, 0x24020001, 0x0c045e0a}},               // Shaun Palmer's Pro Snowboarder NTSC U
+-    {"SLUS_201.99", ALL_MODE, {0x0013c55c, 0x10000012, 0x04400012}},               // Shaun Palmer's Pro Snowboarder NTSC U
+-    {"SLES_553.46", ALL_MODE, {0x0035414C, 0x2402FFFF, 0x0C0EE74E}},               // Rugby League 2: World Cup Edition PAL
+-    {"SLPS_251.03", ALL_MODE, {PATCH_SRW_IMPACT, 0x00000000, 0x00000000}},         // Super Robot Wars IMPACT Limited Edition
+-    {"SLPS_251.04", ALL_MODE, {PATCH_SRW_IMPACT, 0x00000000, 0x00000000}},         // Super Robot Wars IMPACT
+-    {"SCUS_973.53", ALL_MODE, {PATCH_RNC_UYA, 0x0084c645, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal NTSC
+-    {"SCES_524.56", ALL_MODE, {PATCH_RNC_UYA, 0x0084c726, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal PAL
+-    {"SCPS_150.84", ALL_MODE, {PATCH_RNC_UYA, 0x00851883, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal JAP
+-    {"SCKA_200.37", ALL_MODE, {PATCH_RNC_UYA, 0x0086cf08, 0x00000000}},            // Ratchet and Clank: Up Your Arsenal KOR
+-    {"SLES_533.98", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b2c08, 0x00000000}},        // Zombie Zone
+-    {"SLES_544.61", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b3e20, 0x00000000}},        // Zombie Hunters
+-    {"SLPM_625.25", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b1dc0, 0x00000000}},        // Simple 2000 Series Vol. 61: The Oneechanbara
+-    {"SLPM_626.38", ALL_MODE, {PATCH_ZOMBIE_ZONE, 0x001b355c, 0x00000000}},        // Simple 2000 Series Vol. 80: The Oneechanpuruu
+-    {"SLES_522.37", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Infection PAL
+-    {"SLES_524.67", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Mutation PAL
+-    {"SLES_524.69", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Outbreak PAL
+-    {"SLES_524.68", ALL_MODE, {PATCH_DOT_HACK, 0x00000000, 0x00000000}},           // .hack//Quarantine PAL
+-    {"SLUS_205.61", ALL_MODE, {PATCH_SOS, 0x00000001, 0x00000000}},                // Disaster Report
+-    {"SLES_513.01", ALL_MODE, {PATCH_SOS, 0x00000002, 0x00000000}},                // SOS: The Final Escape
+-    {"SLPS_251.13", ALL_MODE, {PATCH_SOS, 0x00000000, 0x00000000}},                // Zettai Zetsumei Toshi
+-    {"SLES_535.08", ALL_MODE, {PATCH_ULT_PRO_PINBALL, 0x00000000, 0x00000000}},    // Ultimate Pro Pinball
+-    {"SLUS_200.02", BDM_MODE, {0x002c7758, 0x0000182d, 0x8c436d18}},               // Ridge Racer V (NTSC-U/C) - workaround disabling (bugged?) streaming code in favour of processing all data at once, for USB devices.
+-    {"SCES_500.00", BDM_MODE, {0x002c9760, 0x0000182d, 0x8c43a2f8}},               // Ridge Racer V (PAL) - workaround by disabling (bugged?) streaming code in favour of processing all data at once, for USB devices.
+-    {"SLES_552.94", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0012fcc8, 0x00000000}},   // Ferrari Challenge: Trofeo Pirelli (PAL)
+-    {"SLUS_217.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0012fcb0, 0x00000000}},   // Ferrari Challenge: Trofeo Pirelli (NTSC-U/C)
+-    {"SLUS_205.82", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0033b534, 0x00000000}},   // SRS: Street Racing Syndicate (NTSC-U/C)
+-    {"SLES_530.45", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0033fbfc, 0x00000000}},   // SRS: Street Racing Syndicate (PAL)
+-    {"SLUS_214.49", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00361dfc, 0x00000000}},   // The Fast and the Furious (NTSC-U/C)
+-    {"SLES_544.83", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00363c4c, 0x00000000}},   // The Fast and the Furious (PAL)
+-    {"SLUS_214.38", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0034c944, 0x00000000}},   // Cartoon Network Racing (NTSC-U/C)
+-    {"SLES_543.06", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0034c8A4, 0x00000000}},   // Cartoon Network Racing (PAL)
+-    {"SLUS_216.28", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0023cbc8, 0x00000000}},   // Hot Wheels - Beat That! (NTSC-U/C)
+-    {"SLES_549.71", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x0023d7b8, 0x00000000}},   // Hot Wheels - Beat That! (PAL)
+-    {"SLUS_213.57", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00386b14, 0x00000000}},   // Hummer Badlands (NTSC-U/C)
+-    {"SLES_541.58", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00388a84, 0x00000000}},   // Hummer Badlands (PAL)
+-    {"SLUS_211.62", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00144bcc, 0x00000000}},   // Ford Mustang - The Legend Lives (NTSC-U/C)
+-    {"SLES_532.96", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00144cc4, 0x00000000}},   // Ford Mustang - The Legend Lives (PAL)
+-    {"SLUS_212.76", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00332814, 0x00000000}},   // Ford vs. Chevy (NTSC-U/C)
+-    {"SLES_536.98", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00335674, 0x00000000}},   // Ford vs. Chevy  (PAL)
+-    {"SLUS_210.86", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001462fc, 0x00000000}},   // Big Mutha Truckers 2 (NTSC-U/C)
+-    {"SLES_529.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x00146124, 0x00000000}},   // Big Mutha Truckers 2 - Truck Me Harder (PAL)
+-    {"SLES_546.32", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001f60f8, 0x00000000}},   // MTV Pimp My Ride (PAL)
+-    {"SLES_546.07", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x001f37d0, 0x00000000}},   // MTV Pimp My Ride (PAL-Australia)
+-    {"SLUS_215.80", ALL_MODE, {PATCH_EUTECHNYX_WU_TID, 0x01f52d8, 0x00000000}},    // MTV Pimp My Ride (v1.00/default) (NTSC-U/C)
+-    {"SLUS_201.99", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (NTSC-U/C)
+-    {"SLES_504.00", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL)
+-    {"SLES_504.01", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL French)
+-    {"SLES_504.02", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (PAL German)
+-    {"SLPM_651.98", ALL_MODE, {PATCH_PRO_SNOWBOARDER, 0x00000000, 0x00000000}},    // Shaun Palmer's Pro Snowboarder (NTSC-J) - Untested
+-    {"SLUS_204.13", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000001, 0x00000000}},       // Shadow Man: 2econd Coming (NTSC-U/C)
+-    {"SLES_504.46", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000002, 0x00000000}},       // Shadow Man: 2econd Coming (PAL)
+-    {"SLES_506.08", ALL_MODE, {PATCH_SHADOW_MAN_2, 0x00000003, 0x00000000}},       // Shadow Man: 2econd Coming (PAL German)
+-    {"SLPS_254.21", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J) (First Print Edition)
+-    {"SLPS_254.31", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J)
+-    {"SLPS_732.22", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000000, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-J) (PlayStation 2 The Best)
+-    {"SLUS_211.71", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000001, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-U/C)
+-    {"SLES_534.80", ALL_MODE, {PATCH_HARVEST_MOON_AWL, 0x00000002, 0x00000000}},   // Harvest Moon: A Wonderful Life (NTSC-PAL)
+-    {"SLPS_254.78", ALL_MODE, {0x00365BC0, 0x1040FFFD, 0x1440FFFD}},               // Kidou Senshi Gundam Ichinen Sensou sceSifSyncIop() != 0 to == 0 return check fix.
+-    {NULL, 0, {0x00000000, 0x00000000, 0x00000000}}                                // terminator
+-};
++#include "patchlist.h"
+ 
+ #define JAL(addr)      (0x0c000000 | (((addr)&0x03ffffff) >> 2))
+ #define JMP(addr)      (0x08000000 | (0x3ffffff & ((addr) >> 2)))
+@@ -912,90 +772,85 @@ static void HarvestMoonAWLPatch(int region)
+ void apply_patches(const char *path)
+ {
+     USE_LOCAL_EECORE_CONFIG;
+-    const patchlist_t *p;
+-    int mode;
++    const struct GamePatch_t *p;
++    int i;
+     // Some patches hack into specific ELF files
+     // make sure the filename and gameid match for those patches
+     // This prevents games with multiple ELF's from being corrupted by the patch
+     int file_eq_gameid = !_strncmp(&path[8], config->GameID, 11); // starting after 'cdrom0:\'
+-    if ((config->GameMode == HDD_MODE) || (config->GameMode == ETH_MODE))
+-        mode = config->GameMode;
+-    else
+-        mode = BDM_MODE;
+-
+-    // if there are patches matching game name/mode then fill the patch table
+-    for (p = patch_list; p->game; p++) {
+-        if ((!_strcmp(config->GameID, p->game)) && ((p->mode == ALL_MODE) || (mode == p->mode))) {
++
++    // RIPPS2 build 165: the game's entries of the patch list (patchlist.h), picked by the launcher for its ID and mode
++    for (i = 0; i < config->GamePatchCount && i < GAME_PATCHES_MAX; i++) {
++        p = &config->GamePatch[i];
+ #ifdef RETROACHIEVEMENTS
+-            // Disc launches retain OPL's thread/pad hooks, but not its emulated
+-            // storage. Keep only the fixes needed by those hooks.
+-            if (config->GameMode == DISC_MODE &&
+-                p->patch.addr != PATCH_EUTECHNYX_WU_TID &&
+-                p->patch.addr != PATCH_PRO_SNOWBOARDER &&
+-                p->patch.addr != PATCH_DOT_HACK)
+-                continue;
++        // Disc launches retain OPL's thread/pad hooks, but not its emulated
++        // storage. Keep only the fixes needed by those hooks.
++        if (config->GameMode == DISC_MODE &&
++            p->addr != PATCH_EUTECHNYX_WU_TID &&
++            p->addr != PATCH_PRO_SNOWBOARDER &&
++            p->addr != PATCH_DOT_HACK)
++            continue;
+ #endif
+-            switch (p->patch.addr) {
+-                case PATCH_GENERIC_NIS:
+-                    NIS_generic_patches();
+-                    break;
+-                case PATCH_GENERIC_AC9B:
+-                    AC9B_generic_patches();
+-                    break;
+-                case PATCH_GENERIC_SLOW_READS:
+-                    if (file_eq_gameid)
+-                        generic_delayed_cdRead_patches(p->patch.check, p->patch.val); // slow reads generic patch
+-                    break;
+-                case PATCH_SDF_MACROSS:
+-                    if (file_eq_gameid)
+-                        SDF_Macross_patch();
+-                    break;
+-                case PATCH_GENERIC_CAPCOM:
+-                    if (file_eq_gameid)
+-                        generic_capcom_protection_patches(p->patch.val); // Capcom anti cdvd emulator protection patch
+-                    break;
+-                case PATCH_SRW_IMPACT:
+-                    if (file_eq_gameid)
+-                        SRWI_IMPACT_patches();
+-                    break;
+-                case PATCH_RNC_UYA:
+-                    if (file_eq_gameid)
+-                        RnC3_UYA_patches((unsigned int *)p->patch.val);
+-                    break;
+-                case PATCH_ZOMBIE_ZONE:
+-                    if (file_eq_gameid)
+-                        ZombieZone_patches(p->patch.val);
+-                    break;
+-                case PATCH_DOT_HACK:
+-                    DotHack_patches(path);
+-                    break;
+-                case PATCH_SOS:
+-                    SOSPatch(p->patch.val);
+-                    break;
+-                case PATCH_VIRTUA_QUEST:
+-                    if (file_eq_gameid)
+-                        VirtuaQuest_patches();
+-                    break;
+-                case PATCH_ULT_PRO_PINBALL:
+-                    UltProPinballPatch(path);
+-                    break;
+-                case PATCH_EUTECHNYX_WU_TID:
+-                    if (file_eq_gameid)
+-                        EutechnyxWakeupTIDPatch(p->patch.val);
+-                    break;
+-                case PATCH_PRO_SNOWBOARDER:
+-                    ProSnowboarderPatch();
+-                    break;
+-                case PATCH_SHADOW_MAN_2:
+-                    ShadowMan2Patch(p->patch.val);
+-                    break;
+-                case PATCH_HARVEST_MOON_AWL:
+-                    HarvestMoonAWLPatch(p->patch.val);
+-                    break;
+-                default: // Single-value patches
+-                    if (_lw(p->patch.addr) == p->patch.check)
+-                        _sw(p->patch.val, p->patch.addr);
+-            }
++        switch (p->addr) {
++            case PATCH_GENERIC_NIS:
++                NIS_generic_patches();
++                break;
++            case PATCH_GENERIC_AC9B:
++                AC9B_generic_patches();
++                break;
++            case PATCH_GENERIC_SLOW_READS:
++                if (file_eq_gameid)
++                    generic_delayed_cdRead_patches(p->check, p->val); // slow reads generic patch
++                break;
++            case PATCH_SDF_MACROSS:
++                if (file_eq_gameid)
++                    SDF_Macross_patch();
++                break;
++            case PATCH_GENERIC_CAPCOM:
++                if (file_eq_gameid)
++                    generic_capcom_protection_patches(p->val); // Capcom anti cdvd emulator protection patch
++                break;
++            case PATCH_SRW_IMPACT:
++                if (file_eq_gameid)
++                    SRWI_IMPACT_patches();
++                break;
++            case PATCH_RNC_UYA:
++                if (file_eq_gameid)
++                    RnC3_UYA_patches((unsigned int *)p->val);
++                break;
++            case PATCH_ZOMBIE_ZONE:
++                if (file_eq_gameid)
++                    ZombieZone_patches(p->val);
++                break;
++            case PATCH_DOT_HACK:
++                DotHack_patches(path);
++                break;
++            case PATCH_SOS:
++                SOSPatch(p->val);
++                break;
++            case PATCH_VIRTUA_QUEST:
++                if (file_eq_gameid)
++                    VirtuaQuest_patches();
++                break;
++            case PATCH_ULT_PRO_PINBALL:
++                UltProPinballPatch(path);
++                break;
++            case PATCH_EUTECHNYX_WU_TID:
++                if (file_eq_gameid)
++                    EutechnyxWakeupTIDPatch(p->val);
++                break;
++            case PATCH_PRO_SNOWBOARDER:
++                ProSnowboarderPatch();
++                break;
++            case PATCH_SHADOW_MAN_2:
++                ShadowMan2Patch(p->val);
++                break;
++            case PATCH_HARVEST_MOON_AWL:
++                HarvestMoonAWLPatch(p->val);
++                break;
++            default: // Single-value patches
++                if (_lw(p->addr) == p->check)
++                    _sw(p->val, p->addr);
+         }
+     }
+     if (g_compat_mask & COMPAT_MODE_4)
+diff --git a/include/ripps2gamepatch.h b/include/ripps2gamepatch.h
+new file mode 100644
+index 00000000..89bb6086
+--- /dev/null
++++ b/include/ripps2gamepatch.h
+@@ -0,0 +1,10 @@
++#ifndef __RIPPS2_GAMEPATCH_H
++#define __RIPPS2_GAMEPATCH_H
++
++struct EECoreConfig_t;
++
++// RIPPS2 build 165: the game's entries of OPL's patch list (ee_core/include/patchlist.h) into config->GamePatch, for
++// config->GameID and config->GameModeDesc (set first); how many (config->GamePatchCount too)
++int ripps2GamePatches(struct EECoreConfig_t *config);
++
++#endif
 diff --git a/modules/iopcore/cdvdfsv/cdvdfsv.c b/modules/iopcore/cdvdfsv/cdvdfsv.c
 index 6bd9857b..5300577a 100644
 --- a/modules/iopcore/cdvdfsv/cdvdfsv.c
@@ -677,3 +1252,63 @@ index dd26f460..5f43e55c 100644
  
  void padProfilesLoad(const unsigned char *block);                                          // NULL: none
  int padProfileFind(unsigned vid, unsigned pid);                                             // the profile's index, or -1
+diff --git a/src/ripps2gamepatch.c b/src/ripps2gamepatch.c
+new file mode 100644
+index 00000000..a761a433
+--- /dev/null
++++ b/src/ripps2gamepatch.c
+@@ -0,0 +1,33 @@
++/* RIPPS2 build 165: OPL's game patch list lives in the launcher now (ee_core/include/patchlist.h). ee_core had no room
++   left for the in-game menu's CONTROLLERS, and the list took 3.2 KB of it (the entries and their game IDs), so the launch
++   picks the game's entries here and ee_core gets only those (EECoreConfig_t GamePatch), which it applies as before
++   (ee_core/src/patches.c apply_patches).
++
++   The pick is ee_core's own, as it was: the game's ID, and the entry's mode ALL_MODE, or HDD_MODE / ETH_MODE for a game
++   run from those, BDM_MODE for every other mode (BDM, MX4SIO, iLink, MMCE, HTTP, a disc), in the list's order. A disc
++   game's are cut down in ee_core still (patches.c, RetroAchievements builds). */
++#include <tamtypes.h>
++#include <string.h>
++
++#include "../ee_core/include/coreconfig.h"
++#define PATCHLIST_TABLE
++#include "../ee_core/include/patchlist.h"
++#include "include/ripps2gamepatch.h"
++
++int ripps2GamePatches(struct EECoreConfig_t *config)
++{
++    const patchlist_t *p;
++    int mode, n = 0;
++
++    if (!strncmp(config->GameModeDesc, "HDD_MODE", 8))
++        mode = HDD_MODE;
++    else if (!strncmp(config->GameModeDesc, "ETH_MODE", 8))
++        mode = ETH_MODE;
++    else
++        mode = BDM_MODE;
++    for (p = patch_list; p->game != NULL && n < GAME_PATCHES_MAX; p++)
++        if (!strcmp(config->GameID, p->game) && (p->mode == ALL_MODE || p->mode == mode))
++            config->GamePatch[n++] = p->patch;
++    config->GamePatchCount = n;
++    return n;
++}
+diff --git a/src/system.c b/src/system.c
+index a8d56e23..00f0b326 100644
+--- a/src/system.c
++++ b/src/system.c
+@@ -36,6 +36,7 @@
+ #include "include/ripps2.h" // RIPPS2: launch light-up
+ #include "include/ripps2diag.h" // RIPPS2 build 115: the hardware log
+ #include "include/ripps2shot.h" // RIPPS2 build 108: RIPSHOT's state for ee_core
++#include "include/ripps2gamepatch.h" // RIPPS2 build 165: the game's patches for ee_core
+ #ifdef RETROACHIEVEMENTS
+ #include "include/discsupport.h"
+ #endif
+@@ -3225,6 +3226,8 @@ void sysLaunchLoaderElf(const char *filename, const char *mode_str, int size_cdv
+ 
+     strncpy(config->GameID, filename, CORE_GAME_ID_MAX_LEN);
+     config->GameID[CORE_GAME_ID_MAX_LEN - 1] = '\0';
++    // RIPPS2 build 165: the game's entries of OPL's patch list, which ee_core no longer holds (ripps2gamepatch.c)
++    LOG("game patches: %d\n", ripps2GamePatches(config));
+ 
+     config->_CompatMask = compatflags;
+ 
