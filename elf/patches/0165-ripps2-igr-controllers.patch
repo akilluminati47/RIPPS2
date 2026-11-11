@@ -1,5 +1,5 @@
 diff --git a/ee_core/src/igrmenu.c b/ee_core/src/igrmenu.c
-index 8eaf3ed7..b9c51f64 100644
+index 8eaf3ed7..7a69745f 100644
 --- a/ee_core/src/igrmenu.c
 +++ b/ee_core/src/igrmenu.c
 @@ -58,6 +58,7 @@
@@ -226,7 +226,7 @@ index 8eaf3ed7..b9c51f64 100644
          igrmComposeCheats(in, sel >= CHEAT_ROWS ? sel - CHEAT_ROWS + 1 : 0, sel);
      else if (page == 2)
          igrmComposeStrip(msg);
-@@ -753,9 +891,62 @@ extern u64 GSMSourceGSRegs[11];
+@@ -753,9 +891,63 @@ extern u64 GSMSourceGSRegs[11];
  #define PAD_DOWN   0x0040
  #define PAD_CIRCLE 0x2000
  #define PAD_CROSS  0x4000
@@ -242,6 +242,7 @@ index 8eaf3ed7..b9c51f64 100644
 +static pademu_ctl_t igrmPadTx __attribute__((aligned(64)));
 +static pademu_ctl_t igrmPadRx __attribute__((aligned(64)));
 +static pademu_ctl_t igrmPads; // the map being made, and the ports (igrm_info_t.pads)
++static inline u32 igrmCount(void); // below
 +
 +static int igrmPadsCall(pademu_ctl_t *c, int op)
 +{
@@ -289,7 +290,7 @@ index 8eaf3ed7..b9c51f64 100644
  static u32 igrmBp, igrmBw, igrmPsm, igrmX, igrmY, igrmStripY;
  static rs_frame_t igrmF; // the shown frame (build 108: RIPSHOT reads it back)
  
-@@ -1132,6 +1323,8 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1132,6 +1324,8 @@ int IGR_MenuRun(u16 (*buttons)(void))
      u16 held, now, pressed, ok, back;
      int sel = 0, armed = 0, result = IGR_MENU_RESUME, presses = 0, power = 1, i, hunt = -1, page = 0, psel = 0;
      int cheat = -1, cpos = 0, ctop = 0, changed = 0; // build 126: CHEATS' cursor (-1: closed), its top row
@@ -298,7 +299,7 @@ index 8eaf3ed7..b9c51f64 100644
      igr_cheat_t *row = NULL;
      char gameId[CORE_GAME_ID_MAX_LEN + 1];
      igrm_line_t lines[IGRM_LINES];
-@@ -1218,6 +1411,20 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1218,6 +1412,20 @@ int IGR_MenuRun(u16 (*buttons)(void))
              info.cheatsIdle = codestate == 0;
          }
      }
@@ -319,7 +320,7 @@ index 8eaf3ed7..b9c51f64 100644
      ok = info.confirmCircle ? PAD_CIRCLE : PAD_CROSS;
      back = info.confirmCircle ? PAD_CROSS : PAD_CIRCLE;
  
-@@ -1261,6 +1468,29 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1261,6 +1469,29 @@ int IGR_MenuRun(u16 (*buttons)(void))
                  dirty = 1;
              } else if (pressed & PAD_START)
                  break;
@@ -349,7 +350,7 @@ index 8eaf3ed7..b9c51f64 100644
          } else if (page) { // build 108: RIPSHOT's path step
              if (pressed & (PAD_UP | PAD_DOWN)) {
                  psel = (psel + ((pressed & PAD_UP) ? 2 : 1)) % 3;
-@@ -1284,6 +1514,9 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1284,6 +1515,9 @@ int IGR_MenuRun(u16 (*buttons)(void))
              if (id == IT_CHEATS) { // build 126
                  cheat = cpos;
                  dirty = 1;
@@ -359,7 +360,7 @@ index 8eaf3ed7..b9c51f64 100644
              } else if (id == IT_EXIT || (id == IT_POWER && info.canPowerOff)) { // a second press: progress is lost
                  if (armed) {
                      result = id == IT_EXIT ? IGR_MENU_EXIT : IGR_MENU_POWEROFF;
-@@ -1319,6 +1552,10 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1319,6 +1553,10 @@ int IGR_MenuRun(u16 (*buttons)(void))
                  igrmComposeHunt(&info, hunt);
              else if (cheat >= 0)
                  igrmComposeCheats(&info, ctop, cheat);
@@ -370,7 +371,7 @@ index 8eaf3ed7..b9c51f64 100644
              else if (page)
                  igrmComposePath(&info, psel);
              else
-@@ -1332,6 +1569,11 @@ int IGR_MenuRun(u16 (*buttons)(void))
+@@ -1332,6 +1570,11 @@ int IGR_MenuRun(u16 (*buttons)(void))
          // engine's pass nothing changes yet, and the menu says so next time (the ticks stay as they are)
          if ((changed || igrmPending) && info.cheats != NULL)
              igrmPending = !igrmCheatsWrite(info.cheats);
