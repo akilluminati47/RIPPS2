@@ -48,6 +48,9 @@ if len(lines) < 6 or lines[5] != 'DECLARE_EXPORT(pademu_control)':
 pc = body(pe, 'int pademu_control(pademu_ctl_t *b)')
 if not (pc.find('padGameMapOn = 0;') < pc.find('padGameMap[i] = b->map[i];') < pc.find('padGameMapOn = b->mapOn && !padMapIsSame(padGameMap);')):
     fail.append('pademu_control: the map is not switched off while it is copied')
+# the lab (Aqua Teen, no .pad block): an unset map is all zeros, each "SELECT"; a map that is off answers every button as itself
+if 'b->map[i] = padGameMapOn ? padGameMap[i] : PADEMU_CTL_ITSELF;' not in pc:
+    fail.append('pademu_control: a map that is off is not answered as every button itself')
 if 'ds34pad[pad].vid = device->idVendor;' not in usb or 'int ds34usb_get_info(int port, u8 *type, u16 *vid, u16 *pid)' not in usb:
     fail.append('ds34usb: the pad\'s IDs are not kept for the page')
 run = body(menu, 'int IGR_MenuRun(u16 (*buttons)(void))')

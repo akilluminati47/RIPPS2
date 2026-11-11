@@ -1173,7 +1173,7 @@ index 40c6386e..10a76b5c 100644
  
  void _retonly() {}
 diff --git a/modules/pademu/pademu.c b/modules/pademu/pademu.c
-index 785f1431..c2755f5c 100644
+index 785f1431..106b2f15 100644
 --- a/modules/pademu/pademu.c
 +++ b/modules/pademu/pademu.c
 @@ -9,6 +9,7 @@
@@ -1184,7 +1184,7 @@ index 785f1431..c2755f5c 100644
  
  #ifdef BT
  
-@@ -157,6 +158,54 @@ void _exit(int mode)
+@@ -157,6 +158,56 @@ void _exit(int mode)
      PAD_RESET();
  }
  
@@ -1203,8 +1203,10 @@ index 785f1431..c2755f5c 100644
 +            padGameMap[i] = b->map[i];
 +        padGameMapOn = b->mapOn && !padMapIsSame(padGameMap);
 +    }
++    // a map that is off changes nothing: every button is itself (padGameMap is all zeros, each "SELECT", when the game
++    // came without a .pad block, as the build 165 lab found)
 +    for (i = 0; i < PAD_B_COUNT; i++)
-+        b->map[i] = padGameMap[i];
++        b->map[i] = padGameMapOn ? padGameMap[i] : PADEMU_CTL_ITSELF;
 +    b->mapOn = padGameMapOn ? 1 : 0;
 +    b->ports = pad_enable;
 +    for (i = 0; i < 2; i++) {
