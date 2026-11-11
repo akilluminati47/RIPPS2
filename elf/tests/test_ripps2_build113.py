@@ -25,7 +25,8 @@ need(themes, (('newT->catSidebar = newT->catColumn || !strcasecmp(v, "sidebar");
               ('newT->sbW = 26;', "the bar Adapt draws, by default (26 wide)"),
               ('newT->sbBar = !strcasecmp(v, "never") ? 0 : !strcasecmp(v, "pages") ? 1 : 2;', 'sidebar_bar=never|pages|always'),
               ('configGetColor(themeConfig, "sidebar_color", newT->sbColor);', 'sidebar_color'),
-              ('if (ps == item && !ripps2SidebarFocused()) {', 'no chosen game while the sidebar has the focus'),
+              ('int chosen = ps == item && !ripps2SidebarFocused();', 'no chosen game while the sidebar has the focus'),
+              ('color = chosen ? gTheme->selTextColor : elem->color;', 'the chosen game (only) in the selected colour'),
               ('hint = &sbSelect;', "the sidebar's own hints (Select, Back) while it has the focus"),
               ('thmLoadResource(&newT->textures[RIPPS2_SIDEBAR_ICONS], RIPPS2_SIDEBAR_ICONS,', 'the glyph atlas is loaded')), 'themes.c')
 need(ui, (('    if (ripps2SidebarOn()) { // build 113: the glyphs down the side bar instead of the words (ripps2side.c)\n        ripps2SidebarRender();\n        return;\n    }', 'the words give way to the sidebar'),

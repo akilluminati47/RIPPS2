@@ -1,3 +1,20 @@
+diff --git a/.github/scripts/test_cfg_titles.py b/.github/scripts/test_cfg_titles.py
+index 940acc10..83d9e479 100644
+--- a/.github/scripts/test_cfg_titles.py
++++ b/.github/scripts/test_cfg_titles.py
+@@ -177,7 +177,11 @@ update = opl[opl.index("static void updateMenuFromGameList("):]
+ update = update[:update.index("\n}\n")]
+ # Rows appear with file names at once; the CFG pass runs after them and the sort follows it.
+ assert update.index("itemUpdate(mdl->support)") < update.index("cfgTitleForget(mdl->support);") < update.index("guiDeferUpdate(gup);")
+-assert update.index("guiDeferUpdate(gup);") < update.index("cfgTitleRefresh(mdl->support, count);") < update.index("GUI_OP_SORT")
++# RIPPS2 build 163: All Games' rows and a first sort go in under the GUI lock (one step, no part-built frame); the sort that
++# reads the CFG titles still follows their pass, for every list, All Games included whenever titles are on.
++assert update.index("guiDeferUpdate(gup);") < update.index("cfgTitleRefresh(mdl->support, count);") < update.rindex("GUI_OP_SORT")
++post = update[update.index("cfgTitleRefresh(mdl->support, count);"):]
++assert "if (gAutosort && (!mixAtomic || gCfgTitlesInLists))" in post and post.index("if (gAutosort && (!mixAtomic") < post.index("GUI_OP_SORT")
+ assert update.index("libViewFinishPending(") < update.index("cfgTitleRefresh(mdl->support, count);")
+ assert "gup->submenu.text = mdl->support->itemGetName(mdl->support, i);" in update  # identity unchanged
+ menusys = (ROOT / "src/menusys.c").read_text(encoding="utf-8")
 diff --git a/.github/scripts/test_save_icons.py b/.github/scripts/test_save_icons.py
 index 72490de8..c466256f 100644
 --- a/.github/scripts/test_save_icons.py

@@ -79,7 +79,8 @@ if 'ripps2ShotFillConfig(config, mode_str);' not in sysc:
     fail.append("the launch must fill ee_core's RIPSHOT fields")
 if 'ripps2ShotTick();' not in guic or '"ripps2_ripshot"' not in oplc or '"ripps2_ripshot_develop"' not in oplc:
     fail.append('the background job and the settings keys must be wired')
-for what, why in (('rename(blank, path) == 0', "rename the blank to the game's roll at launch"),
+# build 163 (issue 7): a launch renames only the menu's whole blank, and makes none itself
+for what, why in (('if (!rsWhole(blank) || rename(blank, path) != 0) {', "rename the menu's whole blank to the game's roll at launch"),
                   ('rsCountRolls(dir) >= RS_ROLLS_MAX', 'keep to RS_ROLLS_MAX rolls a drive'),
                   ('lseek(fd, RS_ROLL_BYTES - 1, SEEK_SET)', "take the roll's room without writing 4 MB"),
                   ('if (ok && rename(roll, blank) == 0)', 'turn an unused roll back into the blank'),

@@ -189,6 +189,7 @@ int main(void) {
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h> /* build 163: mmceSwitchAskedRecently (issue 7) sits in this slice */
 #include "include/mmcereturn.h"
 #include "include/elfprobe.h"
 #define LOG(...) ((void)0)
