@@ -1015,7 +1015,7 @@ index 321fcb58..a8585d8b 100644
    string: "Which network service RiptOPL uses: an SMB share, UDPFS, UDPBD or HTTP. Switching away from one that is already running needs a restart."
  - label: HINT_UDPFS_ACCESS
 diff --git a/src/gui.c b/src/gui.c
-index 2b9aa61a..8267c200 100644
+index 2b9aa61a..733efd74 100644
 --- a/src/gui.c
 +++ b/src/gui.c
 @@ -792,6 +792,10 @@ int guiNetProtocolNeedsRestart(void)
@@ -1029,7 +1029,7 @@ index 2b9aa61a..8267c200 100644
  
      return gNetworkProtocol != resident;
  }
-@@ -5835,6 +5839,38 @@ void guiDrawSubMenuHints(void)
+@@ -5835,6 +5839,41 @@ void guiDrawSubMenuHints(void)
      guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[1] : subMenuIcons[0], subMenuHints[1], RIPPS2_UI_FONT, x, y, gTheme->textColor);
  }
  
@@ -1055,11 +1055,14 @@ index 2b9aa61a..8267c200 100644
 +        guiDrawSubMenuHints();
 +        return;
 +    }
++    // build 163 (the user, 11/11: "the turn icon glyph hint didnt have the fade"): it comes in on the hints' own fade, as every
++    // hint does (ripps2HintGlyphFade; its text is RIPPS2's own, so it is keyed by a number no _STR_ uses)
++    float k = ripps2HintGlyphFade(iconId, -163);
 +    if (iconTex != NULL && iconTex->Mem != NULL && w > 0) {
-+        rmDrawPixmap(iconTex, x, y + 10, ALIGN_VCENTER, w, 20, SCALING_RATIO, gDefaultCol, 0);
++        rmDrawPixmap(iconTex, x, y + 10, ALIGN_VCENTER, w, 20, SCALING_RATIO, guiAlphaTimes(gDefaultCol, k), 0);
 +        x += rmWideScale(w) + 2;
 +    }
-+    x = fntRenderString(font, x, y + 10, ALIGN_VCENTER, 0, 0, text, gTheme->textColor) + 12;
++    x = fntRenderString(font, x, y + 10, ALIGN_VCENTER, 0, 0, text, guiAlphaTimes(gTheme->textColor, k)) + 12;
 +    x = guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[0] : subMenuIcons[1], subMenuHints[0], RIPPS2_UI_FONT, x, y, gTheme->textColor);
 +    x += 12;
 +    guiDrawIconAndText(gSelectButton == KEY_CIRCLE ? subMenuIcons[1] : subMenuIcons[0], subMenuHints[1], RIPPS2_UI_FONT, x, y, gTheme->textColor);
@@ -1068,7 +1071,7 @@ index 2b9aa61a..8267c200 100644
  static int endIntro = 0;           // Break intro loop and start 'Last Played Auto Start' countdown
  static int gIntroSplashActive = 0; // The intro is a splash, never a generic I/O-spinner screen.
  static void guiDrawOverlays()
-@@ -6193,6 +6229,7 @@ void guiMainLoop(void)
+@@ -6193,6 +6232,7 @@ void guiMainLoop(void)
          guiShow();
          ripps2DiscWatch(); // RIPPS2: the drive read at boot and after the tray closes
          ripps2ShotTick();  // RIPPS2 build 108: a blank RIPSHOT roll on each started drive
@@ -3158,7 +3161,7 @@ index e73fca73..d38f9218 100644
          LOG("texDiscoverLoad: '%s' absent per directory index (no device access)\n", filePath);
          result = ERR_BAD_FILE;
 diff --git a/src/themes.c b/src/themes.c
-index cae11b1e..217e8fb1 100644
+index cae11b1e..462a63b7 100644
 --- a/src/themes.c
 +++ b/src/themes.c
 @@ -3044,8 +3044,25 @@ static void drawCoverFlow(struct menu_list *menu, struct submenu_list *item, con
@@ -3189,7 +3192,56 @@ index cae11b1e..217e8fb1 100644
          if (i == centerIdx) {
              guideX = posX;
              guideY = posY;
-@@ -4817,38 +4834,32 @@ static void initItemsList(const char *themePath, config_set_t *themeConfig, them
+@@ -4673,16 +4690,8 @@ static void drawItemsList(struct menu_list *menu, struct submenu_list *item, con
+         if (psbbnFlowMovingFrame == (unsigned int)guiFrameId)
+             ps = NULL;
+         while (ps && !itemsList->hidden && (others++ < itemsList->displayedItems)) {
+-            if (ps == item && !ripps2SidebarFocused()) { // build 113: no chosen game while the sidebar has the focus
+-                color = gTheme->selTextColor;
+-                if (itemsList->highlight == THM_HL_BAR) {
+-                    // RIPPS2: the highlighted row fills its whole row: a PS2-blue bar with a light leading edge
+-                    rmDrawRect(posX - 12, rowTop + 1, elem->width + 12, rowStep - 2, GS_SETREG_RGBAQ(0x1E, 0x3C, 0x9C, 0x5C, 0x00));
+-                    rmDrawRect(posX - 12, rowTop + 1, 3, rowStep - 2, GS_SETREG_RGBAQ(0xB4, 0xC8, 0xFF, 0x80, 0x00));
+-                } else if (itemsList->highlight == THM_HL_LINE) // build 106: a line under the row
+-                    rmDrawRect(posX - 12, rowTop + rowStep - 3, elem->width + 12, 2, GS_SETREG_RGBAQ(0xB4, 0xC8, 0xFF, 0x80, 0x00));
+-            } else
+-                color = elem->color;
++            int chosen = ps == item && !ripps2SidebarFocused(); // build 113: no chosen game while the sidebar has the focus
++            color = chosen ? gTheme->selTextColor : elem->color;
+ 
+             const char *dispText = ps->item.isFolder ? submenuItemGetText(&ps->item) :
+                                                        cfgTitleDisplayName(list, ps->item.id, submenuItemGetText(&ps->item));
+@@ -4704,6 +4713,29 @@ static void drawItemsList(struct menu_list *menu, struct submenu_list *item, con
+                 }
+             }
+ 
++            // RIPPS2: the chosen row's PS2-blue bar with a light leading edge (or build 106's line under it). Build 163 (the user,
++            // 11/11: "the highlight on the titles should be to the padding/name/star end before the ps1 covers, it looks bad going
++            // underneath them"): on a left-aligned list it ends a padding past the title (or past a right star), so a cover
++            // beside the list (Korium's PS1 case) is not drawn over it; a centred list or one with icons on its right keeps the row
++            if (chosen && (itemsList->highlight == THM_HL_BAR || itemsList->highlight == THM_HL_LINE)) {
++                int barEnd = posX + elem->width;
++                if (!elem->aligned && !(haveDeco && decoRight)) {
++                    int tw = rmUnScaleX(fntCalcDimensions(elem->font, dispText)), end;
++                    if (elem->textRoom > 0 && tw > textRoom)
++                        tw = textRoom;
++                    end = textX + tw + 12;
++                    if (ps->item.favourited && starSide == THM_STAR_RIGHT)
++                        end = starRightX + MENU_ITEM_HEIGHT + 6;
++                    if (end < barEnd)
++                        barEnd = end;
++                }
++                if (itemsList->highlight == THM_HL_BAR) {
++                    rmDrawRect(posX - 12, rowTop + 1, barEnd - (posX - 12), rowStep - 2, GS_SETREG_RGBAQ(0x1E, 0x3C, 0x9C, 0x5C, 0x00));
++                    rmDrawRect(posX - 12, rowTop + 1, 3, rowStep - 2, GS_SETREG_RGBAQ(0xB4, 0xC8, 0xFF, 0x80, 0x00));
++                } else
++                    rmDrawRect(posX - 12, rowTop + rowStep - 3, barEnd - (posX - 12), 2, GS_SETREG_RGBAQ(0xB4, 0xC8, 0xFF, 0x80, 0x00));
++            }
++
+             if (haveDeco && !ps->item.isFolder) {
+                 GSTEXTURE *itemIconTex = NULL;
+                 image_texture_t *fallback = itemsList->decoKind[thmRowKind(list, ps)];
+@@ -4817,38 +4849,32 @@ static void initItemsList(const char *themePath, config_set_t *themeConfig, them
      elem->drawElem = &drawItemsList;
  }
  
@@ -3246,7 +3298,7 @@ index cae11b1e..217e8fb1 100644
                                                     (support->itemGetPrefix != NULL ? support->itemGetPrefix(support) : NULL);
          for (slot = 0; slot < 2 && prefix != NULL; slot++) {
              char name[32];
-@@ -4857,14 +4868,29 @@ static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, conf
+@@ -4857,14 +4883,29 @@ static void drawSaveIcon(struct menu_list *menu, struct submenu_list *item, conf
              configGetVMC(config, name, sizeof(name), slot);
              configGetVMCDisable(config, slot, &disabled);
              if (name[0] != '\0' && !disabled)
@@ -3282,7 +3334,7 @@ index cae11b1e..217e8fb1 100644
          return;
  
      // The element's box, placed the way rmSetupQuad places an image of that size.
-@@ -6928,6 +6954,11 @@ static int thmLoad(const char *themePath)
+@@ -6928,6 +6969,11 @@ static int thmLoad(const char *themePath)
              newT->hintsFlankGap = intValue;
          if (configGetStr(themeConfig, "category_order", &v) && v != NULL) // launch_disc_first | memory_files_first
              newT->catSwapDef = !strcasecmp(v, "memory_files_first") ? 1 : !strcasecmp(v, "launch_disc_first") ? 0 : -1;
@@ -3294,7 +3346,7 @@ index cae11b1e..217e8fb1 100644
      }
      // RIPPS2 build 90: the hint bar and the glyphs (ripps2hints.c has the whole list): hints_hide=star,view
      // hints_order=run,info,menu hints_labels=0|1 hints_layout=row|column hints_spacing=28
-@@ -7107,6 +7138,19 @@ static void thmRebuildGuiNames(void)
+@@ -7107,6 +7153,19 @@ static void thmRebuildGuiNames(void)
      guiThemesNames[nThemes + 3] = NULL;
  }
  
@@ -3314,7 +3366,7 @@ index cae11b1e..217e8fb1 100644
  int thmAddElements(char *path, const char *separator, int forceRefresh)
  {
      int result, i;
-@@ -7141,9 +7185,12 @@ int thmAddElements(char *path, const char *separator, int forceRefresh)
+@@ -7141,9 +7200,12 @@ int thmAddElements(char *path, const char *separator, int forceRefresh)
  
      if (savedMissing && thmFindGuiID(temp) != 0) {
          LOG("THEMES Trying to set again theme: %s\n", temp);

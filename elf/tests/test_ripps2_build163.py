@@ -566,6 +566,17 @@ early, clear = umg.find('mdl->support->mode == MIX_MODE && !libViewPending(MIX_M
 if early < 0 or early > clear or umg.find('char keepStartup') > early:
     fail.append('updateMenuFromGameList: All Games is not built before the page is cleared (after the cursor is kept)')
 
+# 13. The user's reel notes, 11/11: the game page's "R3 Turn Icon" fades in with every other hint; the chosen row's bar ends a
+#     padding past the title (or a right star) on a left-aligned list, so it does not run under a cover beside the list.
+sub = body(gui, 'void guiDrawSubMenuHintsWith(int iconId, const char *text)')
+if 'ripps2HintGlyphFade(iconId, -163)' not in sub or 'guiAlphaTimes(gTheme->textColor, k)' not in sub:
+    fail.append('guiDrawSubMenuHintsWith: the extra hint (R3 Turn Icon) does not fade in with the others')
+dil = body(thm, 'static void drawItemsList(struct menu_list *menu, struct submenu_list *item, config_set_t *config, struct theme_element *elem)')
+if 'elem->width + 12, rowStep - 2' in dil or 'barEnd - (posX - 12), rowStep - 2' not in dil or 'end = textX + tw + 12;' not in dil:
+    fail.append('drawItemsList: the chosen row\'s bar still spans the whole list width')
+if dil.find('barEnd - (posX - 12), rowStep - 2') > dil.find('textEndX = fntRenderString'):
+    fail.append('drawItemsList: the bar is drawn over the title')
+
 if fail:
     print('\n'.join('FAIL: ' + f for f in fail))
     sys.exit(1)
