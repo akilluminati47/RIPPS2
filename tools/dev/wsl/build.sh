@@ -10,8 +10,9 @@ SRC="/mnt/b/Webpages - Projects/ps2-pillars"
 REF="${1:-HEAD}"
 W=/root/ps2-pillars
 if [ ! -d "$W/.git" ]; then git clone -q "$SRC" "$W"; fi
-git -C "$W" fetch -q "$SRC" "$REF"
-git -C "$W" checkout -q --force FETCH_HEAD
+FULL=$(git -C "$SRC" rev-parse --verify "$REF^{commit}")  # fetch wants a full hash, never a short one
+git -C "$W" fetch -q "$SRC" "$FULL"
+git -C "$W" checkout -q --force "$FULL"
 git -C "$W" clean -qfdx
 SHA=$(git -C "$W" rev-parse --short HEAD)
 cd "$W"
