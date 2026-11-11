@@ -18,6 +18,10 @@
 ## BIBLE (159, 163)
 - Other Regions: copies for every region. BIBLE 7671a5d: the AUTO list waits for a slow drive, then moves on (an SD2PSX slow to answer no longer stops on Retry).
 
+## Fixed (163)
+- All Games no longer flashes at boot: the saved list stays until the drives' list is ready, then swaps in one step, cursor kept.
+- R3 Turn Icon fades in like every other hint; the chosen row's bar ends past its name, clear of a PS1 case.
+
 ## Test list
 - **Your exFAT card** (MMCE or USB, a spare one that passes `chkdsk`): launch a game, IGR back, launch another, power cycle, launch again. Read-only `chkdsk` afterwards: any errors?
 - **Save icon**: Triangle on a game with a save. Does the icon show and turn? Move onto it: card, size, date, then Open in Memory Files. Does Circle bring you back?
@@ -26,6 +30,7 @@
 - **PS1 game with a save** and a **game with a VMC**: does the icon show?
 - **THEMES**: install Korium or PSBBN List. Does it show in Settings > Interface > Theme at once?
 - **A theme on USB/HDD/MMCE** with its own sounds: do they play after a power cycle?
+- **Boot with your drives on Auto**: does All Games ever go blank, jump to another order, or move the cursor while the drives come up?
 - **CHECK FOR UPDATES**, then Save Settings: no restart question?
 - **BIBLE update** (Settings > General > Boot Loader > Manage): with AUTO E1 gone and E2 on a slow SD2PSX, does it start RIPPS2 without Retry?
 

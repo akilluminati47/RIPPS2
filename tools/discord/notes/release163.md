@@ -29,6 +29,8 @@ Five builds since [1.5.8](https://github.com/akilluminati47/RIPPS2/releases/tag/
 - **The AUTO list waits for a drive that is not up yet**: the first AUTO entry on each kind of drive waits for it (MMCE 2 s, USB and the HDD 5 s, MX4SIO 3 s), then BIBLE moves on down the list, so an SD2PSX slow to answer no longer stops the boot on Retry. **Settings > General > Boot Loader > Manage** offers the update.
 
 ### Fixed (163)
+- **All Games no longer flashes at boot**: the list kept on the card stays on screen until the drives' list is ready, then the new one takes its place in one step, already in order, with the cursor on the same game.
+- Every button hint fades in, **R3 Turn Icon** too, and the chosen row's bar ends just past its name, clear of a PS1 case beside the list.
 - Saving Settings after CHECK FOR UPDATES no longer asks to restart for a network change you did not make, and the prompt names RIPPS2.
 
 ### STATUS > NETWORK and Downloads and Updates (160)
@@ -66,4 +68,4 @@ Five builds since [1.5.8](https://github.com/akilluminati47/RIPPS2/releases/tag/
 - Every new string of builds 159 to 163 is in all 32 translations.
 
 ### Tested
-In the PCSX2 lab: the network check, the self-update on a memory card (and a power cut in the middle of it), THEMES installing a theme, Other Regions, the rip picker, the save icon and its Memory Files jump, the RiptOPL themes, and a late drive's theme sounds. None of the new parts have been on a real PS2 yet, so your reports count: post them in [#RIPPS2 on Discord](https://discord.gg/ggkCDWqhE) or the [psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/) with your console model and your `DIAG.TXT` (STATUS > SAVE DIAGNOSTICS).
+In the PCSX2 lab: the network check, the self-update on a memory card (and a power cut in the middle of it), THEMES installing a theme, Other Regions, the rip picker, the save icon and its Memory Files jump, the RiptOPL themes, a late drive's theme sounds, the boot list frame by frame, and launches from an exFAT drive (`DIAG.TXT` written in place, the drive checked clean after: nothing taken, nothing freed). None of the new parts have been on a real PS2 yet, so your reports count: post them in [#RIPPS2 on Discord](https://discord.gg/ggkCDWqhE) or the [psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/) with your console model and your `DIAG.TXT` (STATUS > SAVE DIAGNOSTICS).
