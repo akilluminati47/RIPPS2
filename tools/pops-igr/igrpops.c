@@ -16,8 +16,8 @@ static void page(const char *out, int sel)
     igrmSep2 = 114;
     igrmBarY = sel ? 95 : -100;
     igrmBarH = 17;
-    igrmText(4, TEXT_X, C_TITLE, "RIPPS2");
-    igrmText(4, PW - TEXT_X - 6 * 10 + 1, C_DIM, "POPSTARTER");
+    igrmText(4, TEXT_X, C_TITLE, "POPSTARTER"); // build 167 (the user): its own name on POPSTARTER's screen, not RIPPS2's
+    igrmText(4, PW - TEXT_X - 6 * 3 + 1, C_DIM, "PS1");
     igrmText(24, TEXT_X, C_TEXT, "QUIT THE GAME?");
     igrmText(44, TEXT_X, C_TEXT, "THE PS1 GAME ENDS HERE");
     igrmText(54, TEXT_X, C_DIM, "POPSTARTER CLOSES IT");
