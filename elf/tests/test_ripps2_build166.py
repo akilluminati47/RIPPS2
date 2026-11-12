@@ -66,7 +66,7 @@ if 'gTheme->selTextColor' not in col or 'gTheme->textColor' not in body(gui, 'st
     fail.append('the drawing is not in the theme\'s colours')
 flow = body(gui, 'static void guiSetUpUsbPad(void)\n{')
 for want, why in (('padSetupSeen(v.note, sizeof(v.note), &seenVid, &seenPid, &seenX);', 'what was offered is said'),
-                  ('len = padSetupXInputText(text, sizeof(text), vid, pid);', 'an XInput pad comes set up'),
+                  ('len = padSetupXInputText(text, sizeof(text), vid, pid, xinput);', 'an XInput pad comes set up'),
                   ('padSetupFromDef(&def, kind, at, bitOf, lowOf, done, &hat);', 'a profile fills the fields'),
                   ('if (!prefilled)', 'the steps start empty without a profile')):
     if want not in flow:
@@ -143,7 +143,7 @@ int main(void)
     /* an XInput report: type 0, length 20, buttons (byte 2: d-pad, start, back, L3, R3; byte 3: LB, RB, guide, -, A, B, X, Y),
        triggers, then the sticks as signed 16-bit values */
     unsigned char r[20] = {0x00, 0x14};
-    int n = padSetupXInputText(text, sizeof(text), 0x045E, 0x028E);
+    int n = padSetupXInputText(text, sizeof(text), 0x045E, 0x028E, 1);
     if (padDefParse(text, n, 0x045E, 0x028E, &d, err, sizeof(err)) != 0) { printf("parse: %%s\n", err); return 1; }
     if (!(d.flags & PAD_F_AXES_SIGNED)) return 2;
     padTranslate(&d, r, 20, &buttons, ax); /* at rest: nothing held, sticks centred */
@@ -174,7 +174,7 @@ if cc and not fail:
             r = subprocess.run([str(td / 'a.exe')], capture_output=True, text=True)
             if r.returncode:
                 fail.append('the drawing failed check %d %s' % (r.returncode, r.stdout[-300:]))
-        fn = re.search(r'static int padSetupXInputText\(char \*text, int size, unsigned vid, unsigned pid\)\n\{.*?\n\}\n', gui, re.S)
+        fn = re.search(r'static int padSetupXInputText\(char \*text, int size, unsigned vid, unsigned pid, int kind\)\n\{.*?\n\}\n', gui, re.S)
         if not fn:
             fail.append('gui.c: padSetupXInputText not found')
         else:

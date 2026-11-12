@@ -1,0 +1,178 @@
+diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
+index ed2bf712..32d3c751 100644
+--- a/modules/ds34usb/iop/ds34usb.c
++++ b/modules/ds34usb/iop/ds34usb.c
+@@ -62,6 +62,7 @@ static u8 link_key[] = // for ds4 authorisation
+ 
+ static u8 usb_buf[MAX_BUFFER_SIZE + 32] __attribute((aligned(4))) = {0};
+ static u8 gen_buf[MAX_PADS][MAX_BUFFER_SIZE] __attribute((aligned(4))); // build 129: GENERIC's own, never usb_buf's
++static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON;    // build 168: its own, nothing waits for it
+ static int pads_learn = 0; // build 129: Set Up A USB Pad is open, so a HID pad with no profile is taken too
+ 
+ int usb_probe(int devId);
+@@ -183,7 +184,8 @@ static int padProbe(int devId, int learning)
+         if (intf->bInterfaceClass == 0x03 && intf->bInterfaceSubClass == 1 && (intf->bInterfaceProtocol == 1 || intf->bInterfaceProtocol == 2))
+             verdict = intf->bInterfaceProtocol == 1 ? SEEN_KEYBOARD : SEEN_MOUSE;
+         else if (intf->bNumEndpoints > 0 && (intf->bInterfaceClass == 0x03 || // HID
+-                                             (intf->bInterfaceClass == 0xFF && intf->bInterfaceSubClass == 0x5D && intf->bInterfaceProtocol == 0x01))) // XInput
++                                             (intf->bInterfaceClass == 0xFF && intf->bInterfaceSubClass == 0x5D && intf->bInterfaceProtocol == 0x01) || // XInput
++                                             PAD_IS_GIP(intf))) // build 168: Xbox One / Series
+             verdict = SEEN_PAD;
+         else
+             verdict = SEEN_OTHER;
+@@ -236,6 +238,7 @@ int usb_connect(int devId)
+     ds34pad[pad].profile = -1;
+     ds34pad[pad].vid = device->idVendor;
+     ds34pad[pad].pid = device->idProduct;
++    ds34pad[pad].gip = PAD_IS_GIP(interface);
+     ds34pad[pad].raw_len = 0;
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN;
+@@ -392,6 +395,8 @@ static void usb_config_set(int result, int count, void *arg)
+         // many copies hang on a packet they do not know
+         if (ds34pad[pad].profile >= 0 && (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3))
+             DS3USB_init(pad);
++        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting
++            UsbInterruptTransfer(ds34pad[pad].outEndp, gip_power_on, sizeof(gip_power_on), NULL, NULL);
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+@@ -433,6 +438,8 @@ static void genericReport(int pad) // build 129
+ 
+     if (n <= 0 || n > MAX_BUFFER_SIZE)
+         n = MAX_BUFFER_SIZE;
++    if (ds34pad[pad].gip && gen_buf[pad][0] != PAD_GIP_INPUT) // build 168: a keep-alive or the guide button, not input
++        return;
+     mips_memcpy(ds34pad[pad].raw, gen_buf[pad], n);
+     ds34pad[pad].raw_len = (u8)n;
+     ds34pad[pad].raw_seq++;
+diff --git a/modules/ds34usb/iop/ds34usb.h b/modules/ds34usb/iop/ds34usb.h
+index 420f6306..19847558 100644
+--- a/modules/ds34usb/iop/ds34usb.h
++++ b/modules/ds34usb/iop/ds34usb.h
+@@ -40,6 +40,7 @@ typedef struct _usb_ds34
+     int data_bytes;
+     int data_sema;
+     u16 vid, pid;
++    u8 gip; // build 168: an Xbox One / Series pad (PAD_IS_GIP)
+     u8 raw_len;
+     u8 raw_seq;
+     u8 raw[MAX_BUFFER_SIZE];
+diff --git a/modules/pademu/ds34usb.c b/modules/pademu/ds34usb.c
+index d96c51a1..e075e89b 100644
+--- a/modules/pademu/ds34usb.c
++++ b/modules/pademu/ds34usb.c
+@@ -57,6 +57,7 @@ static u8 rgbled_patterns[][2][3] =
+ 
+ static u8 usb_buf[MAX_BUFFER_SIZE + 32] __attribute((aligned(4))) = {0};
+ static u8 data_buf[MAX_PADS][MAX_BUFFER_SIZE + 32] __attribute((aligned(4)));
++static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON; // RIPPS2 build 168: its own, nothing waits for it
+ 
+ int usb_probe(int devId);
+ int usb_connect(int devId);
+@@ -137,6 +138,7 @@ int usb_connect(int devId)
+     ds34pad[pad].profile = -1;
+     ds34pad[pad].vid = device->idVendor; // build 165
+     ds34pad[pad].pid = device->idProduct;
++    ds34pad[pad].gip = PAD_IS_GIP(interface); // build 168
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN; // checked first: its PID would otherwise fall through to DS4
+         epCount = interface->bNumEndpoints - 1;
+@@ -277,6 +279,8 @@ static void usb_config_set(int result, int count, void *arg)
+         // as many copies hang on a packet they do not know
+         if (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3)
+             DS3USB_init(pad);
++        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting
++            UsbInterruptTransfer(ds34pad[pad].outEndp, gip_power_on, sizeof(gip_power_on), NULL, NULL);
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+@@ -329,6 +333,8 @@ static void readReport(u8 *data, int pad_idx)
+         return;
+     }
+     if (pad->type == GENERIC) { // RIPPS2 build 129: its .pad profile reads the report (any byte can be 0)
++        if (pad->gip && data[0] != PAD_GIP_INPUT) // build 168: a keep-alive or the guide button, not input
++            return;
+         padProfileDecode(pad->profile, data, MAX_BUFFER_SIZE, &pad->ds2);
+         padGameMapApply(&pad->ds2);
+         padMacroPerform(&pad->ds2, 0);
+diff --git a/modules/pademu/ds34usb.h b/modules/pademu/ds34usb.h
+index c778bad8..47bc9e00 100644
+--- a/modules/pademu/ds34usb.h
++++ b/modules/pademu/ds34usb.h
+@@ -37,6 +37,7 @@ typedef struct _usb_ds34
+     u8 data_pending; // a report transfer is queued
+     s8 profile;      // RIPPS2 build 129: GENERIC's .pad profile
+     u16 vid, pid;    // RIPPS2 build 165: as the device said at connect (the in-game menu's CONTROLLERS page)
++    u8 gip;          // RIPPS2 build 168: an Xbox One / Series pad (PAD_IS_GIP)
+     union
+     {
+         struct ds2report ds2;
+diff --git a/modules/pademu/padprofile.h b/modules/pademu/padprofile.h
+index 5f43e55c..b1962117 100644
+--- a/modules/pademu/padprofile.h
++++ b/modules/pademu/padprofile.h
+@@ -7,6 +7,13 @@
+ 
+ #define PADEMU_PROFILES_FLAG (1 << 19) // PadEmuSettings: the .pad block follows the eight bytes of settings
+ 
++// RIPPS2 build 168: an Xbox One / Series style pad (GIP: interface class FF, sub 47, protocol D0) stays dark and silent
++// until it is sent the power-on packet; then it reports input as packets of kind 0x20 among others (0x03 keep-alive,
++// 0x07 guide button), and only those are read
++#define PAD_IS_GIP(i)     ((i)->bInterfaceClass == 0xFF && (i)->bInterfaceSubClass == 0x47 && (i)->bInterfaceProtocol == 0xD0)
++#define PAD_GIP_INPUT     0x20
++#define PAD_GIP_POWER_ON  {0x05, 0x20, 0x00, 0x01, 0x00}
++
+ extern pad_def_t padProfiles[PAD_DEFS_MAX];
+ extern int padProfileCount;
+ extern unsigned char padGameMap[PAD_B_COUNT]; // build 165: the in-game menu changes them (pademu_control)
+diff --git a/src/gui.c b/src/gui.c
+index f4f35d54..bf05c9ad 100644
+--- a/src/gui.c
++++ b/src/gui.c
+@@ -6864,14 +6864,23 @@ static int padSetupSeen(char *note, int size, unsigned *padVid, unsigned *padPid
+     }
+     *padVid = b[10] | b[11] << 8;
+     *padPid = b[12] | b[13] << 8;
+-    *xinput = b[8] == 1 && b[9] == 0xFF && b[14] == 0x5D && b[15] == 0x01;
++    *xinput = b[8] != 1 || b[9] != 0xFF ? 0 : b[14] == 0x5D && b[15] == 0x01 ? 1 : b[14] == 0x47 && b[15] == 0xD0 ? 2 : 0;
+     return b[16];
+ }
+ 
+ // an Xbox-style (XInput) pad's report is the same on every one, so it comes set up: the face buttons where the DualShock's
+-// are, the sticks signed and up inverted
+-static int padSetupXInputText(char *text, int size, unsigned vid, unsigned pid)
+-{
++// are, the sticks signed and up inverted. Build 168: an Xbox One / Series pad (kind 2) too, from its input packet (0x20):
++// buttons in bytes 4 and 5, each trigger 10 bits (byte 7 / 9 bit 1 = past half), sticks 16 bits from byte 10
++static int padSetupXInputText(char *text, int size, unsigned vid, unsigned pid, int kind)
++{
++    if (kind == 2)
++        return snprintf(text, size,
++                        "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an Xbox One / Series pad\n[Device]\nformat=%d\n"
++                        "name=Xbox One pad %04X:%04X\ndecoder=generic\n[Buttons]\nselect=b4.3\nl3=b5.6\nr3=b5.7\nstart=b4.2\nup=b5.0\n"
++                        "right=b5.3\ndown=b5.1\nleft=b5.2\nl2=b7.1\nr2=b9.1\nl1=b5.4\nr1=b5.5\ntriangle=b4.7\ncircle=b4.5\ncross=b4.4\n"
++                        "square=b4.6\n[Axes]\ndpad=buttons\nlx=a11\nly=a13-\nrx=a15\nry=a17-\nsticks=signed\ndeadzone=12\n[Rumble]\n"
++                        "rumble=off\nled=off\ninit=off\n",
++                        PAD_FORMAT, vid, pid);
+     return snprintf(text, size,
+                     "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an Xbox-style (XInput) pad\n[Device]\nformat=%d\n"
+                     "name=XInput pad %04X:%04X\ndecoder=generic\n[Buttons]\nselect=b2.5\nl3=b2.6\nr3=b2.7\nstart=b2.4\nup=b2.0\nright=b2.3\n"
+@@ -6984,7 +6993,7 @@ static void guiSetUpUsbPad(void)
+             if (p.len > 0) {
+                 vid = p.vid;
+                 pid = p.pid;
+-                xinput = seenX && seenVid == vid && seenPid == pid;
++                xinput = seenVid == vid && seenPid == pid ? seenX : 0; // build 168: 1 XInput, 2 Xbox One / Series
+                 break;
+             }
+             // taken, but many pads send nothing until something on them changes
+@@ -6999,7 +7008,7 @@ static void guiSetUpUsbPad(void)
+ 
+     // build 166: an Xbox-style pad comes set up; a pad with a .pad already starts from it (Skip keeps an entry)
+     if (xinput) {
+-        len = padSetupXInputText(text, sizeof(text), vid, pid);
++        len = padSetupXInputText(text, sizeof(text), vid, pid, xinput);
+         if (padDefParse(text, len, vid, pid, &def, err, sizeof(err)) != 0)
+             goto out; // never: the text is RIPPS2's own (test 166 parses it)
+         padSetupFromDef(&def, kind, at, bitOf, lowOf, done, &hat);
