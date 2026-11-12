@@ -90,7 +90,7 @@ index 00000000..c10deb1c
 +
 +#endif
 diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
-index 3667dffd..e2baf361 100644
+index 3667dffd..ed2bf712 100644
 --- a/modules/ds34usb/iop/ds34usb.c
 +++ b/modules/ds34usb/iop/ds34usb.c
 @@ -73,6 +73,28 @@ static void usb_config_set(int result, int count, void *arg);
@@ -227,7 +227,7 @@ index 3667dffd..e2baf361 100644
  
      SignalSema(ds34pad[pad].sema);
  }
-@@ -958,6 +1035,20 @@ int ds34usb_get_status(int port)
+@@ -958,6 +1035,24 @@ int ds34usb_get_status(int port)
  // RIPPS2 build 129: the .pad block (PAD_BLOCK_SIZE bytes, padfile.h) and the setup screen's learn switch (byte 0 of the
  // call: 1 open, 0 closed). Every connected HID pad is read again with the profile its ID now names; a pad that has none
  // reads as nothing held, and once the setup screen closes it is let go
@@ -242,13 +242,17 @@ index 3667dffd..e2baf361 100644
 +            usb_release(pad);
 +    if (learnRegistered)
 +        UsbUnregisterDriver(&learn_driver);
++    // usbd's unregister unlinks the driver but leaves its links set, and its register refuses a driver with links set
++    // (USB_RC_BADDRIVER): the build 166 lab's first run saw nothing offered again
++    learn_driver.next = NULL;
++    learn_driver.prev = NULL;
 +    learnRegistered = UsbRegisterDriver(&learn_driver) == USB_RC_OK;
 +}
 +
  static void ds34usb_set_profiles(const u8 *data)
  {
      int pad;
-@@ -975,12 +1066,30 @@ static void ds34usb_set_profiles(const u8 *data)
+@@ -975,12 +1070,30 @@ static void ds34usb_set_profiles(const u8 *data)
          if (ds34pad[pad].type == GENERIC && ds34pad[pad].devId != -1 && ds34pad[pad].profile < 0 && !pads_learn)
              usb_release(pad);
      }
@@ -290,7 +294,7 @@ index a3fb2b0e..e642523f 100644
 +I_sceUsbdUnregisterLdd
  usbd_IMPORTS_end
 diff --git a/src/gui.c b/src/gui.c
-index 733efd74..0827221c 100644
+index 733efd74..284f718b 100644
 --- a/src/gui.c
 +++ b/src/gui.c
 @@ -58,6 +58,7 @@
@@ -342,8 +346,8 @@ index 733efd74..0827221c 100644
 +            return padSetupAlpha(sel, 0x4C);
 +        case PA_LIT:
 +            return padSetupAlpha(gTheme->textColor, 0x80);
-+        case PA_LITFILL:
-+            return padSetupAlpha(sel, 0x46);
++        case PA_LITFILL: // strong enough to tell from the rest where the theme's text and selection colours are one
++            return padSetupAlpha(gTheme->textColor, 0x5C);
 +        case PA_GLOW:
 +            return padSetupAlpha(sel, 0x1E);
 +        default: { // PA_KEY: a button's face, the theme's colour deep down, solid enough to hide a leader behind it
@@ -417,10 +421,10 @@ index 733efd74..0827221c 100644
 +        next = strchr(line, '\n');
 +        if (next != NULL)
 +            *next++ = '\0';
-+        fntRenderString(RIPPS2_UI_FONT, screenWidth >> 1, y, ALIGN_CENTER, 0, 0, line, txt);
++        fntRenderString(RIPPS2_MSG_FONT, screenWidth >> 1, y, ALIGN_CENTER, 0, 0, line, txt); // the face guiWrapText measures
 +    }
 +    if (v->note[0])
-+        fntRenderString(RIPPS2_UI_FONT, screenWidth >> 1, y + 4, ALIGN_CENTER, 0, 0, v->note, padSetupAlpha(sel, 0x70));
++        fntRenderString(RIPPS2_MSG_FONT, screenWidth >> 1, y + 4, ALIGN_CENTER, 0, 0, v->note, padSetupAlpha(sel, 0x70));
 +
      hx = guiAlignSubMenuHints(1, hints, icons, RIPPS2_UI_FONT, 12, 2);
      hy = gTheme->usedHeight - 32;
@@ -562,7 +566,7 @@ index 733efd74..0827221c 100644
  static int padSetupBits(unsigned v)
  {
      int n = 0;
-@@ -6719,39 +6949,72 @@ static void guiSetUpUsbPad(void)
+@@ -6719,39 +6949,76 @@ static void guiSetUpUsbPad(void)
  {
      char body[512], dir[256], path[320], text[2048], err[96];
      unsigned char rest[64], lo[64], hi[64], noise[64], usedBits[64], usedAxis[64];
@@ -598,14 +602,21 @@ index 733efd74..0827221c 100644
      for (frames = 0;; frames++) {
 -        int seen = padSetupPoll(&p) && p.len > 0;
 -        if (seen) {
+-            vid = p.vid;
+-            pid = p.pid;
+-            break;
 +        unsigned seenVid = 0, seenPid = 0;
 +        int seenX = 0;
 +        padSetupSeen(v.note, sizeof(v.note), &seenVid, &seenPid, &seenX);
-+        if (padSetupPoll(&p) && p.len > 0) {
-             vid = p.vid;
-             pid = p.pid;
-+            xinput = seenX && seenVid == vid && seenPid == pid;
-             break;
++        if (padSetupPoll(&p)) {
++            if (p.len > 0) {
++                vid = p.vid;
++                pid = p.pid;
++                xinput = seenX && seenVid == vid && seenPid == pid;
++                break;
++            }
++            // taken, but many pads send nothing until something on them changes
++            snprintf(v.note, sizeof(v.note), _t("Found %04X:%04X: press a button on it."), p.vid, p.pid);
          }
 -        padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP),
 -                     _t("Plug in the USB pad you want to set up. If it is in already, take it out and plug it in again. Then press any button on it once."), 0);
@@ -645,7 +656,7 @@ index 733efd74..0827221c 100644
          readPads();
          if (getKeyOn(guiCancelKey()))
              goto out;
-@@ -6774,27 +7037,33 @@ static void guiSetUpUsbPad(void)
+@@ -6774,27 +7041,33 @@ static void guiSetUpUsbPad(void)
          noise[i] = hi[i] - lo[i];
      memset(usedBits, 0, sizeof(usedBits));
      memset(usedAxis, 0, sizeof(usedAxis));
@@ -683,7 +694,7 @@ index 733efd74..0827221c 100644
                  break;
              }
              if (padSetupPoll(&p) && p.vid == vid && p.pid == pid)
-@@ -6810,6 +7079,7 @@ static void guiSetUpUsbPad(void)
+@@ -6810,6 +7083,7 @@ static void guiSetUpUsbPad(void)
                  at[step] = a;
                  bitOf[step] = b;
                  lowOf[step] = l;
@@ -691,7 +702,7 @@ index 733efd74..0827221c 100644
                  if (k == 1)
                      usedBits[a] |= 1u << b;
                  else {
-@@ -6821,9 +7091,10 @@ static void guiSetUpUsbPad(void)
+@@ -6821,9 +7095,10 @@ static void guiSetUpUsbPad(void)
                  break;
              }
          }
@@ -703,7 +714,7 @@ index 733efd74..0827221c 100644
              readPads();
              if (getKeyOn(guiCancelKey()))
                  goto out;
-@@ -6831,6 +7102,8 @@ static void guiSetUpUsbPad(void)
+@@ -6831,6 +7106,8 @@ static void guiSetUpUsbPad(void)
                  break;
          }
      }
@@ -712,7 +723,7 @@ index 733efd74..0827221c 100644
  
      // 4: the text. Bytes count from the report's start; a report with its buttons past byte 31 is read from an offset
      offset = 255;
-@@ -6885,21 +7158,27 @@ static void guiSetUpUsbPad(void)
+@@ -6885,21 +7162,27 @@ static void guiSetUpUsbPad(void)
          goto out;
      }
  

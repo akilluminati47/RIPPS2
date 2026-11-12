@@ -33,6 +33,9 @@ if 'UsbDriver learn_driver = {NULL, NULL, "ds34learn", learn_probe, learn_connec
 rl = body(usb, 'static void relearn(void)\n{')
 if not (rl.find('usb_release(pad);') < rl.find('UsbUnregisterDriver(&learn_driver);') < rl.find('UsbRegisterDriver(&learn_driver)')):
     fail.append('relearn: its pads are not let go before it registers again')
+# the lab: usbd's unregister leaves the driver's links set and its register refuses such a driver, so nothing was offered again
+if not (rl.find('learn_driver.next = NULL;') < rl.find('UsbRegisterDriver(&learn_driver)') and 'learn_driver.prev = NULL;' in rl):
+    fail.append('relearn: the links usbd leaves set must be cleared before it registers again')
 sp = body(usb, 'static void ds34usb_set_profiles(const u8 *data)\n{')
 if 'relearn();' not in sp:
     fail.append('ds34usb_set_profiles: the switch does not offer the pads already in again')
