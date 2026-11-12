@@ -1,0 +1,19 @@
+diff --git a/src/opl.c b/src/opl.c
+index e9748a4b..7bb585bb 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -1643,6 +1643,14 @@ static void updateMenuFromGameList(opl_io_module_t *mdl)
+         cfgTitleForget(mdl->support); // it takes the GUI lock itself: before the step below
+         mixAtomic = 1;
+         guiLock();
++        // build 167 (the user on hardware, 166: the list came back "a game or so behind where I was"): the game under the
++        // cursor is read again here, under the lock and with the old rows still published, so the presses made while the new
++        // rows were being built (half a second at boot) count; the read above was that much older
++        if (mdl->menuItem.current != NULL && !mdl->menuItem.current->item.isFolder) {
++            const char *s = shown->itemGetStartup(shown, mdl->menuItem.current->item.id);
++            if (s != NULL)
++                snprintf(keepStartup, sizeof(keepStartup), "%s", s);
++        }
+         clearMenuGameListLocked(mdl);
+         mixPublishStaged(mdl->support);
+     } else
