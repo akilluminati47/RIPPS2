@@ -1,0 +1,163 @@
+diff --git a/src/tar.c b/src/tar.c
+index 63931e20..15679d16 100644
+--- a/src/tar.c
++++ b/src/tar.c
+@@ -128,6 +128,96 @@ static void tarSortIndex(TarKind kind)
+     s_sorted[kind] = order;
+ }
+ 
++/* RIPPS2 build 169 (the user, 11/12: art from the tar shows slowly for games on the MMCE): an index put aside instead of
++   freed when another archive takes the kind's place, so All Games, which sets HDD rows (their drive's own archive, exact)
++   beside every other row (the sweep's), stops reading an archive's index again at each row from the other side. Up to
++   TAR_PARKED_MAX besides the one in use; the oldest goes when all are taken. Only tarClose/tarInvalidate drop them all. */
++#define TAR_PARKED_MAX 2
++static void tarCloseInternal(TarKind kind);
++typedef struct
++{
++    void *index;
++    u32 count, cap;
++    const TarDevice *dev;
++    u32 *sorted;
++    int isExact;
++    unsigned age;
++    char exactPath[256];
++} TarParked;
++static TarParked s_parked[TAR_KIND_MAX][TAR_PARKED_MAX];
++static unsigned s_parkAge = 0;
++
++static void tarParkedFree(TarParked *p)
++{
++    free(p->sorted);
++    free(p->index);
++    memset(p, 0, sizeof(*p));
++}
++
++static void tarParkedFreeAll(TarKind kind)
++{
++    for (int i = 0; i < TAR_PARKED_MAX; i++)
++        tarParkedFree(&s_parked[kind][i]);
++}
++
++// the index in use set aside (nothing freed but the oldest put aside, when every place is taken); the kind is then empty
++static void tarPark(TarKind kind)
++{
++    TarParked *p = NULL;
++    int i;
++
++    if (s_index[kind] == NULL || s_count[kind] == 0 || (s_isExact[kind] ? s_exactPath[kind][0] == '\0' : s_dev[kind] == NULL)) {
++        tarCloseInternal(kind);
++        return;
++    }
++    for (i = 0; i < TAR_PARKED_MAX; i++)
++        if (s_parked[kind][i].index == NULL) {
++            p = &s_parked[kind][i];
++            break;
++        }
++    if (p == NULL) {
++        p = &s_parked[kind][0];
++        for (i = 1; i < TAR_PARKED_MAX; i++)
++            if (s_parked[kind][i].age < p->age)
++                p = &s_parked[kind][i];
++        tarParkedFree(p);
++    }
++    p->index = s_index[kind];
++    p->count = s_count[kind];
++    p->cap = s_cap[kind];
++    p->dev = s_dev[kind];
++    p->sorted = s_sorted[kind];
++    p->isExact = s_isExact[kind];
++    p->age = ++s_parkAge;
++    snprintf(p->exactPath, sizeof(p->exactPath), "%s", s_exactPath[kind]);
++    s_index[kind] = NULL;
++    s_sorted[kind] = NULL;
++    tarCloseInternal(kind);
++}
++
++// an index put aside for this archive (path: the exact one; NULL: the sweep's) back in use, the one in use put aside;
++// 1 when there was one
++static int tarUnpark(TarKind kind, const char *path)
++{
++    for (int i = 0; i < TAR_PARKED_MAX; i++) {
++        TarParked *p = &s_parked[kind][i];
++        if (p->index == NULL || p->isExact != (path != NULL) || (path != NULL && strcmp(p->exactPath, path) != 0))
++            continue;
++        TarParked held = *p;
++        memset(p, 0, sizeof(*p));
++        tarPark(kind);
++        s_index[kind] = held.index;
++        s_count[kind] = held.count;
++        s_cap[kind] = held.cap;
++        s_dev[kind] = held.dev;
++        s_sorted[kind] = held.sorted;
++        s_isExact[kind] = held.isExact;
++        snprintf(s_exactPath[kind], sizeof(s_exactPath[kind]), "%s", held.exactPath);
++        return 1;
++    }
++    return 0;
++}
++
+ static void tarCloseInternal(TarKind kind)
+ {
+     free(s_sorted[kind]);
+@@ -456,7 +546,9 @@ int tarLoadFile(TarKind kind, const char *path)
+         strcmp(s_exactPath[kind], path) == 0)
+         return 0;
+ 
+-    tarCloseInternal(kind);
++    if (tarUnpark(kind, path)) // build 169: this archive's index, put aside at the last switch
++        return 0;
++    tarPark(kind);
+ 
+     s_isExact[kind] = 1;
+     int r = tarParseFile(kind, path);
+@@ -472,8 +564,11 @@ int tarLoadFromAnyDevice(TarKind kind)
+ {
+     // Exact HDD tar occupies the same TAR_KIND_ART slot; generic sweep must
+     // discard it so USB/SMB etc. do not search the HDD archive.
+-    if (s_isExact[kind])
+-        tarCloseInternal(kind);
++    if (s_isExact[kind]) { // build 169: put aside, not freed; the sweep's own index back as it was found
++        if (tarUnpark(kind, NULL))
++            return 0;
++        tarPark(kind);
++    }
+ 
+     if (s_inactive[kind])
+         return -1;
+@@ -535,14 +630,15 @@ int tarLoadFromAnyDevice(TarKind kind)
+ int tarClose(TarKind kind)
+ {
+     tarCloseInternal(kind);
++    tarParkedFreeAll(kind); // build 169
+     s_inactive[kind] = 0;
+     return 0;
+ }
+ 
+ TarEntryBase *tarFind(TarKind kind, const char *filename)
+ {
+-    if (s_isExact[kind])
+-        tarCloseInternal(kind);
++    if (s_isExact[kind] && !tarUnpark(kind, NULL)) // build 169: put aside, not freed
++        tarPark(kind);
+ 
+     if (s_inactive[kind])
+         return NULL;
+@@ -598,8 +694,8 @@ static TarEntryBase *tarFindPrefixSorted(TarKind kind, const char *prefix)
+ 
+ TarEntryBase *tarFindPrefix(TarKind kind, const char *prefix)
+ {
+-    if (s_isExact[kind])
+-        tarCloseInternal(kind);
++    if (s_isExact[kind] && !tarUnpark(kind, NULL)) // build 169: put aside, not freed
++        tarPark(kind);
+ 
+     if (s_inactive[kind])
+         return NULL;
+@@ -749,6 +845,7 @@ int tarEnsureLoaded(TarKind kind)
+ void tarInvalidate(TarKind kind)
+ {
+     tarCloseInternal(kind);
++    tarParkedFreeAll(kind); // build 169
+     s_inactive[kind] = 0;
+ }
+ 
