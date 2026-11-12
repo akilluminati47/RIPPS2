@@ -294,7 +294,7 @@ index a3fb2b0e..e642523f 100644
 +I_sceUsbdUnregisterLdd
  usbd_IMPORTS_end
 diff --git a/src/gui.c b/src/gui.c
-index 733efd74..284f718b 100644
+index 733efd74..f4f35d54 100644
 --- a/src/gui.c
 +++ b/src/gui.c
 @@ -58,6 +58,7 @@
@@ -305,7 +305,7 @@ index 733efd74..284f718b 100644
  #ifdef PADEMU
  #include <libds34usb.h> // build 129: ds34usb_get_raw
  #endif
-@@ -6621,18 +6622,117 @@ static int padSetupPoll(pad_setup_raw_t *p) // the port the driver holds a HID p
+@@ -6621,18 +6622,120 @@ static int padSetupPoll(pad_setup_raw_t *p) // the port the driver holds a HID p
      return 0;
  }
  
@@ -315,10 +315,7 @@ index 733efd74..284f718b 100644
 +   theme's colours, a field for each button and stick round it with what it is read from ("?" until found), the one asked
 +   for lit on the pad and its field, and what the driver was offered when it is not a pad. */
 +typedef struct
- {
--    char wrapped[1024];
--    int lines = guiWrapText(body, screenWidth - 120, wrapped, sizeof(wrapped));
--    int hints[1] = {_STR_BACK}, icons[1] = {guiCancelIcon()}, hx, hy;
++{
 +    char val[PA_F_COUNT][16];
 +    unsigned lit;     // fields lit (1 << PA_F_*): the one asked for, or those held while it is tried
 +    int cur;          // the field asked for, -1 none
@@ -364,7 +361,10 @@ index 733efd74..284f718b 100644
 +}
 +
 +static void padSinkTri(void *ctx, float x1, float y1, float x2, float y2, float x3, float y3, int tone)
-+{
+ {
+-    char wrapped[1024];
+-    int lines = guiWrapText(body, screenWidth - 120, wrapped, sizeof(wrapped));
+-    int hints[1] = {_STR_BACK}, icons[1] = {guiCancelIcon()}, hx, hy;
 +    const pad_setup_view_t *v = ctx;
 +    float span = v->bottom - v->top > 1 ? v->bottom - v->top : 1;
 +    rmDrawTriGouraud(x1, y1, padSetupColour(tone, (y1 - v->top) / span), x2, y2, padSetupColour(tone, (y2 - v->top) / span),
@@ -410,8 +410,11 @@ index 733efd74..284f718b 100644
 +        rmDrawLine(x, fy, x, fy + h, edge);
 +        rmDrawLine(x + w, fy, x + w, fy + h, edge);
 +        fntRenderString(RIPPS2_UI_FONT, x + 6, fy + h / 2, ALIGN_LEFT | ALIGN_VCENTER, 0, 0, L.f[i].name, txt);
-+        fntRenderString(RIPPS2_UI_FONT, x + w - 6, fy + h / 2, ALIGN_RIGHT | ALIGN_VCENTER, 0, 0, known ? v->val[i] : "?",
-+                        known ? sel : padSetupAlpha(txt, 0x40));
++        { // fntRenderString does not align right: the value is measured and set against the box's right side
++            const char *value = known ? v->val[i] : "?";
++            fntRenderString(RIPPS2_UI_FONT, x + w - 6 - rmUnScaleX(fntCalcDimensions(RIPPS2_UI_FONT, value)), fy + h / 2,
++                            ALIGN_LEFT | ALIGN_VCENTER, 0, 0, value, known ? sel : padSetupAlpha(txt, 0x48));
++        }
 +    }
 +    rmSetLineAA(0);
 +
@@ -429,7 +432,7 @@ index 733efd74..284f718b 100644
      hx = guiAlignSubMenuHints(1, hints, icons, RIPPS2_UI_FONT, 12, 2);
      hy = gTheme->usedHeight - 32;
      if (skipHint) { // SELECT and what it does here, left of BACK (as guiMsgBox draws START)
-@@ -6647,6 +6747,136 @@ static void padSetupDraw(const char *title, const char *body, int skipHint)
+@@ -6647,6 +6750,136 @@ static void padSetupDraw(const char *title, const char *body, int skipHint)
      guiEndFrame();
  }
  
@@ -566,7 +569,7 @@ index 733efd74..284f718b 100644
  static int padSetupBits(unsigned v)
  {
      int n = 0;
-@@ -6719,39 +6949,76 @@ static void guiSetUpUsbPad(void)
+@@ -6719,39 +6952,76 @@ static void guiSetUpUsbPad(void)
  {
      char body[512], dir[256], path[320], text[2048], err[96];
      unsigned char rest[64], lo[64], hi[64], noise[64], usedBits[64], usedAxis[64];
@@ -656,7 +659,7 @@ index 733efd74..284f718b 100644
          readPads();
          if (getKeyOn(guiCancelKey()))
              goto out;
-@@ -6774,27 +7041,33 @@ static void guiSetUpUsbPad(void)
+@@ -6774,27 +7044,33 @@ static void guiSetUpUsbPad(void)
          noise[i] = hi[i] - lo[i];
      memset(usedBits, 0, sizeof(usedBits));
      memset(usedAxis, 0, sizeof(usedAxis));
@@ -694,7 +697,7 @@ index 733efd74..284f718b 100644
                  break;
              }
              if (padSetupPoll(&p) && p.vid == vid && p.pid == pid)
-@@ -6810,6 +7083,7 @@ static void guiSetUpUsbPad(void)
+@@ -6810,6 +7086,7 @@ static void guiSetUpUsbPad(void)
                  at[step] = a;
                  bitOf[step] = b;
                  lowOf[step] = l;
@@ -702,7 +705,7 @@ index 733efd74..284f718b 100644
                  if (k == 1)
                      usedBits[a] |= 1u << b;
                  else {
-@@ -6821,9 +7095,10 @@ static void guiSetUpUsbPad(void)
+@@ -6821,9 +7098,10 @@ static void guiSetUpUsbPad(void)
                  break;
              }
          }
@@ -714,7 +717,7 @@ index 733efd74..284f718b 100644
              readPads();
              if (getKeyOn(guiCancelKey()))
                  goto out;
-@@ -6831,6 +7106,8 @@ static void guiSetUpUsbPad(void)
+@@ -6831,6 +7109,8 @@ static void guiSetUpUsbPad(void)
                  break;
          }
      }
@@ -723,7 +726,7 @@ index 733efd74..284f718b 100644
  
      // 4: the text. Bytes count from the report's start; a report with its buttons past byte 31 is read from an offset
      offset = 255;
-@@ -6885,21 +7162,27 @@ static void guiSetUpUsbPad(void)
+@@ -6885,21 +7165,27 @@ static void guiSetUpUsbPad(void)
          goto out;
      }
  
