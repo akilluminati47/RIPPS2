@@ -1,0 +1,1261 @@
+diff --git a/Makefile b/Makefile
+index b3c78030..1aa09c9c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -140,7 +140,7 @@ ifneq ($(GIT_TAG),latest)
+ endif
+ endif
+ 
+-FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2thmtar.o ripps2gamepatch.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
++FRONTEND_OBJS = ripps2.o ripps2color.o ripps2ui.o ripps2side.o ripps2seance.o ripps2games.o ripps2boot.o ripps2ra.o ripps2status.o ripps2ember.o ripps2art.o ripps2https.o ripps2update.o ripps2artpack.o ripps2cd.o ripps2disc.o ripps2shot.o ripps2sfxpack.o ripps2bg.o ripps2files.o ripps2edit.o ripps2hdd.o ripps2card.o ripps2biossnd.o ripps2hints.o ripps2media.o ripps2gameicon.o ripps2thmtar.o ripps2gamepatch.o ripps2padart.o ripps2iconrip.o rahunt.o ripps2kbd.o ripps2saves.o ripps2about.o ripps2tr.o padfile.o ripps2pads.o pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o elfprobe.o elfldr_noreset.o elfldr.o lang.o lang_internal.o config.o hdd.o dialogs.o favsupport.o mixsupport.o metadb.o \
+ 		dia.o ioman.o texcache.o themes.o supportbase.o bdmsupport.o netsupport.o ethsupport.o httpcatalog.o httpsupport.o udpfssupport.o udpfslist.o hddsupport.o zso.o lz4.o launchdiag.o \
+ 		appsupport.o mmcesupport.o artindex.o vcdsupport.o cuesupport.o libview.o retrogem.o folderbrowse.o gui.o guigame.o vmcrebuild.o vmc_groups.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o tar.o saveicon.o cfgtitle.o
+ 
+diff --git a/include/padfile.h b/include/padfile.h
+index 0be5876f..2ea2430f 100644
+--- a/include/padfile.h
++++ b/include/padfile.h
+@@ -33,6 +33,7 @@ enum { PAD_DEC_GENERIC = 0, PAD_DEC_DS3, PAD_DEC_DS4, PAD_DEC_GUITAR_GH, PAD_DEC
+ #define PAD_F_LED_DS4    0x08
+ #define PAD_F_INIT_DS3   0x10 // send the F4 enable packet
+ #define PAD_F_REPORT_ID  0x20 // reports start with report_id, which is skipped
++#define PAD_F_AXES_SIGNED 0x40 // build 166: sticks=signed (an XInput pad's sticks are signed, centred on 0)
+ 
+ // The DualShock 2's buttons in its own bit order (bit n of the 16-bit button word, active low on the wire)
+ enum {
+diff --git a/include/ripps2padart.h b/include/ripps2padart.h
+new file mode 100644
+index 00000000..c10deb1c
+--- /dev/null
++++ b/include/ripps2padart.h
+@@ -0,0 +1,60 @@
++#ifndef __RIPPS2_PADART_H
++#define __RIPPS2_PADART_H
++
++/* RIPPS2 build 166: Set Up A USB Pad's DualShock 2, a line drawing traced from photos of the pad seen from above, drawn in
++   the theme's colours (ripps2padart.c). Plain C: the GUI draws it through rmDrawLine and rmDrawTriGouraud, a host test
++   through its own sink, from the same code. */
++
++// the tones the sink is asked for; the GUI turns each into the theme's colours
++enum {
++    PA_GLASS = 0, // the body's fill, faint
++    PA_RECESS,    // the d-pad's and the face buttons' recesses, and the stick wells
++    PA_EDGE,      // the outline
++    PA_DETAIL,    // seams, keys, symbols
++    PA_LIT,       // a button lit: the one asked for, or one held
++    PA_LITFILL,   // its face, filled
++    PA_GLOW,      // a soft line just outside the outline
++    PA_KEY,       // a button's face: solid, so a leader passing behind it is hidden
++};
++
++// the fields round the drawing: seven down the left, seven down the right, SELECT and START above it, the sticks under it
++enum {
++    PA_F_L2 = 0, PA_F_L1, PA_F_UP, PA_F_LEFT, PA_F_RIGHT, PA_F_DOWN, PA_F_L3,
++    PA_F_R2, PA_F_R1, PA_F_TRIANGLE, PA_F_SQUARE, PA_F_CIRCLE, PA_F_CROSS, PA_F_R3,
++    PA_F_SELECT, PA_F_START, PA_F_LSTICK, PA_F_RSTICK,
++    PA_F_COUNT
++};
++#define PA_F_PER_SIDE 7
++
++// the page laid out in a box: the pad, and each field's box, its label, and its leader's three points (field, elbow, button)
++typedef struct
++{
++    float cx, cy, width;
++    struct
++    {
++        float x, y, w, h;
++        float lx[3], ly[3];
++        const char *name;
++    } f[PA_F_COUNT];
++} padart_layout_t;
++
++void padArtLayout(float x0, float y0, float x1, float y1, float fieldW, float fieldH, padart_layout_t *L);
++
++typedef struct
++{
++    void (*line)(void *ctx, float x1, float y1, float x2, float y2, int tone);
++    void (*tri)(void *ctx, float x1, float y1, float x2, float y2, float x3, float y3, int tone);
++    void *ctx;
++} padart_sink_t;
++
++// The pad, centred on (cx, cy), `width` wide. lit: fields drawn lit (1 << PA_F_*). sticks: where each stick points, -1 to 1
++// (lx, ly, rx, ry; NULL: centred)
++void padArtDraw(const padart_sink_t *k, float cx, float cy, float width, unsigned lit, const float *sticks);
++// the pad's height for that width
++float padArtHeight(float width);
++// where field f's leader line ends on the pad drawn so
++void padArtAnchor(int f, float cx, float cy, float width, float *x, float *y);
++// the DS2 button a field stands for (padfile.h PAD_B_*), -1 for a stick
++int padArtButton(int f);
++
++#endif
+diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
+index 3667dffd..e2baf361 100644
+--- a/modules/ds34usb/iop/ds34usb.c
++++ b/modules/ds34usb/iop/ds34usb.c
+@@ -73,6 +73,28 @@ static void usb_config_set(int result, int count, void *arg);
+ 
+ UsbDriver usb_driver = {NULL, NULL, "ds34usb", usb_probe, usb_connect, usb_disconnect};
+ 
++/* RIPPS2 build 166: Set Up A USB Pad never saw a pad that was in before it opened (the user's tester: "inserted a usb
++   controller and a keyboard, nothing happens"). The USB stack offers a device to a driver only as it is plugged in or as the
++   driver registers, and ds34usb registered once, at boot, before the profiles or the setup screen. learn_driver is a second
++   registration of the same functions, made again at every profile switch (relearn), so every device no driver holds is
++   offered again: a pad already in when the screen opens, or a profiled one in since boot. Only it takes a pad with no profile,
++   and only while the screen is open. */
++static int learn_probe(int devId);
++static int learn_connect(int devId);
++UsbDriver learn_driver = {NULL, NULL, "ds34learn", learn_probe, learn_connect, usb_disconnect};
++static int learnRegistered = 0;
++static u8 viaLearn[MAX_PADS]; // the port's pad came through learn_driver
++
++// build 166: what the setup screen's registration was last offered, and the last pad it took (ds34usb_get_raw, port MAX_PADS)
++enum { SEEN_NONE = 0, SEEN_PAD, SEEN_KEYBOARD, SEEN_MOUSE, SEEN_OTHER, SEEN_SONY, SEEN_FULL };
++typedef struct
++{
++    u8 verdict, cls, sub, proto;
++    u16 vid, pid;
++} seen_t;
++static seen_t seenLast, seenPad;
++static u8 seenSeq;
++
+ static void DS3USB_init(int pad);
+ static void readReport(u8 *data, int pad);
+ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad);
+@@ -80,7 +102,50 @@ static int Rumble(u8 lrum, u8 rrum, int pad);
+ 
+ ds34usb_device ds34pad[MAX_PADS];
+ 
++static int padFreePort(void)
++{
++    int pad;
++    for (pad = 0; pad < MAX_PADS; pad++)
++        if (ds34pad[pad].devId == -1 && ds34pad[pad].enabled)
++            return 1;
++    return 0;
++}
++
++static void seenNote(const UsbDeviceDescriptor *d, const UsbInterfaceDescriptor *i, int verdict)
++{
++    seenLast.verdict = verdict;
++    seenLast.vid = d->idVendor;
++    seenLast.pid = d->idProduct;
++    seenLast.cls = i != NULL ? i->bInterfaceClass : 0;
++    seenLast.sub = i != NULL ? i->bInterfaceSubClass : 0;
++    seenLast.proto = i != NULL ? i->bInterfaceProtocol : 0;
++    if (verdict == SEEN_PAD)
++        seenPad = seenLast;
++    seenSeq++;
++}
++
++static int padProbe(int devId, int learning);
++
+ int usb_probe(int devId)
++{
++    return padProbe(devId, 0);
++}
++
++static int learn_probe(int devId)
++{
++    return padProbe(devId, 1);
++}
++
++static int learn_connect(int devId)
++{
++    int r = usb_connect(devId), pad;
++    for (pad = 0; pad < MAX_PADS; pad++)
++        if (ds34pad[pad].devId == devId)
++            viaLearn[pad] = 1;
++    return r;
++}
++
++static int padProbe(int devId, int learning)
+ {
+     UsbDeviceDescriptor *device = NULL;
+ 
+@@ -103,25 +168,36 @@ int usb_probe(int devId)
+         return 1;
+ 
+     // RIPPS2 build 129: a pad the user's .pad profiles describe, or, while Set Up A USB Pad is open, any HID device that is
+-    // not a boot keyboard or mouse (the Sony pads above keep their own decoders)
++    // not a boot keyboard or mouse (the Sony pads above keep their own decoders). Build 166: an Xbox-style (XInput) pad too;
++    // a pad with no profile only through the setup screen's own registration (learn_driver), and what that one is offered
++    // is noted for the screen (seenNote)
+     if (device->idVendor != DS34_VID && device->idVendor != SONY_VID) {
+         UsbConfigDescriptor *config;
+         UsbInterfaceDescriptor *intf;
++        int profiled = padProfileFind(device->idVendor, device->idProduct) >= 0, verdict;
+ 
+-        if (padProfileFind(device->idVendor, device->idProduct) >= 0)
+-            return 1;
+-        if (!pads_learn)
+-            return 0;
+         config = (UsbConfigDescriptor *)UsbGetDeviceStaticDescriptor(devId, device, USB_DT_CONFIG);
+         if (config == NULL)
+             return 0;
+         intf = (UsbInterfaceDescriptor *)((char *)config + config->bLength);
+-        if (intf->bInterfaceClass == 0x03 && // HID
+-            intf->bNumEndpoints > 0 &&
+-            !(intf->bInterfaceSubClass == 1 && (intf->bInterfaceProtocol == 1 || intf->bInterfaceProtocol == 2)))
+-            return 1;
++        if (intf->bInterfaceClass == 0x03 && intf->bInterfaceSubClass == 1 && (intf->bInterfaceProtocol == 1 || intf->bInterfaceProtocol == 2))
++            verdict = intf->bInterfaceProtocol == 1 ? SEEN_KEYBOARD : SEEN_MOUSE;
++        else if (intf->bNumEndpoints > 0 && (intf->bInterfaceClass == 0x03 || // HID
++                                             (intf->bInterfaceClass == 0xFF && intf->bInterfaceSubClass == 0x5D && intf->bInterfaceProtocol == 0x01))) // XInput
++            verdict = SEEN_PAD;
++        else
++            verdict = SEEN_OTHER;
++        if (profiled)
++            verdict = SEEN_PAD;
++        if (verdict == SEEN_PAD && !padFreePort())
++            verdict = SEEN_FULL; // taken with no port to put it in, it would be held and never read until it was plugged again
++        if (learning && pads_learn)
++            seenNote(device, intf, verdict);
++        return verdict == SEEN_PAD && (profiled || (learning && pads_learn));
+     }
+ 
++    if (learning && pads_learn)
++        seenNote(device, NULL, SEEN_SONY);
+     return 0;
+ }
+ 
+@@ -254,6 +330,7 @@ static void usb_release(int pad)
+     ds34pad[pad].status = DS34USB_STATE_DISCONNECTED;
+     ds34pad[pad].data_pending = 0;
+     PollSema(ds34pad[pad].data_sema); // build 129: drop a completion left from this connection
++    viaLearn[pad] = 0;
+ 
+     SignalSema(ds34pad[pad].sema);
+ }
+@@ -958,6 +1035,20 @@ int ds34usb_get_status(int port)
+ // RIPPS2 build 129: the .pad block (PAD_BLOCK_SIZE bytes, padfile.h) and the setup screen's learn switch (byte 0 of the
+ // call: 1 open, 0 closed). Every connected HID pad is read again with the profile its ID now names; a pad that has none
+ // reads as nothing held, and once the setup screen closes it is let go
++// build 166: learn_driver's pads let go, then it registers again, so the stack offers it every device no driver holds, read
++// with the profiles and the learn switch as they are now
++static void relearn(void)
++{
++    int pad;
++
++    for (pad = 0; pad < MAX_PADS; pad++)
++        if (viaLearn[pad] && ds34pad[pad].devId != -1)
++            usb_release(pad);
++    if (learnRegistered)
++        UsbUnregisterDriver(&learn_driver);
++    learnRegistered = UsbRegisterDriver(&learn_driver) == USB_RC_OK;
++}
++
+ static void ds34usb_set_profiles(const u8 *data)
+ {
+     int pad;
+@@ -975,12 +1066,30 @@ static void ds34usb_set_profiles(const u8 *data)
+         if (ds34pad[pad].type == GENERIC && ds34pad[pad].devId != -1 && ds34pad[pad].profile < 0 && !pads_learn)
+             usb_release(pad);
+     }
++    relearn(); // build 166
+ }
+ 
+ // RIPPS2 build 129: Set Up A USB Pad's view of a port: its state, type, ID, and its last report as it came. 8 + 64 bytes:
+ // status, type, vid (2), pid (2), the report's length, a count that moves with every new report, then the report
+ static void ds34usb_get_raw(u8 *out, int port)
+ {
++    if (port == MAX_PADS) { // build 166: the setup screen's notes: the last device offered, the last pad taken, a count
++        const seen_t *s[2] = {&seenLast, &seenPad};
++        int k;
++        for (k = 0; k < 2; k++) {
++            u8 *o = out + 8 * k;
++            o[0] = s[k]->verdict;
++            o[1] = s[k]->cls;
++            o[2] = s[k]->vid & 0xFF;
++            o[3] = s[k]->vid >> 8;
++            o[4] = s[k]->pid & 0xFF;
++            o[5] = s[k]->pid >> 8;
++            o[6] = s[k]->sub;
++            o[7] = s[k]->proto;
++        }
++        out[16] = seenSeq;
++        return;
++    }
+     if (port >= MAX_PADS)
+         return;
+     if (ds34pad[port].type == GENERIC && (ds34pad[port].status & DS34USB_STATE_RUNNING))
+diff --git a/modules/ds34usb/iop/imports.lst b/modules/ds34usb/iop/imports.lst
+index a3fb2b0e..e642523f 100644
+--- a/modules/ds34usb/iop/imports.lst
++++ b/modules/ds34usb/iop/imports.lst
+@@ -30,4 +30,5 @@ I_sceUsbdOpenPipeAligned
+ I_sceUsbdSetPrivateData
+ I_sceUsbdTransferPipe
+ I_sceUsbdRegisterLdd
++I_sceUsbdUnregisterLdd
+ usbd_IMPORTS_end
+diff --git a/src/gui.c b/src/gui.c
+index 733efd74..0827221c 100644
+--- a/src/gui.c
++++ b/src/gui.c
+@@ -58,6 +58,7 @@
+ #include "include/ripps2artpack.h" // build 118: Cache > ART Pack
+ #include "include/ripps2tr.h" // RIPPS2 build 104: _t
+ #include "include/ripps2pads.h" // RIPPS2 build 129: Set Up A USB Pad
++#include "include/ripps2padart.h" // RIPPS2 build 166: its DualShock 2
+ #ifdef PADEMU
+ #include <libds34usb.h> // build 129: ds34usb_get_raw
+ #endif
+@@ -6621,18 +6622,117 @@ static int padSetupPoll(pad_setup_raw_t *p) // the port the driver holds a HID p
+     return 0;
+ }
+ 
+-static void padSetupDraw(const char *title, const char *body, int skipHint)
++/* Build 166 (the user, 11/11: "a vector line stencil of the ps2 dualshock controller with the fields ready for mapping/pre
++   filled", "in the theme color setting so it will match the gui"): the screen is the DualShock 2 (ripps2padart.c) in the
++   theme's colours, a field for each button and stick round it with what it is read from ("?" until found), the one asked
++   for lit on the pad and its field, and what the driver was offered when it is not a pad. */
++typedef struct
+ {
+-    char wrapped[1024];
+-    int lines = guiWrapText(body, screenWidth - 120, wrapped, sizeof(wrapped));
+-    int hints[1] = {_STR_BACK}, icons[1] = {guiCancelIcon()}, hx, hy;
++    char val[PA_F_COUNT][16];
++    unsigned lit;     // fields lit (1 << PA_F_*): the one asked for, or those held while it is tried
++    int cur;          // the field asked for, -1 none
++    float sticks[4];  // where the sticks point while it is tried, -1 to 1
++    char note[128];   // under the instruction: what the driver was offered
++    float top, bottom; // the pad's, for the glass's shading
++} pad_setup_view_t;
++
++static u64 padSetupAlpha(u64 c, int a) // GS colours: alpha in bits 24-31, 0x80 opaque
++{
++    return (c & 0xFFFFFFull) | ((u64)(a < 0 ? 0 : a > 0x80 ? 0x80 : a) << 24);
++}
++
++static u64 padSetupColour(int tone, float shade) // shade: 0 at the pad's top, 1 at its bottom
++{
++    u64 sel = gTheme->selTextColor;
++    switch (tone) {
++        case PA_GLASS: // the theme's colour, faint, lighter at the top as the page's glass is
++            return padSetupAlpha(sel, 0x1A - (int)(shade * 0x10));
++        case PA_RECESS:
++            return GS_SETREG_RGBA(0, 0, 0, 0x2C);
++        case PA_EDGE:
++            return padSetupAlpha(sel, 0x7C);
++        case PA_DETAIL:
++            return padSetupAlpha(sel, 0x4C);
++        case PA_LIT:
++            return padSetupAlpha(gTheme->textColor, 0x80);
++        case PA_LITFILL:
++            return padSetupAlpha(sel, 0x46);
++        case PA_GLOW:
++            return padSetupAlpha(sel, 0x1E);
++        default: { // PA_KEY: a button's face, the theme's colour deep down, solid enough to hide a leader behind it
++            unsigned r = (unsigned)(sel & 0xFF), g = (unsigned)((sel >> 8) & 0xFF), b = (unsigned)((sel >> 16) & 0xFF);
++            return GS_SETREG_RGBA(r / 6 + 4, g / 6 + 6, b / 6 + 14, 0x74);
++        }
++    }
++}
++
++static void padSinkLine(void *ctx, float x1, float y1, float x2, float y2, int tone)
++{
++    (void)ctx;
++    rmDrawLine((int)(x1 + 0.5f), (int)(y1 + 0.5f), (int)(x2 + 0.5f), (int)(y2 + 0.5f), padSetupColour(tone, 0));
++}
++
++static void padSinkTri(void *ctx, float x1, float y1, float x2, float y2, float x3, float y3, int tone)
++{
++    const pad_setup_view_t *v = ctx;
++    float span = v->bottom - v->top > 1 ? v->bottom - v->top : 1;
++    rmDrawTriGouraud(x1, y1, padSetupColour(tone, (y1 - v->top) / span), x2, y2, padSetupColour(tone, (y2 - v->top) / span),
++                     x3, y3, padSetupColour(tone, (y3 - v->top) / span));
++}
++
++static void padSetupDraw(const char *body, int skipHint, pad_setup_view_t *v)
++{
++    char wrapped[1024], *line, *next;
++    int hints[1] = {_STR_BACK}, icons[1] = {guiCancelIcon()}, hx, hy, i, j, y;
++    padart_layout_t L;
++    padart_sink_t sink = {padSinkLine, padSinkTri, v};
++    u64 sel = gTheme->selTextColor, txt = gTheme->textColor;
+ 
+     guiStartFrame();
+     if (guiDrawBGSettings() == 0)
+         guiDrawBGPlasma();
+     guiDrawStatusBackdrop();
+-    fntRenderString(RIPPS2_MENU_FONT, screenWidth >> 1, 110, ALIGN_CENTER, 0, 0, title, gTheme->selTextColor);
+-    guiDrawWrappedLines(wrapped, lines);
++    fntRenderString(RIPPS2_MENU_FONT, screenWidth >> 1, 38, ALIGN_CENTER, 0, 0, _l(_STR_RIPPS2_PAD_SETUP), sel);
++
++    padArtLayout(30, 62, screenWidth - 30, 328, 128, 22, &L);
++    v->top = L.cy - padArtHeight(L.width) * 0.5f;
++    v->bottom = v->top + padArtHeight(L.width);
++    rmSetLineAA(1);
++    for (i = 0; i < PA_F_COUNT; i++) // the leaders under the pad (its keys hide them), the lit ones over it
++        if (!((v->lit >> i) & 1))
++            for (j = 0; j < 2; j++)
++                rmDrawLine((int)L.f[i].lx[j], (int)L.f[i].ly[j], (int)L.f[i].lx[j + 1], (int)L.f[i].ly[j + 1], padSetupAlpha(sel, 0x30));
++    padArtDraw(&sink, L.cx, L.cy, L.width, v->lit, v->sticks);
++    for (i = 0; i < PA_F_COUNT; i++)
++        if ((v->lit >> i) & 1)
++            for (j = 0; j < 2; j++)
++                rmDrawLine((int)L.f[i].lx[j], (int)L.f[i].ly[j], (int)L.f[i].lx[j + 1], (int)L.f[i].ly[j + 1], padSetupAlpha(txt, 0x80));
++    for (i = 0; i < PA_F_COUNT; i++) { // the fields: a glass box, the button's name, what it is read from
++        int x = (int)L.f[i].x, fy = (int)L.f[i].y, w = (int)L.f[i].w, h = (int)L.f[i].h, on = i == v->cur || ((v->lit >> i) & 1);
++        int known = v->val[i][0] && strcmp(v->val[i], "?") != 0;
++        u64 edge = on ? padSetupAlpha(txt, 0x80) : padSetupAlpha(sel, 0x50);
++        rmDrawRect(x, fy, w, h, padSetupAlpha(sel, on ? 0x34 : 0x0E));
++        rmDrawLine(x, fy, x + w, fy, edge);
++        rmDrawLine(x, fy + h, x + w, fy + h, edge);
++        rmDrawLine(x, fy, x, fy + h, edge);
++        rmDrawLine(x + w, fy, x + w, fy + h, edge);
++        fntRenderString(RIPPS2_UI_FONT, x + 6, fy + h / 2, ALIGN_LEFT | ALIGN_VCENTER, 0, 0, L.f[i].name, txt);
++        fntRenderString(RIPPS2_UI_FONT, x + w - 6, fy + h / 2, ALIGN_RIGHT | ALIGN_VCENTER, 0, 0, known ? v->val[i] : "?",
++                        known ? sel : padSetupAlpha(txt, 0x40));
++    }
++    rmSetLineAA(0);
++
++    // what to do, and what the driver was offered
++    guiWrapText(body, screenWidth - 100, wrapped, sizeof(wrapped));
++    for (line = wrapped, y = 352; line != NULL && *line; line = next, y += 20) {
++        next = strchr(line, '\n');
++        if (next != NULL)
++            *next++ = '\0';
++        fntRenderString(RIPPS2_UI_FONT, screenWidth >> 1, y, ALIGN_CENTER, 0, 0, line, txt);
++    }
++    if (v->note[0])
++        fntRenderString(RIPPS2_UI_FONT, screenWidth >> 1, y + 4, ALIGN_CENTER, 0, 0, v->note, padSetupAlpha(sel, 0x70));
++
+     hx = guiAlignSubMenuHints(1, hints, icons, RIPPS2_UI_FONT, 12, 2);
+     hy = gTheme->usedHeight - 32;
+     if (skipHint) { // SELECT and what it does here, left of BACK (as guiMsgBox draws START)
+@@ -6647,6 +6747,136 @@ static void padSetupDraw(const char *title, const char *body, int skipHint)
+     guiEndFrame();
+ }
+ 
++// the field a step fills
++static int padSetupField(int step)
++{
++    int f, id = padSetupSteps[step].id;
++    if (padSetupSteps[step].axis)
++        return id == PAD_AX_LX || id == PAD_AX_LY ? PA_F_LSTICK : PA_F_RSTICK;
++    for (f = 0; f < PA_F_COUNT; f++)
++        if (padArtButton(f) == id)
++            return f;
++    return -1;
++}
++
++// the fields' text from what each step found: b<byte>.<bit> (!: pressed is 0), hat<byte>, a<byte> (-: inverted), none, ?
++static void padSetupValues(pad_setup_view_t *v, const unsigned char *kind, const unsigned char *at, const unsigned char *bitOf,
++                           const unsigned char *lowOf, const unsigned char *done)
++{
++    int step, f;
++    char ax[2][PA_F_COUNT][8];
++
++    memset(v->val, 0, sizeof(v->val));
++    memset(ax, 0, sizeof(ax));
++    for (step = 0; step < PAD_SETUP_STEPS; step++) {
++        char t[16];
++        f = padSetupField(step);
++        if (f < 0)
++            continue;
++        if (!done[step])
++            strcpy(t, "?");
++        else if (kind[step] == 1)
++            snprintf(t, sizeof(t), "%sb%d.%d", lowOf[step] ? "!" : "", at[step], bitOf[step]);
++        else if (kind[step] == 2)
++            snprintf(t, sizeof(t), "hat%d", at[step]);
++        else if (kind[step] == 3)
++            snprintf(t, sizeof(t), "a%d%s", at[step], padSetupSteps[step].axis && lowOf[step] ? "-" : "");
++        else
++            strcpy(t, "none");
++        if (padSetupSteps[step].axis) // a stick's field: x then y
++            snprintf(ax[padSetupSteps[step].id == PAD_AX_LY || padSetupSteps[step].id == PAD_AX_RY][f], 8, "%s", t);
++        else
++            snprintf(v->val[f], sizeof(v->val[f]), "%s", t);
++    }
++    for (f = 0; f < PA_F_COUNT; f++)
++        if (ax[0][f][0] || ax[1][f][0]) {
++            if (!strcmp(ax[0][f], "?") && !strcmp(ax[1][f], "?"))
++                strcpy(v->val[f], "?");
++            else
++                snprintf(v->val[f], sizeof(v->val[f]), "%s %s", ax[0][f], ax[1][f]);
++        }
++}
++
++// a profile's entries as the steps would have found them (kind, byte, bit, low), so its fields show and a skip keeps them
++static void padSetupFromDef(const pad_def_t *d, unsigned char *kind, unsigned char *at, unsigned char *bitOf, unsigned char *lowOf,
++                            unsigned char *done, int *hat)
++{
++    int step;
++    *hat = d->hat != PAD_REF_NONE ? d->hat : -1;
++    for (step = 0; step < PAD_SETUP_STEPS; step++) {
++        int id = padSetupSteps[step].id;
++        done[step] = 1;
++        kind[step] = 0;
++        if (padSetupSteps[step].axis) {
++            if (d->axis[id] != PAD_REF_NONE) {
++                kind[step] = 3;
++                at[step] = d->axis[id] & 0x7F;
++                lowOf[step] = (d->axis[id] & PAD_AXIS_INVERT) != 0;
++            }
++        } else if (d->present & (1u << id)) {
++            if (d->fromAxis & (1u << id)) {
++                kind[step] = 3;
++                at[step] = d->button[id];
++                lowOf[step] = 0;
++            } else {
++                kind[step] = 1;
++                at[step] = d->button[id] & 0x1F;
++                bitOf[step] = d->button[id] >> 5;
++                lowOf[step] = (d->activeLow & (1u << id)) != 0;
++            }
++        } else if (id >= PAD_B_UP && id <= PAD_B_LEFT && *hat >= 0) {
++            kind[step] = 2;
++            at[step] = *hat;
++        }
++    }
++}
++
++// what the setup screen's driver was last offered, said when it is not a pad (the IRX's notes: ds34usb_get_raw port 2)
++static int padSetupSeen(char *note, int size, unsigned *padVid, unsigned *padPid, int *xinput)
++{
++    unsigned char b[72];
++    unsigned vid, pid;
++
++    note[0] = '\0';
++    if (!ds34usb_get_raw(2, b))
++        return 0;
++    vid = b[2] | b[3] << 8;
++    pid = b[4] | b[5] << 8;
++    switch (b[0]) {
++        case 2: // keyboard
++            snprintf(note, size, _t("%04X:%04X is a keyboard, not a pad."), vid, pid);
++            break;
++        case 3:
++            snprintf(note, size, _t("%04X:%04X is a mouse, not a pad."), vid, pid);
++            break;
++        case 4:
++            snprintf(note, size, _t("%04X:%04X is not a pad (USB class %02X)."), vid, pid, b[1]);
++            break;
++        case 5:
++            snprintf(note, size, _t("%04X:%04X is a Sony device this screen cannot set up."), vid, pid);
++            break;
++        case 6:
++            snprintf(note, size, _t("%04X:%04X is a pad, but both USB pad ports are taken."), vid, pid);
++            break;
++    }
++    *padVid = b[10] | b[11] << 8;
++    *padPid = b[12] | b[13] << 8;
++    *xinput = b[8] == 1 && b[9] == 0xFF && b[14] == 0x5D && b[15] == 0x01;
++    return b[16];
++}
++
++// an Xbox-style (XInput) pad's report is the same on every one, so it comes set up: the face buttons where the DualShock's
++// are, the sticks signed and up inverted
++static int padSetupXInputText(char *text, int size, unsigned vid, unsigned pid)
++{
++    return snprintf(text, size,
++                    "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an Xbox-style (XInput) pad\n[Device]\nformat=%d\n"
++                    "name=XInput pad %04X:%04X\ndecoder=generic\n[Buttons]\nselect=b2.5\nl3=b2.6\nr3=b2.7\nstart=b2.4\nup=b2.0\nright=b2.3\n"
++                    "down=b2.1\nleft=b2.2\nl2=a4\nr2=a5\nl1=b3.0\nr1=b3.1\ntriangle=b3.7\ncircle=b3.5\ncross=b3.4\nsquare=b3.6\n[Axes]\n"
++                    "dpad=buttons\nlx=a7\nly=a9-\nrx=a11\nry=a13-\nsticks=signed\ndeadzone=12\n[Rumble]\nrumble=off\nled=off\ninit=off\n",
++                    PAD_FORMAT, vid, pid);
++}
++
+ static int padSetupBits(unsigned v)
+ {
+     int n = 0;
+@@ -6719,39 +6949,72 @@ static void guiSetUpUsbPad(void)
+ {
+     char body[512], dir[256], path[320], text[2048], err[96];
+     unsigned char rest[64], lo[64], hi[64], noise[64], usedBits[64], usedAxis[64];
+-    // what was found per step: kind (0 none), byte, bit, low
+-    unsigned char kind[PAD_SETUP_STEPS], at[PAD_SETUP_STEPS], bitOf[PAD_SETUP_STEPS], lowOf[PAD_SETUP_STEPS];
++    // what was found per step: kind (0 none), byte, bit, low; done: found, skipped or taken from a profile
++    unsigned char kind[PAD_SETUP_STEPS], at[PAD_SETUP_STEPS], bitOf[PAD_SETUP_STEPS], lowOf[PAD_SETUP_STEPS], done[PAD_SETUP_STEPS];
++    static pad_setup_view_t v; // 300 bytes of text: off the GUI thread's stack
+     pad_setup_raw_t p;
+     pad_def_t def;
+-    int step, frames, i, hat = -1, len = 0, fd, offset, maxButton = 0, ok;
++    int step, frames, i, hat = -1, len = 0, fd, offset, maxButton = 0, ok, prefilled = 0, xinput = 0;
+     unsigned vid = 0, pid = 0;
+ 
+     if (!oplGetRipps2Dir(dir, sizeof(dir) - 16)) {
+         guiMsgBox(_t("RIPPS2 cannot tell where its folder is, so it cannot look for PADS."), 0, NULL);
+         return;
+     }
+-    ripps2PadsMenuLearn(1);
++    memset(&v, 0, sizeof(v));
++    memset(kind, 0, sizeof(kind));
++    memset(at, 0, sizeof(at));
++    memset(bitOf, 0, sizeof(bitOf));
++    memset(lowOf, 0, sizeof(lowOf));
++    memset(done, 0, sizeof(done));
++    v.cur = -1;
++    padSetupValues(&v, kind, at, bitOf, lowOf, done);
++    ripps2PadsMenuLearn(1); // build 166: a pad already in is offered again now, so it needs no unplugging
+     sfxPlay(SFX_MESSAGE);
+ 
+-    // 1: the pad, plugged in now (one the driver already let go of is not offered again until it is)
++    // 1: the pad, in already or plugged in now; anything else the driver is offered is named under the instruction
+     for (frames = 0;; frames++) {
+-        int seen = padSetupPoll(&p) && p.len > 0;
+-        if (seen) {
++        unsigned seenVid = 0, seenPid = 0;
++        int seenX = 0;
++        padSetupSeen(v.note, sizeof(v.note), &seenVid, &seenPid, &seenX);
++        if (padSetupPoll(&p) && p.len > 0) {
+             vid = p.vid;
+             pid = p.pid;
++            xinput = seenX && seenVid == vid && seenPid == pid;
+             break;
+         }
+-        padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP),
+-                     _t("Plug in the USB pad you want to set up. If it is in already, take it out and plug it in again. Then press any button on it once."), 0);
++        padSetupDraw(_t("Plug in the USB pad you want to set up, or press a button on it if it is in already."), 0, &v);
+         readPads();
+         if (getKeyOn(guiCancelKey()))
+             goto out;
+     }
++    v.note[0] = '\0';
++
++    // build 166: an Xbox-style pad comes set up; a pad with a .pad already starts from it (Skip keeps an entry)
++    if (xinput) {
++        len = padSetupXInputText(text, sizeof(text), vid, pid);
++        if (padDefParse(text, len, vid, pid, &def, err, sizeof(err)) != 0)
++            goto out; // never: the text is RIPPS2's own (test 166 parses it)
++        padSetupFromDef(&def, kind, at, bitOf, lowOf, done, &hat);
++        padSetupValues(&v, kind, at, bitOf, lowOf, done);
++        goto tryIt;
++    }
++    snprintf(path, sizeof(path), "%sPADS/%04X_%04X.pad", dir, vid, pid);
++    if ((fd = open(path, O_RDONLY)) >= 0) {
++        int n = read(fd, text, sizeof(text) - 1);
++        close(fd);
++        if (n > 0 && padDefParse(text, n, vid, pid, &def, err, sizeof(err)) == 0 && def.offset == 0 &&
++            !(def.flags & (PAD_F_REPORT_ID | PAD_F_AXES_SIGNED))) {
++            padSetupFromDef(&def, kind, at, bitOf, lowOf, done, &hat);
++            prefilled = 1;
++        }
++        padSetupValues(&v, kind, at, bitOf, lowOf, done);
++    }
+ 
+     // 2: at rest. What a byte does with nothing held (an axis drifts, a counter counts) is measured for a second and a half
+     for (frames = 0; frames < 90; frames++) {
+         snprintf(body, sizeof(body), _t("Found %04X:%04X. Let go of everything on it, sticks too, and wait."), vid, pid);
+-        padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP), body, 0);
++        padSetupDraw(body, 0, &v);
+         readPads();
+         if (getKeyOn(guiCancelKey()))
+             goto out;
+@@ -6774,27 +7037,33 @@ static void guiSetUpUsbPad(void)
+         noise[i] = hi[i] - lo[i];
+     memset(usedBits, 0, sizeof(usedBits));
+     memset(usedAxis, 0, sizeof(usedAxis));
+-    memset(kind, 0, sizeof(kind));
++    if (!prefilled)
++        hat = -1;
+ 
+-    // 3: each button and stick
++    // 3: each button and stick, lit on the pad and in its field; SELECT skips one (a profile's entry stays)
+     for (step = 0; step < PAD_SETUP_STEPS; step++) {
+         int axis = padSetupSteps[step].axis, id = padSetupSteps[step].id, held = 0, last = -1, lastKind = 0, a = 0, b = 0, l = 0;
+         int dpad = !axis && id >= PAD_B_UP && id <= PAD_B_LEFT;
+ 
++        v.cur = padSetupField(step);
++        v.lit = v.cur >= 0 ? 1u << v.cur : 0;
+         if (dpad && hat >= 0) { // the hat gave all four
+             kind[step] = 2;
+             at[step] = hat;
++            done[step] = 1;
++            padSetupValues(&v, kind, at, bitOf, lowOf, done);
+             continue;
+         }
+         for (;;) {
+             int k = 0;
+             snprintf(body, sizeof(body), axis ? _t("Push %s and hold it.") : _t("Press %s on the USB pad and hold it."), _t(padSetupSteps[step].name));
+-            padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP), body, 1);
++            padSetupDraw(body, 1, &v);
+             readPads();
+             if (getKeyOn(guiCancelKey()))
+                 goto out;
+-            if (getKeyOn(KEY_SELECT)) { // left as none
++            if (getKeyOn(KEY_SELECT)) { // left as it was: none, or the profile's
+                 sfxPlay(SFX_CURSOR);
++                done[step] = 1;
+                 break;
+             }
+             if (padSetupPoll(&p) && p.vid == vid && p.pid == pid)
+@@ -6810,6 +7079,7 @@ static void guiSetUpUsbPad(void)
+                 at[step] = a;
+                 bitOf[step] = b;
+                 lowOf[step] = l;
++                done[step] = 1;
+                 if (k == 1)
+                     usedBits[a] |= 1u << b;
+                 else {
+@@ -6821,9 +7091,10 @@ static void guiSetUpUsbPad(void)
+                 break;
+             }
+         }
++        padSetupValues(&v, kind, at, bitOf, lowOf, done);
+         // let go before the next (a second at most: a stick that rests a little off still moves on)
+         for (frames = 0; frames < 60; frames++) {
+-            padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP), _t("Got it. Let go."), 0);
++            padSetupDraw(_t("Got it. Let go."), 0, &v);
+             readPads();
+             if (getKeyOn(guiCancelKey()))
+                 goto out;
+@@ -6831,6 +7102,8 @@ static void guiSetUpUsbPad(void)
+                 break;
+         }
+     }
++    v.cur = -1;
++    v.lit = 0;
+ 
+     // 4: the text. Bytes count from the report's start; a report with its buttons past byte 31 is read from an offset
+     offset = 255;
+@@ -6885,21 +7158,27 @@ static void guiSetUpUsbPad(void)
+         goto out;
+     }
+ 
+-    // 5: tried live; the confirm button writes it
++tryIt:
++    // 5: tried live: what is held lights on the pad and in its field, the sticks move; the confirm button writes it
+     for (ok = 0; !ok;) {
+         unsigned short buttons = 0xFFFF;
+         unsigned char ax[PAD_AX_COUNT] = {128, 128, 128, 128};
+-        static const char *const shown[PAD_B_COUNT] = {"SELECT", "L3", "R3", "START", N_("Up"), N_("Right"), N_("Down"), N_("Left"),
+-                                                       "L2", "R2", "L1", "R1", N_("Triangle"), N_("Circle"), N_("Cross"), N_("Square")};
+-        int n = 0;
++        int f;
+         if (padSetupPoll(&p) && p.vid == vid && p.pid == pid)
+             padTranslate(&def, p.r, p.len, &buttons, ax);
+-        n = snprintf(body, sizeof(body), "%s\n", _t("Try it. What you hold shows here:"));
+-        for (i = 0; i < PAD_B_COUNT && n < (int)sizeof(body) - 24; i++)
+-            if (!(buttons & (1u << i)))
+-                n += snprintf(body + n, sizeof(body) - n, "%s ", _t(shown[i]));
+-        snprintf(body + n, sizeof(body) - n, "\nL %3d %3d   R %3d %3d", ax[PAD_AX_LX], ax[PAD_AX_LY], ax[PAD_AX_RX], ax[PAD_AX_RY]);
+-        padSetupDraw(_l(_STR_RIPPS2_PAD_SETUP), body, 2);
++        v.lit = 0;
++        for (f = 0; f < PA_F_COUNT; f++) {
++            int bt = padArtButton(f);
++            if (bt >= 0 && !(buttons & (1u << bt)))
++                v.lit |= 1u << f;
++        }
++        for (i = 0; i < PAD_AX_COUNT; i++)
++            v.sticks[i] = ((int)ax[i] - 128) / 127.0f;
++        if (ax[PAD_AX_LX] != 128 || ax[PAD_AX_LY] != 128)
++            v.lit |= 1u << PA_F_LSTICK;
++        if (ax[PAD_AX_RX] != 128 || ax[PAD_AX_RY] != 128)
++            v.lit |= 1u << PA_F_RSTICK;
++        padSetupDraw(xinput ? _t("An Xbox-style pad: set up already. Try it: what you hold lights up.") : _t("Try it: what you hold lights up."), 2, &v);
+         readPads();
+         if (getKeyOn(guiCancelKey()))
+             goto out;
+diff --git a/src/padfile.c b/src/padfile.c
+index 1140ee10..c78732a9 100644
+--- a/src/padfile.c
++++ b/src/padfile.c
+@@ -276,6 +276,17 @@ static int padDefLine(void *ctx, int n, const char *key, const char *v, char *er
+             d->offset = (unsigned char)num;
+         return 0;
+     }
++    if (padSame(key, "sticks")) { // build 166: sticks=signed, an Xbox-style (XInput) pad's high bytes, centred on 0
++        if (padSame(v, "signed"))
++            d->flags |= PAD_F_AXES_SIGNED;
++        else if (padSame(v, "unsigned"))
++            d->flags &= ~PAD_F_AXES_SIGNED;
++        else {
++            snprintf(err, errSize, "line %d: sticks is signed or unsigned", n);
++            return -1;
++        }
++        return 0;
++    }
+     if (padSame(key, "rumble") || padSame(key, "led") || padSame(key, "init")) {
+         int k = padSame(key, "rumble") ? 0 : padSame(key, "led") ? 1 : 2;
+         unsigned char ds3 = k == 0 ? PAD_F_RUMBLE_DS3 : k == 1 ? PAD_F_LED_DS3 : PAD_F_INIT_DS3;
+@@ -517,6 +528,8 @@ void padTranslate(const pad_def_t *def, const unsigned char *report, int len, un
+         int v = 128, at = base + (a & 0x7F);
+         if (a != PAD_REF_NONE && at < len) {
+             v = report[at];
++            if (def->flags & PAD_F_AXES_SIGNED) // build 166: -128..127 to 0..255
++                v ^= 0x80;
+             if (a & PAD_AXIS_INVERT)
+                 v = 255 - v;
+             if (v - 128 <= def->deadzone && 128 - v <= def->deadzone)
+diff --git a/src/ripps2padart.c b/src/ripps2padart.c
+new file mode 100644
+index 00000000..6c523379
+--- /dev/null
++++ b/src/ripps2padart.c
+@@ -0,0 +1,452 @@
++/*
++  ripps2padart.c Set Up A USB Pad's DualShock 2 (RIPPS2 build 166)
++
++  Copyright 2026, RIPPS2 contributors
++  Licenced under Academic Free License version 3.0
++  Review OpenUsbLd README & LICENSE files for further details.
++
++  The pad seen from above, in lines over a faint glass body, traced from photographs of a DualShock 2 (Wikimedia Commons,
++  public domain and CC0): its outline a closed curve through traced points, the two round housings and their seams, the
++  d-pad's cross recess with its four pointed keys and arrow marks, the face buttons in theirs with their symbols, SELECT,
++  START, ANALOG and its light, the shoulder buttons stacked, and the sticks in their wells. Units are the photo's pixels from
++  the pad's centre; the caller gives the width. No logos or names are drawn. Colours are the caller's: it gets a tone
++  (ripps2padart.h) and draws it in the theme's.
++*/
++
++#include <math.h>
++#include "include/ripps2padart.h"
++#include "include/padfile.h"
++
++#define PA_W       1110.0f // units across
++#define PA_TOP     (-272.0f)
++#define PA_BOTTOM  416.0f
++#define PA_PI      3.14159265f
++#define PA_SAMPLES 6 // curve steps between two traced points
++
++typedef struct
++{
++    float s, ox, oy; // screen = o + unit * s
++    const padart_sink_t *k;
++} pa_view_t;
++
++// the outline's right half, from the top's middle round to the bottom's (the left is its mirror)
++static const float paOutline[][2] = {
++    {0, -150}, {150, -152}, {205, -170}, {250, -195}, {320, -208}, {395, -204}, {465, -176}, {522, -118}, {552, -36},
++    {550, 56}, {536, 140}, {550, 238}, {544, 328}, {514, 390}, {454, 412}, {394, 394}, {350, 338}, {326, 276}, {300, 238},
++    {270, 268}, {232, 296}, {188, 306}, {142, 294}, {104, 262}, {76, 226}, {40, 214}, {0, 213}};
++#define PA_HALF ((int)(sizeof(paOutline) / sizeof(paOutline[0])))
++#define PA_RING (2 * PA_HALF - 2)          // traced points round the whole outline
++#define PA_PTS  (PA_RING * PA_SAMPLES)     // its curve's points
++
++static float paCurve[PA_PTS][2];
++static unsigned short paTris[PA_PTS - 2][3];
++static int paTriCount = -1;
++
++#define HOUSE_X  355.0f
++#define HOUSE_Y  (-16.0f)
++#define HOUSE_R  196.0f
++#define STICK_X  190.0f
++#define STICK_Y  172.0f
++#define FACE_R   41.0f
++#define FACE_D   96.0f // a face button from the cluster's centre
++
++static void paRingPoint(int i, float *x, float *y)
++{
++    i = ((i % PA_RING) + PA_RING) % PA_RING;
++    if (i < PA_HALF) {
++        *x = paOutline[i][0];
++        *y = paOutline[i][1];
++    } else { // the left half, back up from the bottom
++        int j = 2 * PA_HALF - 2 - i;
++        *x = -paOutline[j][0];
++        *y = paOutline[j][1];
++    }
++}
++
++static float paCross(const float *o, const float *a, const float *b)
++{
++    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
++}
++
++// the outline's curve (Catmull-Rom through the traced points), then its fill cut into triangles (ear clipping), once
++static void paPrepare(void)
++{
++    int i, s, n, idx[PA_PTS], guard;
++
++    if (paTriCount >= 0)
++        return;
++    for (i = 0; i < PA_RING; i++) {
++        float p0[2], p1[2], p2[2], p3[2];
++        paRingPoint(i - 1, &p0[0], &p0[1]);
++        paRingPoint(i, &p1[0], &p1[1]);
++        paRingPoint(i + 1, &p2[0], &p2[1]);
++        paRingPoint(i + 2, &p3[0], &p3[1]);
++        for (s = 0; s < PA_SAMPLES; s++) {
++            float t = (float)s / PA_SAMPLES, t2 = t * t, t3 = t2 * t, *q = paCurve[i * PA_SAMPLES + s];
++            int c;
++            for (c = 0; c < 2; c++)
++                q[c] = 0.5f * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 +
++                               (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3);
++        }
++    }
++    // ear clipping; the ring runs clockwise on the screen (y down), so an ear turns the same way as the whole
++    for (i = 0; i < PA_PTS; i++)
++        idx[i] = i;
++    n = PA_PTS;
++    paTriCount = 0;
++    for (i = 0, guard = 0; n > 3 && guard < 4 * PA_PTS * PA_PTS; guard++) {
++        int a = idx[(i + n - 1) % n], b = idx[i % n], c = idx[(i + 1) % n], j, ear = paCross(paCurve[a], paCurve[b], paCurve[c]) > 0;
++        for (j = 0; ear && j < n; j++) {
++            int p = idx[j];
++            if (p == a || p == b || p == c)
++                continue;
++            if (paCross(paCurve[a], paCurve[b], paCurve[p]) > 0 && paCross(paCurve[b], paCurve[c], paCurve[p]) > 0 &&
++                paCross(paCurve[c], paCurve[a], paCurve[p]) > 0)
++                ear = 0;
++        }
++        if (ear) {
++            paTris[paTriCount][0] = (unsigned short)a;
++            paTris[paTriCount][1] = (unsigned short)b;
++            paTris[paTriCount][2] = (unsigned short)c;
++            paTriCount++;
++            for (j = i % n; j < n - 1; j++)
++                idx[j] = idx[j + 1];
++            n--;
++        } else
++            i++;
++    }
++    if (n == 3) {
++        paTris[paTriCount][0] = (unsigned short)idx[0];
++        paTris[paTriCount][1] = (unsigned short)idx[1];
++        paTris[paTriCount][2] = (unsigned short)idx[2];
++        paTriCount++;
++    }
++}
++
++static void paLine(const pa_view_t *v, float x1, float y1, float x2, float y2, int tone)
++{
++    v->k->line(v->k->ctx, v->ox + x1 * v->s, v->oy + y1 * v->s, v->ox + x2 * v->s, v->oy + y2 * v->s, tone);
++}
++
++static void paTri(const pa_view_t *v, float x1, float y1, float x2, float y2, float x3, float y3, int tone)
++{
++    v->k->tri(v->k->ctx, v->ox + x1 * v->s, v->oy + y1 * v->s, v->ox + x2 * v->s, v->oy + y2 * v->s, v->ox + x3 * v->s,
++              v->oy + y3 * v->s, tone);
++}
++
++// a closed polygon's edges, and its fill as a fan (convex shapes only) when fill >= 0
++static void paPoly(const pa_view_t *v, const float (*p)[2], int n, int edge, int fill)
++{
++    int i;
++    if (fill >= 0)
++        for (i = 1; i + 1 < n; i++)
++            paTri(v, p[0][0], p[0][1], p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], fill);
++    if (edge >= 0)
++        for (i = 0; i < n; i++)
++            paLine(v, p[i][0], p[i][1], p[(i + 1) % n][0], p[(i + 1) % n][1], edge);
++}
++
++// an arc from a0 to a1 (radians, 0 = right, clockwise on the screen), or a whole circle
++static void paArc(const pa_view_t *v, float cx, float cy, float r, float a0, float a1, int tone)
++{
++    int i, n = (int)(fabsf(a1 - a0) * r * v->s / 3.0f) + 8;
++    float px = cx + r * cosf(a0), py = cy + r * sinf(a0);
++    for (i = 1; i <= n; i++) {
++        float a = a0 + (a1 - a0) * i / n, x = cx + r * cosf(a), y = cy + r * sinf(a);
++        paLine(v, px, py, x, y, tone);
++        px = x;
++        py = y;
++    }
++}
++
++static void paDisc(const pa_view_t *v, float cx, float cy, float r, int edge, int fill)
++{
++    float p[48][2];
++    int i, n = 24 + (int)(r * v->s / 4.0f);
++    if (n > 48)
++        n = 48;
++    for (i = 0; i < n; i++) {
++        p[i][0] = cx + r * cosf(2 * PA_PI * i / n);
++        p[i][1] = cy + r * sinf(2 * PA_PI * i / n);
++    }
++    paPoly(v, (const float(*)[2])p, n, edge, fill);
++}
++
++// a rectangle with its corners cut by c
++static void paRoundRect(const pa_view_t *v, float x0, float y0, float x1, float y1, float c, int edge, int fill)
++{
++    const float p[8][2] = {{x0 + c, y0}, {x1 - c, y0}, {x1, y0 + c}, {x1, y1 - c}, {x1 - c, y1}, {x0 + c, y1}, {x0, y1 - c}, {x0, y0 + c}};
++    paPoly(v, p, 8, edge, fill);
++}
++
++// p rotated a quarter turn r times round (cx, cy)
++static void paTurn(float cx, float cy, int r, float x, float y, float *ox, float *oy)
++{
++    float dx = x, dy = y, t;
++    while (r-- > 0) {
++        t = dx;
++        dx = -dy;
++        dy = t;
++    }
++    *ox = cx + dx;
++    *oy = cy + dy;
++}
++
++// a cross-shaped recess round (cx, cy): arms `half` long and 2 w wide, their ends' corners cut
++static void paCrossRecess(const pa_view_t *v, float cx, float cy, float half, float w)
++{
++    const float c = w * 0.4f;
++    const float arm[6][2] = {{-w, -w}, {-w, -half + c}, {-w + c, -half}, {w - c, -half}, {w, -half + c}, {w, -w}};
++    float p[20][2], q[6][2];
++    int r, i;
++
++    for (r = 0; r < 4; r++) { // the floor, arm by arm (each convex), and the outline's points, clockwise
++        for (i = 0; i < 6; i++)
++            paTurn(cx, cy, r, arm[i][0], arm[i][1], &q[i][0], &q[i][1]);
++        paPoly(v, (const float(*)[2])q, 6, -1, PA_RECESS);
++        for (i = 0; i < 5; i++) {
++            p[r * 5 + i][0] = q[i][0];
++            p[r * 5 + i][1] = q[i][1];
++        }
++    }
++    {
++        const float m[4][2] = {{cx - w, cy - w}, {cx + w, cy - w}, {cx + w, cy + w}, {cx - w, cy + w}};
++        paPoly(v, m, 4, -1, PA_RECESS);
++    }
++    paPoly(v, (const float(*)[2])p, 20, PA_DETAIL, -1);
++}
++
++// one d-pad key, pointing at the middle, turned r quarters from the top one
++static void paDpadKey(const pa_view_t *v, float cx, float cy, int r, int lit)
++{
++    static const float key[5][2] = {{-33, -104}, {33, -104}, {33, -46}, {0, -24}, {-33, -46}};
++    float p[5][2];
++    int i;
++    for (i = 0; i < 5; i++)
++        paTurn(cx, cy, r, key[i][0], key[i][1], &p[i][0], &p[i][1]);
++    paPoly(v, (const float(*)[2])p, 5, lit ? PA_LIT : PA_DETAIL, lit ? PA_LITFILL : PA_KEY);
++    { // the arrow mark beyond the key
++        float a[3][2];
++        paTurn(cx, cy, r, -10, -124, &a[0][0], &a[0][1]);
++        paTurn(cx, cy, r, 10, -124, &a[1][0], &a[1][1]);
++        paTurn(cx, cy, r, 0, -136, &a[2][0], &a[2][1]);
++        paPoly(v, (const float(*)[2])a, 3, PA_DETAIL, -1);
++    }
++}
++
++static void paFaceButton(const pa_view_t *v, float x, float y, int symbol, int lit)
++{
++    int t = lit ? PA_LIT : PA_DETAIL;
++    paDisc(v, x, y, FACE_R, lit ? PA_LIT : PA_EDGE, lit ? PA_LITFILL : PA_KEY);
++    switch (symbol) {
++        case 0: { // triangle
++            const float p[3][2] = {{x, y - 22}, {x + 20, y + 13}, {x - 20, y + 13}};
++            paPoly(v, p, 3, t, -1);
++            break;
++        }
++        case 1: // circle
++            paArc(v, x, y, 19, 0, 2 * PA_PI, t);
++            break;
++        case 2: // cross
++            paLine(v, x - 15, y - 15, x + 15, y + 15, t);
++            paLine(v, x - 15, y + 15, x + 15, y - 15, t);
++            break;
++        default: { // square
++            const float p[4][2] = {{x - 15, y - 15}, {x + 15, y - 15}, {x + 15, y + 15}, {x - 15, y + 15}};
++            paPoly(v, p, 4, t, -1);
++        }
++    }
++}
++
++static void paStick(const pa_view_t *v, float x, float y, int lit, float dx, float dy)
++{
++    paDisc(v, x, y, 128, PA_EDGE, PA_RECESS); // the well
++    paArc(v, x, y, 112, 0, 2 * PA_PI, PA_DETAIL);
++    x += dx * 26;
++    y += dy * 26;
++    paDisc(v, x, y, 88, lit ? PA_LIT : PA_EDGE, lit ? PA_LITFILL : PA_KEY); // the cap
++    paArc(v, x, y, 62, 0, 2 * PA_PI, lit ? PA_LIT : PA_DETAIL);
++}
++
++// curve point i moved two pixels out from the body (along the curve's normal)
++static void paGlowPoint(const pa_view_t *v, int i, float *out)
++{
++    const float *p = paCurve[((i % PA_PTS) + PA_PTS) % PA_PTS], *a = paCurve[((i - 1) % PA_PTS + PA_PTS) % PA_PTS],
++                *b = paCurve[(i + 1) % PA_PTS];
++    float nx = b[1] - a[1], ny = -(b[0] - a[0]), l = sqrtf(nx * nx + ny * ny), d = 2.0f / v->s;
++    if (l <= 0) {
++        out[0] = p[0];
++        out[1] = p[1];
++        return;
++    }
++    if (nx * p[0] + ny * (p[1] - 70.0f) < 0) // outward: away from the body's middle
++        nx = -nx, ny = -ny;
++    out[0] = p[0] + nx / l * d;
++    out[1] = p[1] + ny / l * d;
++}
++
++static void paView(pa_view_t *v, const padart_sink_t *k, float cx, float cy, float width)
++{
++    v->k = k;
++    v->s = width / PA_W;
++    v->ox = cx;
++    v->oy = cy - (PA_TOP + PA_BOTTOM) * 0.5f * v->s;
++}
++
++float padArtHeight(float width)
++{
++    return (PA_BOTTOM - PA_TOP) * width / PA_W;
++}
++
++#define LIT(f) ((lit >> (f)) & 1)
++
++void padArtDraw(const padart_sink_t *k, float cx, float cy, float width, unsigned lit, const float *sticks)
++{
++    static const float zero[4] = {0, 0, 0, 0};
++    pa_view_t v;
++    int i, side;
++
++    paPrepare();
++    paView(&v, k, cx, cy, width);
++    if (sticks == NULL)
++        sticks = zero;
++
++    // the shoulder buttons behind the body: L2/R2 at the back, L1/R1 in front
++    for (side = -1; side <= 1; side += 2) {
++        int l2 = side < 0 ? LIT(PA_F_L2) : LIT(PA_F_R2), l1 = side < 0 ? LIT(PA_F_L1) : LIT(PA_F_R1);
++        float a = side * 432.0f, b = side * 250.0f, x0 = a < b ? a : b, x1 = a < b ? b : a;
++        paRoundRect(&v, x0 + 12, -270, x1 - 12, -236, 12, l2 ? PA_LIT : PA_EDGE, l2 ? PA_LITFILL : PA_KEY);
++        paRoundRect(&v, x0, -234, x1, -196, 14, l1 ? PA_LIT : PA_EDGE, l1 ? PA_LITFILL : PA_KEY);
++    }
++
++    // the body: glass, then its outline
++    for (i = 0; i < paTriCount; i++)
++        paTri(&v, paCurve[paTris[i][0]][0], paCurve[paTris[i][0]][1], paCurve[paTris[i][1]][0], paCurve[paTris[i][1]][1],
++              paCurve[paTris[i][2]][0], paCurve[paTris[i][2]][1], PA_GLASS);
++    for (i = 0; i < PA_PTS; i++) { // a soft glow just outside, then the edge
++        float a[2], b[2];
++        paGlowPoint(&v, i, a);
++        paGlowPoint(&v, i + 1, b);
++        paLine(&v, a[0], a[1], b[0], b[1], PA_GLOW);
++        paLine(&v, paCurve[i][0], paCurve[i][1], paCurve[(i + 1) % PA_PTS][0], paCurve[(i + 1) % PA_PTS][1], PA_EDGE);
++    }
++
++    // the housings' seams where they meet the middle and the grips
++    paArc(&v, -HOUSE_X, HOUSE_Y, HOUSE_R, -0.95f, 0.28f, PA_DETAIL); // down to the stick's well
++    paArc(&v, HOUSE_X, HOUSE_Y, HOUSE_R, PA_PI - 0.28f, PA_PI + 0.95f, PA_DETAIL);
++    paArc(&v, -HOUSE_X, HOUSE_Y, HOUSE_R, 1.55f, 2.45f, PA_DETAIL);
++    paArc(&v, HOUSE_X, HOUSE_Y, HOUSE_R, 0.69f, 1.59f, PA_DETAIL);
++
++    // the d-pad: its recess, the keys (up, right, down, left) and their marks
++    paCrossRecess(&v, -HOUSE_X, HOUSE_Y, 150, 58);
++    paDpadKey(&v, -HOUSE_X, HOUSE_Y, 0, LIT(PA_F_UP));
++    paDpadKey(&v, -HOUSE_X, HOUSE_Y, 1, LIT(PA_F_RIGHT));
++    paDpadKey(&v, -HOUSE_X, HOUSE_Y, 2, LIT(PA_F_DOWN));
++    paDpadKey(&v, -HOUSE_X, HOUSE_Y, 3, LIT(PA_F_LEFT));
++
++    // the face buttons in their recess
++    paCrossRecess(&v, HOUSE_X, HOUSE_Y, 150, 58);
++    paFaceButton(&v, HOUSE_X, HOUSE_Y - FACE_D, 0, LIT(PA_F_TRIANGLE));
++    paFaceButton(&v, HOUSE_X + FACE_D, HOUSE_Y, 1, LIT(PA_F_CIRCLE));
++    paFaceButton(&v, HOUSE_X, HOUSE_Y + FACE_D, 2, LIT(PA_F_CROSS));
++    paFaceButton(&v, HOUSE_X - FACE_D, HOUSE_Y, 3, LIT(PA_F_SQUARE));
++
++    // SELECT, START (a triangle pointing right), ANALOG and its light
++    paRoundRect(&v, -122, -26, -64, 6, 6, LIT(PA_F_SELECT) ? PA_LIT : PA_DETAIL, LIT(PA_F_SELECT) ? PA_LITFILL : PA_KEY);
++    {
++        const float st[3][2] = {{96, -28}, {164, -10}, {96, 8}};
++        paPoly(&v, st, 3, LIT(PA_F_START) ? PA_LIT : PA_DETAIL, LIT(PA_F_START) ? PA_LITFILL : PA_KEY);
++    }
++    paRoundRect(&v, -27, 84, 27, 110, 5, PA_DETAIL, PA_KEY);
++    paRoundRect(&v, -16, 142, 16, 154, 3, PA_DETAIL, -1);
++
++    // the sticks in their wells
++    paStick(&v, -STICK_X, STICK_Y, LIT(PA_F_L3) | LIT(PA_F_LSTICK), sticks[0], sticks[1]);
++    paStick(&v, STICK_X, STICK_Y, LIT(PA_F_R3) | LIT(PA_F_RSTICK), sticks[2], sticks[3]);
++}
++
++// where each field points, in units (the order of ripps2padart.h)
++static const float paAnchors[PA_F_COUNT][2] = {
++    {-432, -254}, {-440, -215}, {-355, -94}, {-438, -16}, {-272, -16}, {-355, 62}, {-318, 196},
++    {432, -254}, {440, -215}, {355, -126}, {241, -16}, {469, -16}, {355, 94}, {318, 196},
++    {-93, -26}, {124, -26}, {-190, 300}, {190, 300}};
++
++void padArtAnchor(int f, float cx, float cy, float width, float *x, float *y)
++{
++    pa_view_t v;
++    paView(&v, NULL, cx, cy, width);
++    if (f < 0 || f >= PA_F_COUNT)
++        f = 0;
++    *x = v.ox + paAnchors[f][0] * v.s;
++    *y = v.oy + paAnchors[f][1] * v.s;
++}
++
++int padArtButton(int f)
++{
++    static const signed char b[PA_F_COUNT] = {PAD_B_L2, PAD_B_L1, PAD_B_UP, PAD_B_LEFT, PAD_B_RIGHT, PAD_B_DOWN, PAD_B_L3,
++                                              PAD_B_R2, PAD_B_R1, PAD_B_TRIANGLE, PAD_B_SQUARE, PAD_B_CIRCLE, PAD_B_CROSS, PAD_B_R3,
++                                              PAD_B_SELECT, PAD_B_START, -1, -1};
++    return f >= 0 && f < PA_F_COUNT ? b[f] : -1;
++}
++
++void padArtLayout(float x0, float y0, float x1, float y1, float fieldW, float fieldH, padart_layout_t *L)
++{
++    static const char *const names[PA_F_COUNT] = {"L2", "L1", "UP", "LEFT", "RIGHT", "DOWN", "L3",
++                                                  "R2", "R1", "TRIANGLE", "SQUARE", "CIRCLE", "CROSS", "R3",
++                                                  "SELECT", "START", "L STICK", "R STICK"};
++    const float gap = 16, pitch = fieldH + 5, above = fieldH + 10, below = fieldH + 12;
++    float w = x1 - x0 - 2 * (fieldW + gap), room = y1 - y0 - above - below;
++    int i, side;
++
++    if (padArtHeight(w) > room) // as wide as the columns leave, and no taller than the rows above and below leave
++        w = room * PA_W / (PA_BOTTOM - PA_TOP);
++    L->width = w;
++    L->cx = (x0 + x1) * 0.5f;
++    L->cy = y0 + above + room * 0.5f;
++    for (i = 0; i < PA_F_COUNT; i++) {
++        float ax, ay;
++        L->f[i].name = names[i];
++        L->f[i].w = fieldW;
++        L->f[i].h = fieldH;
++        padArtAnchor(i, L->cx, L->cy, w, &ax, &ay);
++        L->f[i].lx[2] = ax;
++        L->f[i].ly[2] = ay;
++        if (i < 2 * PA_F_PER_SIDE) { // a column: level with its button where the rows allow
++            int right = i >= PA_F_PER_SIDE;
++            L->f[i].x = right ? x1 - fieldW : x0;
++            L->f[i].y = ay - fieldH * 0.5f;
++        } else { // SELECT and START side by side above the pad, the sticks' fields so under it
++            int first = i == PA_F_SELECT || i == PA_F_LSTICK;
++            L->f[i].x = L->cx + (first ? -fieldW - 6 : 6);
++            L->f[i].y = i < PA_F_SELECT + 2 ? y0 : y1 - fieldH;
++        }
++    }
++    for (side = 0; side < 2; side++) { // the columns' rows: in order, pitch apart, inside the box (down, then back up)
++        int a = side * PA_F_PER_SIDE, b = a + PA_F_PER_SIDE;
++        for (i = a; i < b; i++) {
++            float lo = i == a ? y0 : L->f[i - 1].y + pitch;
++            if (L->f[i].y < lo)
++                L->f[i].y = lo;
++        }
++        for (i = b - 1; i >= a; i--) {
++            float hi = i == b - 1 ? y1 - fieldH : L->f[i + 1].y - pitch;
++            if (L->f[i].y > hi)
++                L->f[i].y = hi;
++        }
++    }
++    for (i = 0; i < PA_F_COUNT; i++) { // each leader: from the field's side nearest the pad, a short run, then to the button
++        float *lx = L->f[i].lx, *ly = L->f[i].ly;
++        if (i < 2 * PA_F_PER_SIDE) {
++            int right = i >= PA_F_PER_SIDE;
++            lx[0] = right ? L->f[i].x : L->f[i].x + fieldW;
++            ly[0] = L->f[i].y + fieldH * 0.5f;
++            lx[1] = lx[0] + (right ? -gap * 0.5f : gap * 0.5f);
++        } else {
++            int top = i < PA_F_SELECT + 2;
++            lx[0] = lx[2] < L->f[i].x + 8 ? L->f[i].x + 8 : lx[2] > L->f[i].x + fieldW - 8 ? L->f[i].x + fieldW - 8 : lx[2];
++            ly[0] = top ? L->f[i].y + fieldH : L->f[i].y;
++            lx[1] = lx[0];
++        }
++        ly[1] = i < 2 * PA_F_PER_SIDE ? ly[0] : ly[0] + (i < PA_F_SELECT + 2 ? 4 : -4);
++    }
++}
+diff --git a/src/ripps2pads.c b/src/ripps2pads.c
+index 32074de4..ab579b7d 100644
+--- a/src/ripps2pads.c
++++ b/src/ripps2pads.c
+@@ -121,9 +121,13 @@ void ripps2PadsMenuLearn(int on)
+ #ifdef PADEMU
+     static const unsigned char none[PAD_BLOCK_SIZE];
+     // open: no profile, so a pad being set up again steers nothing while it is learnt, and both ports, so it is taken
+-    // beside a DualShock in the first; closed: the profiles again and the menu's one port (system.c)
++    // beside a DualShock in the first; closed: the profiles again and the menu's one port (system.c). Build 166: the ports
++    // first when it opens, as the switch offers every pad already in again and one needs a free port to be taken
++    if (on)
++        ds34usb_reinit_ports(3);
+     ds34usb_set_profiles(on ? none : menuBlock, PAD_BLOCK_SIZE, on);
+-    ds34usb_reinit_ports(on ? 3 : 1);
++    if (!on)
++        ds34usb_reinit_ports(1);
+     menuPending = 0;
+ #else
+     (void)on;
