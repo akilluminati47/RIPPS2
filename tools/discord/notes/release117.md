@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.7-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 117"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.7-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 117"></p>
 
 ## Rip it: RIPPS2 v1.1.7 beta (build 117)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.7-beta/RIPPS2.elf)** (one file, 2,698 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.7-beta/RIPPS2-languages.zip)** puts RIPPS2 in your language: every release carries the language pack, and this one has build 117's new words in all 33 languages. The **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** is edition 117: it adds the `flowtilt` key and writes down the sidebar's keys.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.7-beta)** (one file, 2,698 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.7-beta)** puts RIPPS2 in your language: every release carries the language pack, and this one has build 117's new words in all 33 languages. The **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** is edition 117: it adds the `flowtilt` key and writes down the sidebar's keys.
 
 Builds 116 and 117 come together: BOOT LOCK through the boot loader your console really starts, drive pages that show their games on Manual, the sidebar's keys the same on every theme, music that keeps playing on an SD2PSX, and RIPSHOT on MMCE.
 
@@ -16,8 +16,8 @@ Builds 116 and 117 come together: BOOT LOCK through the boot loader your console
 - **X on a game from a waiting drive starts that drive and launches the game**: no more "HDD not connected" or a wait that never ends.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.7-beta/media/b117/new-01-boot-lock.jpg" width="48%" alt="BOOT LOCK's message after putting RIPPS2 first in OSDMenu's menu">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.7-beta/media/b117/new-04-ripdisc-flush.jpg" width="48%" alt="Launch Disc: the RIPDISC box starting right at the sidebar's edge">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.7-beta/media/b117/new-01-boot-lock.jpg" width="48%" alt="BOOT LOCK's message after putting RIPPS2 first in OSDMenu's menu">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.7-beta/media/b117/new-04-ripdisc-flush.jpg" width="48%" alt="Launch Disc: the RIPDISC box starting right at the sidebar's edge">
 </p>
 
 ### The sidebar, on every theme
@@ -27,8 +27,8 @@ Builds 116 and 117 come together: BOOT LOCK through the boot loader your console
 - **Launch Disc** ignores L1 / R1; **Memory Files** steps its orb formations with them. The RIPDISC and theme boxes start flush with the sidebar's bar, and the sidebar sits on top of everything.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.7-beta/media/b117/new-03-ripgrid-drawer.jpg" width="48%" alt="RIPGRID with Circle's STORAGE drawer open over the covers">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.7-beta/media/b117/new-02-ripflow-tilt.jpg" width="48%" alt="RIPFLOW: the centre case tipped back with Up held">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.7-beta/media/b117/new-03-ripgrid-drawer.jpg" width="48%" alt="RIPGRID with Circle's STORAGE drawer open over the covers">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.7-beta/media/b117/new-02-ripflow-tilt.jpg" width="48%" alt="RIPFLOW: the centre case tipped back with Up held">
 </p>
 
 ### Music and sounds
@@ -39,6 +39,6 @@ Builds 116 and 117 come together: BOOT LOCK through the boot loader your console
 - Games from an SD2PSX or another MMCE device keep their roll on the SD (MEDIA/RIPSHOT), so the in-game screenshot works there instead of "not for this game". Games on the APA HDD still say that: its roll needs a partition of its own, coming in a later build.
 
 ### Thanks
-Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60 and lukeatmynose for the reports that got us here, and to DarkNerdShawny for opening issues on GitHub (three so far; this build's FreeMcBoot fix came from one). An issue is the best way to get RIPPS2 updated: be like DarkNerdShawny and [open one](https://github.com/akilluminati47/RIPPS2/issues). Special thanks to all the YouTube love as well: glad to help however you reach me.
+Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60 and lukeatmynose for the reports that got us here, and to DarkNerdShawny for opening issues on GitHub (three so far; this build's FreeMcBoot fix came from one). An issue is the best way to get RIPPS2 updated: be like DarkNerdShawny and [open one](https://gitlab.com/akilluminati247/RIPPS2/-/issues). Special thanks to all the YouTube love as well: glad to help however you reach me.
 
-The full list is in the [changelog](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md).
+The full list is in the [changelog](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md).

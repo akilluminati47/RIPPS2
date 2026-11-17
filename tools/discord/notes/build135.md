@@ -1,7 +1,7 @@
 # Build 135: one RIPPS2.elf with BIBLE inside, and Neutrino found where you keep it, never carried.
 
 ## Get it
-- **RIPPS2.elf**, **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.3.5-beta).
+- **RIPPS2.elf**, **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.3.5-beta).
 - Put it in place of your old RIPPS2.elf (or RIPPS2-lite.elf); your settings stay where they were.
 
 ## Neutrino
@@ -27,4 +27,4 @@
 - **Your language**: are the new Neutrino lines translated?
 
 ## Report
-Please [open an issue on GitHub](https://github.com/akilluminati47/RIPPS2/issues) with your **console model**, **where your Neutrino is** (and its version), and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).
+Please [open an issue on GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your **console model**, **where your Neutrino is** (and its version), and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).

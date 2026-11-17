@@ -3,7 +3,7 @@
 ## Watch and talk
 - **[The beta reel](https://youtu.be/LPjdK_E1jjM)** (9:45, every chapter in the description)
 - **[The psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)**: RIPPS2 goes public there
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build) and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build) and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip)
 
 ## Sound, cleaned up
 - The ripped boot and launch music no longer pop (three instruments were misread as the SPU2's noise). **Rip again** (Audio settings > BIOS Sounds) to get the clean ones.

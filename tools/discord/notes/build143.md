@@ -1,7 +1,7 @@
 # Builds 142 and 143: Save Settings To stays, BIBLE's AUTO hang fixed, BIBLE no longer reads the boot sound. Lab only so far, so your reports count.
 
 ## Get it
-- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.3-beta). The [theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest) stays at edition 136.
+- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.3-beta). The [theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest) stays at edition 136.
 
 ## New
 - **Save Settings To stays** (thanks nuno6573): a settings file beside RIPPS2.ELF no longer beats your choice, and the row starts the drive you choose instead of saying it is not connected.

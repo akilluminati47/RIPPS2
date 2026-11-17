@@ -1,7 +1,7 @@
 # Build 110 is RIPPS2 v1.1.0 beta: every source shows its games the moment it answers, and your settings can live on any drive: the internal HDD, USB, MX4SIO, iLink or MMCE. The lab has shown all it can; the test list is what only a real PS2 can tell us.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) for your language, and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 108)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) for your language, and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 108)
 - [The psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)
 
 ## Every source lists at once

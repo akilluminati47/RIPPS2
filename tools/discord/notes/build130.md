@@ -1,7 +1,7 @@
 # Build 130: long films and phone clips open and skip, VIDEO.TXT says where a video stopped, PS1 games named on their own drive, START rows and memory card copies that stay.
 
 ## Get it
-- **RIPPS2.elf, RIPPS2-lite.elf** (without PS2BBL and Neutrino), **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.3.0-beta)
+- **RIPPS2.elf, RIPPS2-lite.elf** (without PS2BBL and Neutrino), **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.3.0-beta)
 - Put it in place of your old RIPPS2.elf; your settings stay where they were.
 
 ## Video
@@ -38,4 +38,4 @@
 - **Settings and Memory Files**: Set Metadata on every item, a smoother General and System tab, a pop-up that says how many files a copy wrote.
 
 ## Report
-Please [open an issue on GitHub](https://github.com/akilluminati47/RIPPS2/issues) with your **console model**, your drives, your **boot loader**, where RIPPS2 starts from, your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS), **VIDEO.TXT** if it is about a video, and a **photo** of anything odd. Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose and ahavasi for the reports that got us here (ahavasi's long film above all), to DarkNerdShawny for opening issues on GitHub, and to everyone testing RIPPS2 on Discord and opening issues on GitHub: be like them. Special thanks to all the YouTube love as well: glad to help however you reach me.
+Please [open an issue on GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your **console model**, your drives, your **boot loader**, where RIPPS2 starts from, your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS), **VIDEO.TXT** if it is about a video, and a **photo** of anything odd. Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose and ahavasi for the reports that got us here (ahavasi's long film above all), to DarkNerdShawny for opening issues on GitHub, and to everyone testing RIPPS2 on Discord and opening issues on GitHub: be like them. Special thanks to all the YouTube love as well: glad to help however you reach me.

@@ -1,7 +1,7 @@
 # Build 115 is RIPPS2 v1.1.5 beta: shaped on a real SD2PSX. Fast Boot, MMCE and the controller sharing the bus, a CD player for your own tracks, MP3, BIBLE that never copies RIPPS2 and brings your drives back, and themes of two files.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) (every release carries it, all 33 languages), [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 115: update it with this build) and [the v1.1.5 Short](https://akilluminati47.github.io/RIPPS2/media/b115/ripps2-v115-short.mp4)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) (every release carries it, all 33 languages), [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 115: update it with this build) and [the v1.1.5 Short](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4)
 
 ## Fast Boot
 - **Game Sources > Cache > Fast Boot**: the boot reads RIPPS2's own drive only (RIPPS2.FB beside the ELF says where your settings and sounds are), every list from its cache. Other drives wait until SELECT on their page or one of their games starts them. Your sounds are copied beside RIPPS2.

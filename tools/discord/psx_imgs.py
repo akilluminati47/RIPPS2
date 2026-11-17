@@ -3,7 +3,7 @@
 the first post does not (the CD player, the media player, RIPPS2's save icon, the browser on a picture, the picture
 viewer), all in a spoiler as psx-place's rules ask. Writes psxplace-post.bbcode, psxplace-bump.bbcode and the notes."""
 P = r'B:\Webpages - Projects\ps2-pillars\tools\discord'
-RAW = 'https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/'
+RAW = 'https://ripps2.pages.dev/media/'
 
 
 def rw(path, fn):

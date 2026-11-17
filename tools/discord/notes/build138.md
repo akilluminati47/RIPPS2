@@ -1,8 +1,8 @@
 # Build 138: BIBLE boots on a real PS2. Signed by akilluminati47, bound to an SD2PSX by RIPPS2 itself, recognized as BIBLE.
 
 ## Get it
-- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.3.8-beta). BIBLE rides inside RIPPS2.elf: nothing else to download.
-- SD2PSX owners: a **ready BIBLE BOOT card** is on [BIBLE's release page](https://github.com/akilluminati47/BIBLE/releases/latest).
+- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.3.8-beta). BIBLE rides inside RIPPS2.elf: nothing else to download.
+- SD2PSX owners: a **ready BIBLE BOOT card** is on [BIBLE's release page](https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest).
 
 ## Tested on a real PS2 (SCPH-39001, USA, SD2PSX in slot 0)
 - BIBLE signed by akilluminati47 (kelftool), bound to the SD2PSX BOOT card by KELFBinder, then by **RIPPS2's own Manage**: both boot BIBLE, and BIBLE starts RIPPS2 from the SD card.
@@ -29,4 +29,4 @@
 - **Your language**: is Manage's BIBLE line translated?
 
 ## Report
-Please [open an issue on GitHub](https://github.com/akilluminati47/RIPPS2/issues) with your **console model**, **your card** (genuine, SD2PSX, MemCard PRO 2), a photo of anything odd and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).
+Please [open an issue on GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your **console model**, **your card** (genuine, SD2PSX, MemCard PRO 2), a photo of anything odd and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).

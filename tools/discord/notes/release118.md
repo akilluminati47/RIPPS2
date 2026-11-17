@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.8-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 118"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.8-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 118"></p>
 
 ## Rip it: RIPPS2 v1.1.8 beta (build 118)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.8-beta/RIPPS2.elf)** (one file, 2,706 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.8-beta/RIPPS2-languages.zip)** puts RIPPS2 in your language: every release carries it, and this one has build 118's new words in all 33 languages. The **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** is still edition 117: nothing in it changed.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.8-beta)** (one file, 2,706 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.8-beta)** puts RIPPS2 in your language: every release carries it, and this one has build 118's new words in all 33 languages. The **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** is still edition 117: nothing in it changed.
 
 Build 118 is about speed at boot and while you browse: the boot sound with the first frame, and every cover from one file.
 
@@ -17,15 +17,15 @@ Build 118 is about speed at boot and while you browse: the boot sound with the f
 - JPG covers and OPL Manager's names (`_BG_00`, `_SCR_00`) work from the pack. Art RIPPS2 fetches or shoots later shows at once; art you copy in on a PC shows after you build the pack again. You can copy `art.tar` to another drive's ART folder with Memory Files, but build it on the drive you browse from.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.8-beta/media/b118/new-01-art-pack-chooser.jpg" width="48%" alt="ART Pack: the drive with the art, its read speed, the fastest first">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.8-beta/media/b118/new-02-art-pack-built.jpg" width="48%" alt="The ART Pack is built: 77 pictures, 6 MB, in mass0:/ART/art.tar">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.8-beta/media/b118/new-01-art-pack-chooser.jpg" width="48%" alt="ART Pack: the drive with the art, its read speed, the fastest first">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.8-beta/media/b118/new-02-art-pack-built.jpg" width="48%" alt="The ART Pack is built: 77 pictures, 6 MB, in mass0:/ART/art.tar">
 </p>
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.8-beta/media/b118/new-03-art-pack-cache.jpg" width="48%" alt="Game Sources > Cache: the ART Pack in use">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.8-beta/media/b118/new-04-art-from-pack.jpg" width="48%" alt="A game's info page, its logo, background, disc and JPG cover read from the pack">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.8-beta/media/b118/new-03-art-pack-cache.jpg" width="48%" alt="Game Sources > Cache: the ART Pack in use">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.8-beta/media/b118/new-04-art-from-pack.jpg" width="48%" alt="A game's info page, its logo, background, disc and JPG cover read from the pack">
 </p>
 
 ### Thanks
-Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60 and lukeatmynose for the reports that got us here, and to DarkNerdShawny for opening issues on GitHub (three so far): an issue is the best way to get RIPPS2 updated, so be like DarkNerdShawny and [open one](https://github.com/akilluminati47/RIPPS2/issues). Special thanks to all the YouTube love as well: glad to help however you reach me.
+Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60 and lukeatmynose for the reports that got us here, and to DarkNerdShawny for opening issues on GitHub (three so far): an issue is the best way to get RIPPS2 updated, so be like DarkNerdShawny and [open one](https://gitlab.com/akilluminati247/RIPPS2/-/issues). Special thanks to all the YouTube love as well: glad to help however you reach me.
 
-The full list is in the [changelog](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md).
+The full list is in the [changelog](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md).

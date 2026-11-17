@@ -2,7 +2,7 @@
 
 **Pause it, rip it, back it up.** Five builds since 83: your console's own sounds ripped by RIPPS2 on the console, an in-game menu, a memory card manager, RiptOPL's latest, and a launch report for the PS1 games that will not start on real hardware.
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.88-alpha/RIPPS2.elf)**, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** if you like (unchanged since build 83).
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.88-alpha)**, and the **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** if you like (unchanged since build 83).
 
 ### New in 88: your console's own sounds
 - **Audio settings > BIOS Sounds > Rip.** RIPPS2 reads the menu sounds from the BIOS of the console it runs on and writes them into your `AUDIO` folder as its sounds: cursor, confirm, cancel, pages in and out, category, messages, disc, error, save, drive in and out, random. Each one is played the way the console plays it (its envelope, its volume, a little of the hall the browser runs under its menus). No PC, no files passed around. It asks first, because files of those names in `AUDIO` are replaced.
@@ -26,6 +26,6 @@
 - 33 upstream commits: POPSTARTER's memory card folder only made when needed, PS1 messages that name the missing file, cheats on both cores, a VMC made on a game's first launch, Neutrino's argument preview, list labels you can turn off, MX4SIO ZSO fixes.
 
 ### Your sounds
-**[The sound map](https://github.com/akilluminati47/RIPPS2#the-sound-ripps2-was-made-with)** shows every event's sound. BIOS Sounds > Rip fills the menu sounds on the console; **[RIPPS2 Audio Studio](https://github.com/akilluminati47/RIPPS2/tree/main/tools/audio-studio)** does the rest on your PC (boot, launch, music).
+**[The sound map](https://gitlab.com/akilluminati247/RIPPS2#the-sound-ripps2-was-made-with)** shows every event's sound. BIOS Sounds > Rip fills the menu sounds on the console; **[RIPPS2 Audio Studio](https://gitlab.com/akilluminati247/RIPPS2/-/tree/main/tools/audio-studio)** does the rest on your PC (boot, launch, music).
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

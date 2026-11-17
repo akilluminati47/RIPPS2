@@ -2,7 +2,7 @@
 
 **Hunt it, watch it, theme it.** Six builds since 88: what every game has left to hunt (on YOUR ACCOUNT and in the in-game menu), pictures and video in Memory Files, a launch disc that pops in or spins, your own button hints and two new glyph sets, every console sound ripped, and RIPgrid built in.
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.94-alpha/RIPPS2.elf)**, and the **[theme pack for build 94](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** (RIPgrid's disc, serials and title are new).
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.94-alpha)**, and the **[theme pack for build 94](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (RIPgrid's disc, serials and title are new).
 
 ### New in 94: what is left to hunt (Spirit of RA)
 - **CHECK GAME SUPPORT brings the whole set home.** With **OPEN TO THE NETWORK** on in xeRAbora's settings, the check also keeps the game's achievements beside its list (`RA/<serial>.ach`): each one's title, points, how it is earned and whether you have it. With it off, the check is as before.
@@ -27,4 +27,4 @@
 
 The in-game menu (Settings > General > In-Game Menu) still needs a real console: PCSX2 cannot show it.
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

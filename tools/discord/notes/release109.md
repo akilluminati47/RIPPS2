@@ -1,13 +1,13 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.0.9-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 109"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.0.9-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 109"></p>
 
 ## Rip it: RIPPS2 v1.0.9 beta (builds 108 and 109)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.0.9-beta/RIPPS2.elf)** (one file, about 3 MB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.0.9-beta/RIPPS2-languages.zip)** puts RIPPS2 in your language (copy its `LNG` folder to the top of a USB drive, the HDD's OPL partition or an MMCE card, then Settings > Display Settings > Language). The **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** has a new edition (v108: Adapt and Adapt Rx show every screenshot): replace your Adapt folders. RIPGRID and RIPFLOW are built in.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.0.9-beta)** (one file, about 3 MB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.0.9-beta)** puts RIPPS2 in your language (copy its `LNG` folder to the top of a USB drive, the HDD's OPL partition or an MMCE card, then Settings > Display Settings > Language). The **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** has a new edition (v108: Adapt and Adapt Rx show every screenshot): replace your Adapt folders. RIPGRID and RIPFLOW are built in.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.0.9-beta/media/b108/02-where.jpg" width="32%" alt="In the game: SCREENSHOT's choices, ART, MEDIA or BOTH, with the file names, the size and the shots left">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.0.9-beta/media/b108/06-info-shots.jpg" width="32%" alt="The info page slideshow showing the game's third shot">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.0.9-beta/media/b109/01-save-settings-to.jpg" width="32%" alt="Settings > General: Save Settings To on Internal HDD, its hint below">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.0.9-beta/media/b108/02-where.jpg" width="32%" alt="In the game: SCREENSHOT's choices, ART, MEDIA or BOTH, with the file names, the size and the shots left">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.0.9-beta/media/b108/06-info-shots.jpg" width="32%" alt="The info page slideshow showing the game's third shot">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.0.9-beta/media/b109/01-save-settings-to.jpg" width="32%" alt="Settings > General: Save Settings To on Internal HDD, its hint below">
 </p>
 
 ### Build 109: from testers' reports
@@ -21,7 +21,7 @@
 - **SCREENSHOT is the in-game menu's third choice** (L1+L2+R1+R2+SELECT+START). It takes **the exact frame that was up when the menu opened**, with no menu in it.
 - **ART, MEDIA or BOTH:** ART is the game's screenshot art for your themes (250 x 188, `_SCR`, `_SCR2`, `_SCR3`...), MEDIA a full-size PNG in a folder named for the game. Each choice shows the file it becomes, its size, the drive and the shots left. **SAVE** fades the menu off, then **KEEP** or **DELETE**.
 - **6 shots a game** wait on its roll in `MEDIA/RIPSHOT` until developed into 8-bit PNGs. **Develop Shots: Manual** (the default) does it from Memory Files (open `MEDIA/RIPSHOT`: VIEW a shot, ACTIONS to develop it); **Auto** does it in the background once you are back in RIPPS2.
-- **Themes show every shot** with the new `SCRn` key: RIPPS2's info page slideshow, RIPGRID, RIPFLOW, Adapt and Adapt Rx use it, so a shot appears as soon as it is developed ([THEME_KEYS.md](https://github.com/akilluminati47/RIPPS2-themes/blob/main/docs/THEME_KEYS.md)).
+- **Themes show every shot** with the new `SCRn` key: RIPPS2's info page slideshow, RIPGRID, RIPFLOW, Adapt and Adapt Rx use it, so a shot appears as soon as it is developed ([THEME_KEYS.md](https://gitlab.com/akilluminati247/RIPPS2-themes/-/blob/main/docs/THEME_KEYS.md)).
 - For now: games on USB, the internal exFAT HDD, MX4SIO and iLink. The APA HDD, MMCE, SMB and discs say NOT FOR THIS GAME.
 
 ### The in-game menu
@@ -37,6 +37,6 @@
 - **Games launch in PCSX2 with its host filesystem on** (the launch used to hang there).
 - The new words in all 33 languages.
 
-**[Full changelog](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md)** | **[Watch the beta reel](https://youtu.be/LPjdK_E1jjM)** | **[Talk about it on psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)** | [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2/releases/latest) for seeing a theme in true 720p and 1080i
+**[Full changelog](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md)** | **[Watch the beta reel](https://youtu.be/LPjdK_E1jjM)** | **[Talk about it on psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)** | [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) for seeing a theme in true 720p and 1080i
 
-Beta: keep your usual loader close by, and tell us what breaks in [the psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/) or [an issue](https://github.com/akilluminati47/RIPPS2/issues). This one wants real consoles above all: an MMCE with a big library, settings on an internal HDD after a power cycle, and RIPSHOT on USB, MX4SIO, iLink and the HDD in 480p, 1080i and PAL games.
+Beta: keep your usual loader close by, and tell us what breaks in [the psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/) or [an issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues). This one wants real consoles above all: an MMCE with a big library, settings on an internal HDD after a power cycle, and RIPSHOT on USB, MX4SIO, iLink and the HDD in 480p, 1080i and PAL games.
