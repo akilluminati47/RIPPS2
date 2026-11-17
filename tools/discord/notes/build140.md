@@ -1,7 +1,7 @@
 # Build 140: the sounds sorted out, Set Metadata (Rename) on every row, and a timeline for L1 and R1 in the video player.
 
 ## Get it
-- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.0-beta).
+- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.0-beta).
 
 ## New
 - **Sounds**: each one now ends on its own silent block as it loads, so nothing should play on after it. The boot sound comes in with the towers, and the rest load ahead of the drive jobs.

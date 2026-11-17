@@ -1,10 +1,10 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.5-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 115"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.5-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 115"></p>
 
 ## Rip it: RIPPS2 v1.1.5 beta (build 115)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.5-beta/RIPPS2.elf)** (one file, 2,694 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.1.5-beta/RIPPS2-languages.zip)** puts RIPPS2 in your language: every release carries the language pack, kept up to date with each build. The **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** is edition 115: Adapt and Adapt Rx are each a config and one picture now (a theme of two files), so update it with this build.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.5-beta)** (one file, 2,694 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.1.5-beta)** puts RIPPS2 in your language: every release carries the language pack, kept up to date with each build. The **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** is edition 115: Adapt and Adapt Rx are each a config and one picture now (a theme of two files), so update it with this build.
 
-**[Watch the v1.1.5 Short](https://akilluminati47.github.io/RIPPS2/media/b115/ripps2-v115-short.mp4)** (on GitHub, no YouTube needed).
+**[Watch the v1.1.5 Short](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4)** (on GitHub, no YouTube needed).
 
 Build 115 is the first build shaped on real hardware with an SD2PSX (LinkRetro's SD2PSXTD on sd2psXtd 1.4.0): MMCE and the controller share one bus, so most of what is below is about that.
 
@@ -14,8 +14,8 @@ Build 115 is the first build shaped on real hardware with an SD2PSX (LinkRetro's
 - **Your sounds beside RIPPS2**: turning it on copies them (and your music when there is room) into the AUDIO folder beside RIPPS2, the first place the boot looks.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.5-beta/media/b115/new-02-fast-boot.jpg" width="48%" alt="Game Sources > Cache: Fast Boot and what it does">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.5-beta/media/b115/new-03-rip-places.jpg" width="48%" alt="BIOS Music: choose where the rip goes, beside RIPPS2 first">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.5-beta/media/b115/new-02-fast-boot.jpg" width="48%" alt="Game Sources > Cache: Fast Boot and what it does">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.5-beta/media/b115/new-03-rip-places.jpg" width="48%" alt="BIOS Music: choose where the rip goes, beside RIPPS2 first">
 </p>
 
 ### MMCE and the controller
@@ -30,8 +30,8 @@ Build 115 is the first build shaped on real hardware with an SD2PSX (LinkRetro's
 - **BIOS Music** plays clean all the way through, and the ripped track is your music at once and after a reboot. **Choose where a rip goes**: RIPPS2's own drive first (read first at boot), then each drive with its free space. WAV music no longer stutters from MMCE.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.5-beta/media/b115/new-01-cd-player.jpg" width="48%" alt="Two marked MP3s playing as a disc in the CD player, the towers lit by the music">
-<img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.1.5-beta/media/b115/new-04-set-metadata.jpg" width="48%" alt="A PS1 game's options: Set Metadata (Rename) above Delete">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.5-beta/media/b115/new-01-cd-player.jpg" width="48%" alt="Two marked MP3s playing as a disc in the CD player, the towers lit by the music">
+<img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.1.5-beta/media/b115/new-04-set-metadata.jpg" width="48%" alt="A PS1 game's options: Set Metadata (Rename) above Delete">
 </p>
 
 ### BIBLE
@@ -48,4 +48,4 @@ Build 115 is the first build shaped on real hardware with an SD2PSX (LinkRetro's
 ### Thanks
 Thanks to ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60 and lukeatmynose for the reports that got us here. Special thanks to all the YouTube love as well: glad to help however you reach me.
 
-The full list is in the [changelog](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md).
+The full list is in the [changelog](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md).

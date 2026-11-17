@@ -10,7 +10,7 @@
 - List titles sit in the middle of the highlight bar, measured from the theme's own font. Adapt's bar no longer rides high, and your own themes need no adjusting.
 
 ## RIPgrid (theme pack for build 83)
-- The covers sit a little lower and smaller, so the chosen one clears the category bar, and the hints read in lowercase. Re-download the [theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest).
+- The covers sit a little lower and smaller, so the chosen one clears the category bar, and the hints read in lowercase. Re-download the [theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest).
 
 ## Test list
 - **R3** on a game: does the hint say Star, and does the game show under **Starred Games**? Are your old favorites still there?

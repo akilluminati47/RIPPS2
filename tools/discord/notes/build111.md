@@ -1,7 +1,7 @@
 # Build 111 is RIPPS2 v1.1.1 beta: the menu music you rip from your BIOS plays, your music plays on every theme, sounds stop reloading on every theme change, and a drive you save your settings to stays chosen with a memory card in. Thanks to lukeatmynose for the reports from a real console.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) for your language, and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 108)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) for your language, and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 108)
 - The video above is the v1.1.1 sounds lesson: both BIOS rips on a fresh RIPPS2, then every sound in the order you meet it
 
 ## Music

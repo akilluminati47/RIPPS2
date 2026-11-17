@@ -1,7 +1,7 @@
 # Builds 140 and 141: BIBLE's settings on one page with a tip on every row, launch keys chosen from your drives, the sounds sorted out, a timeline for L1 and R1 in the video player. The new pages have only run in the lab, so tell us what breaks.
 
 ## Get it
-- **RIPPS2.elf**, **RIPPS2-languages.zip** and **RIPPS2-themes.zip** are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.1-beta). What's new, with pictures: [1.4.1](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.1-beta) and [1.4.0](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.0-beta).
+- **RIPPS2.elf**, **RIPPS2-languages.zip** and **RIPPS2-themes.zip** are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.1-beta). What's new, with pictures: [1.4.1](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.1-beta) and [1.4.0](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.0-beta).
 
 ## New
 - **BIBLE's Settings page** (Manage, with BIBLE on a card): a page like Settings, a tip on every row, the cursor stays put, Sky Color and Boot Sound, and the file written once and safely when you leave.

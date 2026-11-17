@@ -2,7 +2,7 @@
 
 **Four builds since 95.** The music gets a road of its own (and half of all music, which never played, plays now), Memory Files grows into a real file manager with games, 3D save icons and its own icon on your card, the Grid and Flow catch up with HD screens, and RIPPS2 calls your drives by what they are.
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.99-alpha/RIPPS2.elf)**, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** if you like (Adapt and Adapt Rx, each with its full key glossary; RIPGRID and RIPFLOW are built in).
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.99-alpha)**, and the **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** if you like (Adapt and Adapt Rx, each with its full key glossary; RIPGRID and RIPFLOW are built in).
 
 **[Watch the 60-second Short](https://www.youtube.com/shorts/Ov5iA-tMcI8)**: build 99 in under a minute.
 
@@ -26,4 +26,4 @@
 - **Drives are named by what they are:** USB, HDD, iLINK, MX4SIO, not "USB" for every `mass0:`. **STATUS > DRIVES** lists them and what became of MX4SIO.
 - **From RiptOPL:** PS1 games flash their real disc ID for Pixel FX / RetroGEM (#869), and a slow-spinning iLink drive is waited for at start.
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

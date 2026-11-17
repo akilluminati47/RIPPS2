@@ -1,7 +1,7 @@
 # Builds 131 to 134: BIBLE signed for RIPPS2, a quiet pause and a clean end for videos, new info pages, the sky on Adapt and RIPGRID, Set Metadata filled in.
 
 ## Get it
-- **RIPPS2.elf, RIPPS2-lite.elf**, **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.3.4-beta)
+- **RIPPS2.elf, RIPPS2-lite.elf**, **RIPPS2-languages.zip** and the **theme pack** (edition 128) are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.3.4-beta)
 - Put it in place of your old RIPPS2.elf; your settings stay where they were.
 
 ## BIBLE
@@ -36,4 +36,4 @@
 - **Copy a file in Memory Files** and paste: does a box say how many and where?
 
 ## Report
-Please [open an issue on GitHub](https://github.com/akilluminati47/RIPPS2/issues) with your **console model**, the **card or HDD** BIBLE went on, your **boot loader** before, your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS) and a **photo** of anything odd. Thanks to ripto for signing BIBLE, to nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose and ahavasi for the reports that got us here, to DarkNerdShawny for opening issues on GitHub, and to everyone testing RIPPS2 on Discord and opening issues on GitHub: be like them.
+Please [open an issue on GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your **console model**, the **card or HDD** BIBLE went on, your **boot loader** before, your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS) and a **photo** of anything odd. Thanks to ripto for signing BIBLE, to nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose and ahavasi for the reports that got us here, to DarkNerdShawny for opening issues on GitHub, and to everyone testing RIPPS2 on Discord and opening issues on GitHub: be like them.

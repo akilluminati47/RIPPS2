@@ -2,13 +2,13 @@
 
 BIBLE is akilluminati47's boot loader, built on [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) by El Isra and [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) by saildot4k (GPL-3). **All four builds here were signed by akilluminati47** on 11/04, with kelftool on their own PC.
 
-**Using RIPPS2? You do not need the signed files from this page.** [RIPPS2 v1.4.3-beta](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.3-beta) carries them inside RIPPS2.elf. With BIBLE on a card, **Settings > General > Boot Loader > Manage** offers the update.
+**Using RIPPS2? You do not need the signed files from this page.** [RIPPS2 v1.4.3-beta](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.3-beta) carries them inside RIPPS2.elf. With BIBLE on a card, **Settings > General > Boot Loader > Manage** offers the update.
 
 **This has only run in the PCSX2 lab, not on a real PS2 yet.**
 
 ### What is new since `signed-3282396`
 - **The AUTO hang is fixed.** A missing file on an AUTO path, on a drive BIBLE has to load a driver for (USB, MMCE, MX4SIO, HDD), stopped the boot on the splash for good: no words, the clock stopped, the buttons dead. BIBLE moves on to the next path now. **Every card on 3282396 keeps the hang until it is updated.** If nothing on the list starts, BIBLE shows NO VALID PATH FOUND FOR AUTO and waits for you, as it always has.
-- **BIBLE no longer reads `boot.adp` into memory.** It only tells RIPPS2 the folder (`-bible-home=`), and RIPPS2 reads the sound itself. The read never reached RIPPS2 on an SD2PSX, and on a memory card launch it only moved the wait into BIBLE. RIPPS2 still takes the copy from a card on an older BIBLE. [The numbers and the reasons](https://github.com/akilluminati47/BIBLE/blob/main/docs/boot-sound-handoff.md).
+- **BIBLE no longer reads `boot.adp` into memory.** It only tells RIPPS2 the folder (`-bible-home=`), and RIPPS2 reads the sound itself. The read never reached RIPPS2 on an SD2PSX, and on a memory card launch it only moved the wait into BIBLE. RIPPS2 still takes the copy from a card on an older BIBLE. [The numbers and the reasons](https://gitlab.com/akilluminati247/BIBLE/-/blob/main/docs/boot-sound-handoff.md).
 - **The stage 2 loader is out** of the MMCE, MX4SIO and HDD builds, about 9.6 KB each.
 - **Its own icon:** its logo and an open book on a dark plate, one shape, `assets/icon`.
 - **A plain ELF**, for consoles with no system update.

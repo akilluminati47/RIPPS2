@@ -1,7 +1,7 @@
 # Build 112 is RIPPS2 v1.1.2 beta: BIOS Music rips your PS2's real menu music now, the clock's ambient piece, and lets you pick the red screen's piece or both. Build 111 rode along with it: ripped music that plays, sounds that stop reloading, and Save Settings To that keeps a drive with a memory card in.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) for your language, and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 108)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) for your language, and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 108)
 - The video above is the v1.1.2 sounds walkthrough: one take from the boot sound to a game launching, every sound in turn
 
 ## BIOS Music

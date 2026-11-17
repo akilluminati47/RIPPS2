@@ -1,7 +1,7 @@
 # Build 102 is RIPPS2 v1.0.2 beta: no more beeping on a stuck load, info pages that only go through games, a Colours page for every theme, square app cases and a tidier RIPGRID, RIPFLOW and Adapt.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build) and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 102: replace your Adapt folders)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build) and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 102: replace your Adapt folders)
 - [The psx-place thread](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/) and [the beta reel](https://youtu.be/LPjdK_E1jjM)
 
 ## Sound

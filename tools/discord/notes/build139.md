@@ -1,7 +1,7 @@
 # Build 139: BIBLE, set up from RIPPS2. Manage opens a BIBLE menu, carries BIBLE's update (signed by akilluminati47), and the boot sound comes in with RIPPS2's first frame.
 
 ## Get it
-- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.3.9-beta). BIBLE rides inside RIPPS2.elf: nothing else to download, no KELFBinder needed.
+- **RIPPS2.elf** and **RIPPS2-languages.zip** are attached below, or from the [release page](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.3.9-beta). BIBLE rides inside RIPPS2.elf: nothing else to download, no KELFBinder needed.
 
 ## New
 - **Manage's BIBLE menu** (Settings > General > Boot Loader > Manage, with BIBLE on a card): **UPDATE BIBLE** binds the new BIBLE over an older one, in place; **Background** (Auto, Sky, Black), **Splash**, **Button Glyphs**, **Info Line**, **Power-on Wait**, **Video Mode**, **Widescreen**; **EDIT BIBLE'S SETTINGS FILE** for the rest.
@@ -31,4 +31,4 @@
 - **Your language**: are the BIBLE menu's words translated?
 
 ## Report
-Please [open an issue on GitHub](https://github.com/akilluminati47/RIPPS2/issues) with your **console model**, **your card** (genuine, SD2PSX, MemCard PRO 2), a photo of anything odd and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).
+Please [open an issue on GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your **console model**, **your card** (genuine, SD2PSX, MemCard PRO 2), a photo of anything odd and your **DIAG.TXT** (STATUS > SAVE DIAGNOSTICS).

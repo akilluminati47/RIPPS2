@@ -17,5 +17,5 @@ Your PS2's own browser sounds and its 5:31 menu music, ripped from its BIOS righ
 Neutrino, POPSTARTER and Ember ride inside and install themselves. **BIBLE** boots the PS2 straight into RIPPS2. **SpiritofRA** brings RetroAchievements (through xeRAbora on your PC).
 
 ▶️ https://youtu.be/LPjdK_E1jjM
-⬇️ [Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf)  |  [Theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip)  |  [Website](https://akilluminati47.github.io/RIPPS2/)
+⬇️ [Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)  |  [Theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip)  |  [Website](https://ripps2.pages.dev/)
 💬 [Talk about it on psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)

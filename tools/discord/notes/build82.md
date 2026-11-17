@@ -8,7 +8,7 @@
 - **Pages slide**: Down past the second row and the next page slides in, like RIPFLOW's carousel.
 
 ## The theme pack for build 82
-- **Download the [theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest) again**: the build 81 changes only reach you now (Adapt's case front then back, the disc under LAUNCH DISC, RIPgrid in RIPPS2 Sleek). Make your own: [RIPPS2-themes](https://github.com/akilluminati47/RIPPS2-themes), every key in one guide.
+- **Download the [theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest) again**: the build 81 changes only reach you now (Adapt's case front then back, the disc under LAUNCH DISC, RIPgrid in RIPPS2 Sleek). Make your own: [RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes), every key in one guide.
 
 ## Test list
 - **720p and 1080i** (Settings > Interface > Video Mode): is the text the right size on the list, the info page, Settings and STATUS? Does confirming the new mode, or letting it time out, still freeze?

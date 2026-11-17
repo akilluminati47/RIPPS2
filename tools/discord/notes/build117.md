@@ -1,7 +1,7 @@
 # Build 117 is RIPPS2 v1.1.7 beta: BOOT LOCK through FreeMcBoot and OSDMenu, drive pages that show their games on Manual, the sidebar's keys the same on every theme, RIPFLOW's case tilt, music that keeps playing on an SD2PSX, and RIPSHOT on MMCE.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) (every release carries it, all 33 languages) and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 117: the new `flowtilt` key)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) (every release carries it, all 33 languages) and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 117: the new `flowtilt` key)
 
 ## BOOT LOCK
 - **Your own loader**: BOOT LOCK now writes FreeMcBoot's config (`LK_Auto_E1`) and puts RIPPS2 first in OSDMenu's menu, as well as PS2BBL's. With the IGR Path empty, a game's **EXIT** goes to the browser and back through your loader (issue #3).

@@ -2,7 +2,7 @@
 
 **Hear it, fix it.** A stability build: the sound effects rebuilt so they never go quiet in waves or bring old sounds back, the boot no longer reading a ripped boot sound behind the drives' back, and the bug that broke RIPFLOW (and more) from build 93 found and fixed.
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.95-alpha/RIPPS2.elf)**, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** if you like (unchanged since build 94).
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.95-alpha)**, and the **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** if you like (unchanged since build 94).
 
 ### Sound effects, rebuilt
 - **A held cursor no longer goes quiet in waves, and old sounds no longer come back after.** RIPPS2 now knows when every voice has finished and only plays on one that has. In the lab a held cursor went from bursts of six ticks and 0.8 s of silence to a clean tick every 60 ms.
@@ -18,4 +18,4 @@
 ### In-Game Menu
 - Now marked **experimental**: some games skip their sound or stop if paused in a cutscene. Off (the default) the combo is OPL's trusted IGR, untouched.
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

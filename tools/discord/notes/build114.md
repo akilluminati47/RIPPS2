@@ -1,7 +1,7 @@
 # Build 114 is RIPPS2 v1.1.4 beta: All Games from the first frame, hide and delete, your launchers found once, safe launches with the launch guard, every settings page on one screen, one HDD, new Color Themes and the Color Sweep, a theme list on SELECT, and games compressed to ZSO.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) for your language, and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 114, on the built-in fonts)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (always the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) for your language, and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 114, on the built-in fonts)
 
 ## Safe launches
 - **No write runs into a launch.** Picking a game stops RIPPS2's own background saving and waits for one already started, so the reset never cuts a card image or a stick mid write.

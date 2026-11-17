@@ -2,7 +2,7 @@
 
 **Star it, read it, theme it.** Favorites became stars, YOUR ACCOUNT finally fits on the page, and every theme's titles sit dead center on the highlight bar.
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.83-alpha/RIPPS2.elf)**, the **[theme pack for build 83](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** (Adapt, Adapt Rx, RIPgrid), and **[theme it yourself](https://github.com/akilluminati47/RIPPS2-themes)**: every key in one guide, no rebuild.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.83-alpha)**, the **[theme pack for build 83](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (Adapt, Adapt Rx, RIPgrid), and **[theme it yourself](https://gitlab.com/akilluminati247/RIPPS2-themes)**: every key in one guide, no rebuild.
 
 **Watch it:** [the build 83 reel](https://youtu.be/A27N9s6tumk) (5 minutes: the website that died, and the PS2 menu it came back as) and [the 60-second Short](https://youtube.com/shorts/4QBe5UO2KxM).
 
@@ -13,6 +13,6 @@
 - **RIPgrid** (theme pack): the covers sit a little lower and smaller, so the chosen one clears the category bar and the PS2 mark, and the hints read in lowercase.
 
 ### Your sounds
-RIPPS2 was voiced with Sony's own PS2 sounds and a Nintendo track to browse by. None of it ships, but **[the sound map](https://github.com/akilluminati47/RIPPS2#the-sound-ripps2-was-made-with)** shows every event's sound, and **[RIPPS2 Audio Studio](https://github.com/akilluminati47/RIPPS2/tree/main/tools/audio-studio)** rips them from your own console's BIOS into an `AUDIO` folder beside `RIPPS2.elf`.
+RIPPS2 was voiced with Sony's own PS2 sounds and a Nintendo track to browse by. None of it ships, but **[the sound map](https://gitlab.com/akilluminati247/RIPPS2#the-sound-ripps2-was-made-with)** shows every event's sound, and **[RIPPS2 Audio Studio](https://gitlab.com/akilluminati247/RIPPS2/-/tree/main/tools/audio-studio)** rips them from your own console's BIOS into an `AUDIO` folder beside `RIPPS2.elf`.
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

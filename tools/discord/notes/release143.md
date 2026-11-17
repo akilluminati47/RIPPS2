@@ -1,14 +1,14 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.4.3-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 143"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.4.3-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 143"></p>
 
 ## Rip it: RIPPS2 v1.4.3 beta (builds 142 and 143)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.4.3-beta/RIPPS2.elf)** (one file, 2,750 KB) and put it in place of your old one. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.4.3-beta/RIPPS2-languages.zip)** has RIPPS2 in 33 languages, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** stays at edition 136.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.3-beta)** (one file, 2,750 KB) and put it in place of your old one. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.3-beta)** has RIPPS2 in 33 languages, and the **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** stays at edition 136.
 
 **This one has only run in the PCSX2 lab**, not on a real PS2 yet, so your reports count. The picture below opens a silent video from this repo.
 
 ### Save Settings To stays
-<p align="center"><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b143/save-settings.mp4"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b143/save-settings.gif" width="70%" alt="Save Settings To set to Internal HDD on a drive that had not started, then Save Changes"></a></p>
-<p align="center"><sub><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b143/save-settings.mp4">Watch: choosing a drive that had not started</a>, and <a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b143/save-settings-next-boot.mp4">the next boot, still on it</a></sub></p>
+<p align="center"><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b143/save-settings.mp4"><img src="https://ripps2.pages.dev/media/b143/save-settings.gif" width="70%" alt="Save Settings To set to Internal HDD on a drive that had not started, then Save Changes"></a></p>
+<p align="center"><sub><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b143/save-settings.mp4">Watch: choosing a drive that had not started</a>, and <a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b143/save-settings-next-boot.mp4">the next boot, still on it</a></sub></p>
 
 Thanks to nuno6573 for reporting this. Two causes, both old:
 
@@ -19,7 +19,7 @@ Thanks to nuno6573 for reporting this. Two causes, both old:
 **If you hit this before:** your old choice is still on the card, and RIPPS2 follows it now. It reads that drive's older settings and the row shows that drive. To stay on the card, choose Memory Card and Save Changes.
 
 ### BIBLE f5705eb inside
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b143/update-bible.jpg" width="70%" alt="BIBLE's Settings page, its first row: Update BIBLE: Slot 0 has an older one"></p>
+<p align="center"><img src="https://ripps2.pages.dev/media/b143/update-bible.jpg" width="70%" alt="BIBLE's Settings page, its first row: Update BIBLE: Slot 0 has an older one"></p>
 
 Signed by akilluminati47. **If your card has BIBLE, Manage offers the update**, and you need it for the first fix:
 
@@ -28,14 +28,14 @@ Signed by akilluminati47. **If your card has BIBLE, Manage offers the update**, 
 - **BIBLE's own icon** on its folders.
 - About 9.6 KB off each of BIBLE's MMCE, MX4SIO and HDD builds, and RIPPS2.elf is 25 KB smaller.
 
-Details and the lab's numbers are on [BIBLE's release page](https://github.com/akilluminati47/BIBLE/releases/tag/signed-f5705eb).
+Details and the lab's numbers are on [BIBLE's release page](https://gitlab.com/akilluminati247/BIBLE/-/tags/signed-f5705eb).
 
 ### ROM 2.30 and newer
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b143/rom-warning.jpg" width="70%" alt="This console has ROM 2.30. Many consoles from ROM 2.30 on no longer run system updates"></p>
+<p align="center"><img src="https://ripps2.pages.dev/media/b143/rom-warning.jpg" width="70%" alt="This console has ROM 2.30. Many consoles from ROM 2.30 on no longer run system updates"></p>
 
-Many consoles from ROM 2.30 on no longer run system updates, so a bound BIBLE may not start at power on. Manage says so on those ROMs and still lets you try, since not all of them lost it. BIBLE also comes as a plain ELF on [its release page](https://github.com/akilluminati47/BIBLE/releases/tag/signed-f5705eb), for OpenTuna or FunTuna to start from `mc?:/BOOT/BOOT.ELF`.
+Many consoles from ROM 2.30 on no longer run system updates, so a bound BIBLE may not start at power on. Manage says so on those ROMs and still lets you try, since not all of them lost it. BIBLE also comes as a plain ELF on [its release page](https://gitlab.com/akilluminati247/BIBLE/-/tags/signed-f5705eb), for OpenTuna or FunTuna to start from `mc?:/BOOT/BOOT.ELF`.
 
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b143/plain-elf.jpg" width="70%" alt="Manage's list: SLOT 0: BIBLE (MMCE build, plain ELF)"></p>
+<p align="center"><img src="https://ripps2.pages.dev/media/b143/plain-elf.jpg" width="70%" alt="Manage's list: SLOT 0: BIBLE (MMCE build, plain ELF)"></p>
 
 Manage recognises that plain BIBLE, so its settings rows work and the list says what it is. RIPPS2 does not carry or install it.
 
@@ -60,6 +60,6 @@ Manage recognises that plain BIBLE, so its settings rows work and the list says 
 - **Read Console History changes nothing yet.** BIBLE reads the key and nothing uses it. Its tip says so.
 
 ### Please test
-Choose your USB drive or MMCE in **Settings > General & System > Save Settings To**, Save Changes, power cycle, and check the row. Then take **Update BIBLE** if your card offers it, and tell us if it starts at power on. Please [open an issue](https://github.com/akilluminati47/RIPPS2/issues) with your console model, your card and your `DIAG.TXT`.
+Choose your USB drive or MMCE in **Settings > General & System > Save Settings To**, Save Changes, power cycle, and check the row. Then take **Update BIBLE** if your card offers it, and tell us if it starts at power on. Please [open an issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your console model, your card and your `DIAG.TXT`.
 
-Full list of changes: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md).
+Full list of changes: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md).

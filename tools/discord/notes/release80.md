@@ -1,6 +1,6 @@
 ## Kill it: RIPPS2 build 80 (alpha)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v0.0.80-alpha/RIPPS2.elf)**, plus the first theme pack: **[RIPPS2-themes](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** (Adapt, Adapt Rx, RIPgrid).
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v0.0.80-alpha)**, plus the first theme pack: **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (Adapt, Adapt Rx, RIPgrid).
 
 ### New in 80
 - **STATUS** on the START menu: Neutrino 1.8.0, POPSTARTER, Ember and BIBLE, each with where it is installed, a way to install RIPPS2's copy, and its settings.
@@ -16,4 +16,4 @@
 - Cover Art fetched by the PS2 over HTTPS; 720p and 1080i in one pass at full detail; AUDIO found on any drive.
 - Towers and orbs that run all night at a steadier 60 fps; RiptOPL's and RIPPS2's host checks on every build.
 
-Full list: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.
+Full list: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md). Alpha: keep your usual loader close by.

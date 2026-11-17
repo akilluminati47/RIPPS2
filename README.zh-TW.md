@@ -38,20 +38,20 @@
 
 <p align="center"><sub>英文 README 的譯本；如有出入，以英文為準。 <a href="README.md">English</a></sub></p>
 
-<p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a><br><b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &middot; <a href="https://github.com/akilluminati47/BIBLE/releases/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/bible.51524/">psx-place</a><br><b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2/releases/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/rippcsx2.51549/">psx-place</a><br><a href="https://github.com/akilluminati47/RIPPS2-themes">主題</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">字型</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/tree/main/tools/media-studio">Media</a></sub></p>
+<p align="center"><sub><b>RIPPS2</b> <a href="https://ripps2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf">download</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a><br><b>BIBLE</b> <a href="https://bible-ps2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/BIBLE">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/bible.51524/">psx-place</a><br><b>RIPPCSX2</b> <a href="https://rippcsx2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPCSX2">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/rippcsx2.51549/">psx-place</a><br><a href="https://gitlab.com/akilluminati247/RIPPS2-themes">主題</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2-fonts">字型</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2/-/tree/main/tools/media-studio">Media</a></sub></p>
 
 <p align="center"><img src="media/deadelf/ripps2-deadelf-bluehat.png" width="256" alt="RIPPS2's mark: the dead elf's blue hat, lying in a pool of blood"></p>
 
 # RIPPS2
 
 > ### 開始提取：RIPPS2 組建 158，v1.5.8 測試版
-> **RIP PS2，ELF 殺手。** 獨立執行，從不破壞：你的其他 ELF 安然留在[架子](https://akilluminati47.github.io/RIPPS2/)上（除非你要求，否則什麼都不會刪除），只是得到它們應得的休息。
-> 1. **[下載 RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf)**（始終是最新版本）（一個檔案，2,782 KB），需要的話再下載 **[主題包](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)**（Adapt 和 Adapt Rx，第 136 版：各一個配置和一張圖片；RIPGRID 和 RIPFLOW 為內建），以及 **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip)**，用你的語言使用 RIPPS2（33 種語言；每個版本都附帶）。
+> **RIP PS2，ELF 殺手。** 獨立執行，從不破壞：你的其他 ELF 安然留在[架子](https://ripps2.pages.dev/)上（除非你要求，否則什麼都不會刪除），只是得到它們應得的休息。
+> 1. **[下載 RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)**（始終是最新版本）（一個檔案，2,782 KB），需要的話再下載 **[主題包](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)**（Adapt 和 Adapt Rx，第 136 版：各一個配置和一張圖片；RIPGRID 和 RIPFLOW 為內建），以及 **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)**，用你的語言使用 RIPPS2（33 種語言；每個版本都附帶）。
 > 2. 把它複製到 隨身碟或記憶卡，用 FreeMcBoot、PS2BBL、wLaunchELF 或你平時執行 homebrew 的工具啟動。在 PCSX2 中：**System > Start File** 並選擇 `RIPPS2.elf`。
-> 3. 告訴我們效果如何：[psx-place 帖子](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)、[一個 issue](https://github.com/akilluminati47/RIPPS2/issues)，或開發者 Discord 的 **#RIPPS2**，[discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby)（邀請有效期至 2026 年 12 月 1 日）。
+> 3. 告訴我們效果如何：[psx-place 帖子](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)、[一個 issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)，或開發者 Discord 的 **#RIPPS2**，[discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby)（邀請有效期至 2026 年 12 月 1 日）。
 >
-> [組建 158 的新內容](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[影片](#videos)** | [所有版本](https://github.com/akilluminati47/RIPPS2/releases) | [在 psx-place 討論](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
-> [為 RIPPS2 製作主題](https://github.com/akilluminati47/RIPPS2-themes)（無需重新組建，方便AI 代理） | [填充 AUDIO 和 MEDIA 資料夾](#the-sound-ripps2-was-made-with) 使用 [RIPPS2 Media Studio](tools/media-studio)（音效、音樂和影片；[下載 Windows 版](https://github.com/akilluminati47/RIPPS2/releases/download/media-studio/RIPPS2-Media-Studio.zip)） | [以真正的 720p 和 1080i 檢視主題：RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2/releases/latest)（帶 HDTV 輸出的 PCSX2）
+> [組建 158 的新內容](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[影片](#videos)** | [所有版本](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [在 psx-place 討論](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [為 RIPPS2 製作主題](https://gitlab.com/akilluminati247/RIPPS2-themes)（無需重新組建，方便AI 代理） | [填充 AUDIO 和 MEDIA 資料夾](#the-sound-ripps2-was-made-with) 使用 [RIPPS2 Media Studio](tools/media-studio)（音效、音樂和影片；[下載 Windows 版](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)） | [以真正的 720p 和 1080i 檢視主題：RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest)（帶 HDTV 輸出的 PCSX2）
 
 RIPPS2 是裝在單個 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader)（Open PS2 Loader 的分支）拆開重組，並擁有自己的外觀、啟動器、檔案瀏覽器和儲存工具。為了最廣泛的相容性，它支援 rickgaiser 的 [Neutrino](https://github.com/rickgaiser/neutrino/releases) 作為第二個遊戲核心，並支援 krHACKen 的 [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) 和 Gageformer 的 [Ember](https://github.com/Gageformer/Ember/releases) 執行 PS1 遊戲：從這些連結取得它們，放到你的硬碟上，RIPPS2 就會找到。`.elf` 裡只內建了開機程式 BIBLE。玻璃塔矗立在你的遊戲後面，軌道陣列排列在你的檔案後面，全部由 PS2 實時繪製。
 
@@ -59,7 +59,7 @@ RIPPS2 是裝在單個 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 - **STORAGE** 是你的遊戲庫：所有磁碟機在同一個清單中（All Games 從第一幀起就顯示全部，包括尚未響應的磁碟機），封面、圖片淡入截圖的資訊頁、每個遊戲的獨立設定，以及用 R3 把遊戲加星到 Starred Games（星標位於行首；Settings > Game Sources > Starred Games Star 可移動或隱藏它；按住 R3 4.2 秒可隱藏或顯示所有星標）。L2 + R2 跳到隨機遊戲，Recent Games 記住你最近的啟動。在遊戲上按三角開啟 **Hide Game**、**Delete**（整個遊戲：映象的所有部分、它的 CFG、封面和作弊碼；存檔僅在你要求時），**Set Metadata (Rename)**，對 ISO 或 ZSO 還有 **Compress to ZSO** 或 **Uncompress to ISO**（實驗性：在 ZSO 被重新讀取並校驗之前 ISO 會保留）。每個磁碟機的遊戲立即從其上次的清單顯示，然後重新讀取該磁碟機。
 - **MEMORY FILES** 是內建檔案瀏覽器：在記憶卡、USB、MMCE 和 HDD 之間複製、移動和刪除（每次複製都會重新讀取校驗）；把 OPL 的 VMC 卡映象當作資料夾開啟；匯出和匯入 PSU 存檔；編輯文字檔案；開啟圖片，**全屏**播放 AVI 影片並帶有**播放控制**（Cross 播放/暫停，Circle 停止，L1/R1 跳 10 秒，L2/R2 音量，START 迴圈；提示在播放時淡出，暫停時保留）（[RIPPS2 Media Studio](tools/media-studio) 能把任何影片，包括手機拍的 MP4，轉換成這種檔案），播放 `.mp3`、`.ogg` 和 `.wav` 檔案，或標記多個一起開啟，在 Launch Disc 的 CD 播放器中像一張光碟一樣播放；**`.tar` 是一個藍色資料夾**，你可以開啟它、往裡貼上圖片、把成員複製出來（組建 125）；在 `.tar` 上按三角可把另一個 ART 的 `.tar` 合並進來（[見下文](#covers-from-one-file-art-pack)）。**開啟的資料夾是第一行**，顯示專案數、已標記數、總大小和磁碟機剩餘空間；在它上面按 Cross 或 Square 標記全部（若已有標記則全部取消）。START 開啟它的設定，其中的 **SEARCH FILES** 可在任何已啟動的磁碟機上按名稱查詢檔案或資料夾並就地展開目錄樹。在記憶卡上按 Square 開啟 **CARD MANAGER**（把卡備份為 VMC、把 VMC 的存檔寫入卡、清除遊戲存檔、格式化），在 APA HDD 上按 Square 開啟 **HDD MANAGER**（它的分割槽、大小，以及在完整檢查分割槽表後刪除一個分割槽）。
 
-從組建 100 起進入**測試版**：一百個 alpha 組建，由 ripto、nuno6573、zackcage6、eliminator1403、FifthFox 和 Mr.sus.60 在主機和 PCSX2 上測試，測試版階段還有 lukeatmynose 和 ahavasi，以及所有在 Discord 上測試的人，特別感謝 YouTube 上的所有支援。把你常用的載入器留在手邊，告訴我們哪裡壞了：是回饋造就了 RIPPS2。**讓 RIPPS2 更新的最好方式是 [GitHub 上的 issue](https://github.com/akilluminati47/RIPPS2/issues)**：DarkNerdShawny 提了三個，v1.1.7 的 FreeMcBoot 修復就來自其中之一。向 DarkNerdShawny 學習。
+從組建 100 起進入**測試版**：一百個 alpha 組建，由 ripto、nuno6573、zackcage6、eliminator1403、FifthFox 和 Mr.sus.60 在主機和 PCSX2 上測試，測試版階段還有 lukeatmynose 和 ahavasi，以及所有在 Discord 上測試的人，特別感謝 YouTube 上的所有支援。把你常用的載入器留在手邊，告訴我們哪裡壞了：是回饋造就了 RIPPS2。**讓 RIPPS2 更新的最好方式是 [GitHub 上的 issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**：DarkNerdShawny 提了三個，v1.1.7 的 FreeMcBoot 修復就來自其中之一。向 DarkNerdShawny 學習。
 
 歡迎在任何地方回報錯誤：issue、Discord、psx-place 討論串或 YouTube 留言。YouTube 留言裡的提問也能幫助其他人學習，所以也歡迎在那裡提問或提出建議。
 
@@ -70,10 +70,10 @@ RIPPS2 是裝在單個 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 | 影片 | 時長 | 內容 |
 | --- | --- | --- |
 | [巡覽](https://youtu.be/OEa8b5rbyco) | 10:48 | v1.2.8 中 RIPPS2 能做的一切：它起源的網頁、你的遊戲在每個主題中的樣子、你的檔案、你自己主機的聲音、遊戲內選單以及它附帶的東西，章節見簡介 |
-| [v1.1.5 短片](https://akilluminati47.github.io/RIPPS2/media/b115/ripps2-v115-short.mp4)（在 GitHub 上） | 0:39 | 播放你自己曲目的 CD 播放器、Fast Boot、提取內容的去向、Set Metadata (Rename) |
+| [v1.1.5 短片](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4)（在 GitHub 上） | 0:39 | 播放你自己曲目的 CD 播放器、Fast Boot、提取內容的去向、Set Metadata (Rename) |
 | [v1.1.4 介紹短片](https://youtu.be/UwuKWfRtUEs) | 7:55 | v1.1.4 的全部內容，章節見簡介 |
-| [v1.1.4 轉輪短片](https://youtube.com/shorts/iQqR9lsar9Q)（[或在 GitHub 上](https://akilluminati47.github.io/RIPPS2/media/b114/ripps2-v114-wheels-short.mp4)） | 1:10 | 按住 SELECT 出現的轉輪 |
-| [v1.1.2 聲音巡覽](https://akilluminati47.github.io/RIPPS2/media/b112/ripps2-v112-sounds.mp4)（在 GitHub 上） | 2:11 | 從主機提取的每個聲音，一鏡到底，從開機聲到啟動遊戲 |
+| [v1.1.4 轉輪短片](https://youtube.com/shorts/iQqR9lsar9Q)（[或在 GitHub 上](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)） | 1:10 | 按住 SELECT 出現的轉輪 |
+| [v1.1.2 聲音巡覽](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)（在 GitHub 上） | 2:11 | 從主機提取的每個聲音，一鏡到底，從開機聲到啟動遊戲 |
 | [v1.1.0 介紹短片](https://youtu.be/Q8ZLd6ArV8s) | 3:57 | 配合 Over the Rainbow 剪輯的 v1.1.0 |
 | [測試版介紹短片](https://youtu.be/LPjdK_E1jjM) | 9:45 | 第一個測試版 v1.0.0：RIPPS2 起源的網頁，然後是你的遊戲、你的檔案和它附帶的東西 |
 | [組建 99 短片](https://www.youtube.com/shorts/Ov5iA-tMcI8) | Short | 最後一個 alpha |
@@ -85,7 +85,7 @@ RIPPS2 是裝在單個 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 
 ## 亮點
 
-- **可以自定義的主題。** 每個遊戲的圖片上覆蓋磨砂玻璃面板，一個用於封面的 **Grid** 元素，右搖桿傾斜可像一張紙一樣移動整個畫面，還有第一個主題包 **[RIPPS2-themes](https://github.com/akilluminati47/RIPPS2-themes)**：Adapt 和 Adapt Rx，每個配置都以所有鍵的詞彙表開頭，併為想做更多主題的人（或AI 代理）提供檢查器和鍵參考。RIPGRID 和 RIPFLOW 為內建，為 Open PS2 Loader 製作的主題原樣可用。在遊戲清單中按住 **SELECT** 4.2 秒，你的主題會在一個可選擇的面板中開啟（Settings > Interface > Hold SELECT：List，Cycle 切換到下一個主題，或 Off）。在 RIPGRID 和 RIPFLOW 中，把右搖桿向一側推 0.42 秒，選中的盒子會翻到背面封面，網格則一劃翻頁。
+- **可以自定義的主題。** 每個遊戲的圖片上覆蓋磨砂玻璃面板，一個用於封面的 **Grid** 元素，右搖桿傾斜可像一張紙一樣移動整個畫面，還有第一個主題包 **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**：Adapt 和 Adapt Rx，每個配置都以所有鍵的詞彙表開頭，併為想做更多主題的人（或AI 代理）提供檢查器和鍵參考。RIPGRID 和 RIPFLOW 為內建，為 Open PS2 Loader 製作的主題原樣可用。在遊戲清單中按住 **SELECT** 4.2 秒，你的主題會在一個可選擇的面板中開啟（Settings > Interface > Hold SELECT：List，Cycle 切換到下一個主題，或 Off）。在 RIPGRID 和 RIPFLOW 中，把右搖桿向一側推 0.42 秒，選中的盒子會翻到背面封面，網格則一劃翻頁。
 - **分類放在你想要的位置。** Settings > Interface > Layout > Category Layout：LAUNCH DISC、STORAGE 和 MEMORY FILES 以名稱顯示在 **Across the Top**，以圖示顯示在 **Sidebar**（Classic 或 XL；在清單中按 Left 或 Circle 開啟，每個分類都有其頁面的抽屜），或 **Menu**：沒有欄，分類在 START 選單中，和 OPL 主題一樣。選 Theme 時由主題決定：為 OPL 製作的主題得到 Menu，Adapt 得到側邊欄。
 - **RIPFLOW**，內建的封面輪播（RIPGRID 也是內建的），以及遊戲啟動時的光碟（Layout > Launch Disc）：**Pop In**、**Spin**，或 **Zoom**，把光碟放大到可以看清並保持住（RIPFLOW 和 Adapt 的預設），或 Off。**Hints and Glyphs** (Interface)：自由佈局和排序提示、徽章以及四套圖示（主題的、RIPPS2 的、Standard 和 White）。**Colors and Text** (Interface)：十種 Color Themes（RIPPS2、Ember、Blood、Ectoplasm、Amethyst、Bone、Tangerine、Flamingo、Turquoise、Moonlight）或 Custom，一個在五種顏色間迴圈的 **Color Sweep**（Rainbow、由每個 Color Theme 生成的，或最多四種你自己的顏色），以及 Text Weight。Layout 中有會淡出的提示和分類欄，以及在畫面中央放大出現的來源名稱。主題可以自行選擇以上全部，而你的設定永遠優先。
 - **需要的已附帶；你有的會被找到。** BIBLE 在同一個 `.elf` 裡，可安裝到你想要的位置；你自己的 [Neutrino](https://github.com/rickgaiser/neutrino)、POPSTARTER、POPS 檔案和你自己的 Ember 會在磁碟機上搜尋一次、記住，並從原位置執行。START 選單中的 **STATUS** 顯示所有磁碟機、每個啟動器在哪裡找到（LOOK FOR THEM 重新搜尋）、homebrew、BIBLE 和你的聲音，**SAVE DIAGNOSTICS** 會寫出 `DIAG.TXT` 用於錯誤報告。
@@ -159,7 +159,7 @@ PS2 上的 USB 很慢（USB 1.1，約每秒 1 MB）：一整張 DVD 存到 隨�
 
 ### RIPPS2 誕生時的聲音
 
-RIPPS2 聽起來像一臺從未離開客廳的 PS2：**Sony 主機自己的聲音**、Sony 的系統音樂，以及瀏覽時的 **一首 Nintendo 曲目**（RIPPS2 設計者本人的選擇）。這些都不隨 RIPPS2 附帶；**[RIPPS2 Media Studio](tools/media-studio)** 會用 [你自己 PS2 的 BIOS 轉儲](https://pcsx2.net/docs/setup/bios/)（PCSX2 使用的檔案）和你自己的音樂帶你實現它。**Start** 把那些主機聲音提取成一個完整的 `AUDIO` 資料夾；這就是它們的對應表。或者跳過電腦：**Settings > Audio > BIOS Sounds > Rip** 直接把主機自己的聲音寫入 `AUDIO`：選單音效以及（從組建 89 起）由 BIOS 自己的樂譜演奏的開機和遊戲啟動音樂。旁邊的 BIOS Music 提取選單音樂，即時鐘的曲子（或紅屏的曲子，或兩者：組建 112）。**[v1.1.2 聲音巡覽](https://akilluminati47.github.io/RIPPS2/media/b112/ripps2-v112-sounds.mp4)** 一鏡到底播放全部，從開機聲到啟動遊戲。
+RIPPS2 聽起來像一臺從未離開客廳的 PS2：**Sony 主機自己的聲音**、Sony 的系統音樂，以及瀏覽時的 **一首 Nintendo 曲目**（RIPPS2 設計者本人的選擇）。這些都不隨 RIPPS2 附帶；**[RIPPS2 Media Studio](tools/media-studio)** 會用 [你自己 PS2 的 BIOS 轉儲](https://pcsx2.net/docs/setup/bios/)（PCSX2 使用的檔案）和你自己的音樂帶你實現它。**Start** 把那些主機聲音提取成一個完整的 `AUDIO` 資料夾；這就是它們的對應表。或者跳過電腦：**Settings > Audio > BIOS Sounds > Rip** 直接把主機自己的聲音寫入 `AUDIO`：選單音效以及（從組建 89 起）由 BIOS 自己的樂譜演奏的開機和遊戲啟動音樂。旁邊的 BIOS Music 提取選單音樂，即時鐘的曲子（或紅屏的曲子，或兩者：組建 112）。**[v1.1.2 聲音巡覽](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** 一鏡到底播放全部，從開機聲到啟動遊戲。
 
 | | 時刻 | `AUDIO` 檔案 | Sony 的聲音，來自你自己的 PS2 (Media Studio > Your BIOS) |
 |:-:|---|---|---|
@@ -221,13 +221,13 @@ UDPFS Files 接受 OPL 的 `CD/` 與 `DVD/` 資料夾，與 ISO 一起放在共�
 
 `elf/build.sh` 獲取 `elf/RIPTOPL_REF` 中指定提交的 RiptOPL，應用 `elf/patches` 中的修補檔系列，加入 `elf/theme` 中 RIPPS2 的主題、字型和圖片，並組建 `RIPPS2.elf`。GitHub Actions 在每次推送時執行它（"Build RIPPS2.elf"）；其產物 ELF 就是釋出版。
 
-RIPPS2 跟隨 RiptOPL legacy，也就是 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) 上的 C 程式碼樹（RiptOPL 本身以其 C++ 版繼續發展）。它的組建透過直接的上游組建流程進入 RIPPS2，因此 OPL 核心的相容性會隨之不斷進步。每個組建都在 [RIPPCSX2](https://github.com/akilluminati47/RIPPCSX2) 中測試，這是 RIPPS2 的 PCSX2 分支：一個 AI 可以操作的實驗室，已經幫助推動了社群的模擬器和工具前進。它的工具集還在不斷擴充，關注如今仍在使用、一直不斷拉高標準的 PS2 模擬器和檔案管理器。敬請期待。
+RIPPS2 跟隨 RiptOPL legacy，也就是 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) 上的 C 程式碼樹（RiptOPL 本身以其 C++ 版繼續發展）。它的組建透過直接的上游組建流程進入 RIPPS2，因此 OPL 核心的相容性會隨之不斷進步。每個組建都在 [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2) 中測試，這是 RIPPS2 的 PCSX2 分支：一個 AI 可以操作的實驗室，已經幫助推動了社群的模擬器和工具前進。它的工具集還在不斷擴充，關注如今仍在使用、一直不斷拉高標準的 PS2 模擬器和檔案管理器。敬請期待。
 
 <a id="the-web-version"></a>
 
 ## 網頁版
 
-RIPPS2 最初是一個網頁主題，那個版本至今仍在這裡：**線上演示** https://akilluminati47.github.io/RIPPS2/
+RIPPS2 最初是一個網頁主題，那個版本至今仍在這裡：**線上演示** https://ripps2.pages.dev/
 
 | 選項 | 開啟什麼 |
 | --- | --- |
@@ -257,7 +257,7 @@ python -m http.server 8000
 
 ## 鳴謝
 
-RIPPS2 由 akilluminati47 設計和主導，與 Claude (Anthropic) 一起打造。測試者：ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith，以及所有在 Discord 上測試的人。GitHub 上的 issue：DarkNerdShawny 和每一個提 issue 的人（issue 是讓 RIPPS2 更新的最好方式：向他們學習，[提一個](https://github.com/akilluminati47/RIPPS2/issues)）。也特別感謝 YouTube 上的所有支援：無論你透過哪種方式聯絡我，我都樂意幫忙。
+RIPPS2 由 akilluminati47 設計和主導，與 Claude (Anthropic) 一起打造。測試者：ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith，以及所有在 Discord 上測試的人。GitHub 上的 issue：DarkNerdShawny 和每一個提 issue 的人（issue 是讓 RIPPS2 更新的最好方式：向他們學習，[提一個](https://gitlab.com/akilluminati247/RIPPS2/-/issues)）。也特別感謝 YouTube 上的所有支援：無論你透過哪種方式聯絡我，我都樂意幫忙。
 
 感謝所有讓 RIPPS2 得以建立在其工作之上、與之一同測試或讓它從中學習的人：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl，以及 PCSX2、ps2dev、ps2homebrew 和 Open PS2 Loader 團隊。
 
@@ -267,16 +267,16 @@ RIPPS2 由 akilluminati47 設計和主導，與 Claude (Anthropic) 一起打造�
 - [ESR](https://gitlab.com/ffgriever/esr/)，由 ffgriever 開發：Launch Disc 會為 ESR 光碟執行你自己的副本。
 - [Ember](https://github.com/Gageformer/Ember/releases)，由 Gageformer 開發，PS2 上的 PS1 模擬器：RIPPS2 從你的遊戲所在磁碟機的 `EMBER` 資料夾執行你自己的 `ember.elf`（組建 71 到 112 曾附帶其 Beta-2 組建；[`elf/ember`](elf/ember/README.md)）。請自備 PS1 BIOS。
 - [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/)，由 krHACKen 開發，用你自己的副本執行 PS1 遊戲，RIPPS2 會在你的磁碟機和記憶卡上找到它（[`elf/popstarter`](elf/popstarter/README.md)）。
-- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader)，由 El Isra (israpps) 開發，以及 [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended)，由 saildot4k 開發：BOOT LOCK 編輯它們的配置，讓主機執行 RIPPS2（從組建 116 起也編輯 FreeMcBoot 和 OSDMenu 的配置）。從組建 134 起，RIPPS2.elf 內附 [BIBLE](https://github.com/akilluminati47/BIBLE)，即 akilluminati47 的 PS2BBL Extended 分支，每個版本都由 akilluminati47 簽署，由 **Boot Loader > Manage** 安裝和更新（組建 69 到 133 內附的是 El Isra 的 PS2BBL 1.2.0）。它的 GPL-3.0 授權和原始碼在 [`elf/bible`](elf/bible/README.md)。從組建 138 起，綁定到卡時啟動 El Isra 的 [KELFBinder](https://github.com/israpps/KELFBinder) 的 IOPRP 映像（GPL-3.0，作為資料放在 [`elf/kelfbinder`](elf/kelfbinder/README.md)）；加密由主機完成，不涉及任何金鑰。
+- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader)，由 El Isra (israpps) 開發，以及 [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended)，由 saildot4k 開發：BOOT LOCK 編輯它們的配置，讓主機執行 RIPPS2（從組建 116 起也編輯 FreeMcBoot 和 OSDMenu 的配置）。從組建 134 起，RIPPS2.elf 內附 [BIBLE](https://gitlab.com/akilluminati247/BIBLE)，即 akilluminati47 的 PS2BBL Extended 分支，每個版本都由 akilluminati47 簽署，由 **Boot Loader > Manage** 安裝和更新（組建 69 到 133 內附的是 El Isra 的 PS2BBL 1.2.0）。它的 GPL-3.0 授權和原始碼在 [`elf/bible`](elf/bible/README.md)。從組建 138 起，綁定到卡時啟動 El Isra 的 [KELFBinder](https://github.com/israpps/KELFBinder) 的 IOPRP 映像（GPL-3.0，作為資料放在 [`elf/kelfbinder`](elf/kelfbinder/README.md)）；加密由主機完成，不涉及任何金鑰。
 - **MMCE 卡**：SD2PSX 上的 [sd2psXtd](https://sd2psxtd.github.io/) 韌體，例如 [SD2PSXTD](https://github.com/LinkRetro/SD2PSXTD-Hardware) 卡，透過 [mmceman](https://github.com/ps2-mmce/mmceman)（ps2-mmce）讀取：遊戲、VMC 和設定都在卡的 SD 上。**請保持韌體為最新** ([sd2psxtd.github.io/download](https://sd2psxtd.github.io/download))。在卡上壓縮遊戲需要 sd2psXtd 1.4.0 或更新版本（它透過重新命名把完成的映象放到位）；RIPPS2 會先詢問卡，所以使用舊韌體時你會在開始任何操作前得知，並且無法在那裡壓縮。卡無法報告剩餘空間，所以即使是 1.4.0 也不會在壓縮前檢查空間：請為遊戲和它的 ZSO 並存留出空間（如果卡寫滿，任務會停止並刪除已寫入的內容）。
 - [wLaunchELF](https://github.com/ps2homebrew/wLaunchELF)，由 ps2homebrew 團隊開發，以及 wLaunchELF R3Z，由 NathanNeurotic 開發：Memory Files 瀏覽器及其設定網格的行為參考。
 - [Apollo Save Tool](https://github.com/bucanero/apollo-ps2)，由 bucanero 開發：存檔工具（PSU、卡映象）的參考。程式碼是 RIPPS2 自己的，依據格式編寫。
 - [ps2sdk](https://github.com/ps2dev/ps2sdk)，由 ps2dev 團隊開發：記憶卡檔案系統（mcman）和 USB 鍵盤驅動。
 - mymc，由 Ross Ridge 開發，以及 [mymcplus](https://github.com/thestr4ng3r/mymcplus)，由 Florian Maerkl 開發：RIPPS2 寫入的卡映象用它們來驗證。
 - [minimp3](https://github.com/lieff/minimp3)，由 lieff 開發（CC0 1.0，公有領域）：Memory Files 和 AUDIO 中的 MP3 播放，從組建 115 起，原樣放在 RiptOPL 的 `thirdparty/minimp3` 中。
-- Planet N Compact，由 [Iconian Fonts](https://www.iconian.com) 製作（`assets/master.ttf`），以及 Planet N Condensed（`elf/theme/fonts/ripps2_condensed.ttf`，從組建 115 起以 `builtin:ripps2condensed` 內建，Adapt 清單的字型）。[RIPPS2 Sleek](https://github.com/akilluminati47/RIPPS2-fonts)（Regular、Bold、Bold Case）為 RIPPS2 繪製；它自己的儲存庫以 OFL 提供 TTF 和 WOFF2 格式的字型。
+- Planet N Compact，由 [Iconian Fonts](https://www.iconian.com) 製作（`assets/master.ttf`），以及 Planet N Condensed（`elf/theme/fonts/ripps2_condensed.ttf`，從組建 115 起以 `builtin:ripps2condensed` 內建，Adapt 清單的字型）。[RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts)（Regular、Bold、Bold Case）為 RIPPS2 繪製；它自己的儲存庫以 OFL 提供 TTF 和 WOFF2 格式的字型。
 - 網頁版：[three.js](https://threejs.org) r160，MIT（見 `vendor/LICENSE`）；[Albert Sans](https://github.com/usted/Albert-Sans)，SIL Open Font License（見 `vendor/fonts/OFL.txt`）。
-- 網頁模型的精靈架（Storage，[akilluminati47.github.io/RIPPS2](https://akilluminati47.github.io/RIPPS2/)）立在 [uOPL](https://github.com/SlimPugGamer/uOPL) 的木板上（`gfx/plank.png`，AFL-3.0）。
+- 網頁模型的精靈架（Storage，[akilluminati47.github.io/RIPPS2](https://ripps2.pages.dev/)）立在 [uOPL](https://github.com/SlimPugGamer/uOPL) 的木板上（`gfx/plank.png`，AFL-3.0）。
 - RIPPS2 標誌，戴著藍帽子的死精靈，是原創的：用 three.js (MIT) 從 `media/deadelf/scene.html` 渲染（所有角度和顏色在 `media/deadelf` 中），向量版本在 `assets/ripps2-deadelf.svg`。
 - 組建 83 的介紹短片和短片（YouTube 上）配合 Details（x-Radar Portable，PSP 系統音樂，Sony）、戶高一生為 Wii 新聞頻道創作的 Slideshow (Daytime)（Nintendo，2006）以及 PS2 自己的 Menu 主題（Sony）剪輯；組建 66 的介紹短片配合 Slideshow (Daytime)；組建 55 介紹短片的音樂是原創的。測試中出現的遊戲圖片來自社群的 OPL 圖片資料庫，不屬於 RIPPS2。
 
@@ -284,5 +284,5 @@ RIPPS2 由 akilluminati47 設計和主導，與 Claude (Anthropic) 一起打造�
 
 非官方的粉絲專案。PlayStation、PS1、PS2、PlayStation 標誌和 PS2 標誌是 Sony Interactive Entertainment 的商標。本專案與 Sony 無關，也未獲其認可。
 
-<p align="center"><sub><b>RIPPS2</b> <a href="https://akilluminati47.github.io/RIPPS2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf">download</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a><br><b>BIBLE</b> <a href="https://akilluminati47.github.io/BIBLE/">site</a> &middot; <a href="https://github.com/akilluminati47/BIBLE">repo</a> &middot; <a href="https://github.com/akilluminati47/BIBLE/releases/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/bible.51524/">psx-place</a><br><b>RIPPCSX2</b> <a href="https://akilluminati47.github.io/RIPPCSX2/">site</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2">repo</a> &middot; <a href="https://github.com/akilluminati47/RIPPCSX2/releases/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/rippcsx2.51549/">psx-place</a><br><a href="https://github.com/akilluminati47/RIPPS2-themes">主題</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2-fonts">字型</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a> &middot; <a href="https://github.com/akilluminati47/RIPPS2/tree/main/tools/media-studio">Media</a></sub></p>
+<p align="center"><sub><b>RIPPS2</b> <a href="https://ripps2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf">download</a> &middot; <a href="https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/">psx-place</a><br><b>BIBLE</b> <a href="https://bible-ps2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/BIBLE">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/bible.51524/">psx-place</a><br><b>RIPPCSX2</b> <a href="https://rippcsx2.pages.dev/">site</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPCSX2">repo</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest">download</a> &middot; <a href="https://www.psx-place.com/threads/rippcsx2.51549/">psx-place</a><br><a href="https://gitlab.com/akilluminati247/RIPPS2-themes">主題</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2-fonts">字型</a> &middot; <a href="https://discord.gg/Z7m9u5kby">Discord</a> &middot; <a href="https://gitlab.com/akilluminati247/RIPPS2/-/tree/main/tools/media-studio">Media</a></sub></p>
 

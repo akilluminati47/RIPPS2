@@ -5,11 +5,11 @@
 
 ## Themes pick their look, you keep the last word
 - A theme's `conf_theme.cfg` can now set Colors and More: colour theme, category bar, hints, glyphs, category order, source name. Anything **you** change in Colors and More stays yours on every theme.
-- **RIPFLOW** puts Memory Files first unless you picked an order. **Adapt / Adapt Rx**: the disc sits right under LAUNCH DISC (Rx moves LAUNCH DISC to the right), side bar on the left (re-download the [theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)).
-- Make your own: [RIPPS2-themes](https://github.com/akilluminati47/RIPPS2-themes), everything is a theme key, no rebuild.
+- **RIPFLOW** puts Memory Files first unless you picked an order. **Adapt / Adapt Rx**: the disc sits right under LAUNCH DISC (Rx moves LAUNCH DISC to the right), side bar on the left (re-download the [theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)).
+- Make your own: [RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes), everything is a theme key, no rebuild.
 
 ## Fill your AUDIO folder
-- The [sound map](https://github.com/akilluminati47/RIPPS2#the-sound-ripps2-was-made-with) lists the sound for every event (Sony's PS2 sounds, a Nintendo track to browse by). [RIPPS2 Audio Studio](https://github.com/akilluminati47/RIPPS2/tree/main/tools/audio-studio) rips them from **your own** console's BIOS dump: copy its `AUDIO` folder beside `RIPPS2.elf`.
+- The [sound map](https://gitlab.com/akilluminati247/RIPPS2#the-sound-ripps2-was-made-with) lists the sound for every event (Sony's PS2 sounds, a Nintendo track to browse by). [RIPPS2 Audio Studio](https://gitlab.com/akilluminati247/RIPPS2/-/tree/main/tools/audio-studio) rips them from **your own** console's BIOS dump: copy its `AUDIO` folder beside `RIPPS2.elf`.
 
 ## Lighter
 - Every built-in and theme image is now an 8-bit palette PNG: a quarter of the VRAM, a smaller ELF.

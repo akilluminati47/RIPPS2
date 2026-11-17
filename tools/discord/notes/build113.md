@@ -1,7 +1,7 @@
 # Build 113 is RIPPS2 v1.1.3 beta: the Adapt sidebar, older OPL themes shown as they were made, a smaller ELF that uses your own POPSTARTER and Ember, and Settings put in order.
 
 ## Get it
-- [Download the latest RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/latest/download/RIPPS2-languages.zip) for your language, and [the theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest/download/RIPPS2-themes.zip) (edition 113: get it for the sidebar)
+- [Download the latest RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf) (this link always gets the newest build), [RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip) for your language, and [the theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest/downloads/RIPPS2-themes.zip) (edition 113: get it for the sidebar)
 
 ## The sidebar
 - **Adapt and Adapt Rx put the three categories in their side bar** as glyphs: press Left on the list, Up and Down to open each one's drawer, Cross to go. Storage's drawer lists your sources; Circle opens it straight away.

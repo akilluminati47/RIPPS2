@@ -1,14 +1,14 @@
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/v1.4.1-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 141"></p>
+<p align="center"><img src="https://gitlab.com/akilluminati247/RIPPS2/-/raw/v1.4.1-beta/media/ripps2-test-me.png" alt="RIPPS2: Rip it, build 141"></p>
 
 ## Rip it: RIPPS2 v1.4.1 beta (build 141)
 
-**[Download RIPPS2.elf](https://github.com/akilluminati47/RIPPS2/releases/download/v1.4.1-beta/RIPPS2.elf)** (one file, 2,775 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://github.com/akilluminati47/RIPPS2/releases/download/v1.4.1-beta/RIPPS2-languages.zip)** has RIPPS2 in 33 languages, and the **[theme pack](https://github.com/akilluminati47/RIPPS2-themes/releases/latest)** stays at edition 136.
+**[Download RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.1-beta)** (one file, 2,775 KB) and put it in place of your old one. Your settings stay where they were. **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.1-beta)** has RIPPS2 in 33 languages, and the **[theme pack](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** stays at edition 136.
 
-**This one has only run in the PCSX2 lab**, as has most of [1.4.0](https://github.com/akilluminati47/RIPPS2/releases/tag/v1.4.0-beta), which came out with it. Nothing here has been on a real PS2 yet, so your reports count. The pictures below open silent videos from this repo.
+**This one has only run in the PCSX2 lab**, as has most of [1.4.0](https://gitlab.com/akilluminati247/RIPPS2/-/tags/v1.4.0-beta), which came out with it. Nothing here has been on a real PS2 yet, so your reports count. The pictures below open silent videos from this repo.
 
 ### BIBLE's settings, on a proper page
-<p align="center"><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b141/bible-page.mp4"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b141/bible-page.gif" width="70%" alt="BIBLE's Settings page: rows with values on the right and a tip above the hints"></a></p>
-<p align="center"><sub><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b141/bible-page.mp4">Watch: every row and its tip</a></sub></p>
+<p align="center"><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b141/bible-page.mp4"><img src="https://ripps2.pages.dev/media/b141/bible-page.gif" width="70%" alt="BIBLE's Settings page: rows with values on the right and a tip above the hints"></a></p>
+<p align="center"><sub><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b141/bible-page.mp4">Watch: every row and its tip</a></sub></p>
 
 With BIBLE on a card, **Settings > General > Boot Loader > Manage** opens a page like Settings and Set Metadata (Rename), not a small list.
 
@@ -19,8 +19,8 @@ With BIBLE on a card, **Settings > General > Boot Loader > Manage** opens a page
 - **Boot Sound** is on the page too, the same setting as in Audio.
 
 ### Launch keys, chosen from your drives
-<p align="center"><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b141/launch-keys.mp4"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b141/launch-keys.gif" width="70%" alt="Launch Keys: choosing a program for L1 in the Memory Files browser, then a BIBLE command for its second path"></a></p>
-<p align="center"><sub><a href="https://github.com/akilluminati47/RIPPS2/blob/main/media/b141/launch-keys.mp4">Watch: L1 gets a program, a command and a third path</a></sub></p>
+<p align="center"><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b141/launch-keys.mp4"><img src="https://ripps2.pages.dev/media/b141/launch-keys.gif" width="70%" alt="Launch Keys: choosing a program for L1 in the Memory Files browser, then a BIBLE command for its second path"></a></p>
+<p align="center"><sub><a href="https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/media/b141/launch-keys.mp4">Watch: L1 gets a program, a command and a third path</a></sub></p>
 
 **Launch Keys** on that page lists what each button starts. Open a button for its name and its ten paths. BIBLE tries them in order and starts the first it finds (for now, AUTO has one exception: see Known below). For each path:
 
@@ -39,13 +39,13 @@ Square clears a path. Three things it tells you first:
 Hold **L2 + R2** at power on to see BIBLE's own page of them all.
 
 ### Sky Color
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b141/sky-splash.gif" width="70%" alt="BIBLE's splash in six skies: RIPPS2, Ember, Ectoplasm, Amethyst, Turquoise and Flamingo"></p>
+<p align="center"><img src="https://ripps2.pages.dev/media/b141/sky-splash.gif" width="70%" alt="BIBLE's splash in six skies: RIPPS2, Ember, Ectoplasm, Amethyst, Turquoise and Flamingo"></p>
 <p align="center"><sub>BIBLE itself, booted in the lab once for each colour, reading the file RIPPS2 wrote</sub></p>
 
 **Follow Color Theme** uses the sky RIPPS2 saves with its settings. Pick a Color Theme by name and BIBLE keeps that sky, whatever RIPPS2 is showing. A swatch on the row shows the three colours.
 
 ### In your language
-<p align="center"><img src="https://raw.githubusercontent.com/akilluminati47/RIPPS2/main/media/b141/languages.jpg" width="90%" alt="BIBLE's Settings page in German, Japanese and Arabic"></p>
+<p align="center"><img src="https://ripps2.pages.dev/media/b141/languages.jpg" width="90%" alt="BIBLE's Settings page in German, Japanese and Arabic"></p>
 
 All of it is in the language pack, in all 32 translations.
 
@@ -68,6 +68,6 @@ All of it is in the language pack, in all 32 translations.
 - BIBLE's hand-off of the boot sound in memory has only passed in the lab. On a real SD2PSX, RIPPS2 reads the card's copy itself.
 
 ### Please test
-Set a launch key to a program on your own drive, power on holding that button, and tell us if it starts. Then hold L2 + R2 at power on and check BIBLE's page matches. Please [open an issue](https://github.com/akilluminati47/RIPPS2/issues) with your console model, your card and your `DIAG.TXT`.
+Set a launch key to a program on your own drive, power on holding that button, and tell us if it starts. Then hold L2 + R2 at power on and check BIBLE's page matches. Please [open an issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) with your console model, your card and your `DIAG.TXT`.
 
-Full list of changes: [CHANGELOG.md](https://github.com/akilluminati47/RIPPS2/blob/main/CHANGELOG.md).
+Full list of changes: [CHANGELOG.md](https://gitlab.com/akilluminati247/RIPPS2/-/blob/main/CHANGELOG.md).
