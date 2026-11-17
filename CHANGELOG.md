@@ -1,5 +1,107 @@
 # RIPPS2 changelog
 
+## Build 170 (beta, v1.7.0-beta): RIPPS2 moves to GitLab
+
+GitHub hid the akilluminati47 account in November 2026: its repos and release pages answer 404 to everyone who is not
+signed in, so every console's CHECK FOR UPDATES failed. RIPPS2, its themes and BIBLE now live at
+[gitlab.com/akilluminati247](https://gitlab.com/akilluminati247), and the website at [ripps2.pages.dev](https://ripps2.pages.dev/).
+
+- **CHECK FOR UPDATES, UPDATE RIPPS2 and THEMES ask GitLab.** The PS2 reads the releases through RIPPS2's site
+  (`ripps2.pages.dev/feed`), which carries each GitLab release with the SHA-256 GitLab gives each file: one address, no
+  redirects, and no hourly limit (gitlab.com limits how often one address may ask without signing in, and a PC on the same
+  router counts). Every file is still checked against its digest before anything is written.
+- **Builds 159 to 169 asked GitHub and get no answer now.** Put this release's RIPPS2.elf in place of yours by hand once;
+  from then on it updates itself.
+- **About** names gitlab.com/akilluminati247/RIPPS2 and ripps2.pages.dev, and bug reports go to GitLab. BIBLE's source is
+  gitlab.com/akilluminati247/BIBLE (also in the settings file RIPPS2 writes for it).
+- A theme's download says **Downloading** and the theme's name (it said it was asking for the latest release).
+- The PS2 trusts the certificate authorities Cloudflare issues from (Let's Encrypt, Google Trust Services, SSL.com).
+- Every changed line is in all 32 translations, and so are Set Up A USB Pad's nine lines from builds 166 and 168.
+- Tested in the PCSX2 lab against a stand-in for the site: the check, a theme installed (40 KB and 1 MB), and RIPPS2 updated
+  on a memory card with every step of the swap. Not yet on a real PS2.
+
+## Build 169 (beta, released in v1.7.0-beta): tar art without re-reading
+
+- **Art from an `art.tar` shows at once in a mixed list.** All Games mixes HDD games (art from their drive's own archive) with
+  MMCE and USB games (art from the first archive found). RIPPS2 kept one archive index at a time, so every switch between
+  the two kinds freed one index and read the other again, slowly over the memory card port. Now up to two more indexes
+  wait aside and come straight back.
+
+## Build 168 (beta, released in v1.7.0-beta): Xbox One and Series pads
+
+- **Wired Xbox One / Series pads** are switched on and read, in the menu and in games (Pad Emulator). A tester's 8BitDo Pro 2
+  (2DC8:201E) stayed dark and showed "USB class FF": such a pad waits for a power-on message before it sends anything.
+- **Set Up A USB Pad** names it an Xbox-style pad and fills in its buttons, sticks and triggers, as it does for Xbox 360 pads.
+  Not covered yet: pads that want extra start messages (some Microsoft, PDP and PowerA models).
+
+## Build 167 (beta, released in v1.7.0-beta): the list keeps your place
+
+- **All Games keeps the game under the cursor** when the drives' list replaces the saved one: the game is read again at the
+  moment the new rows go in, so presses made while they were built count (it came back "a game or so behind").
+
+## Build 166 (beta, released in v1.7.0-beta): Set Up A USB Pad
+
+- **Set Up A USB Pad** (Settings > Controllers) finds a pad plugged in before it opened, even with RIPPS2 booted from USB:
+  no unplugging.
+- **Xbox 360 style (XInput) pads come set up.** A keyboard, mouse or other device is named on the screen instead of nothing
+  happening; so is a pad that sends nothing until a button moves.
+- The screen is a **DualShock 2 in your theme's colours**: the button it asks for lights up, what it finds fills its field,
+  and held buttons light while you try it.
+
+## Build 165 (beta, released in v1.7.0-beta): CONTROLLERS in the in-game menu
+
+- With the **Pad Emulator** on, the in-game menu (L1+L2+R1+R2+SELECT+START) has **CONTROLLERS**: each button and what the
+  game gets for it. Left or Right changes it, NONE turns it off, RESET TO NORMAL puts all back. It applies on RESUME (not
+  saved yet).
+- To make room for it, Open PS2 Loader's game patch list moved from the in-game core to the launcher; every game still gets
+  the same patches.
+
+## Build 164 (beta, released in v1.7.0-beta): themes straight from a .tar
+
+- **A theme can sit in THM as `thm_<Name>.tar`**, no unpacking: its settings, pictures, fonts, sounds and music are read from
+  the tar (the music streams from it). A folder of the same name wins. THEMES installs the .tar as it is.
+
+## Build 163 (beta, released in v1.7.0-beta): safer for exFAT, the save icon, RiptOPL's looks
+
+- **A launch never takes or frees space on a drive** ([issue 7](https://gitlab.com/akilluminati247/RIPPS2/-/issues/7)):
+  `DIAG.TXT` is made once in the menu at a fixed size and written over in place, nothing goes to an MMCE card after it was
+  asked to switch for Game ID, and RIPSHOT's rolls are made in the menu. Background writes finish before any launch, Exit or
+  Power Off. If CHKDSK found errors on a card used with an older build, run `chkdsk /f` on it once.
+- **A game's settings page** (Triangle) shows its **3D save icon**, from the memory card or its VMC, on PS2 and PS1 games. The
+  right stick turns it, R3 sets it straight; move onto it for the card, size, date and **Open in Memory Files**. Memory
+  Files > ORBIT SETTINGS > Save Icon in Game Options turns it off.
+- **Korium, Korium Coverflow, PSBBN Flow and PSBBN List**, RiptOPL's looks, are on RIPPS2-themes. A theme on a drive that
+  comes up after the boot plays its own sounds and music; a theme can set both `apps.png` and `APP.png`.
+- BIBLE 7671a5d: the AUTO list waits for a drive that is not up yet, then moves on.
+- All Games no longer flashes at boot; every button hint fades in, R3 Turn Icon too; the chosen row's bar ends past its name.
+
+## Build 162 (beta, released in v1.7.0-beta): THEMES, one by one
+
+- **Downloads and Updates > THEMES** lists every theme on RIPPS2-themes: Current, Update or Not installed, each with its
+  size and a line about it, installed on its own and checked against its digest. Themes you put in THM yourself get their
+  own section, ADDED BY HAND. A new theme is in Settings > Interface > Theme at once.
+
+## Build 161 (beta, released in v1.7.0-beta): UPDATE RIPPS2
+
+- When a newer release is out, **UPDATE RIPPS2** downloads it, checks its SHA-256 and puts it in place of the copy you
+  started, safe against a power cut (the old copy keeps its name until the new one is whole; BIBLE gets two fallback paths
+  for the moment of the swap; the next start finishes or undoes a swap a power cut stopped). It refuses, with the reason,
+  a KELF copy, a PC (host:) copy or too little room. Then **Start it now?**
+
+## Build 160 (beta, released in v1.7.0-beta): STATUS > NETWORK, Downloads and Updates
+
+- **NETWORK** comes after DRIVES in STATUS: your network's line, CHECK FOR UPDATES, NETWORK SETTINGS, COVER ART and
+  ACHIEVEMENTS. Nothing goes online until you choose CHECK FOR UPDATES.
+- **Downloads and Updates** starts with START AND REFRESH EVERY DRIVE, then RIPPS2 (this copy and the latest release), the
+  languages, the themes and the launchers it finds. The PS2 uses its own HTTPS with the certificates checked.
+
+## Build 159 (beta, released in v1.7.0-beta): BIBLE for every region, rips where they fit
+
+- **Other Regions** (BIBLE's Settings): your console's region in green, found from its ROM, a row for each other region, and
+  what the copies take against the card's free space.
+- **Rips go where they fit**: the BIOS sounds and music rips list every drive and card the set fits on, with what each needs.
+- The menus say **RIPPS2 on RiptOPL legacy**, and About names the upstream commit merged.
+
 ## Build 158 (beta, v1.5.8-beta): credits, any Power-on Wait, colours that line up
 
 From the user's notes on 11/08. Released 11/08.
