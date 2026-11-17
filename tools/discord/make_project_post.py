@@ -4,8 +4,10 @@ project's mark as its author icon, the title, the pitch, where to get it, and th
 second what is new in sections, a numbered test list, how to report, and a footer with the mark. Files ride along (Discord
 here: 20 MB a file, 10 files a message); --split cuts a bigger one into 20 MB parts (name.001, .002 ...: 7-Zip joins them).
 
-    python make_project_post.py --project bible --notes notes/bible-moved.md --gif banner.gif --release URL
-        [--attach FILE ...] [--split FILE ...] [--out DIR] [--post]
+    python make_project_post.py --project bible --notes notes/bible-moved.md [--gif banner.gif] --release URL
+        [--right WORD] [--under LINE] [--attach FILE ...] [--split FILE ...] [--out DIR] [--post]
+
+Without --gif the banner is drawn: "Kill it | BIBLE" (or --right), the GitLab address (or --under) typed under it.
 
 notes.md as make_test_embed.py reads it (# pitch, ## sections, ## Test list, ## Report). {sha256:NAME} and {mb:NAME} in it
 become the SHA-256 and size of an attached or split file. --post sends to the project's webhook, read from the environment
@@ -139,7 +141,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--project', choices=sorted(PROJECTS), required=True)
     ap.add_argument('--notes', required=True)
-    ap.add_argument('--gif', required=True)
+    ap.add_argument('--gif', default='', help='a ready banner; without it: "Kill it | <NAME>" animated (make_card_gif.py)')
+    ap.add_argument('--right', default='', help="the banner's right word (default: the project's name)")
+    ap.add_argument('--under', default='', help="the banner's line (default: the project's GitLab address)")
     ap.add_argument('--release', required=True)
     ap.add_argument('--footer', required=True)
     ap.add_argument('--attach', action='append', default=[])
@@ -148,6 +152,11 @@ def main():
     ap.add_argument('--post', action='store_true')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if not a.gif:  # the user, 11/17: every project's banner says Kill it, animated over its night
+        from make_card_gif import render
+        name = PROJECTS[a.project]['name']
+        a.gif = os.path.join(a.out, '%s-kill-it.gif' % a.project)
+        render(a.project, 'Kill it', a.right or name, a.under or 'gitlab.com/akilluminati247/' + name, a.gif)
     ic = os.path.join(a.out, '%s-icon.png' % a.project)
     icon(a.project).save(ic, optimize=True)
     sources, files = {}, [a.gif, ic]

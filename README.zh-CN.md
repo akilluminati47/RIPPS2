@@ -44,22 +44,24 @@
 
 # RIPPS2
 
-> ### 开始提取：RIPPS2 构建 158，v1.5.8 测试版
+> ### 开始提取：RIPPS2 构建 170，v1.7.0 测试版
 > **RIP PS2，ELF 杀手。** 独立运行，从不破坏：你的其他 ELF 安然留在[架子](https://ripps2.pages.dev/)上（除非你要求，否则什么都不会删除），只是得到它们应得的休息。
-> 1. **[下载 RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)**（始终是最新版本）（一个文件，2,782 KB），需要的话再下载 **[主题包](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)**（Adapt 和 Adapt Rx，第 136 版：各一个配置和一张图片；RIPGRID 和 RIPFLOW 为内置），以及 **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)**，用你的语言使用 RIPPS2（33 种语言；每个版本都附带）。
+>
+> **已迁移到 GitLab（构建 170）。** 构建 159 到 169 仍向 GitHub 查询更新，什么也找不到：手动放入一次构建 170，之后它又会自行更新。
+> 1. **[下载 RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)**（始终是最新版本）（一个文件，2,819 KB），需要的话再下载 **[主题包](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)**（六个主题，也可在 PS2 的 THEMES 中安装；RIPGRID 和 RIPFLOW 为内置），以及 **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)**，用你的语言使用 RIPPS2（33 种语言；每个版本都附带）。
 > 2. 把它复制到 U 盘或记忆卡，用 FreeMcBoot、PS2BBL、wLaunchELF 或你平时运行 homebrew 的工具启动。在 PCSX2 中：**System > Start File** 并选择 `RIPPS2.elf`。
 > 3. 告诉我们效果如何：[psx-place 帖子](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)、[一个 issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)，或开发者 Discord 的 **#RIPPS2**，[discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby)（邀请有效期至 2026 年 12 月 1 日）。
 >
-> [构建 158 的新内容](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[视频](#videos)** | [所有版本](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [在 psx-place 讨论](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [构建 170 的新内容](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta) | [Changelog](CHANGELOG.md) | **[视频](#videos)** | [所有版本](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [在 psx-place 讨论](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [为 RIPPS2 制作主题](https://gitlab.com/akilluminati247/RIPPS2-themes)（无需重新构建，方便智能体） | [填充 AUDIO 和 MEDIA 文件夹](#the-sound-ripps2-was-made-with) 使用 [RIPPS2 Media Studio](tools/media-studio)（音效、音乐和视频；[下载 Windows 版](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)） | [以真正的 720p 和 1080i 查看主题：RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest)（带 HDTV 输出的 PCSX2）
 
-RIPPS2 是装在单个 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader)（Open PS2 Loader 的分支）拆开重组，并拥有自己的外观、启动器、文件浏览器和存储工具。为了最广泛的兼容性，它支持 rickgaiser 的 [Neutrino](https://github.com/rickgaiser/neutrino/releases) 作为第二个游戏核心，并支持 krHACKen 的 [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) 和 Gageformer 的 [Ember](https://github.com/Gageformer/Ember/releases) 运行 PS1 游戏：从这些链接获取它们，放到你的硬盘上，RIPPS2 就会找到。`.elf` 里只内置了引导程序 BIBLE。玻璃塔矗立在你的游戏后面，轨道阵列排列在你的文件后面，全部由 PS2 实时绘制。
+RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.
 
 - **LAUNCH DISC** 启动 PS2、PS1 和 DVD 视频光盘，在启动前告诉你光驱里是什么游戏，播放音乐 CD 时高塔会变成频谱分析仪。**RIPDISC**（构建 105）提取光驱中的光盘：游戏存到你的存储设备，CD 或 DVD 视频存到你的文件。
 - **STORAGE** 是你的游戏库：所有驱动器在同一个列表中（All Games 从第一帧起就显示全部，包括尚未响应的驱动器），封面、图片淡入截图的信息页、每个游戏的独立设置，以及用 R3 把游戏加星到 Starred Games（星标位于行首；Settings > Game Sources > Starred Games Star 可移动或隐藏它；按住 R3 4.2 秒可隐藏或显示所有星标）。L2 + R2 跳到随机游戏，Recent Games 记住你最近的启动。在游戏上按三角打开 **Hide Game**、**Delete**（整个游戏：镜像的所有部分、它的 CFG、封面和金手指；存档仅在你要求时），**Set Metadata (Rename)**，对 ISO 或 ZSO 还有 **Compress to ZSO** 或 **Uncompress to ISO**（实验性：在 ZSO 被重新读取并校验之前 ISO 会保留）。每个驱动器的游戏立即从其上次的列表显示，然后重新读取该驱动器。
 - **MEMORY FILES** 是内置文件浏览器：在记忆卡、USB、MMCE 和 HDD 之间复制、移动和删除（每次复制都会重新读取校验）；把 OPL 的 VMC 卡镜像当作文件夹打开；导出和导入 PSU 存档；编辑文本文件；打开图片，**全屏**播放 AVI 视频并带有**播放控制**（Cross 播放/暂停，Circle 停止，L1/R1 跳 10 秒，L2/R2 音量，START 循环；提示在播放时淡出，暂停时保留）（[RIPPS2 Media Studio](tools/media-studio) 能把任何视频，包括手机拍的 MP4，转换成这种文件），播放 `.mp3`、`.ogg` 和 `.wav` 文件，或标记多个一起打开，在 Launch Disc 的 CD 播放器中像一张光盘一样播放；**`.tar` 是一个蓝色文件夹**，你可以打开它、往里粘贴图片、把成员复制出来（构建 125）；在 `.tar` 上按三角可把另一个 ART 的 `.tar` 合并进来（[见下文](#covers-from-one-file-art-pack)）。**打开的文件夹是第一行**，显示项目数、已标记数、总大小和驱动器剩余空间；在它上面按 Cross 或 Square 标记全部（若已有标记则全部取消）。START 打开它的设置，其中的 **SEARCH FILES** 可在任何已启动的驱动器上按名称查找文件或文件夹并就地展开目录树。在记忆卡上按 Square 打开 **CARD MANAGER**（把卡备份为 VMC、把 VMC 的存档写入卡、清除游戏存档、格式化），在 APA HDD 上按 Square 打开 **HDD MANAGER**（它的分区、大小，以及在完整检查分区表后删除一个分区）。
 
-从构建 100 起进入**测试版**：一百个 alpha 构建，由 ripto、nuno6573、zackcage6、eliminator1403、FifthFox 和 Mr.sus.60 在主机和 PCSX2 上测试，测试版阶段还有 lukeatmynose 和 ahavasi，以及所有在 Discord 上测试的人，特别感谢 YouTube 上的所有支持。把你常用的加载器留在手边，告诉我们哪里坏了：是反馈造就了 RIPPS2。**让 RIPPS2 更新的最好方式是 [GitHub 上的 issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**：DarkNerdShawny 提了三个，v1.1.7 的 FreeMcBoot 修复就来自其中之一。向 DarkNerdShawny 学习。
+从构建 100 起进入**测试版**：一百个 alpha 构建，由 ripto、nuno6573、zackcage6、eliminator1403、FifthFox 和 Mr.sus.60 在主机和 PCSX2 上测试，测试版阶段还有 lukeatmynose 和 ahavasi，以及所有在 Discord 上测试的人，特别感谢 YouTube 上的所有支持。把你常用的加载器留在手边，告诉我们哪里坏了：是反馈造就了 RIPPS2。**让 RIPPS2 更新的最好方式是 [GitLab 上的 issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**：DarkNerdShawny 提了三个，v1.1.7 的 FreeMcBoot 修复就来自其中之一。向 DarkNerdShawny 学习。
 
 欢迎在任何地方报告错误：issue、Discord、psx-place 帖子或 YouTube 评论。YouTube 评论里的提问也能帮助其他人学习，所以也欢迎在那里提问或提建议。
 
@@ -70,16 +72,16 @@ RIPPS2 是装在单个 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 | 视频 | 时长 | 内容 |
 | --- | --- | --- |
 | [巡览](https://youtu.be/OEa8b5rbyco) | 10:48 | v1.2.8 中 RIPPS2 能做的一切：它起源的网页、你的游戏在每个主题中的样子、你的文件、你自己主机的声音、游戏内菜单以及它附带的东西，章节见简介 |
-| [v1.1.5 短片](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4)（在 GitHub 上） | 0:39 | 播放你自己曲目的 CD 播放器、Fast Boot、提取内容的去向、Set Metadata (Rename) |
+| [v1.1.5 短片](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4)（在 ripps2.pages.dev 上） | 0:39 | 播放你自己曲目的 CD 播放器、Fast Boot、提取内容的去向、Set Metadata (Rename) |
 | [v1.1.4 介绍短片](https://youtu.be/UwuKWfRtUEs) | 7:55 | v1.1.4 的全部内容，章节见简介 |
-| [v1.1.4 转轮短片](https://youtube.com/shorts/iQqR9lsar9Q)（[或在 GitHub 上](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)） | 1:10 | 按住 SELECT 出现的转轮 |
-| [v1.1.2 声音巡览](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)（在 GitHub 上） | 2:11 | 从主机提取的每个声音，一镜到底，从开机声到启动游戏 |
+| [v1.1.4 转轮短片](https://youtube.com/shorts/iQqR9lsar9Q)（[或在 ripps2.pages.dev 上](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)） | 1:10 | 按住 SELECT 出现的转轮 |
+| [v1.1.2 声音巡览](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)（在 ripps2.pages.dev 上） | 2:11 | 从主机提取的每个声音，一镜到底，从开机声到启动游戏 |
 | [v1.1.0 介绍短片](https://youtu.be/Q8ZLd6ArV8s) | 3:57 | 配合 Over the Rainbow 剪辑的 v1.1.0 |
 | [测试版介绍短片](https://youtu.be/LPjdK_E1jjM) | 9:45 | 第一个测试版 v1.0.0：RIPPS2 起源的网页，然后是你的游戏、你的文件和它附带的东西 |
 | [构建 99 短片](https://www.youtube.com/shorts/Ov5iA-tMcI8) | Short | 最后一个 alpha |
 | [构建 88 短片](https://www.youtube.com/shorts/Sqprz22tdtg) | Short | 配合 Slideshow 的构建 88 |
 | [构建 83 介绍短片](https://youtu.be/A27N9s6tumk) 和 [它的短片](https://youtube.com/shorts/4QBe5UO2KxM) | | 构建 83，alpha |
-| [构建 55 介绍短片](media/ripps2-b55-reel.mp4) 和 [构建 22 演示](media/ripps2-b22-demo.mp4)（在 GitHub 上） | | 早期 alpha |
+| [构建 55 介绍短片](media/ripps2-b55-reel.mp4) 和 [构建 22 演示](media/ripps2-b22-demo.mp4)（在 GitLab 上） | | 早期 alpha |
 
 <a id="highlights"></a>
 
@@ -93,7 +95,7 @@ RIPPS2 是装在单个 `.elf` 中的 PS2 前端：把 [RiptOPL](https://github.c
 - **设置保存在你想要的位置**：Settings > General & System > Save Settings To 可把它们保存在记忆卡上的 RIPPS2 存档、内置 HDD 上的 RIPPS2 文件夹（exFAT，或 APA HDD 的 OPL 分区）、USB、MX4SIO、iLink 或 MMCE 驱动器上（开机时最先读取），或你输入的文件夹中。
 - **画面放在电视需要的位置。** Settings > Interface > Screen：Video Mode（最高 720p 和 1080i）、Widescreen，以及 H-POS、V-POS 和 Overscan，从构建 124 起按视频模式分别保存，所以 1080i 和 480i 各有自己的居中。
 - **BIBLE 和 BOOT LOCK。** Settings > General & System > Boot Loader > **Manage** 把 akilluminati47 的引导程序 **BIBLE**（PS2BBL Extended 的分支，每个版本都由 akilluminati47 签名）安装到记忆卡、SD2PSX 或 MMCE 的 BOOT 卡或硬盘上，更新旧版，并在它自己的菜单里设置 BIBLE 的背景、启动画面和视频模式。**Boot Lock** 设置你主机实际运行的引导程序去运行 RIPPS2：PS2BBL 和 FreeMcBoot 会立即运行它，OSDMenu 把它放在菜单首位，关闭则恢复原来的状态。
-- **游戏内菜单**（Settings > Game Launching > In-Game Menu，默认开启）：L1+L2+R1+R2+SELECT+START 让游戏在自己的画面上静音暂停，下方显示 Resume、Exit Game、**Screenshot**（RIPSHOT，[见下文](#screenshots-in-game-ripshot)）、Achievements 和 Power Off（再按一次就地关闭 PS2）；RESUME 精确回到同一帧，Achievements 列出还剩哪些成就以及如何获得。**Exit Game 走主机自己的启动路径:** 当该页的 IGR Path 为空（默认）时，重置会进入浏览器，若已安装引导程序则运行它（FreeMcBoot、PS2BBL、OSDMenu 或 BIBLE），若 Boot Lock 开启则再次运行 RIPPS2，和主机开机时完全一样；都没有则进入 PS2 浏览器。从 v1.2.1 起永远不会黑屏：IGR Path 仅在重置能加载它（记忆卡或 FAT32 U 盘上的 ELF）且不是 RIPPS2 本身时才使用，被忽略时 STATUS 会告诉你。
+- **游戏内菜单**（Settings > Game Launching > In-Game Menu，默认开启）：L1+L2+R1+R2+SELECT+START 让游戏在自己的画面上静音暂停，下方显示 Resume、Exit Game、**Screenshot**（RIPSHOT，[见下文](#screenshots-in-game-ripshot)）、Achievements 和 Power Off（再按一次就地关闭 PS2）；RESUME 精确回到同一帧，Achievements 列出还剩哪些成就以及如何获得。**Exit Game 走主机自己的启动路径:** 当该页的 IGR Path 为空（默认）时，重置会进入浏览器，若已安装引导程序则运行它（FreeMcBoot、PS2BBL、OSDMenu 或 BIBLE），若 Boot Lock 开启则再次运行 RIPPS2，和主机开机时完全一样；都没有则进入 PS2 浏览器。从 v1.2.1 起永远不会黑屏：IGR Path 仅在重置能加载它（记忆卡或 FAT32 U 盘上的 ELF）且不是 RIPPS2 本身时才使用，被忽略时 STATUS 会告诉你。从构建 165 起，开启 Pad Emulator 后，**Controllers**（在 Resume 下方）可设定游戏从每个按键收到什么，在 Resume 时生效。
 - **Achievements** (SpiritofRA)：通过电脑上的 [xeRAbora](https://github.com/hacan359/xerabora) 客户端实现 RetroAchievements 遥测（固定为 [v0.1.0-alpha.18](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.18)），被追踪游戏上的徽章、托盘中的光盘，以及 **YOUR ACCOUNT**：你检查过的每个游戏及已解锁的内容；当 xeRAbora 对网络开放时，还有 **LEFT TO HUNT**：每个未解锁的成就及获得方法。
 - **Cover Art** (Settings > Network)：PS2 自己从 xlenore 在 GitHub 上的 ps2-covers 为每个没有封面的 PS2 游戏下载封面（需要网线和互联网）：选择 **HD**（280 × 400，在 HD 画面上更清晰）或 **Standard**（140 × 200，和 Open PS2 Loader 的封面一样），都是 8 位并带抖动；已有封面的游戏会保留原封面（构建 125）。**720p 和 1080i** 一次绘制完成：一个 640 像素宽、包含该模式所有行的帧，由主机自己的显示电路拉伸到屏幕上，因此每个动画都保持速度。**RIPFLOW 在 16:9 画面上显示五张封面**（720p、1080i 或开启 Widescreen），4:3 上显示三张，除非你选择数量，否则会自动展开（构建 125）。你的 **AUDIO** 文件夹在任何驱动器上都能找到，高塔和光球整夜以稳定的 60 fps 旋转。
 - **安全护栏**：每个构建都要通过 RiptOPL 的主机检查和 RIPPS2 自己的检查，RIPPS2 文件中出现任何新警告都会使其失败。
@@ -221,7 +223,7 @@ UDPFS Files 接受 OPL 的 `CD/` 和 `DVD/` 文件夹，与 ISO 一起放在共�
 
 `elf/build.sh` 获取 `elf/RIPTOPL_REF` 中指定提交的 RiptOPL，应用 `elf/patches` 中的补丁系列，加入 `elf/theme` 中 RIPPS2 的主题、字体和图片，并构建 `RIPPS2.elf`。GitHub Actions 在每次推送时运行它（"Build RIPPS2.elf"）；其产物 ELF 就是发布版。
 
-RIPPS2 跟随 RiptOPL legacy，即 [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) 上的 C 代码树（RiptOPL 本身以其 C++ 版继续发展）。它的构建通过直接的上游构建流程进入 RIPPS2，因此 OPL 核心的兼容性会随之不断进步。每个构建都在 [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2) 中测试，这是 RIPPS2 的 PCSX2 分支：一个 AI 可以操作的实验室，已经帮助推动了社区的模拟器和工具前进。它的工具集还在不断扩展，关注如今在用、一直不断抬高标准的 PS2 模拟器和文件管理器。敬请期待。
+RIPPS2 follows RiptOPL legacy, the C tree at [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader). RiptOPL's development continues in C++, and both editions are maintained upstream, so RIPPS2 keeps merging the legacy tree's upstream fixes as they land: the OPL core's compatibility keeps advancing with them. The menus name it "RiptOPL legacy"; About names the upstream commit merged. Every build is tested in [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2), RIPPS2's PCSX2 fork: a lab an AI can drive, which has already helped move the community's emulators and resource tools forward. Its toolset keeps growing, looking at the PS2 emulators and file managers in use today that have always raised the bar. Stay tuned for more.
 
 <a id="the-web-version"></a>
 
@@ -257,11 +259,11 @@ python -m http.server 8000
 
 ## 鸣谢
 
-RIPPS2 由 akilluminati47 设计和主导，与 Claude (Anthropic) 一起打造。测试者：ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith，以及所有在 Discord 上测试的人。GitHub 上的 issue：DarkNerdShawny 和每一个提 issue 的人（issue 是让 RIPPS2 更新的最好方式：向他们学习，[提一个](https://gitlab.com/akilluminati247/RIPPS2/-/issues)）。也特别感谢 YouTube 上的所有支持：无论你通过哪种方式联系我，我都乐意帮忙。
+RIPPS2 is designed and directed by akilluminati47 and built with Claude (Anthropic). Testers: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith, and everyone testing on Discord. Issues on GitHub: DarkNerdShawny and everyone who opens one (an issue is the best way to get RIPPS2 updated: be like them and [open one](https://gitlab.com/akilluminati247/RIPPS2/-/issues)). Special thanks to all the YouTube love as well: glad to help however you reach me.
 
 感谢所有让 RIPPS2 得以建立在其工作之上、与之一同测试或让它从中学习的人：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl，以及 PCSX2、ps2dev、ps2homebrew 和 Open PS2 Loader 团队。
 
-- [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader)，由 NathanNeurotic 和 [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) 团队开发（AFL-3.0），RIPPS2 建立在它们之上。他们的完整鸣谢在 RIPPS2 的 About 页面中。
+- [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy by NathanNeurotic and the [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) team (AFL-3.0), which RIPPS2 is built on. Their full credits are on RIPPS2's About page.
 - [Neutrino](https://github.com/rickgaiser/neutrino)，由 [rickgaiser](https://github.com/rickgaiser) 开发（AFL-3.0），小巧、快速、模块化的设备模拟器，是 RIPPS2 的第二个游戏核心：RIPPS2 会找到并使用你自己的任何版本的 Neutrino；RIPPS2.elf 在构建 134 之前附带过它的构建（[`elf/neutrino`](elf/neutrino/README.md)）。在 Settings > Game Launching 中将其选为 Default Loader Core。
 - [xeRAbora](https://github.com/hacan359/xerabora)，由 [hacan359](https://github.com/hacan359) 开发：电脑上的 RetroAchievements 客户端，以及 RIPPS2 通过 RiptOPL 继承的主机端 RetroAchievements 代码（MIT / AFL-3.0）。**LEFT TO HUNT** 读取仪表板在端口 18280 上的 `GET /state` 端点，它不属于有文档的主机协议，可能在 alpha 之间变化，因此 RIPPS2 固定在 **[v0.1.0-alpha.18](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.18)**，即其作者推荐的版本（alpha.10 不稳定，而 LEFT TO HUNT 读取的 `checked_only` 键只在 alpha.11 及以后的 `/state` 中存在）；已对照该版本的 `/state` 代码核对，其他版本未经测试。
 - [ESR](https://gitlab.com/ffgriever/esr/)，由 ffgriever 开发：Launch Disc 会为 ESR 光盘运行你自己的副本。

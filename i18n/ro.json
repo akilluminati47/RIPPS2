@@ -15,10 +15,6 @@
   "en": "0bf89c68477e",
   "t": "- **Un joc PS1** devine un BIN și un CUE în `EMBER/games/<Title>/`, jucat cu Ember."
  },
- "0e6d84eabbaa": {
-  "en": "0e6d84eabbaa",
-  "t": "RIPPS2 sună ca un PS2 care n-a plecat niciodată din sufragerie: **propriile sunete ale consolei Sony**, muzică de sistem Sony și **o piesă Nintendo** pentru navigare (alegerile designerului RIPPS2). Nimic din toate acestea nu vine cu RIPPS2; **[RIPPS2 Media Studio](tools/media-studio)** te duce acolo pornind de la [dump-ul BIOS al propriului PS2](https://pcsx2.net/docs/setup/bios/) (fișierul pe care îl folosește PCSX2) și de la propriile copii ale muzicii. **Start**-ul lui scoate sunetele consolei într-un folder `AUDIO` complet; aceasta e harta în care intră. Sau sari peste PC: **Settings > Audio > BIOS Sounds > Rip** scrie propriile sunete ale consolei direct în `AUDIO`: sunetele de meniu și (din build-ul 89) muzica de pornire și de lansare a jocului cântată din propriile note ale BIOS-ului. BIOS Music de lângă scoate muzica meniului, piesa ceasului (sau a ecranului roșu, sau pe amândouă: build 112). **[Turul sunetelor din v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** le redă pe toate într-o singură dublă, de la sunetul de pornire până la lansarea unui joc."
- },
  "1238c5cafd27": {
   "en": "1238c5cafd27",
   "t": "- [xeRAbora](https://github.com/hacan359/xerabora) de la [hacan359](https://github.com/hacan359): clientul RetroAchievements pentru PC și codul RetroAchievements din partea consolei pe care RIPPS2 îl moștenește prin RiptOPL (MIT / AFL-3.0). **LEFT TO HUNT** citește `GET /state` al paginii de interfață pe portul 18280, care nu face parte din protocolul documentat al consolei și se poate schimba între versiunile alpha, așa că RIPPS2 e fixat la **[v0.1.0-alpha.18](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.18)**, versiunea pe care o recomandă autorul (alpha.10 e instabilă, iar cheia `checked_only` pe care o citește LEFT TO HUNT e în `/state` doar de la alpha.11 încolo); verificat față de codul `/state` al acelei versiuni, celelalte versiuni nu sunt testate."
@@ -39,6 +35,10 @@
   "en": "1a53e5b62fab",
   "t": "[Descrierea versiunii și a PR-ului](docs/udpfs-layout-compatibility-release-and-pr.md) explică schimbările de structură, tratarea metadatelor serverului, remedierea blocării la lansare și rezultatele verificării build-urilor 145 și 146."
  },
+ "1a554b1b8eb9": {
+  "en": "1a554b1b8eb9",
+  "t": "| [Short-ul cu roțile pentru v1.1.4](https://youtube.com/shorts/iQqR9lsar9Q) ([sau pe ripps2.pages.dev](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | Roțile pentru care ții apăsat SELECT |"
+ },
  "1b244f8b7fa1": {
   "en": "1b244f8b7fa1",
   "t": "- [minimp3](https://github.com/lieff/minimp3) de la lieff (CC0 1.0, domeniu public): redarea MP3 în Memory Files și AUDIO, din build-ul 115, nemodificat în `thirdparty/minimp3` al RiptOPL."
@@ -55,13 +55,17 @@
   "en": "1d0696b1b396",
   "t": "- **Carduri MMCE**: firmware-ul [sd2psXtd](https://sd2psxtd.github.io/) pe un SD2PSX, precum cardul [SD2PSXTD](https://github.com/LinkRetro/SD2PSXTD-Hardware), citit prin [mmceman](https://github.com/ps2-mmce/mmceman) (ps2-mmce): jocuri, VMC-uri și setări pe cardul SD. **Ține firmware-ul la zi** ([sd2psxtd.github.io/download](https://sd2psxtd.github.io/download)). Comprimarea unui joc pe card necesită sd2psXtd 1.4.0 sau mai nou (redenumește imaginea terminată la locul ei); RIPPS2 întreabă mai întâi cardul, așa că cu un firmware mai vechi afli înainte să înceapă ceva și nu se poate comprima acolo. Cardul nu-și poate raporta spațiul liber, deci nici pe 1.4.0 nu există verificare de spațiu înainte de comprimare: lasă loc pentru joc și ZSO-ul lui unul lângă altul (dacă cardul se umple, lucrul se oprește și elimină ce a scris)."
  },
- "21fb04fdf89a": {
-  "en": "21fb04fdf89a",
-  "t": "| [Short-ul cu roțile pentru v1.1.4](https://youtube.com/shorts/iQqR9lsar9Q) ([sau pe GitHub](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | Roțile pentru care ții apăsat SELECT |"
+ "1d8bcf361b97": {
+  "en": "1d8bcf361b97",
+  "t": "- Raftul cu elfi din macheta web (Storage, [ripps2.pages.dev](https://ripps2.pages.dev/)) stă pe scândura de lemn din [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`, AFL-3.0)."
  },
- "233ae43d1a52": {
-  "en": "233ae43d1a52",
-  "t": "> ### Fă-i rip: RIPPS2 build 158, v1.5.8 beta"
+ "1f898dab8fe8": {
+  "en": "1f898dab8fe8",
+  "t": "> [Ce e nou în build-ul 170](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta) | [Changelog](CHANGELOG.md) | **[Videoclipuri](#videos)** | [Toate versiunile](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Discută despre el pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
+ },
+ "21d0bec5cfae": {
+  "en": "21d0bec5cfae",
+  "t": "> **RIP PS2, ucigașul de ELF-uri.** Autosuficient, niciodată distructiv: celelalte ELF-uri ale tale rămân în siguranță pe [raft](https://ripps2.pages.dev/) (nimic nu se șterge decât dacă ceri), doar primesc o odihnă binemeritată."
  },
  "24fdb4df1618": {
   "en": "24fdb4df1618",
@@ -70,10 +74,6 @@
  "2642f599dfad": {
   "en": "2642f599dfad",
   "t": "> 2. Copiază-l pe un stick USB sau pe un card de memorie și pornește-l din FreeMcBoot, PS2BBL, wLaunchELF sau ce folosești deja ca să pornești homebrew. În PCSX2: **System > Start File** și alege `RIPPS2.elf`."
- },
- "274ed9095eb6": {
-  "en": "274ed9095eb6",
-  "t": "> [Fă teme pentru RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (fără recompilare, prietenos cu agenții) | [Umple-ți folderele AUDIO și MEDIA](#the-sound-ripps2-was-made-with) cu [RIPPS2 Media Studio](tools/media-studio) (sunete, muzică și video; [descarcă-l pentru Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Vezi o temă în 720p și 1080i adevărate: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 cu ieșire HDTV)"
  },
  "293741c370f1": {
   "en": "293741c370f1",
@@ -99,33 +99,21 @@
   "en": "2f962ab31def",
   "t": "- [Neutrino](https://github.com/rickgaiser/neutrino) de la [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), emulatorul de dispozitive mic, rapid și modular care e al doilea nucleu de jocuri al RIPPS2: RIPPS2 îl găsește și îl folosește pe al tău, de orice versiune; RIPPS2.elf i-a adus build-ul până la build-ul 134 ([`elf/neutrino`](elf/neutrino/README.md)). Alege-l ca Default Loader Core în Settings > Game Launching."
  },
- "30db0e04b1f1": {
-  "en": "30db0e04b1f1",
-  "t": "> 3. Spune-ne cum a mers: [firul de pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [un issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) sau **#RIPPS2** pe Discordul dezvoltatorilor, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (invitația e valabilă până la 1 decembrie 2026)."
- },
  "324016ff9971": {
   "en": "324016ff9971",
   "t": "**Raftul cu elfi:** vitrina lui Storage. Scândura de lemn din uOPL în fața turnurilor, iar pe ea semnul RIPPS2 de zece ori: pălăria de fetru a unui elf mort, cu borul în jos în propria baltă de sânge, câte una pentru fiecare Color Theme (RIPPS2, Ember, Blood, Ectoplasm, Amethyst, Bone, Tangerine, Flamingo, Turquoise, Moonlight). Se văd trei odată, așa cum RIPFLOW arată coperți: cea din mijloc se întoarce să se uite la cursor (cu cât e mai aproape, cu atât se întoarce mai repede) și se leagănă pe arcul ei, iar Left / Right sau o atingere pe oricare vecină rotește raftul. Se oprește pe pălăria albastră RIPPS2. O pălărie apăsată își trimite Color Theme-ul peste turnuri (propria matrice de culoare a ELF-ului, așa că turnurile arată cum le face acea temă): o atingere e o rafală de culoare care traversează câmpul și se scurge înapoi în albastrul RIPPS2; ținută, tema rămâne peste toată randarea până îi dai drumul."
- },
- "376d12fba45e": {
-  "en": "376d12fba45e",
-  "t": "- [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) de la NathanNeurotic și echipa [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), pe care e construit RIPPS2. Mulțumirile lor complete sunt pe pagina About a RIPPS2."
  },
  "39ea3ac422b6": {
   "en": "39ea3ac422b6",
   "t": "| ⇄ | Launch Disc, Storage, Memory Files | `transition.adp` | **Menu sound 10** |"
  },
- "3bc2714e471a": {
-  "en": "3bc2714e471a",
-  "t": "RIPPS2 e conceput și condus de akilluminati47 și construit cu Claude (Anthropic). Testeri: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith și toți cei care testează pe Discord. Issues pe GitHub: DarkNerdShawny și toți cei care deschid unul (un issue e cel mai bun mod de a primi actualizări la RIPPS2: fii ca ei și [deschide unul](https://gitlab.com/akilluminati247/RIPPS2/-/issues)). Mulțumiri speciale și pentru toată dragostea de pe YouTube: mă bucur să ajut, oricum m-ai găsi."
+ "40670f178650": {
+  "en": "40670f178650",
+  "t": "Este **beta** din build-ul 100: o sută de build-uri alpha, testate pe console și în PCSX2 de ripto, nuno6573, zackcage6, eliminator1403, FifthFox și Mr.sus.60, iar în beta și de lukeatmynose și ahavasi, și de toți cei care testează pe Discord, cu mulțumiri speciale și pentru toată dragostea de pe YouTube. Ține-ți loaderul obișnuit la îndemână și spune-ne ce se strică: feedbackul face RIPPS2. **Cel mai bun mod de a primi actualizări la RIPPS2 este [un issue pe GitLab](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**: DarkNerdShawny a deschis trei, iar remedierea pentru FreeMcBoot din v1.1.7 a pornit de la unul dintre ele. Fii ca DarkNerdShawny."
  },
  "419e7484fd4a": {
   "en": "419e7484fd4a",
   "t": "| [Reel-ul pentru v1.1.4](https://youtu.be/UwuKWfRtUEs) | 7:55 | Tot ce aduce v1.1.4, cu capitole în descriere |"
- },
- "426ea09469c9": {
-  "en": "426ea09469c9",
-  "t": "> 1. **[Descarcă RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (mereu cea mai nouă versiune) (un singur fișier, 2.782 KB), și **[pachetul de teme](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** dacă vrei (Adapt, Adapt Rx, ediția 136: câte o configurație și o imagine; RIPGRID și RIPFLOW sunt incluse), și **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** pentru RIPPS2 în limba ta (33 de limbi; fiecare versiune îl conține)."
  },
  "42ded21b4105": {
   "en": "42ded21b4105",
@@ -134,6 +122,10 @@
  "438133fa30ae": {
   "en": "438133fa30ae",
   "t": "| `bgm_01 Red Screen.wav` | **Red Screen** (avertismentul de disc, 5:31) | Muzică de sistem PS2 (Sony): piesa ecranului roșu „introdu un disc” | Scoate-o în RIPPS2: **Audio Settings > BIOS Music > THE RED SCREEN MUSIC** (BOTH din aceeași listă le scoate pe cea a meniului și pe cea a ecranului roșu una după alta, fiecare în fișierul ei) |"
+ },
+ "44eb38eb12c3": {
+  "en": "44eb38eb12c3",
+  "t": "RIPPS2 a început ca temă web, iar acea versiune e încă aici: **demo live** la https://ripps2.pages.dev/"
  },
  "47695ff8d2b4": {
   "en": "47695ff8d2b4",
@@ -155,6 +147,10 @@
   "en": "4c2b632c03a3",
   "t": "Mulțumim tuturor celor pe a căror muncă se sprijină RIPPS2, cu care testează sau de la care a învățat: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, și echipelor PCSX2, ps2dev, ps2homebrew și Open PS2 Loader."
  },
+ "4fc0d6ad347a": {
+  "en": "4fc0d6ad347a",
+  "t": "> [Fă teme pentru RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (fără recompilare, prietenos cu agenții) | [Umple-ți folderele AUDIO și MEDIA](#the-sound-ripps2-was-made-with) cu [RIPPS2 Media Studio](tools/media-studio) (sunete, muzică și video; [descarcă-l pentru Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Vezi o temă în 720p și 1080i adevărate: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 cu ieșire HDTV)"
+ },
  "505102f81904": {
   "en": "505102f81904",
   "t": "- **Un joc PS2** devine un ISO în folderul DVD sau CD al unei unități, în lista ta de jocuri. Un joc de peste 4 GB care merge pe o unitate FAT32 e salvat în schimb ca bucățile de 1 GB ale Open PS2 Loader cu ul.cfg; pe o unitate exFAT (un stick USB, MX4SIO, iLink sau HDD-ul intern) rămâne un singur ISO. Spațiul de pe unitate e verificat înainte să înceapă rip-ul."
@@ -175,10 +171,6 @@
   "en": "569a0601fd4f",
   "t": "**Stâlpii:** turnuri de date din sticlă cu muchii strălucitoare, îmbinări, celule care pâlpâie și impulsuri de energie, pe o podea care reflectă. Turnurile se ridică din pământ la încărcare, apoi respiră și se unduiesc; cursorul trimite unde, iar un clic declanșează o explozie. Își adaptează rezoluția pe dispozitive lente, se oprește în afara ecranului și respectă mișcarea redusă."
  },
- "5946fd60ebad": {
-  "en": "5946fd60ebad",
-  "t": "Este **beta** din build-ul 100: o sută de build-uri alpha, testate pe console și în PCSX2 de ripto, nuno6573, zackcage6, eliminator1403, FifthFox și Mr.sus.60, iar în beta și de lukeatmynose și ahavasi, și de toți cei care testează pe Discord, cu mulțumiri speciale și pentru toată dragostea de pe YouTube. Ține-ți loaderul obișnuit la îndemână și spune-ne ce se strică: feedbackul face RIPPS2. **Cel mai bun mod de a primi actualizări la RIPPS2 este [un issue pe GitHub](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**: DarkNerdShawny a deschis trei, iar remedierea pentru FreeMcBoot din v1.1.7 a pornit de la unul dintre ele. Fii ca DarkNerdShawny."
- },
  "5a506ef4aa18": {
   "en": "5a506ef4aa18",
   "t": "Din build-ul 104 se traduce fiecare cuvânt pe care îl arată RIPPS2, atât propriile pagini și indicații, cât și setările Open PS2 Loader. Fiecare build vine cu **`RIPPS2-languages.zip`**: copiază folderul `LNG` în rădăcina unei unități USB, a partiției OPL a HDD-ului sau a unui card MMCE (sau fișierele din el în `mc0:/RIPPS2`), apoi alege limba în **Settings > Interface > Language**. 33 de limbi citesc RIPPS2 în întregime, de la franceză, spaniolă, germană și portugheză la rusă, greacă, turcă, vietnameză, laoțiană, chineză, japoneză și coreeană, iar araba și persana de la dreapta la stânga cu literele legate; o limbă care are nevoie de alte litere își are fontul în pachet alături. Corecturile și limbile noi merg în [`elf/lang`](elf/lang) (câte un `<Language>.yml`; `python3 elf/lang/ripps2lang.py check` le verifică)."
@@ -186,10 +178,6 @@
  "5ab6ef993999": {
   "en": "5ab6ef993999",
   "t": "**Telefoane ținute vertical** (`letterbox.js`): site-ul rulează într-un player cu benzi în partea de sus a ecranului, având deasupra doar decupajul camerei și al colțurilor rotunjite, așezat ca pe un ecran orizontal și scalat să încapă. Dedesubt, o săgeată în sus spre player, o notă luminoasă să faci zoom cu degetele sau să rotești telefonul, și un comutator între o casetă 16:9 și una 4:3 (ținut minte); o notă de subsol în colțul din dreapta jos spune RIPPS2 (vision interactive mock-up). Rotirea telefonului revine la pagina întreagă, pe pagina pe care o arăta playerul. `?letterbox=1` arată playerul pe un desktop."
- },
- "5b40770847c8": {
-  "en": "5b40770847c8",
-  "t": "- **Teme pe care le poți face ale tale.** Panouri de sticlă mată peste imaginea fiecărui joc, un element **Grid** pentru coperți, înclinare cu stick-ul drept care mișcă o pagină întreagă ca pe o singură foaie, și primul pachet, **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt și Adapt Rx, fiecare configurație începe cu un glosar al tuturor cheilor, cu un verificator și o referință a cheilor pentru oricine (sau orice agent) vrea să facă altele. RIPGRID și RIPFLOW sunt incluse, iar temele făcute pentru Open PS2 Loader merg așa cum sunt. Ține **SELECT** 4,2 secunde pe o listă de jocuri și temele tale se deschid într-un panou din care alegi (Settings > Interface > Hold SELECT: List, Cycle pentru tema următoare, sau Off). În RIPGRID și RIPFLOW, ține stick-ul drept într-o parte 0,42 s și cutia aleasă se întoarce pe coperta din spate, iar grila își dă paginile cu o alunecare."
  },
  "5b8af474eebc": {
   "en": "5b8af474eebc",
@@ -203,13 +191,17 @@
   "en": "60f96e9259c8",
   "t": "<sub>Sunetele de meniu sunt numerotate așa cum Media Studio listează un dump SCPH-39001. Start pune deja majoritatea la locul lor; pentru această hartă, convertește save, error, random și cele două sunete de unitate din sunetele de meniu numite aici.</sub>"
  },
- "67788a3fdaa3": {
-  "en": "67788a3fdaa3",
-  "t": "| [Turul sunetelor din v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (pe GitHub) | 2:11 | Fiecare sunet scos din consolă, într-o singură dublă, de la sunetul de pornire până la lansarea unui joc |"
+ "680e5ae3b8b9": {
+  "en": "680e5ae3b8b9",
+  "t": "| [Turul sunetelor din v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (pe ripps2.pages.dev) | 2:11 | Fiecare sunet scos din consolă, într-o singură dublă, de la sunetul de pornire până la lansarea unui joc |"
  },
  "68edcf86e41c": {
   "en": "68edcf86e41c",
   "t": "- **BIBLE și BOOT LOCK.** Settings > General & System > Boot Loader > **Manage** instalează **BIBLE**, boot loaderul lui akilluminati47 (un fork al PS2BBL Extended, fiecare versiune semnată de akilluminati47), pe un card de memorie, un card BOOT SD2PSX sau MMCE sau pe HDD, actualizează unul mai vechi și setează fundalul, ecranul de pornire și modul video al BIBLE dintr-un meniu propriu. **Boot Lock** setează boot loaderul pe care consola ta îl pornește de fapt astfel încât să pornească RIPPS2: PS2BBL și FreeMcBoot îl pornesc imediat, OSDMenu îl pune primul în meniul lui, iar dezactivarea pune înapoi ce era înainte."
+ },
+ "7178a9528c15": {
+  "en": "7178a9528c15",
+  "t": "> **Mutat pe GitLab (build 170).** Build-urile 159 până la 169 încă cer actualizări de la GitHub și nu găsesc nimic: pune build-ul 170 manual o dată, și se va actualiza din nou singur."
  },
  "72db6e21b0bb": {
   "en": "72db6e21b0bb",
@@ -227,6 +219,10 @@
   "en": "75ae3c119793",
   "t": "- [wLaunchELF](https://github.com/ps2homebrew/wLaunchELF) de la echipa ps2homebrew și wLaunchELF R3Z de la NathanNeurotic: modelele de comportament pentru exploratorul Memory Files și grila lui de setări."
  },
+ "76bac439d7fd": {
+  "en": "76bac439d7fd",
+  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) de la El Isra (israpps) și [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) de la saildot4k: BOOT LOCK le editează configurația astfel încât consola să pornească RIPPS2 (din build-ul 116 și pe cea a FreeMcBoot și OSDMenu). De la build-ul 134, RIPPS2.elf are [BIBLE](https://gitlab.com/akilluminati247/BIBLE), fork-ul PS2BBL Extended al lui akilluminati47, fiecare versiune semnată de akilluminati47, pe care **Boot Loader > Manage** îl instalează și îl actualizează (build-urile 69-133 aveau PS2BBL 1.2.0 de la El Isra). Licența GPL-3.0 și codul sunt în [`elf/bible`](elf/bible/README.md). De la build-ul 138, legarea de card pornește imaginea IOPRP din [KELFBinder](https://github.com/israpps/KELFBinder) de la El Isra (GPL-3.0, purtată ca date în [`elf/kelfbinder`](elf/kelfbinder/README.md)); consola face criptarea și nu e nevoie de chei."
+ },
  "7c613ae2e427": {
   "en": "7c613ae2e427",
   "t": "## Propriile tale sunete și muzică"
@@ -243,13 +239,13 @@
   "en": "801b0c43a8b7",
   "t": "| **Memory Files** | Sferele |"
  },
+ "83c6c1ca0d4b": {
+  "en": "83c6c1ca0d4b",
+  "t": "- **Un meniu în joc** (Settings > Game Launching > In-Game Menu, activat implicit): L1+L2+R1+R2+SELECT+START pune un joc pe pauză, în liniște, peste propria lui imagine, sub Resume, Exit Game, **Screenshot** (RIPSHOT, [mai jos](#screenshots-in-game-ripshot)), Achievements și Power Off (o a doua apăsare oprește PS2 pe loc); RESUME redă exact cadrul, iar Achievements listează ce ți-a mai rămas de vânat și cum îl obții. **Exit Game trece prin propriul drum de pornire al consolei:** cu IGR Path de pe acea pagină gol (implicit), resetarea merge la browser, care pornește boot loaderul tău (FreeMcBoot, PS2BBL, OSDMenu sau BIBLE) dacă e instalat unul, și din nou RIPPS2 cu Boot Lock activat, așa cum pornește consola la pornire; fără niciunul, browserul PS2. Din v1.2.1 nu mai e niciodată un ecran negru: un IGR Path e folosit doar când resetarea îl poate încărca (un ELF pe un card de memorie sau pe o unitate USB FAT32) și nu e chiar RIPPS2, iar STATUS spune când unul e sărit. Din build-ul 165, cu Pad Emulator pornit, **Controllers** (sub Resume) stabilește ce primește jocul pentru fiecare buton, aplicat la Resume."
+ },
  "85be5f3270be": {
   "en": "85be5f3270be",
   "t": "| [Reel-ul pentru v1.1.0](https://youtu.be/Q8ZLd6ArV8s) | 3:57 | v1.1.0, montată pe Over the Rainbow |"
- },
- "86acc3fa68b2": {
-  "en": "86acc3fa68b2",
-  "t": "> [Ce e nou în build-ul 158](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[Videoclipuri](#videos)** | [Toate versiunile](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Discută despre el pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
  },
  "8949c310528f": {
   "en": "8949c310528f",
@@ -258,14 +254,6 @@
  "8b21d2e8e31d": {
   "en": "8b21d2e8e31d",
   "t": "Într-un joc, L1+L2+R1+R2+SELECT+START, apoi **SCREENSHOT**: cadrul care era pe ecran când s-a deschis meniul, fără meniu. Alege **ART** (imaginea de captură a jocului, 250 x 188, `_SCR`, `_SCR2`...), **MEDIA** (mărime completă, într-un folder cu numele jocului) sau **BOTH**; fiecare arată fișierul care va rezulta, mărimea lui și capturile rămase. **SAVE** estompează meniul, **KEEP** sau **DELETE** decide."
- },
- "8b6811558aea": {
-  "en": "8b6811558aea",
-  "t": "> **RIP PS2, ucigașul de ELF-uri.** Autosuficient, niciodată distructiv: celelalte ELF-uri ale tale rămân în siguranță pe [raft](https://ripps2.pages.dev/) (nimic nu se șterge decât dacă ceri), doar primesc o odihnă binemeritată."
- },
- "8e71746a6581": {
-  "en": "8e71746a6581",
-  "t": "Mulțumim lui Warksmith pentru bibliotecile de jocuri UDPFS și întoarcerea din joc (build-urile 145 până la 154) și lui Berion pentru verificarea codului pentru hard diskul APA."
  },
  "93042ebb972b": {
   "en": "93042ebb972b",
@@ -279,13 +267,13 @@
   "en": "96700b69a62e",
   "t": "**Sferele:** douăsprezece formații (Browser Orbit, Borromean Rings, Torus Orbit, Icosahedron, Double Helix, Strange Attractor, Trefoil Knot, Mobius Strip, Klein Bottle, Golden Spiral, Lissajous și Seven-Point Star), fiecare cu câte sfere îi trebuie, care se despart și se unesc între ele. Ca în Memory Files din ELF, conturul fiecărei forme se desenează cu un fulger când se deschide fila și de fiecare dată când o formație se așază, rămâne cam două secunde și se stinge. Apasă și ține scena (sau ține `L`, ori L2 sau Cross de pe un controler) pentru tot traseul, nemișcat; trage în timp ce ții ca să rotești formația, care alunecă până la oprire când îi dai drumul (stick-ul drept al unui controler o rotește și el). Schimbă cu o glisare, glifele Left / Right de lângă nume, tastele săgeți, sau cruciulița ori butoanele de umăr ale unui controler."
  },
+ "9701c415e0a8": {
+  "en": "9701c415e0a8",
+  "t": "> ### Fă-i rip: RIPPS2 build 170, v1.7.0 beta"
+ },
  "98eeade98be6": {
   "en": "98eeade98be6",
   "t": "## Repere"
- },
- "993df9d58da5": {
-  "en": "993df9d58da5",
-  "t": "| [Short-ul pentru v1.1.5](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (pe GitHub) | 0:39 | Playerul CD pentru propriile piese, Fast Boot, unde ajung rip-urile, Set Metadata (Rename) |"
  },
  "9a0b3a11db84": {
   "en": "9a0b3a11db84",
@@ -311,10 +299,6 @@
   "en": "a4f2c110a598",
   "t": "| **Launch Disc** | Stâlpii, cu o explozie dublă trasă în centrul câmpului |"
  },
- "a70e85fb5ee7": {
-  "en": "a70e85fb5ee7",
-  "t": "- Raftul cu elfi din macheta web (Storage, [ripps2.pages.dev](https://ripps2.pages.dev/)) stă pe scândura de lemn din [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`, AFL-3.0)."
- },
  "a928afd611e2": {
   "en": "a928afd611e2",
   "t": "## Cum se construiește"
@@ -327,9 +311,9 @@
   "en": "aa7c330a03a6",
   "t": "- **Parapete**: fiecare build trece verificările de host ale RiptOPL și pe cele ale RIPPS2, iar un avertisment nou într-un fișier RIPPS2 îl pică."
  },
- "ad4809e8e40c": {
-  "en": "ad4809e8e40c",
-  "t": "- **Un meniu în joc** (Settings > Game Launching > In-Game Menu, activat implicit): L1+L2+R1+R2+SELECT+START pune un joc pe pauză, în liniște, peste propria lui imagine, sub Resume, Exit Game, **Screenshot** (RIPSHOT, [mai jos](#screenshots-in-game-ripshot)), Achievements și Power Off (o a doua apăsare oprește PS2 pe loc); RESUME redă exact cadrul, iar Achievements listează ce ți-a mai rămas de vânat și cum îl obții. **Exit Game trece prin propriul drum de pornire al consolei:** cu IGR Path de pe acea pagină gol (implicit), resetarea merge la browser, care pornește boot loaderul tău (FreeMcBoot, PS2BBL, OSDMenu sau BIBLE) dacă e instalat unul, și din nou RIPPS2 cu Boot Lock activat, așa cum pornește consola la pornire; fără niciunul, browserul PS2. Din v1.2.1 nu mai e niciodată un ecran negru: un IGR Path e folosit doar când resetarea îl poate încărca (un ELF pe un card de memorie sau pe o unitate USB FAT32) și nu e chiar RIPPS2, iar STATUS spune când unul e sărit."
+ "ad5d5f759bf3": {
+  "en": "ad5d5f759bf3",
+  "t": "> 3. Spune-ne cum a mers: [firul de pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [un issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) sau **#RIPPS2** pe Discordul dezvoltatorilor, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (invitația e valabilă până la 1 decembrie 2026)."
  },
  "af3b1669b5f4": {
   "en": "af3b1669b5f4",
@@ -338,6 +322,14 @@
  "b0a6e7370567": {
   "en": "b0a6e7370567",
   "t": "| Muzică | Piesă | De unde | Cum o obții |"
+ },
+ "b0d6aa4bce57": {
+  "en": "b0d6aa4bce57",
+  "t": "| [Short-ul pentru v1.1.5](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (pe ripps2.pages.dev) | 0:39 | Playerul CD pentru propriile piese, Fast Boot, unde ajung rip-urile, Set Metadata (Rename) |"
+ },
+ "b3b371a42b47": {
+  "en": "b3b371a42b47",
+  "t": "- **Teme pe care le poți face ale tale.** Panouri de sticlă mată peste imaginea fiecărui joc, un element **Grid** pentru coperți, înclinare cu stick-ul drept care mișcă o pagină întreagă ca pe o singură foaie, și primul pachet, **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt și Adapt Rx, fiecare configurație începe cu un glosar al tuturor cheilor, cu un verificator și o referință a cheilor pentru oricine (sau orice agent) vrea să facă altele. RIPGRID și RIPFLOW sunt incluse, iar temele făcute pentru Open PS2 Loader merg așa cum sunt. Ține **SELECT** 4,2 secunde pe o listă de jocuri și temele tale se deschid într-un panou din care alegi (Settings > Interface > Hold SELECT: List, Cycle pentru tema următoare, sau Off). În RIPGRID și RIPFLOW, ține stick-ul drept într-o parte 0,42 s și cutia aleasă se întoarce pe coperta din spate, iar grila își dă paginile cu o alunecare."
  },
  "b4547f8c71ce": {
   "en": "b4547f8c71ce",
@@ -350,10 +342,6 @@
  "b7ec1e99d662": {
   "en": "b7ec1e99d662",
   "t": "- [Apollo Save Tool](https://github.com/bucanero/apollo-ps2) de la bucanero: modelul pentru uneltele de salvări (PSU, imagini de card). Codul e al RIPPS2, scris pornind de la formate."
- },
- "b9a17e01f56e": {
-  "en": "b9a17e01f56e",
-  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) de la El Isra (israpps) și [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) de la saildot4k: BOOT LOCK le editează configurația astfel încât consola să pornească RIPPS2 (din build-ul 116 și pe cea a FreeMcBoot și OSDMenu). De la build-ul 134, RIPPS2.elf are [BIBLE](https://gitlab.com/akilluminati247/BIBLE), fork-ul PS2BBL Extended al lui akilluminati47, fiecare versiune semnată de akilluminati47, pe care **Boot Loader > Manage** îl instalează și îl actualizează (build-urile 69-133 aveau PS2BBL 1.2.0 de la El Isra). Licența GPL-3.0 și codul sunt în [`elf/bible`](elf/bible/README.md). De la build-ul 138, legarea de card pornește imaginea IOPRP din [KELFBinder](https://github.com/israpps/KELFBinder) de la El Isra (GPL-3.0, purtată ca date în [`elf/kelfbinder`](elf/kelfbinder/README.md)); consola face criptarea și nu e nevoie de chei."
  },
  "b9a7a548f42d": {
   "en": "b9a7a548f42d",
@@ -379,10 +367,6 @@
   "en": "bdb6904caf1b",
   "t": "- **Adaptoarele de rețea și HDD-ul intern.** RIPPS2 folosește pentru fiecare adaptor de rețea propriul driver DEV9 al PS2SDK, cel folosit de loaderele actuale, și deosebește singur cele două tipuri: adaptoarele pentru locașul de extensie al consolelor fat (SCPH-10281, SCPH-10350, și adaptoarele IDE și SATA făcute din ele) și portul integrat al modelului slim, plus adaptorul PC CARD al primelor console japoneze (SCPH-10000 până la 18000). Nu există driver vechi de ales. HDD-ul e citit la fel, fie APA, fie exFAT, iar un adaptor HDPro își primește propriul driver. Jocurile SMB, UDPBD și descărcarea de imagini folosesc toate același adaptor. Dacă al tău nu apare, scrie modelul adaptorului și al consolei."
  },
- "bea8ee5528d7": {
-  "en": "bea8ee5528d7",
-  "t": "| [Reel-ul build-ului 55](media/ripps2-b55-reel.mp4) și [demo-ul build-ului 22](media/ripps2-b22-demo.mp4) (pe GitHub) | | Primele versiuni alpha |"
- },
  "c1bc4a56fd54": {
   "en": "c1bc4a56fd54",
   "t": "- **STORAGE** este biblioteca ta de jocuri: fiecare unitate într-o singură listă (All Games le arată pe toate de la primul cadru, inclusiv o unitate care încă n-a răspuns), cu coperți, o pagină de informații a cărei imagine trece treptat în capturi de ecran, setări pentru fiecare joc și R3 ca să pui o stea unui joc în Starred Games (steaua stă la începutul rândului; Settings > Game Sources > Starred Games Star o mută sau o ascunde; R3 ținut 4,2 s ascunde sau arată toate stelele). L2 + R2 sare la un joc aleatoriu, iar Recent Games păstrează ultimele tale lansări. Triunghi pe un joc oferă **Hide Game**, **Delete** (tot jocul: fiecare parte a imaginii, CFG-ul, coperțile și cheat-urile; salvările doar dacă spui), **Set Metadata (Rename)** și, pentru un ISO sau ZSO, **Compress to ZSO** sau **Uncompress to ISO** (experimental: ISO-ul rămâne până când ZSO-ul a fost citit înapoi și verificat). Jocurile fiecărei unități apar imediat din ultima ei listă, apoi unitatea e citită din nou."
@@ -390,6 +374,10 @@
  "c2409d3b212c": {
   "en": "c2409d3b212c",
   "t": "| ✕ | Confirmare | `confirm.adp` | **Menu sound 5** |"
+ },
+ "c6d08cb4a7b2": {
+  "en": "c6d08cb4a7b2",
+  "t": "| [Reel-ul build-ului 55](media/ripps2-b55-reel.mp4) și [demo-ul build-ului 22](media/ripps2-b22-demo.mp4) (pe GitLab) | | Primele versiuni alpha |"
  },
  "c8eb072f3f8f": {
   "en": "c8eb072f3f8f",
@@ -419,10 +407,6 @@
   "en": "d27e9ed90727",
   "t": "USB-ul PS2 e lent (USB 1.1, cam 1 MB pe secundă): un DVD întreg pe un stick durează peste o oră, pe HDD-ul exFAT intern o fracțiune din asta. Estimarea învață viteza consolei tale de la primul tău rip."
  },
- "d31f61e4764e": {
-  "en": "d31f61e4764e",
-  "t": "RIPPS2 a început ca temă web, iar acea versiune e încă aici: **demo live** la https://ripps2.pages.dev/"
- },
  "d3c6fbcfcabb": {
   "en": "d3c6fbcfcabb",
   "t": "## Coperți dintr-un singur fișier (ART Pack)"
@@ -447,21 +431,9 @@
   "en": "d94d1e65b49a",
   "t": "| | Moment | Fișier în `AUDIO` | Sunetul Sony, din propriul PS2 (Media Studio > Your BIOS) |"
  },
- "d9545baa32a6": {
-  "en": "d9545baa32a6",
-  "t": "RIPPS2 este un front end pentru PS2 într-un singur `.elf`: o demontare și reconstruire a [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) (fork-ul Open PS2 Loader), cu propriul aspect, lansatoare, explorator de fișiere și unelte pentru salvări. Pentru cea mai largă compatibilitate suportă [Neutrino](https://github.com/rickgaiser/neutrino/releases) de la rickgaiser ca al doilea nucleu de jocuri, precum și [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) de la krHACKen și [Ember](https://github.com/Gageformer/Ember/releases) de la Gageformer pentru jocuri PS1: descarcă-le de la acele linkuri, pune-le pe unitatea ta și RIPPS2 le găsește. Doar BIBLE, boot loaderul, vine în interiorul `.elf`. Turnuri de sticlă stau în spatele jocurilor tale și formații orbitale în spatele fișierelor tale, totul desenat live de PS2."
- },
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **O pornire rapidă.** Settings > Game Sources > Cache > **Fast Boot** citește la pornire doar unitatea lui RIPPS2: setările și sunetele de lângă `RIPPS2.ELF`, și fiecare listă din cache-ul ei. Celelalte unități așteaptă până apeși SELECT pe pagina lor sau alegi unul dintre jocurile lor. Un joc ales în timp ce RIPPS2 încă citește sau scrie așteaptă în spatele unui panou care spune ce a mai rămas (START NOW pornește imediat), așa că o lansare nu taie niciodată o scriere."
- },
- "dbfbc3e82453": {
-  "en": "dbfbc3e82453",
-  "t": "RIPPS2 urmează RiptOPL legacy, arborele în C de la [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (RiptOPL însuși continuă ca ediția sa în C++). Build-urile sale ajung în RIPPS2 printr-un flux direct din upstream, așa că compatibilitatea nucleului OPL continuă să avanseze odată cu ele. Fiecare build este testat în [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2), fork-ul PCSX2 al RIPPS2: un laborator pe care îl poate conduce o IA și care a ajutat deja emulatoarele și uneltele comunității să avanseze. Setul său de unelte continuă să crească, privind la emulatoarele PS2 și managerii de fișiere folosiți azi, care au ridicat mereu ștacheta. Urmează mai multe."
- },
- "de8f1cb0c1f9": {
-  "en": "de8f1cb0c1f9",
-  "t": "- Planet N Compact de la [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`), și Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`, inclus din build-ul 115 ca `builtin:ripps2condensed`, fontul de liste al Adapt). [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular, Bold, Bold Case) e desenat pentru RIPPS2; propriul lui repo are fonturile ca TTF și WOFF2 sub OFL."
  },
  "e1e11a9f5baf": {
   "en": "e1e11a9f5baf",
@@ -478,6 +450,10 @@
  "e7fc7fe8dceb": {
   "en": "e7fc7fe8dceb",
   "t": "- **Setările tale unde le vrei**: Settings > General & System > Save Settings To le păstrează în salvarea RIPPS2 de pe un card de memorie, într-un folder RIPPS2 de pe HDD-ul intern (exFAT, sau partiția OPL a HDD-ului APA), pe o unitate USB, MX4SIO, iLink sau MMCE (citite primele la pornire), sau într-un folder pe care îl scrii."
+ },
+ "e8561427232a": {
+  "en": "e8561427232a",
+  "t": "RIPPS2 sună ca un PS2 care n-a plecat niciodată din sufragerie: **propriile sunete ale consolei Sony**, muzică de sistem Sony și **o piesă Nintendo** pentru navigare (alegerile designerului RIPPS2). Nimic din toate acestea nu vine cu RIPPS2; **[RIPPS2 Media Studio](tools/media-studio)** te duce acolo pornind de la [dump-ul BIOS al propriului PS2](https://pcsx2.net/docs/setup/bios/) (fișierul pe care îl folosește PCSX2) și de la propriile copii ale muzicii. **Start**-ul lui scoate sunetele consolei într-un folder `AUDIO` complet; aceasta e harta în care intră. Sau sari peste PC: **Settings > Audio > BIOS Sounds > Rip** scrie propriile sunete ale consolei direct în `AUDIO`: sunetele de meniu și (din build-ul 89) muzica de pornire și de lansare a jocului cântată din propriile note ale BIOS-ului. BIOS Music de lângă scoate muzica meniului, piesa ceasului (sau a ecranului roșu, sau pe amândouă: build 112). **[Turul sunetelor din v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** le redă pe toate într-o singură dublă, de la sunetul de pornire până la lansarea unui joc."
  },
  "e9327262f54a": {
   "en": "e9327262f54a",
@@ -502,6 +478,14 @@
  "f55efbafe641": {
   "en": "f55efbafe641",
   "t": "## Fă rip unui disc"
+ },
+ "f6b0428baa22": {
+  "en": "f6b0428baa22",
+  "t": "- Planet N Compact de la [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`), și Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`, inclus din build-ul 115 ca `builtin:ripps2condensed`, fontul de liste al Adapt). [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular, Bold, Bold Case) e desenat pentru RIPPS2; propriul lui repo are fonturile ca TTF și WOFF2 sub OFL."
+ },
+ "fb2b242c491f": {
+  "en": "fb2b242c491f",
+  "t": "> 1. **[Descarcă RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (mereu cea mai nouă versiune) (un singur fișier, 2.819 KB), și **[pachetul de teme](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** dacă vrei (șase teme, care se instalează și din THEMES pe PS2; RIPGRID și RIPFLOW sunt incluse), și **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** pentru RIPPS2 în limba ta (33 de limbi; fiecare versiune îl conține)."
  },
  "fbfc328db8db": {
   "en": "fbfc328db8db",

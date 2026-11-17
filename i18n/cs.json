@@ -15,10 +15,6 @@
   "en": "0bf89c68477e",
   "t": "- **Hra pro PS1** se stane BIN a CUE v `EMBER/games/<Title>/`, hraná s Emberem."
  },
- "0e6d84eabbaa": {
-  "en": "0e6d84eabbaa",
-  "t": "RIPPS2 zní jako PS2, která nikdy neopustila obývák: **vlastní zvuky konzole od Sony**, systémová hudba Sony a **jedna skladba od Nintenda** k procházení (výběr samotného návrháře RIPPS2). Nic z toho se s RIPPS2 nedodává; **[RIPPS2 Media Studio](tools/media-studio)** tě k tomu dovede z [dumpu BIOSu tvé vlastní PS2](https://pcsx2.net/docs/setup/bios/) (soubor, který používá PCSX2) a tvých vlastních kopií hudby. Jeho **Start** ripne zvuky konzole do úplné složky `AUDIO`; tohle je mapa, do které se zařadí. Nebo vynech PC: **Settings > Audio > BIOS Sounds > Rip** zapíše vlastní zvuky konzole přímo do `AUDIO`: zvuky menu a (od buildu 89) hudbu při startu a spuštění hry zahranou z vlastních not BIOSu. BIOS Music vedle ripne hudbu menu, skladbu hodin (nebo červené obrazovky, nebo obě: build 112). **[Prohlídka zvuků k v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** přehraje každý z nich v jednom záběru, od zvuku spuštění po spuštění hry."
- },
  "1238c5cafd27": {
   "en": "1238c5cafd27",
   "t": "- [xeRAbora](https://github.com/hacan359/xerabora) od [hacan359](https://github.com/hacan359): klient RetroAchievements pro PC a kód RetroAchievements na straně konzole, který RIPPS2 dědí přes RiptOPL (MIT / AFL-3.0). **LEFT TO HUNT** čte `GET /state` stránky rozhraní na portu 18280, který není součástí zdokumentovaného protokolu konzole a může se mezi alfami měnit, proto je RIPPS2 připnutý na **[v0.1.0-alpha.18](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.18)**, vydání, které doporučuje jeho autor (alpha.10 je nestabilní a klíč `checked_only`, který LEFT TO HUNT čte, je v `/state` až od alpha.11); ověřeno proti kódu `/state` toho vydání, jiné verze nejsou otestované."
@@ -39,6 +35,10 @@
   "en": "1a53e5b62fab",
   "t": "[Popis vydání a PR](docs/udpfs-layout-compatibility-release-and-pr.md) vysvětluje změny uspořádání, zacházení s metadaty serveru, opravu zamrznutí při spuštění a výsledky ověření buildů 145 a 146."
  },
+ "1a554b1b8eb9": {
+  "en": "1a554b1b8eb9",
+  "t": "| [Short s koly k v1.1.4](https://youtube.com/shorts/iQqR9lsar9Q) ([nebo na ripps2.pages.devu](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | Kola, kvůli kterým držíš SELECT |"
+ },
  "1b244f8b7fa1": {
   "en": "1b244f8b7fa1",
   "t": "- [minimp3](https://github.com/lieff/minimp3) od lieff (CC0 1.0, volné dílo): přehrávání MP3 v Memory Files a AUDIO, od buildu 115, beze změn v `thirdparty/minimp3` z RiptOPL."
@@ -55,13 +55,17 @@
   "en": "1d0696b1b396",
   "t": "- **Karty MMCE**: firmware [sd2psXtd](https://sd2psxtd.github.io/) v SD2PSX, jako je karta [SD2PSXTD](https://github.com/LinkRetro/SD2PSXTD-Hardware), čtené přes [mmceman](https://github.com/ps2-mmce/mmceman) (ps2-mmce): hry, VMC a nastavení na SD kartě. **Udržuj firmware aktuální** ([sd2psxtd.github.io/download](https://sd2psxtd.github.io/download)). Komprimace hry na kartě vyžaduje sd2psXtd 1.4.0 nebo novější (přejmenuje hotový obraz na jeho místo); RIPPS2 se nejdřív zeptá karty, takže se starším firmwarem se to dozvíš dřív, než cokoli začne, a komprimovat tam nejde. Karta neumí ohlásit své volné místo, takže ani na 1.4.0 se před komprimací místo nekontroluje: nech místo pro hru a její ZSO vedle sebe (pokud se karta zaplní, práce se zastaví a odstraní, co zapsala)."
  },
- "21fb04fdf89a": {
-  "en": "21fb04fdf89a",
-  "t": "| [Short s koly k v1.1.4](https://youtube.com/shorts/iQqR9lsar9Q) ([nebo na GitHubu](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | Kola, kvůli kterým držíš SELECT |"
+ "1d8bcf361b97": {
+  "en": "1d8bcf361b97",
+  "t": "- Police s elfy z webové makety (Storage, [ripps2.pages.dev](https://ripps2.pages.dev/)) stojí na dřevěném prknu z [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`, AFL-3.0)."
  },
- "233ae43d1a52": {
-  "en": "233ae43d1a52",
-  "t": "> ### Ripni to: RIPPS2 build 158, v1.5.8 beta"
+ "1f898dab8fe8": {
+  "en": "1f898dab8fe8",
+  "t": "> [Novinky v buildu 170](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta) | [Changelog](CHANGELOG.md) | **[Videa](#videos)** | [Všechna vydání](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Pobav se o něm na psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
+ },
+ "21d0bec5cfae": {
+  "en": "21d0bec5cfae",
+  "t": "> **RIP PS2, zabiják ELF.** Soběstačný, nikdy ničivý: tvoje ostatní ELF zůstávají v bezpečí na [polici](https://ripps2.pages.dev/) (nic se nesmaže, dokud o to nepožádáš), jen si dopřejí zasloužený odpočinek."
  },
  "24fdb4df1618": {
   "en": "24fdb4df1618",
@@ -70,10 +74,6 @@
  "2642f599dfad": {
   "en": "2642f599dfad",
   "t": "> 2. Zkopíruj ho na flash disk nebo paměťovou kartu a spusť z FreeMcBoot, PS2BBL, wLaunchELF nebo čehokoli, čím už spouštíš homebrew. V PCSX2: **System > Start File** a vyber `RIPPS2.elf`."
- },
- "274ed9095eb6": {
-  "en": "274ed9095eb6",
-  "t": "> [Vytvoř motiv pro RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (bez nového sestavení, vhodné pro agenty) | [Naplň složky AUDIO a MEDIA](#the-sound-ripps2-was-made-with) pomocí [RIPPS2 Media Studio](tools/media-studio) (zvuky, hudba a video; [stáhni pro Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Podívej se na motiv v opravdovém 720p a 1080i: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 s výstupem HDTV)"
  },
  "293741c370f1": {
   "en": "293741c370f1",
@@ -99,33 +99,21 @@
   "en": "2f962ab31def",
   "t": "- [Neutrino](https://github.com/rickgaiser/neutrino) od [rickgaiser](https://github.com/rickgaiser) (AFL-3.0), malý, rychlý a modulární emulátor zařízení, který je druhým herním jádrem RIPPS2: RIPPS2 najde a použije tvoje, jakékoli verze; RIPPS2.elf neslo jeho build do buildu 134 ([`elf/neutrino`](elf/neutrino/README.md)). Vyber ho jako Default Loader Core v Settings > Game Launching."
  },
- "30db0e04b1f1": {
-  "en": "30db0e04b1f1",
-  "t": "> 3. Dej nám vědět, jak to šlo: [vlákno na psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) nebo **#RIPPS2** na Discordu vývojářů, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (pozvánka platí do 1. prosince 2026)."
- },
  "324016ff9971": {
   "en": "324016ff9971",
   "t": "**Police s elfy:** výloha Storage. Dřevěné prkno z uOPL před věžemi a na něm značka RIPPS2 desetkrát: plstěný klobouk mrtvého elfa stojící okrajem dolů ve vlastní kaluži krve, jeden pro každý Color Theme (RIPPS2, Ember, Blood, Ectoplasm, Amethyst, Bone, Tangerine, Flamingo, Turquoise, Moonlight). Najednou jsou vidět tři, tak jak RIPFLOW ukazuje obaly: prostřední se otáčí, aby se díval na ukazatel (čím blíž, tím rychleji se otáčí), a pohupuje se na pružině, a Left / Right nebo dotyk na kterémkoli sousedovi polici otočí. Zastaví se na modrém klobouku RIPPS2. Stisknutý klobouk pošle svůj Color Theme přes věže (vlastní barevná matice ELF, takže věže vypadají tak, jak je ten motiv dělá): ťuknutí je výtrysk barvy, který přejde přes pole a odplyne zpět do modré RIPPS2; podržený motiv zůstane nad celým vykreslením, dokud nepustíš."
- },
- "376d12fba45e": {
-  "en": "376d12fba45e",
-  "t": "- [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) od NathanNeurotic a tým [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0), na kterých je RIPPS2 postavený. Jejich úplné poděkování je na stránce About v RIPPS2."
  },
  "39ea3ac422b6": {
   "en": "39ea3ac422b6",
   "t": "| ⇄ | Launch Disc, Storage, Memory Files | `transition.adp` | **Menu sound 10** |"
  },
- "3bc2714e471a": {
-  "en": "3bc2714e471a",
-  "t": "RIPPS2 navrhuje a vede akilluminati47 a staví ho s Claude (Anthropic). Testeři: ripto, nuno6573, zackcage6, eliminator1403, FifthFox, Mr.sus.60, lukeatmynose, ahavasi, Berion, Warksmith a všichni, kdo testují na Discordu. Issues na GitHubu: DarkNerdShawny a každý, kdo nějaké otevře (issue je nejlepší cesta k aktualizaci RIPPS2: buď jako oni a [nějaké otevři](https://gitlab.com/akilluminati247/RIPPS2/-/issues)). Zvláštní poděkování také za všechnu lásku na YouTube: rád pomůžu, ať mě kontaktuješ jakkoli."
+ "40670f178650": {
+  "en": "40670f178650",
+  "t": "Od buildu 100 je to **beta**: sto alfa buildů, testovaných na konzolích a v PCSX2 lidmi ripto, nuno6573, zackcage6, eliminator1403, FifthFox a Mr.sus.60, v betě také lukeatmynose a ahavasi, a všemi, kdo testují na Discordu, se zvláštním poděkováním i za všechnu lásku na YouTube. Měj svůj obvyklý loader po ruce a řekni nám, co se rozbije: zpětná vazba dělá RIPPS2. **Nejlepší cesta k aktualizaci RIPPS2 je [issue na GitLabu](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**: DarkNerdShawny jich otevřel tři a oprava FreeMcBoot ve v1.1.7 vzešla z jednoho z nich. Buď jako DarkNerdShawny."
  },
  "419e7484fd4a": {
   "en": "419e7484fd4a",
   "t": "| [Reel k v1.1.4](https://youtu.be/UwuKWfRtUEs) | 7:55 | Všechno ve v1.1.4, s kapitolami v popisu |"
- },
- "426ea09469c9": {
-  "en": "426ea09469c9",
-  "t": "> 1. **[Stáhni RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (vždy nejnovější vydání) (jeden soubor, 2 782 KB), a pokud chceš, i **[balíček motivů](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (Adapt, Adapt Rx, edice 136: každý jedna konfigurace a jeden obrázek; RIPGRID a RIPFLOW jsou vestavěné), a **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** pro RIPPS2 ve tvém jazyce (33 jazyků; každé vydání ho obsahuje)."
  },
  "42ded21b4105": {
   "en": "42ded21b4105",
@@ -134,6 +122,10 @@
  "438133fa30ae": {
   "en": "438133fa30ae",
   "t": "| `bgm_01 Red Screen.wav` | **Red Screen** (upozornění na disk, 5:31) | Systémová hudba PS2 (Sony): skladba červené obrazovky „vložte disk“ | Ripni ji v RIPPS2: **Audio Settings > BIOS Music > THE RED SCREEN MUSIC** (BOTH ve stejném seznamu ripne hudbu menu i červené obrazovky jednu po druhé, každou do vlastního souboru) |"
+ },
+ "44eb38eb12c3": {
+  "en": "44eb38eb12c3",
+  "t": "RIPPS2 začal jako webový motiv a ta verze tu stále je: **živé demo** na https://ripps2.pages.dev/"
  },
  "47695ff8d2b4": {
   "en": "47695ff8d2b4",
@@ -155,6 +147,10 @@
   "en": "4c2b632c03a3",
   "t": "Díky všem, na jejichž práci RIPPS2 staví, se kterými testuje nebo od kterých se učil: danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl, a týmům PCSX2, ps2dev, ps2homebrew a Open PS2 Loader."
  },
+ "4fc0d6ad347a": {
+  "en": "4fc0d6ad347a",
+  "t": "> [Vytvoř motiv pro RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (bez nového sestavení, vhodné pro agenty) | [Naplň složky AUDIO a MEDIA](#the-sound-ripps2-was-made-with) pomocí [RIPPS2 Media Studio](tools/media-studio) (zvuky, hudba a video; [stáhni pro Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Podívej se na motiv v opravdovém 720p a 1080i: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 s výstupem HDTV)"
+ },
  "505102f81904": {
   "en": "505102f81904",
   "t": "- **Hra pro PS2** se stane ISO ve složce DVD nebo CD na disku, ve tvém seznamu her. Hra větší než 4 GB, která jde na disk FAT32, se místo toho uloží jako díly po 1 GB pro Open PS2 Loader s ul.cfg; na disku exFAT (flash disk, MX4SIO, iLink nebo interní HDD) zůstane jedním ISO. Místo na disku se zkontroluje před začátkem ripu."
@@ -175,10 +171,6 @@
   "en": "569a0601fd4f",
   "t": "**Sloupy:** skleněné datové věže se zářícími hranami, spoji, blikajícími buňkami a energetickými pulzy, na odrazné podlaze. Věže při načtení vyrostou ze země, pak dýchají a vlní se; ukazatel posílá vlnky a kliknutí spustí explozi. Na pomalých zařízeních přizpůsobí rozlišení, mimo obrazovku se pozastaví a respektuje omezení pohybu."
  },
- "5946fd60ebad": {
-  "en": "5946fd60ebad",
-  "t": "Od buildu 100 je to **beta**: sto alfa buildů, testovaných na konzolích a v PCSX2 lidmi ripto, nuno6573, zackcage6, eliminator1403, FifthFox a Mr.sus.60, v betě také lukeatmynose a ahavasi, a všemi, kdo testují na Discordu, se zvláštním poděkováním i za všechnu lásku na YouTube. Měj svůj obvyklý loader po ruce a řekni nám, co se rozbije: zpětná vazba dělá RIPPS2. **Nejlepší cesta k aktualizaci RIPPS2 je [issue na GitHubu](https://gitlab.com/akilluminati247/RIPPS2/-/issues)**: DarkNerdShawny jich otevřel tři a oprava FreeMcBoot ve v1.1.7 vzešla z jednoho z nich. Buď jako DarkNerdShawny."
- },
  "5a506ef4aa18": {
   "en": "5a506ef4aa18",
   "t": "Od buildu 104 se překládá každé slovo, které RIPPS2 ukazuje, jeho vlastní stránky a nápovědy i nastavení Open PS2 Loaderu. Každý build přichází s **`RIPPS2-languages.zip`**: zkopíruj jeho složku `LNG` do kořene USB disku, oddílu OPL na HDD nebo karty MMCE (nebo soubory v ní do `mc0:/RIPPS2`) a pak vyber jazyk v **Settings > Interface > Language**. 33 jazyků čte RIPPS2 celý, od francouzštiny, španělštiny, němčiny a portugalštiny po ruštinu, řečtinu, turečtinu, vietnamštinu, laoštinu, čínštinu, japonštinu a korejštinu, a arabštinu a perštinu zprava doleva se spojenými písmeny; jazyk, který potřebuje jiná písmena, má své písmo v balíčku vedle. Opravy a nové jazyky patří do [`elf/lang`](elf/lang) (jeden `<Language>.yml` pro každý; `python3 elf/lang/ripps2lang.py check` je zkontroluje)."
@@ -186,10 +178,6 @@
  "5ab6ef993999": {
   "en": "5ab6ef993999",
   "t": "**Telefony držené na výšku** (`letterbox.js`): stránka hraje v přehrávači s pruhy nahoře na obrazovce, nad ním je jen výřez fotoaparátu a zaoblených rohů, rozvržená jako na obrazovce na šířku a zmenšená, aby se vešla. Pod ním šipka nahoru k přehrávači, svítící poznámka, že lze přiblížit sevřením prstů nebo otočit telefon, a přepínač mezi rámečkem 16:9 a 4:3 (pamatuje si ho); poznámka v pravém dolním rohu zní RIPPS2 (vision interactive mock-up). Otočení telefonu se vrátí na celou stránku, na tu, kterou přehrávač ukazoval. `?letterbox=1` ukáže přehrávač na počítači."
- },
- "5b40770847c8": {
-  "en": "5b40770847c8",
-  "t": "- **Motivy, které si můžeš udělat po svém.** Panely z matného skla nad obrázkem každé hry, prvek **Grid** pro obaly, náklon pravou páčkou, který posune celou stránku jako jeden list, a první balíček, **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt a Adapt Rx, každá konfigurace začíná slovníčkem všech klíčů, s kontrolou a přehledem klíčů pro každého (i každého agenta), kdo chce vytvořit další. RIPGRID a RIPFLOW jsou vestavěné a motivy pro Open PS2 Loader fungují tak, jak jsou. Podrž **SELECT** 4,2 sekundy na seznamu her a tvé motivy se otevřou v panelu k výběru (Settings > Interface > Hold SELECT: List, Cycle pro další motiv, nebo Off). V RIPGRID a RIPFLOW podrž pravou páčku na jednu stranu 0,42 s a vybraný obal se otočí na zadní stranu, a mřížka listuje stránkami posuvem."
  },
  "5b8af474eebc": {
   "en": "5b8af474eebc",
@@ -203,13 +191,17 @@
   "en": "60f96e9259c8",
   "t": "<sub>Zvuky menu jsou očíslované tak, jak Media Studio vypisuje dump z SCPH-39001. Start už většinu dá na místo; pro tuto mapu převeď save, error, random a dva zvuky disků ze zde uvedených zvuků menu.</sub>"
  },
- "67788a3fdaa3": {
-  "en": "67788a3fdaa3",
-  "t": "| [Prohlídka zvuků k v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (na GitHubu) | 2:11 | Každý zvuk ripnutý z konzole, v jednom záběru, od zvuku spuštění po spuštění hry |"
+ "680e5ae3b8b9": {
+  "en": "680e5ae3b8b9",
+  "t": "| [Prohlídka zvuků k v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (na ripps2.pages.devu) | 2:11 | Každý zvuk ripnutý z konzole, v jednom záběru, od zvuku spuštění po spuštění hry |"
  },
  "68edcf86e41c": {
   "en": "68edcf86e41c",
   "t": "- **BIBLE a BOOT LOCK.** Settings > General & System > Boot Loader > **Manage** nainstaluje **BIBLE**, zavaděč od akilluminati47 (fork PS2BBL Extended, každé sestavení podepsané akilluminati47), na paměťovou kartu, kartu BOOT SD2PSX nebo MMCE či pevný disk, aktualizuje starší a z vlastního menu nastaví pozadí, úvodní obrazovku a video režim BIBLE. **Boot Lock** nastaví zavaděč, který tvoje konzole opravdu spouští, tak, aby spouštěl RIPPS2: PS2BBL a FreeMcBoot ho spustí hned, OSDMenu ho dá na první místo svého menu a vypnutí vrátí, co tam bylo předtím."
+ },
+ "7178a9528c15": {
+  "en": "7178a9528c15",
+  "t": "> **Přestěhováno na GitLab (build 170).** Buildy 159 až 169 se stále ptají na aktualizace GitHubu a nic nenajdou: nahrajte build 170 jednou ručně a znovu se bude aktualizovat sám."
  },
  "72db6e21b0bb": {
   "en": "72db6e21b0bb",
@@ -227,6 +219,10 @@
   "en": "75ae3c119793",
   "t": "- [wLaunchELF](https://github.com/ps2homebrew/wLaunchELF) od týmu ps2homebrew a wLaunchELF R3Z od NathanNeurotic: vzory chování pro prohlížeč Memory Files a jeho mřížku nastavení."
  },
+ "76bac439d7fd": {
+  "en": "76bac439d7fd",
+  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) od El Isra (israpps) a [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) od saildot4k: BOOT LOCK upravuje jejich konfiguraci, aby konzole spouštěla RIPPS2 (od buildu 116 i konfiguraci FreeMcBoot a OSDMenu). Od buildu 134 nese RIPPS2.elf [BIBLE](https://gitlab.com/akilluminati247/BIBLE), fork PS2BBL Extended od akilluminati47, každé sestavení podepsané akilluminati47, který **Boot Loader > Manage** instaluje a aktualizuje (buildy 69 až 133 nesly PS2BBL 1.2.0 od El Isry). Jeho licence GPL-3.0 a zdrojový kód jsou v [`elf/bible`](elf/bible/README.md). Od buildu 138 svázání s kartou spouští obraz IOPRP z [KELFBinder](https://github.com/israpps/KELFBinder) od El Isry (GPL-3.0, přibalený jako data v [`elf/kelfbinder`](elf/kelfbinder/README.md)); šifrování provede konzole a žádné klíče se nepoužívají."
+ },
  "7c613ae2e427": {
   "en": "7c613ae2e427",
   "t": "## Tvoje vlastní zvuky a hudba"
@@ -243,13 +239,13 @@
   "en": "801b0c43a8b7",
   "t": "| **Memory Files** | Koule |"
  },
+ "83c6c1ca0d4b": {
+  "en": "83c6c1ca0d4b",
+  "t": "- **Menu ve hře** (Settings > Game Launching > In-Game Menu, ve výchozím stavu zapnuto): L1+L2+R1+R2+SELECT+START pozastaví hru, potichu, nad jejím vlastním obrazem, pod Resume, Exit Game, **Screenshot** (RIPSHOT, [níže](#screenshots-in-game-ripshot)), Achievements a Power Off (druhé stisknutí PS2 rovnou vypne); RESUME vrátí přesně ten snímek a Achievements vypíše, co ti zbývá ulovit a jak to získat. **Exit Game jde přes vlastní spouštěcí cestu konzole:** když je IGR Path na té stránce prázdná (výchozí), reset jde do prohlížeče, který spustí tvůj zavaděč (FreeMcBoot, PS2BBL, OSDMenu nebo BIBLE), pokud je nějaký nainstalovaný, a s Boot Lock zase RIPPS2, tak jak konzole startuje po zapnutí; bez něj prohlížeč PS2. Od v1.2.1 to nikdy není černá obrazovka: IGR Path se použije, jen když ji reset dokáže načíst (ELF na paměťové kartě nebo USB disku FAT32) a nejde o samotný RIPPS2, a STATUS řekne, kdy se nějaká přeskočí. Od buildu 165 při zapnutém Pad Emulator nastavuje **Controllers** (pod Resume), co hra dostane za každé tlačítko; platí to po Resume."
+ },
  "85be5f3270be": {
   "en": "85be5f3270be",
   "t": "| [Reel k v1.1.0](https://youtu.be/Q8ZLd6ArV8s) | 3:57 | v1.1.0, sestříhaná na Over the Rainbow |"
- },
- "86acc3fa68b2": {
-  "en": "86acc3fa68b2",
-  "t": "> [Novinky v buildu 158](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[Videa](#videos)** | [Všechna vydání](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Pobav se o něm na psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
  },
  "8949c310528f": {
   "en": "8949c310528f",
@@ -258,14 +254,6 @@
  "8b21d2e8e31d": {
   "en": "8b21d2e8e31d",
   "t": "Ve hře L1+L2+R1+R2+SELECT+START, pak **SCREENSHOT**: snímek, který byl na obrazovce, když se otevřelo menu, bez menu. Vyber **ART** (obrázek snímku hry, 250 x 188, `_SCR`, `_SCR2`...), **MEDIA** (plná velikost, ve složce pojmenované podle hry) nebo **BOTH**; každá volba ukáže soubor, kterým se stane, jeho velikost a zbývající snímky. **SAVE** nechá menu zmizet, **KEEP** nebo **DELETE** rozhodne."
- },
- "8b6811558aea": {
-  "en": "8b6811558aea",
-  "t": "> **RIP PS2, zabiják ELF.** Soběstačný, nikdy ničivý: tvoje ostatní ELF zůstávají v bezpečí na [polici](https://ripps2.pages.dev/) (nic se nesmaže, dokud o to nepožádáš), jen si dopřejí zasloužený odpočinek."
- },
- "8e71746a6581": {
-  "en": "8e71746a6581",
-  "t": "Díky Warksmithovi za knihovny her přes UDPFS a návrat ze hry (buildy 145 až 154) a Berionovi za kontrolu kódu pevného disku APA."
  },
  "93042ebb972b": {
   "en": "93042ebb972b",
@@ -279,13 +267,13 @@
   "en": "96700b69a62e",
   "t": "**Koule:** dvanáct formací (Browser Orbit, Borromean Rings, Torus Orbit, Icosahedron, Double Helix, Strange Attractor, Trefoil Knot, Mobius Strip, Klein Bottle, Golden Spiral, Lissajous a Seven-Point Star), každá s tolika koulemi, kolik potřebuje, které se mezi nimi dělí a spojují. Stejně jako v Memory Files v ELF se obrys každého tvaru nakreslí se zábleskem, když se karta otevře a pokaždé, když se formace usadí, drží asi dvě sekundy a zmizí. Stiskni a drž scénu (nebo drž `L`, nebo L2 či Cross na ovladači) pro celou dráhu, v klidu; táhni, zatímco držíš, a formaci otočíš, po puštění sama dojede (pravá páčka ovladače ji také otáčí). Přepínej přejetím, glyfy Left / Right vedle názvu, šipkami nebo křížovým ovladačem či zadními tlačítky ovladače."
  },
+ "9701c415e0a8": {
+  "en": "9701c415e0a8",
+  "t": "> ### Ripni to: RIPPS2 build 170, v1.7.0 beta"
+ },
  "98eeade98be6": {
   "en": "98eeade98be6",
   "t": "## Hlavní body"
- },
- "993df9d58da5": {
-  "en": "993df9d58da5",
-  "t": "| [Short k v1.1.5](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (na GitHubu) | 0:39 | CD přehrávač pro tvé vlastní skladby, Fast Boot, kam jdou ripy, Set Metadata (Rename) |"
  },
  "9a0b3a11db84": {
   "en": "9a0b3a11db84",
@@ -311,10 +299,6 @@
   "en": "a4f2c110a598",
   "t": "| **Launch Disc** | Sloupy, s dvojitou explozí vypálenou do středu pole |"
  },
- "a70e85fb5ee7": {
-  "en": "a70e85fb5ee7",
-  "t": "- Police s elfy z webové makety (Storage, [ripps2.pages.dev](https://ripps2.pages.dev/)) stojí na dřevěném prknu z [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`, AFL-3.0)."
- },
  "a928afd611e2": {
   "en": "a928afd611e2",
   "t": "## Jak se sestavuje"
@@ -327,9 +311,9 @@
   "en": "aa7c330a03a6",
   "t": "- **Zábradlí**: každý build projde kontrolami hostitele z RiptOPL i vlastními kontrolami RIPPS2 a nové varování v souboru RIPPS2 ho shodí."
  },
- "ad4809e8e40c": {
-  "en": "ad4809e8e40c",
-  "t": "- **Menu ve hře** (Settings > Game Launching > In-Game Menu, ve výchozím stavu zapnuto): L1+L2+R1+R2+SELECT+START pozastaví hru, potichu, nad jejím vlastním obrazem, pod Resume, Exit Game, **Screenshot** (RIPSHOT, [níže](#screenshots-in-game-ripshot)), Achievements a Power Off (druhé stisknutí PS2 rovnou vypne); RESUME vrátí přesně ten snímek a Achievements vypíše, co ti zbývá ulovit a jak to získat. **Exit Game jde přes vlastní spouštěcí cestu konzole:** když je IGR Path na té stránce prázdná (výchozí), reset jde do prohlížeče, který spustí tvůj zavaděč (FreeMcBoot, PS2BBL, OSDMenu nebo BIBLE), pokud je nějaký nainstalovaný, a s Boot Lock zase RIPPS2, tak jak konzole startuje po zapnutí; bez něj prohlížeč PS2. Od v1.2.1 to nikdy není černá obrazovka: IGR Path se použije, jen když ji reset dokáže načíst (ELF na paměťové kartě nebo USB disku FAT32) a nejde o samotný RIPPS2, a STATUS řekne, kdy se nějaká přeskočí."
+ "ad5d5f759bf3": {
+  "en": "ad5d5f759bf3",
+  "t": "> 3. Dej nám vědět, jak to šlo: [vlákno na psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) nebo **#RIPPS2** na Discordu vývojářů, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (pozvánka platí do 1. prosince 2026)."
  },
  "af3b1669b5f4": {
   "en": "af3b1669b5f4",
@@ -338,6 +322,14 @@
  "b0a6e7370567": {
   "en": "b0a6e7370567",
   "t": "| Hudba | Skladba | Odkud | Jak ji získat |"
+ },
+ "b0d6aa4bce57": {
+  "en": "b0d6aa4bce57",
+  "t": "| [Short k v1.1.5](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (na ripps2.pages.devu) | 0:39 | CD přehrávač pro tvé vlastní skladby, Fast Boot, kam jdou ripy, Set Metadata (Rename) |"
+ },
+ "b3b371a42b47": {
+  "en": "b3b371a42b47",
+  "t": "- **Motivy, které si můžeš udělat po svém.** Panely z matného skla nad obrázkem každé hry, prvek **Grid** pro obaly, náklon pravou páčkou, který posune celou stránku jako jeden list, a první balíček, **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt a Adapt Rx, každá konfigurace začíná slovníčkem všech klíčů, s kontrolou a přehledem klíčů pro každého (i každého agenta), kdo chce vytvořit další. RIPGRID a RIPFLOW jsou vestavěné a motivy pro Open PS2 Loader fungují tak, jak jsou. Podrž **SELECT** 4,2 sekundy na seznamu her a tvé motivy se otevřou v panelu k výběru (Settings > Interface > Hold SELECT: List, Cycle pro další motiv, nebo Off). V RIPGRID a RIPFLOW podrž pravou páčku na jednu stranu 0,42 s a vybraný obal se otočí na zadní stranu, a mřížka listuje stránkami posuvem."
  },
  "b4547f8c71ce": {
   "en": "b4547f8c71ce",
@@ -350,10 +342,6 @@
  "b7ec1e99d662": {
   "en": "b7ec1e99d662",
   "t": "- [Apollo Save Tool](https://github.com/bucanero/apollo-ps2) od bucanero: vzor pro nástroje na uložené hry (PSU, obrazy karet). Kód je vlastní kód RIPPS2, napsaný podle formátů."
- },
- "b9a17e01f56e": {
-  "en": "b9a17e01f56e",
-  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) od El Isra (israpps) a [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) od saildot4k: BOOT LOCK upravuje jejich konfiguraci, aby konzole spouštěla RIPPS2 (od buildu 116 i konfiguraci FreeMcBoot a OSDMenu). Od buildu 134 nese RIPPS2.elf [BIBLE](https://gitlab.com/akilluminati247/BIBLE), fork PS2BBL Extended od akilluminati47, každé sestavení podepsané akilluminati47, který **Boot Loader > Manage** instaluje a aktualizuje (buildy 69 až 133 nesly PS2BBL 1.2.0 od El Isry). Jeho licence GPL-3.0 a zdrojový kód jsou v [`elf/bible`](elf/bible/README.md). Od buildu 138 svázání s kartou spouští obraz IOPRP z [KELFBinder](https://github.com/israpps/KELFBinder) od El Isry (GPL-3.0, přibalený jako data v [`elf/kelfbinder`](elf/kelfbinder/README.md)); šifrování provede konzole a žádné klíče se nepoužívají."
  },
  "b9a7a548f42d": {
   "en": "b9a7a548f42d",
@@ -379,10 +367,6 @@
   "en": "bdb6904caf1b",
   "t": "- **Síťové adaptéry a interní HDD.** RIPPS2 obsluhuje každý síťový adaptér vlastním ovladačem DEV9 z PS2SDK, tím, který používají současné loadery, a sám rozliší oba druhy: adaptéry do rozšiřující šachty tlustých konzolí (SCPH-10281, SCPH-10350 a adaptéry IDE a SATA z nich odvozené) a vestavěný port slimky, a adaptér PC CARD prvních japonských konzolí (SCPH-10000 až 18000). Žádný starý ovladač na výběr není. HDD se čte stejně, ať je APA, nebo exFAT, a adaptér HDPro dostane vlastní ovladač. Hry přes SMB, UDPBD a stahování obrázků používají stejný adaptér. Pokud se tvůj neukáže, napiš model adaptéru a konzole."
  },
- "bea8ee5528d7": {
-  "en": "bea8ee5528d7",
-  "t": "| [Reel buildu 55](media/ripps2-b55-reel.mp4) a [demo buildu 22](media/ripps2-b22-demo.mp4) (na GitHubu) | | Rané alfy |"
- },
  "c1bc4a56fd54": {
   "en": "c1bc4a56fd54",
   "t": "- **STORAGE** je tvoje herní knihovna: každý disk v jednom seznamu (All Games ukazuje všechny od prvního snímku, včetně disku, který ještě neodpověděl), s obrázky, stránkou s informacemi, jejíž obrázek se prolíná se snímky obrazovky, nastavením pro každou hru a R3 pro označení hry hvězdičkou ve Starred Games (hvězdička sedí na začátku řádku; Settings > Game Sources > Starred Games Star ji přesune nebo skryje; R3 podržené 4,2 s skryje nebo ukáže všechny hvězdičky). L2 + R2 skočí na náhodnou hru a Recent Games si pamatuje tvá poslední spuštění. Trojúhelník na hře nabízí **Hide Game**, **Delete** (celou hru: každou část obrazu, její CFG, obrázky a cheaty; její uložené hry jen když řekneš), **Set Metadata (Rename)** a pro ISO nebo ZSO **Compress to ZSO** nebo **Uncompress to ISO** (experimentální: ISO zůstane, dokud se ZSO nepřečte zpět a nezkontroluje). Hry každého disku se ukážou hned z jeho posledního seznamu a pak se disk načte znovu."
@@ -390,6 +374,10 @@
  "c2409d3b212c": {
   "en": "c2409d3b212c",
   "t": "| ✕ | Potvrzení | `confirm.adp` | **Menu sound 5** |"
+ },
+ "c6d08cb4a7b2": {
+  "en": "c6d08cb4a7b2",
+  "t": "| [Reel buildu 55](media/ripps2-b55-reel.mp4) a [demo buildu 22](media/ripps2-b22-demo.mp4) (na GitLabu) | | Rané alfy |"
  },
  "c8eb072f3f8f": {
   "en": "c8eb072f3f8f",
@@ -419,10 +407,6 @@
   "en": "d27e9ed90727",
   "t": "USB na PS2 je pomalé (USB 1.1, zhruba 1 MB za sekundu): celé DVD na flash disk trvá přes hodinu, na interní exFAT HDD zlomek toho. Odhad se naučí rychlost tvé konzole od prvního ripu."
  },
- "d31f61e4764e": {
-  "en": "d31f61e4764e",
-  "t": "RIPPS2 začal jako webový motiv a ta verze tu stále je: **živé demo** na https://ripps2.pages.dev/"
- },
  "d3c6fbcfcabb": {
   "en": "d3c6fbcfcabb",
   "t": "## Obaly z jednoho souboru (ART Pack)"
@@ -447,21 +431,9 @@
   "en": "d94d1e65b49a",
   "t": "| | Okamžik | Soubor v `AUDIO` | Zvuk od Sony, z tvé vlastní PS2 (Media Studio > Your BIOS) |"
  },
- "d9545baa32a6": {
-  "en": "d9545baa32a6",
-  "t": "RIPPS2 je front end pro PS2 v jediném `.elf`: rozebrání a přestavba [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) (forku Open PS2 Loaderu) s vlastním vzhledem, spouštěči, prohlížečem souborů a nástroji na uložené hry. Pro co nejširší kompatibilitu podporuje [Neutrino](https://github.com/rickgaiser/neutrino/releases) od rickgaisera jako druhé herní jádro a [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) od krHACKena a [Ember](https://github.com/Gageformer/Ember/releases) od Gageformera pro hry z PS1: stáhni je z těchto odkazů, dej je na svůj disk a RIPPS2 je najde. Uvnitř `.elf` je jen BIBLE, zavaděč. Skleněné věže stojí za tvými hrami a orbitální formace za tvými soubory, vše kreslené naživo samotnou PS2."
- },
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **Rychlé spuštění.** Settings > Game Sources > Cache > **Fast Boot** při startu čte jen vlastní disk RIPPS2: nastavení a zvuky vedle `RIPPS2.ELF` a každý seznam z jeho mezipaměti. Ostatní disky počkají, až na jejich stránce stiskneš SELECT nebo vybereš některou z jejich her. Hra vybraná, zatímco RIPPS2 ještě čte nebo zapisuje, na to počká za panelem, který říká, co zbývá (START NOW jde hned), takže spuštění nikdy nepřeruší zápis."
- },
- "dbfbc3e82453": {
-  "en": "dbfbc3e82453",
-  "t": "RIPPS2 sleduje RiptOPL legacy, strom v C na [NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) (samotný RiptOPL pokračuje jako svá edice v C++). Jeho buildy přicházejí do RIPPS2 přímým tokem z upstreamu, takže kompatibilita jádra OPL s nimi dál roste. Každý build se testuje v [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2), forku PCSX2 od RIPPS2: laboratoři, kterou může řídit AI a která už pomohla posunout emulátory a nástroje komunity. Jeho sada nástrojů dál roste a sleduje emulátory PS2 a správce souborů, které se dnes používají a vždy zvedaly laťku. Sledujte, co přijde."
- },
- "de8f1cb0c1f9": {
-  "en": "de8f1cb0c1f9",
-  "t": "- Planet N Compact od [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`) a Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`, od buildu 115 vestavěné jako `builtin:ripps2condensed`, písmo seznamů v Adapt). [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular, Bold, Bold Case) je nakresleno pro RIPPS2; jeho vlastní repozitář má písma jako TTF a WOFF2 pod licencí OFL."
  },
  "e1e11a9f5baf": {
   "en": "e1e11a9f5baf",
@@ -478,6 +450,10 @@
  "e7fc7fe8dceb": {
   "en": "e7fc7fe8dceb",
   "t": "- **Tvá nastavení tam, kde je chceš**: Settings > General & System > Save Settings To je uloží do uložených dat RIPPS2 na paměťové kartě, do složky RIPPS2 na interním HDD (exFAT, nebo oddíl OPL na APA HDD), na USB disk, MX4SIO, iLink nebo MMCE (při startu se čtou jako první), nebo do složky, kterou napíšeš."
+ },
+ "e8561427232a": {
+  "en": "e8561427232a",
+  "t": "RIPPS2 zní jako PS2, která nikdy neopustila obývák: **vlastní zvuky konzole od Sony**, systémová hudba Sony a **jedna skladba od Nintenda** k procházení (výběr samotného návrháře RIPPS2). Nic z toho se s RIPPS2 nedodává; **[RIPPS2 Media Studio](tools/media-studio)** tě k tomu dovede z [dumpu BIOSu tvé vlastní PS2](https://pcsx2.net/docs/setup/bios/) (soubor, který používá PCSX2) a tvých vlastních kopií hudby. Jeho **Start** ripne zvuky konzole do úplné složky `AUDIO`; tohle je mapa, do které se zařadí. Nebo vynech PC: **Settings > Audio > BIOS Sounds > Rip** zapíše vlastní zvuky konzole přímo do `AUDIO`: zvuky menu a (od buildu 89) hudbu při startu a spuštění hry zahranou z vlastních not BIOSu. BIOS Music vedle ripne hudbu menu, skladbu hodin (nebo červené obrazovky, nebo obě: build 112). **[Prohlídka zvuků k v1.1.2](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** přehraje každý z nich v jednom záběru, od zvuku spuštění po spuštění hry."
  },
  "e9327262f54a": {
   "en": "e9327262f54a",
@@ -502,6 +478,14 @@
  "f55efbafe641": {
   "en": "f55efbafe641",
   "t": "## Ripni disk"
+ },
+ "f6b0428baa22": {
+  "en": "f6b0428baa22",
+  "t": "- Planet N Compact od [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`) a Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`, od buildu 115 vestavěné jako `builtin:ripps2condensed`, písmo seznamů v Adapt). [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular, Bold, Bold Case) je nakresleno pro RIPPS2; jeho vlastní repozitář má písma jako TTF a WOFF2 pod licencí OFL."
+ },
+ "fb2b242c491f": {
+  "en": "fb2b242c491f",
+  "t": "> 1. **[Stáhni RIPPS2.elf](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (vždy nejnovější vydání) (jeden soubor, 2 819 KB), a pokud chceš, i **[balíček motivů](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (šest motivů, které jde nainstalovat i přes THEMES na PS2; RIPGRID a RIPFLOW jsou vestavěné), a **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** pro RIPPS2 ve tvém jazyce (33 jazyků; každé vydání ho obsahuje)."
  },
  "fbfc328db8db": {
   "en": "fbfc328db8db",

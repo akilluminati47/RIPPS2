@@ -1,8 +1,9 @@
 """Animated banners for the Discord posts of BIBLE and RIPPCSX2 (the user, 11/17: "animated text on a perfect quality gif like
 we got for uandroid webcam, use the sleek font for both"): the RIPPS2 banner's layout (make_test_embed.py: the mark at the
-left, "Left | Right" in RIPPS2 Sleek, a line under it), each over its own night, with the words animated.
+left, "Left | Right" in RIPPS2 Sleek, a line under it), each over its own night, with the words animated. From build 171
+RIPPS2's Test me banner is one too, and every project's says "Kill it" (make_test_embed.py, make_project_post.py).
 
-    python make_card_gif.py --kind bible|rippcsx2 --left Moved --right BIBLE --under "gitlab.com/..." --out banner.gif
+    python make_card_gif.py --kind ripps2|bible|rippcsx2 --left "Kill it" --right BIBLE --under "gitlab.com/..." --out banner.gif
 
 The loop: the mark's light breathes; the left word's letters rise in one by one, the bar grows, the right word's letters
 follow, the line under it types out behind a caret, a light runs across the title, it holds, then the words fade for the
@@ -24,9 +25,12 @@ FONTS = os.path.join(HERE, '..', '..', 'elf', 'theme', 'fonts')
 W, H, SS, FPS = 1280, 480, 2, 25  # the RIPPS2 banner's size; drawn at SS times, 25 frames a second
 
 KINDS = {
-    # name: (mark file, sky top, sky horizon, the haze, title colour, bar colour, right word colour, line colour)
-    'bible': ('bible-mark.png', (2, 6, 22), (10, 34, 96), (42, 107, 214), (246, 249, 255), (64, 136, 255), (168, 204, 255), (150, 170, 212)),
-    'rippcsx2': ('rippcsx2-mark.png', (3, 5, 14), (12, 26, 70), (60, 130, 240), (246, 249, 255), (96, 150, 255), (176, 200, 255), (150, 165, 205)),
+    # name: (mark file from here, sky top, sky horizon, the haze, title colour, bar colour, right word colour, line colour)
+    'bible': ('marks/bible-mark.png', (2, 6, 22), (10, 34, 96), (42, 107, 214), (246, 249, 255), (64, 136, 255), (168, 204, 255), (150, 170, 212)),
+    'rippcsx2': ('marks/rippcsx2-mark.png', (3, 5, 14), (12, 26, 70), (60, 130, 240), (246, 249, 255), (96, 150, 255), (176, 200, 255), (150, 165, 205)),
+    # RIPPS2's Test me banner from build 171 (the user, 11/17: this style, "Kill it", for RIPPS2 and the others): the dead
+    # elf, in the static banner's colours (make_test_embed.py)
+    'ripps2': ('../../media/deadelf/ripps2-deadelf-bluehat.png', (2, 5, 18), (12, 33, 108), (20, 60, 160), (245, 248, 255), (90, 140, 255), (160, 195, 255), (150, 165, 205)),
 }
 
 
@@ -46,7 +50,7 @@ def ease_in_out(t):
 
 def mark(kind, box):
     """The project's mark alone, trimmed to what it draws, fitted into box x box, scaled premultiplied (no dark fringe)."""
-    m = Image.open(os.path.join(HERE, 'marks', KINDS[kind][0])).convert('RGBA')
+    m = Image.open(os.path.join(HERE, KINDS[kind][0])).convert('RGBA')
     m = m.crop(m.getchannel('A').getbbox())
     k = box / max(m.size)
     m = m.convert('RGBa').resize((max(1, round(m.width * k)), max(1, round(m.height * k))), Image.LANCZOS).convert('RGBA')
@@ -100,7 +104,7 @@ def background(kind):
         for y in range(0, int(horizon), 40 * SS):
             d.line((0, y, w, y), fill=(90, 130, 220, 14), width=SS)
         im.alpha_composite(lay)
-    else:  # BIBLE: a faint light falling from the top, behind the title
+    elif kind == 'bible':  # BIBLE: a faint light falling from the top, behind the title (RIPPS2: the night alone)
         beam = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(beam).polygon([(w * 0.30, 0), (w * 0.52, 0), (w * 0.62, h * 0.7), (w * 0.12, h * 0.7)], fill=haze + (34,))
         im.alpha_composite(beam.filter(ImageFilter.GaussianBlur(40 * SS)))

@@ -89,7 +89,8 @@ FAMILY = {
 
 
 def family_bar(t):
-    return t.lstrip().startswith('<p align="center"><sub>') and '&middot;' in t and 'akilluminati47' in t
+    # akilluminati247: the GitLab namespace since the move (build 170)
+    return t.lstrip().startswith('<p align="center"><sub>') and '&middot;' in t and ('akilluminati47' in t or 'akilluminati247' in t)
 
 
 def family_tr(t, code):

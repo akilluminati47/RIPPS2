@@ -1,7 +1,8 @@
 """RIPPS2 "Test me" posts for the testers' Discord.
 
 Builds, for build N:
-  test-me-N.png    the banner: "Test me | Build N" in RIPPS2 Sleek over the pillars, with the RIPPS2 mark
+  test-me-N.gif    the banner from build 171: "Kill it | Build N" in RIPPS2 Sleek, animated over make_card_gif.py's night
+                   (test-me-N.png before it: "Rip it" or "Test me | Build N" over the pillars), with the RIPPS2 mark
   ripps2-icon.png  the RIPPS2 mark (the dead elf: an elf's blue hat in a pool of blood), as the post's author icon
   post-N.json      the webhook payload: the banner first, then what is new and what to test
 
@@ -27,6 +28,7 @@ import json
 import math
 import os
 import random
+import shutil
 import sys
 import urllib.request
 import uuid
@@ -150,8 +152,19 @@ def banner(build, w=1280, h=480, words=None, halo=False):
 
 
 def slogan(build):
-    """The banner's word: Rip it from the beta on (build 100), Test me before it."""
-    return 'Rip it' if build >= 100 else 'Test me'
+    """The banner's word: Kill it from build 171 (the user, 11/17), Rip it from the beta on (build 100), Test me before it."""
+    return 'Kill it' if build >= 171 else 'Rip it' if build >= 100 else 'Test me'
+
+
+def animated(build):
+    """From build 171 the banner is make_card_gif.py's animated one (the BIBLE and RIPPCSX2 posts' night, its floor running)."""
+    return build >= 171
+
+
+def gif_banner(build, out):
+    """The animated banner: "Kill it | Build N" rising in over the night, the line under it typed out."""
+    from make_card_gif import render
+    render('ripps2', slogan(build), 'Build %d' % build, 'RIPPS2 %s  /  real PS2 hardware wanted' % stage(build), out)
 
 
 def stage(build):
@@ -173,7 +186,8 @@ def parse_notes(path):
     return pitch, sections
 
 
-def payload(build, notes, release, videos=()):
+def payload(build, notes, release, videos=(), banner_name=None):
+    banner_name = banner_name or 'test-me-%d.png' % build
     pitch, sections = parse_notes(notes)
     news, tests, report = [], [], ''
     for title, lines in sections:
@@ -189,7 +203,7 @@ def payload(build, notes, release, videos=()):
         'title': '%s | Build %d' % (slogan(build), build),
         'description': pitch + ('\n\n**Kill it:** %s\nThe ELF killer, but ELF-sufficient, never ELF-destructive: your other ELFs stay safe on the [shelf](https://ripps2.pages.dev/).' % release
                                 if release else ''),
-        'image': {'url': 'attachment://test-me-%d.png' % build},
+        'image': {'url': 'attachment://' + banner_name},
     }
     if release:
         head['url'] = release
@@ -213,7 +227,7 @@ def payload(build, notes, release, videos=()):
     # videos go in the message text, where Discord turns each link into a player above the card
     content = '**Watch build %d:** ' % build + '  |  '.join(videos) if videos else ''
     return {'content': content, 'embeds': [head, body], 'allowed_mentions': {'parse': []},
-            'attachments': [{'id': 0, 'filename': 'test-me-%d.png' % build}, {'id': 1, 'filename': 'ripps2-icon.png'}]}
+            'attachments': [{'id': 0, 'filename': banner_name}, {'id': 1, 'filename': 'ripps2-icon.png'}]}
 
 
 def post(data, files, extra=()):
@@ -224,7 +238,8 @@ def post(data, files, extra=()):
     parts = [('--%s\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n' % boundary).encode() +
              json.dumps(data).encode() + b'\r\n']
     for i, path in enumerate(list(files) + list(extra)):
-        kind = 'image/png' if i < len(files) else 'application/octet-stream'
+        kind = {'.gif': 'image/gif', '.png': 'image/png'}.get(os.path.splitext(path)[1].lower(), 'application/octet-stream') \
+            if i < len(files) else 'application/octet-stream'
         parts.append(('--%s\r\nContent-Disposition: form-data; name="files[%d]"; filename="%s"\r\nContent-Type: %s\r\n\r\n'
                       % (boundary, i, os.path.basename(path), kind)).encode() + open(path, 'rb').read() + b'\r\n')
     parts.append(('--%s--\r\n' % boundary).encode())
@@ -250,15 +265,21 @@ def main():
                     help='an environment variable holding a Discord user id to tag (read only when posting, never written to a file)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    bn, ic = os.path.join(a.out, 'test-me-%d.png' % a.build), os.path.join(a.out, 'ripps2-icon.png')
-    if a.banner:  # a banner made already (media/b170/moved-banner.png), sent under the card's own name
+    gif = a.banner.lower().endswith('.gif') if a.banner else animated(a.build)
+    bn = os.path.join(a.out, 'test-me-%d.%s' % (a.build, 'gif' if gif else 'png'))
+    ic = os.path.join(a.out, 'ripps2-icon.png')
+    if a.banner and gif:  # a ready animated banner, sent as it is under the card's own name
+        shutil.copy(a.banner, bn)
+    elif a.banner:  # a banner made already (media/b170/moved-banner.png), sent under the card's own name
         Image.open(a.banner).convert('RGB').save(bn, optimize=True)
+    elif gif:
+        gif_banner(a.build, bn)
     else:
         banner(a.build).save(bn, optimize=True)
     if a.readme:
         banner(a.build).save(os.path.join(HERE, '..', '..', 'media', 'ripps2-test-me.png'), optimize=True)
     icon().save(ic, optimize=True)
-    data = payload(a.build, a.notes, a.release, a.video)
+    data = payload(a.build, a.notes, a.release, a.video, os.path.basename(bn))
     jp = os.path.join(a.out, 'post-%d.json' % a.build)
     json.dump(data, open(jp, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     size = sum(len(json.dumps(e)) for e in data['embeds'])

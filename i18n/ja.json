@@ -15,10 +15,6 @@
   "en": "0bf89c68477e",
   "t": "- **PS1 ゲーム**は `EMBER/games/<Title>/` の BIN と CUE になり、Ember で遊べます。"
  },
- "0e6d84eabbaa": {
-  "en": "0e6d84eabbaa",
-  "t": "RIPPS2 はリビングから出なかった PS2 の音がします: **Sony のコンソール自身の音**、Sony のシステム音楽、そしてブラウズ用の **Nintendo の 1 曲** (RIPPS2 のデザイナー自身の選曲)。どれも RIPPS2 には同梱されていません。**[RIPPS2 Media Studio](tools/media-studio)** が [自分の PS2 の BIOS ダンプ](https://pcsx2.net/docs/setup/bios/) (PCSX2 が使うファイル) と自分で持っている音楽からそこへ連れて行きます。**Start** でそのコンソール音を完全な `AUDIO` フォルダーにリップします。これはその配置図です。または PC を飛ばして: **Settings > Audio > BIOS Sounds > Rip** がコンソール自身の音を直接 `AUDIO` に書きます: メニュー音と (ビルド 89 から) BIOS 自身の楽譜から演奏される起動音とゲーム起動の音楽。その隣の BIOS Music はメニュー音楽、時計の曲 (または赤い画面の曲、または両方: ビルド 112) をリップします。**[v1.1.2 サウンドツアー](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** は起動音からゲームの起動まで、すべてを 1 テイクで再生します。"
- },
  "1238c5cafd27": {
   "en": "1238c5cafd27",
   "t": "- [xeRAbora](https://github.com/hacan359/xerabora) by [hacan359](https://github.com/hacan359): PC の RetroAchievements クライアントと、RIPPS2 が RiptOPL 経由で受け継いだコンソール側の RetroAchievements コード (MIT / AFL-3.0)。**LEFT TO HUNT** はポート 18280 のダッシュボードの `GET /state` エンドポイントを読みます。これは文書化されたコンソールプロトコルの一部ではなく、アルファ間で変わる可能性があるため、RIPPS2 は作者が勧める **[v0.1.0-alpha.18](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.18)** に固定しています (alpha.10 は不安定で、LEFT TO HUNT が読む `checked_only` キーは alpha.11 以降の `/state` にしかありません)。その版の `/state` コードで確認済みで、ほかの版はテストしていません。"
@@ -39,6 +35,10 @@
   "en": "1a53e5b62fab",
   "t": "[リリースと PR の説明](docs/udpfs-layout-compatibility-release-and-pr.md) では、構成の変更、サーバーのメタデータの扱い、起動時のフリーズの修正、ビルド 145 と 146 の検証結果を説明しています。"
  },
+ "1a554b1b8eb9": {
+  "en": "1a554b1b8eb9",
+  "t": "| [v1.1.4 ホイールのショート](https://youtube.com/shorts/iQqR9lsar9Q) ([ripps2.pages.dev 版](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | SELECT を押し続けて出るホイール |"
+ },
  "1b244f8b7fa1": {
   "en": "1b244f8b7fa1",
   "t": "- [minimp3](https://github.com/lieff/minimp3) by lieff (CC0 1.0、パブリックドメイン): Memory Files と AUDIO での MP3 再生、ビルド 115 から、RiptOPL の `thirdparty/minimp3` に無改変で。"
@@ -55,13 +55,17 @@
   "en": "1d0696b1b396",
   "t": "- **MMCE カード**: SD2PSX 上の [sd2psXtd](https://sd2psxtd.github.io/) ファームウェア、たとえば [SD2PSXTD](https://github.com/LinkRetro/SD2PSXTD-Hardware) カードを、[mmceman](https://github.com/ps2-mmce/mmceman) (ps2-mmce) 経由で読みます: ゲーム、VMC、設定がカードの SD に。**ファームウェアは最新に保ってください** ([sd2psxtd.github.io/download](https://sd2psxtd.github.io/download))。カード上のゲームの圧縮には sd2psXtd 1.4.0 以降が必要です (完成したイメージを改名で配置します)。RIPPS2 はまずカードに問い合わせるので、古いファームウェアでは何かを始める前にわかり、そこでは圧縮できません。カードは空き容量を報告できないので、1.4.0 でも圧縮前の容量確認はありません: ゲームとその ZSO が並んで入る余裕を残してください (カードがいっぱいになれば作業は止まり、書いたものを消します)。"
  },
- "21fb04fdf89a": {
-  "en": "21fb04fdf89a",
-  "t": "| [v1.1.4 ホイールのショート](https://youtube.com/shorts/iQqR9lsar9Q) ([GitHub 版](https://ripps2.pages.dev/media/b114/ripps2-v114-wheels-short.mp4)) | 1:10 | SELECT を押し続けて出るホイール |"
+ "1d8bcf361b97": {
+  "en": "1d8bcf361b97",
+  "t": "- ウェブモックアップのエルフの棚 (Storage、[ripps2.pages.dev](https://ripps2.pages.dev/)) は [uOPL](https://github.com/SlimPugGamer/uOPL) の木の板の上に立っています (`gfx/plank.png`、AFL-3.0)。"
  },
- "233ae43d1a52": {
-  "en": "233ae43d1a52",
-  "t": "> ### リップしよう: RIPPS2 ビルド 158、v1.5.8 ベータ"
+ "1f898dab8fe8": {
+  "en": "1f898dab8fe8",
+  "t": "> [ビルド 170 の新機能](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta) | [Changelog](CHANGELOG.md) | **[動画](#videos)** | [すべてのリリース](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [psx-place で話そう](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
+ },
+ "21d0bec5cfae": {
+  "en": "21d0bec5cfae",
+  "t": "> **RIP PS2、ELF キラー。** 単体で動き、決して破壊しない: ほかの ELF は[棚](https://ripps2.pages.dev/)に無事なまま残り (頼まない限り何も消されません)、ふさわしい休息を取るだけです。"
  },
  "24fdb4df1618": {
   "en": "24fdb4df1618",
@@ -70,10 +74,6 @@
  "2642f599dfad": {
   "en": "2642f599dfad",
   "t": "> 2. USB メモリかメモリーカードにコピーし、FreeMcBoot、PS2BBL、wLaunchELF など homebrew の起動に使っているもので起動します。PCSX2 では **System > Start File** で `RIPPS2.elf` を選びます。"
- },
- "274ed9095eb6": {
-  "en": "274ed9095eb6",
-  "t": "> [RIPPS2 のテーマを作る](https://gitlab.com/akilluminati247/RIPPS2-themes) (再ビルド不要、エージェント向け) | [AUDIO と MEDIA フォルダーを埋める](#the-sound-ripps2-was-made-with) [RIPPS2 Media Studio](tools/media-studio) で (サウンド、音楽、動画。[Windows 版をダウンロード](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [テーマを本物の 720p と 1080i で見る: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (HDTV 出力付き PCSX2)"
  },
  "293741c370f1": {
   "en": "293741c370f1",
@@ -99,33 +99,21 @@
   "en": "2f962ab31def",
   "t": "- [Neutrino](https://github.com/rickgaiser/neutrino) by [rickgaiser](https://github.com/rickgaiser) (AFL-3.0)。小さく速いモジュール式のデバイスエミュレーターで、RIPPS2 の 2 つ目のゲームコアです: RIPPS2 はどのバージョンでも自分の Neutrino を見つけて使います。RIPPS2.elf はビルド 134 まで同梱していました ([`elf/neutrino`](elf/neutrino/README.md))。Settings > Game Launching の Default Loader Core で選びます。"
  },
- "30db0e04b1f1": {
-  "en": "30db0e04b1f1",
-  "t": "> 3. 感想を聞かせてください: [psx-place のスレッド](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)、[issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)、または開発者 Discord の **#RIPPS2**、[discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (招待は 2026 年 12 月 1 日まで有効)。"
- },
  "324016ff9971": {
   "en": "324016ff9971",
   "t": "**エルフの棚:** Storage の陳列棚。塔の前の uOPL の木の板、その上に RIPPS2 のマークが 10 個: 死んだエルフのフェルト帽が、つばを下にして自分の血だまりに立っています。Color Theme ごとに 1 つ (RIPPS2、Ember、Blood、Ectoplasm、Amethyst、Bone、Tangerine、Flamingo、Turquoise、Moonlight)。RIPFLOW がカバーを見せるように一度に 3 つが見え、中央の帽子はカーソルの方を向き (近いほど速く回ります)、バネで揺れます。Left / Right か隣をタップすると棚が回ります。青い RIPPS2 の帽子で止まります。押した帽子は自分の Color Theme を塔に送ります (ELF 自身のカラーマトリクスなので、塔はそのテーマで描かれるとおりに見えます): タップならフィールドを横切る色の噴出で、RIPPS2 の青に戻ります。押し続ければ、離すまでテーマが画面全体に残ります。"
- },
- "376d12fba45e": {
-  "en": "376d12fba45e",
-  "t": "- [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) by NathanNeurotic と [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) チーム (AFL-3.0)。RIPPS2 はその上に作られています。彼らの完全なクレジットは RIPPS2 の About ページにあります。"
  },
  "39ea3ac422b6": {
   "en": "39ea3ac422b6",
   "t": "| ⇄ | Launch Disc、Storage、Memory Files | `transition.adp` | **Menu sound 10** |"
  },
- "3bc2714e471a": {
-  "en": "3bc2714e471a",
-  "t": "RIPPS2 は akilluminati47 が設計と指揮をし、Claude (Anthropic) とともに作っています。テスター: ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60、lukeatmynose、ahavasi、Berion、Warksmith、そして Discord でテストしてくれる皆さん。GitHub の issue: DarkNerdShawny と、issue を立ててくれるすべての人 (issue は RIPPS2 を更新させる一番の方法です: 彼らのように [1 つ立てましょう](https://gitlab.com/akilluminati247/RIPPS2/-/issues))。YouTube での応援にも特に感謝します: どこから連絡をもらっても、喜んで手伝います。"
+ "40670f178650": {
+  "en": "40670f178650",
+  "t": "ビルド 100 から**ベータ**です: 100 のアルファビルドを、ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60 が実機と PCSX2 でテストし、ベータでは lukeatmynose と ahavasi、そして Discord でテストしてくれる皆さんも加わりました。YouTube での応援にも特に感謝します。いつものローダーも手元に置いて、何が壊れたか教えてください: RIPPS2 を作るのはフィードバックです。**RIPPS2 を更新させる一番の方法は [GitLab の issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) です**: DarkNerdShawny は 3 つ立て、v1.1.7 の FreeMcBoot 修正はそのうちの 1 つから生まれました。DarkNerdShawny のようになりましょう。"
  },
  "419e7484fd4a": {
   "en": "419e7484fd4a",
   "t": "| [v1.1.4 紹介リール](https://youtu.be/UwuKWfRtUEs) | 7:55 | v1.1.4 のすべて。チャプターは説明欄に |"
- },
- "426ea09469c9": {
-  "en": "426ea09469c9",
-  "t": "> 1. **[RIPPS2.elf をダウンロード](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (常に最新リリース) (ファイル 1 つ、2,782 KB)、必要なら **[テーマパック](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (Adapt と Adapt Rx、エディション 136: それぞれ設定 1 つと画像 1 枚。RIPGRID と RIPFLOW は内蔵)、そして RIPPS2 を自分の言語で使うための **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** (33 言語。毎リリースに同梱)。"
  },
  "42ded21b4105": {
   "en": "42ded21b4105",
@@ -134,6 +122,10 @@
  "438133fa30ae": {
   "en": "438133fa30ae",
   "t": "| `bgm_01 Red Screen.wav` | **Red Screen** (ディスク警告、5:31) | PS2 のシステム音楽 (Sony): 赤い「ディスクを入れてください」画面の曲 | RIPPS2 でリップ: **Audio Settings > BIOS Music > THE RED SCREEN MUSIC** (同じ一覧の BOTH でメニューの曲と赤い画面の曲を続けてリップ、それぞれ別ファイル) |"
+ },
+ "44eb38eb12c3": {
+  "en": "44eb38eb12c3",
+  "t": "RIPPS2 はウェブのテーマとして始まり、その版は今もここにあります: **ライブデモ** https://ripps2.pages.dev/"
  },
  "47695ff8d2b4": {
   "en": "47695ff8d2b4",
@@ -155,6 +147,10 @@
   "en": "4c2b632c03a3",
   "t": "RIPPS2 の土台となった仕事をした人、ともにテストした人、学ばせてくれたすべての人に感謝します：danielnuld (NULD), darkladark (LUNA), Warksmith, ripto, Roger, thetechnomaniac, El Isra, saildot4k, krHACKen, Gageformer, rickgaiser, xlenore, hacan359, oMrRexD, ffgriever, bucanero, SP193, pcm720, xyzz, Okeanos86, CosmicScale, Thomas Pornin, lieff, Ross Ridge, Florian Maerkl、そして PCSX2、ps2dev、ps2homebrew、Open PS2 Loader の各チームに。"
  },
+ "4fc0d6ad347a": {
+  "en": "4fc0d6ad347a",
+  "t": "> [RIPPS2 のテーマを作る](https://gitlab.com/akilluminati247/RIPPS2-themes) (再ビルド不要、エージェント向け) | [AUDIO と MEDIA フォルダーを埋める](#the-sound-ripps2-was-made-with) [RIPPS2 Media Studio](tools/media-studio) で (サウンド、音楽、動画。[Windows 版をダウンロード](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [テーマを本物の 720p と 1080i で見る: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (HDTV 出力付き PCSX2)"
+ },
  "505102f81904": {
   "en": "505102f81904",
   "t": "- **PS2 ゲーム**はドライブの DVD または CD フォルダーの ISO になり、ゲーム一覧に入ります。FAT32 ドライブに入れる 4 GB を超えるゲームは、代わりに Open PS2 Loader 方式の 1 GB の分割ファイルと ul.cfg で保存されます。exFAT ドライブ (USB メモリ、MX4SIO、iLink、内蔵 HDD) では 1 つの ISO のままです。リップを始める前にドライブの空きを確認します。"
@@ -175,10 +171,6 @@
   "en": "569a0601fd4f",
   "t": "**柱:** 光る縁、継ぎ目、またたくセル、エネルギーパルスを持つガラスのデータの塔が、反射する床の上に。塔は読み込み時に地面から昇り、その後は呼吸してうねります。カーソルは波を送り、クリックでバーストを起こします。遅い端末では解像度を調整し、画面外では止まり、視差効果を減らす設定を尊重します。"
  },
- "5946fd60ebad": {
-  "en": "5946fd60ebad",
-  "t": "ビルド 100 から**ベータ**です: 100 のアルファビルドを、ripto、nuno6573、zackcage6、eliminator1403、FifthFox、Mr.sus.60 が実機と PCSX2 でテストし、ベータでは lukeatmynose と ahavasi、そして Discord でテストしてくれる皆さんも加わりました。YouTube での応援にも特に感謝します。いつものローダーも手元に置いて、何が壊れたか教えてください: RIPPS2 を作るのはフィードバックです。**RIPPS2 を更新させる一番の方法は [GitHub の issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) です**: DarkNerdShawny は 3 つ立て、v1.1.7 の FreeMcBoot 修正はそのうちの 1 つから生まれました。DarkNerdShawny のようになりましょう。"
- },
  "5a506ef4aa18": {
   "en": "5a506ef4aa18",
   "t": "ビルド 104 から、RIPPS2 が表示するすべての言葉が翻訳されます。独自の画面とガイドも、Open PS2 Loader の設定も。各リリースには **`RIPPS2-languages.zip`** が付きます: その `LNG` フォルダーを USB ドライブのルート、HDD の OPL パーティション、MMCE カードにコピーし (または中のファイルを `mc0:/RIPPS2` へ)、**Settings > Interface > Language** で言語を選びます。33 の言語が RIPPS2 を完全に読めます。フランス語、スペイン語、ドイツ語、ポルトガル語から、ロシア語、ギリシャ語、トルコ語、ベトナム語、ラオ語、中国語、日本語、韓国語まで、そしてアラビア語とペルシャ語は右から左へ、文字をつなげて。別の文字が必要な言語は、そのフォントがパックの隣に入っています。修正や新しい言語は [`elf/lang`](elf/lang) へ (1 言語につき `<Language>.yml` 1 つ。`python3 elf/lang/ripps2lang.py check` で確認)。"
@@ -186,10 +178,6 @@
  "5ab6ef993999": {
   "en": "5ab6ef993999",
   "t": "**縦向きのスマホ** (`letterbox.js`): サイトは画面上部のレターボックスのプレイヤーで再生され、その上にはカメラの切り欠きと丸い角だけ。横向きの画面のように配置され、収まるように縮小されます。その下にはプレイヤーを指す上向きの矢印、ピンチで拡大するかスマホを回すよう促す光るメモ、16:9 と 4:3 の枠を切り替えるボタン (記憶されます)。右下隅の脚注は RIPPS2 (vision interactive mock-up) と書いています。スマホを回せばフルページに戻り、プレイヤーが表示していたページのままです。`?letterbox=1` でデスクトップでもプレイヤーを表示します。"
- },
- "5b40770847c8": {
-  "en": "5b40770847c8",
-  "t": "- **自分好みにできるテーマ。** 各ゲームのアートの上にすりガラスのパネル、カバー用の **Grid** 要素、右スティックの傾きで画面全体を 1 枚の紙のように動かす機能、そして最初のパック **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt と Adapt Rx。どの設定もすべてのキーの用語集から始まり、もっと作りたい人 (やエージェント) のためにチェッカーとキーリファレンスがあります。RIPGRID と RIPFLOW は内蔵で、Open PS2 Loader 用に作られたテーマもそのまま動きます。ゲーム一覧で **SELECT** を 4.2 秒押し続けると、テーマを選ぶパネルが開きます (Settings > Interface > Hold SELECT: List、Cycle で次のテーマへ、または Off)。RIPGRID と RIPFLOW では右スティックを 0.42 秒片側に倒すと、選んだケースが裏表紙へ回り、グリッドはひと払いでページをめくります。"
  },
  "5b8af474eebc": {
   "en": "5b8af474eebc",
@@ -203,13 +191,17 @@
   "en": "60f96e9259c8",
   "t": "<sub>メニュー音の番号は Media Studio が SCPH-39001 のダンプを一覧する順です。Start でほとんどがすでに配置されます。この配置にするには、save、error、random、2 つのドライブ音を、ここに挙げたメニュー音から変換します。</sub>"
  },
- "67788a3fdaa3": {
-  "en": "67788a3fdaa3",
-  "t": "| [v1.1.2 サウンドツアー](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (GitHub 上) | 2:11 | コンソールからリップしたすべての音を 1 テイクで、起動音からゲームの起動まで |"
+ "680e5ae3b8b9": {
+  "en": "680e5ae3b8b9",
+  "t": "| [v1.1.2 サウンドツアー](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4) (ripps2.pages.dev 上) | 2:11 | コンソールからリップしたすべての音を 1 テイクで、起動音からゲームの起動まで |"
  },
  "68edcf86e41c": {
   "en": "68edcf86e41c",
   "t": "- **BIBLE と BOOT LOCK。** Settings > General & System > Boot Loader > **Manage** は、akilluminati47 のブートローダー **BIBLE**（PS2BBL Extended のフォーク。どのビルドも akilluminati47 が署名）をメモリーカード、SD2PSX や MMCE の BOOT カード、または HDD にインストールし、古いものを更新し、BIBLE の背景、スプラッシュ、ビデオモードを専用のメニューで設定します。**Boot Lock** は、コンソールが実際に起動するブートローダーを RIPPS2 を起動するよう設定します: PS2BBL と FreeMcBoot はすぐに起動し、OSDMenu はメニューの先頭に置き、オフにすれば元の状態に戻ります。"
+ },
+ "7178a9528c15": {
+  "en": "7178a9528c15",
+  "t": "> **GitLab へ移転 (ビルド 170)。** ビルド 159 から 169 は今も GitHub に更新を問い合わせ、何も見つけられません: ビルド 170 を一度だけ手で置けば、また自分で更新します。"
  },
  "72db6e21b0bb": {
   "en": "72db6e21b0bb",
@@ -227,6 +219,10 @@
   "en": "75ae3c119793",
   "t": "- [wLaunchELF](https://github.com/ps2homebrew/wLaunchELF) by ps2homebrew チーム、wLaunchELF R3Z by NathanNeurotic: Memory Files のブラウザーとその設定グリッドの動作の手本。"
  },
+ "76bac439d7fd": {
+  "en": "76bac439d7fd",
+  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) by El Isra (israpps) と [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) by saildot4k: BOOT LOCK はその設定を編集してコンソールに RIPPS2 を起動させます (ビルド 116 から FreeMcBoot と OSDMenu の設定も)。ビルド 134 から、RIPPS2.elf は [BIBLE](https://gitlab.com/akilluminati247/BIBLE) を同梱します。akilluminati47 による PS2BBL Extended のフォークで、どのビルドも akilluminati47 が署名しており、**Boot Loader > Manage** がインストールと更新を行います (ビルド 69〜133 は El Isra の PS2BBL 1.2.0 を同梱)。GPL-3.0 ライセンスとソースは [`elf/bible`](elf/bible/README.md) にあります。ビルド 138 から、カードへの結び付けは El Isra の [KELFBinder](https://github.com/israpps/KELFBinder) の IOPRP イメージを起動します (GPL-3.0、[`elf/kelfbinder`](elf/kelfbinder/README.md) にデータとして同梱)。暗号処理は本体が行い、鍵は使いません。"
+ },
  "7c613ae2e427": {
   "en": "7c613ae2e427",
   "t": "## 自分のサウンドと音楽"
@@ -243,13 +239,13 @@
   "en": "801b0c43a8b7",
   "t": "| **Memory Files** | オーブ |"
  },
+ "83c6c1ca0d4b": {
+  "en": "83c6c1ca0d4b",
+  "t": "- **ゲーム内メニュー** (Settings > Game Launching > In-Game Menu、既定でオン): L1+L2+R1+R2+SELECT+START でゲームを自身の映像の上で無音で一時停止し、その下に Resume、Exit Game、**Screenshot** (RIPSHOT、[下記](#screenshots-in-game-ripshot))、Achievements、Power Off (2 回押すとその場で PS2 の電源を切ります) を出します。RESUME はまったく同じフレームから再開し、Achievements は残りの実績と取り方を一覧します。**Exit Game はコンソール自身の起動経路を通ります:** そのページの IGR Path が空のとき (既定)、リセットはブラウザーへ向かい、インストールされていればブートローダー (FreeMcBoot、PS2BBL、OSDMenu、BIBLE) を、Boot Lock がオンなら RIPPS2 をもう一度起動します。電源投入時とまったく同じです。どれもなければ PS2 ブラウザーです。v1.2.1 からは決して黒い画面になりません: IGR Path はリセットが読み込める場合 (メモリーカードか FAT32 の USB 上の ELF) で、RIPPS2 自身でないときだけ使われ、無視されたときは STATUS が知らせます。ビルド 165 から、Pad Emulator がオンのとき **Controllers** (Resume の下) で各ボタンがゲームに何を送るかを設定でき、Resume で反映されます。"
+ },
  "85be5f3270be": {
   "en": "85be5f3270be",
   "t": "| [v1.1.0 紹介リール](https://youtu.be/Q8ZLd6ArV8s) | 3:57 | Over the Rainbow に合わせて編集した v1.1.0 |"
- },
- "86acc3fa68b2": {
-  "en": "86acc3fa68b2",
-  "t": "> [ビルド 158 の新機能](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.5.8-beta) | [Changelog](CHANGELOG.md) | **[動画](#videos)** | [すべてのリリース](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [psx-place で話そう](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>"
  },
  "8949c310528f": {
   "en": "8949c310528f",
@@ -258,14 +254,6 @@
  "8b21d2e8e31d": {
   "en": "8b21d2e8e31d",
   "t": "ゲーム中に L1+L2+R1+R2+SELECT+START、そして **SCREENSHOT**: メニューを開いた時点の画面のフレームを、メニュー抜きで。**ART** (ゲームのスクリーンショット画像、250 x 188、`_SCR`、`_SCR2`...)、**MEDIA** (フルサイズ、ゲーム名のフォルダーに)、または **BOTH** を選びます。それぞれ作られるファイル、サイズ、残りのショット数を表示します。**SAVE** でメニューがフェードし、**KEEP** か **DELETE** で決めます。"
- },
- "8b6811558aea": {
-  "en": "8b6811558aea",
-  "t": "> **RIP PS2、ELF キラー。** 単体で動き、決して破壊しない: ほかの ELF は[棚](https://ripps2.pages.dev/)に無事なまま残り (頼まない限り何も消されません)、ふさわしい休息を取るだけです。"
- },
- "8e71746a6581": {
-  "en": "8e71746a6581",
-  "t": "UDPFS ゲームライブラリとゲーム中からの復帰 (ビルド 145 から 154) を作ってくれた Warksmith と、APA ハードディスクのコードを確認してくれた Berion に感謝します。"
  },
  "93042ebb972b": {
   "en": "93042ebb972b",
@@ -279,13 +267,13 @@
   "en": "96700b69a62e",
   "t": "**オーブ:** 12 の隊形 (Browser Orbit、Borromean Rings、Torus Orbit、Icosahedron、Double Helix、Strange Attractor、Trefoil Knot、Mobius Strip、Klein Bottle、Golden Spiral、Lissajous、Seven-Point Star)。それぞれ必要な数のオーブを使い、隊形の間で分かれたり合わさったりします。ELF の Memory Files と同じく、タブが開いたときと隊形が収まるたびに、各形の軌跡が光で描かれ、約 2 秒残ってからフェードします。シーンを押し続けると (または `L`、コントローラーの L2 か Cross を押し続けると) 軌跡全体を静止して見られます。押しながらドラッグで隊形を回し、離すと滑りながら止まります (コントローラーの右スティックでも回せます)。スワイプ、名前の横の Left / Right アイコン、矢印キー、コントローラーの方向ボタンかショルダーボタンで切り替えます。"
  },
+ "9701c415e0a8": {
+  "en": "9701c415e0a8",
+  "t": "> ### リップしよう: RIPPS2 ビルド 170、v1.7.0 ベータ"
+ },
  "98eeade98be6": {
   "en": "98eeade98be6",
   "t": "## 主な機能"
- },
- "993df9d58da5": {
-  "en": "993df9d58da5",
-  "t": "| [v1.1.5 ショート](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (GitHub 上) | 0:39 | 自分の曲の CD プレイヤー、Fast Boot、リップの保存先、Set Metadata (Rename) |"
  },
  "9a0b3a11db84": {
   "en": "9a0b3a11db84",
@@ -311,10 +299,6 @@
   "en": "a4f2c110a598",
   "t": "| **Launch Disc** | 柱、フィールド中央の二重バースト付き |"
  },
- "a70e85fb5ee7": {
-  "en": "a70e85fb5ee7",
-  "t": "- ウェブモックアップのエルフの棚 (Storage、[ripps2.pages.dev](https://ripps2.pages.dev/)) は [uOPL](https://github.com/SlimPugGamer/uOPL) の木の板の上に立っています (`gfx/plank.png`、AFL-3.0)。"
- },
  "a928afd611e2": {
   "en": "a928afd611e2",
   "t": "## ビルドの仕組み"
@@ -327,9 +311,9 @@
   "en": "aa7c330a03a6",
   "t": "- **安全柵**: どのビルドも RiptOPL のホストチェックと RIPPS2 自身のチェックを通り、RIPPS2 のファイルに新しい警告が 1 つでもあれば不合格になります。"
  },
- "ad4809e8e40c": {
-  "en": "ad4809e8e40c",
-  "t": "- **ゲーム内メニュー** (Settings > Game Launching > In-Game Menu、既定でオン): L1+L2+R1+R2+SELECT+START でゲームを自身の映像の上で無音で一時停止し、その下に Resume、Exit Game、**Screenshot** (RIPSHOT、[下記](#screenshots-in-game-ripshot))、Achievements、Power Off (2 回押すとその場で PS2 の電源を切ります) を出します。RESUME はまったく同じフレームから再開し、Achievements は残りの実績と取り方を一覧します。**Exit Game はコンソール自身の起動経路を通ります:** そのページの IGR Path が空のとき (既定)、リセットはブラウザーへ向かい、インストールされていればブートローダー (FreeMcBoot、PS2BBL、OSDMenu、BIBLE) を、Boot Lock がオンなら RIPPS2 をもう一度起動します。電源投入時とまったく同じです。どれもなければ PS2 ブラウザーです。v1.2.1 からは決して黒い画面になりません: IGR Path はリセットが読み込める場合 (メモリーカードか FAT32 の USB 上の ELF) で、RIPPS2 自身でないときだけ使われ、無視されたときは STATUS が知らせます。"
+ "ad5d5f759bf3": {
+  "en": "ad5d5f759bf3",
+  "t": "> 3. 感想を聞かせてください: [psx-place のスレッド](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)、[issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues)、または開発者 Discord の **#RIPPS2**、[discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (招待は 2026 年 12 月 1 日まで有効)。"
  },
  "af3b1669b5f4": {
   "en": "af3b1669b5f4",
@@ -338,6 +322,14 @@
  "b0a6e7370567": {
   "en": "b0a6e7370567",
   "t": "| 音楽 | 曲 | 出典 | 入手方法 |"
+ },
+ "b0d6aa4bce57": {
+  "en": "b0d6aa4bce57",
+  "t": "| [v1.1.5 ショート](https://ripps2.pages.dev/media/b115/ripps2-v115-short.mp4) (ripps2.pages.dev 上) | 0:39 | 自分の曲の CD プレイヤー、Fast Boot、リップの保存先、Set Metadata (Rename) |"
+ },
+ "b3b371a42b47": {
+  "en": "b3b371a42b47",
+  "t": "- **自分好みにできるテーマ。** 各ゲームのアートの上にすりガラスのパネル、カバー用の **Grid** 要素、右スティックの傾きで画面全体を 1 枚の紙のように動かす機能、そして最初のパック **[RIPPS2-themes](https://gitlab.com/akilluminati247/RIPPS2-themes)**: Adapt と Adapt Rx。どの設定もすべてのキーの用語集から始まり、もっと作りたい人 (やエージェント) のためにチェッカーとキーリファレンスがあります。RIPGRID と RIPFLOW は内蔵で、Open PS2 Loader 用に作られたテーマもそのまま動きます。ゲーム一覧で **SELECT** を 4.2 秒押し続けると、テーマを選ぶパネルが開きます (Settings > Interface > Hold SELECT: List、Cycle で次のテーマへ、または Off)。RIPGRID と RIPFLOW では右スティックを 0.42 秒片側に倒すと、選んだケースが裏表紙へ回り、グリッドはひと払いでページをめくります。"
  },
  "b4547f8c71ce": {
   "en": "b4547f8c71ce",
@@ -350,10 +342,6 @@
  "b7ec1e99d662": {
   "en": "b7ec1e99d662",
   "t": "- [Apollo Save Tool](https://github.com/bucanero/apollo-ps2) by bucanero: セーブツール (PSU、カードイメージ) の手本。コードは RIPPS2 独自で、フォーマットから書いています。"
- },
- "b9a17e01f56e": {
-  "en": "b9a17e01f56e",
-  "t": "- [PS2BBL](https://github.com/israpps/PlayStation2-Basic-BootLoader) by El Isra (israpps) と [PS2BBL Extended](https://github.com/saildot4k/PlayStation2-Basic-BootLoader-Extended) by saildot4k: BOOT LOCK はその設定を編集してコンソールに RIPPS2 を起動させます (ビルド 116 から FreeMcBoot と OSDMenu の設定も)。ビルド 134 から、RIPPS2.elf は [BIBLE](https://gitlab.com/akilluminati247/BIBLE) を同梱します。akilluminati47 による PS2BBL Extended のフォークで、どのビルドも akilluminati47 が署名しており、**Boot Loader > Manage** がインストールと更新を行います (ビルド 69〜133 は El Isra の PS2BBL 1.2.0 を同梱)。GPL-3.0 ライセンスとソースは [`elf/bible`](elf/bible/README.md) にあります。ビルド 138 から、カードへの結び付けは El Isra の [KELFBinder](https://github.com/israpps/KELFBinder) の IOPRP イメージを起動します (GPL-3.0、[`elf/kelfbinder`](elf/kelfbinder/README.md) にデータとして同梱)。暗号処理は本体が行い、鍵は使いません。"
  },
  "b9a7a548f42d": {
   "en": "b9a7a548f42d",
@@ -379,10 +367,6 @@
   "en": "bdb6904caf1b",
   "t": "- **ネットワークアダプターと内蔵 HDD。** RIPPS2 はどのネットワークアダプターも PS2SDK 自身の DEV9 ドライバー、今のローダーが使うものと同じもので起動し、2 種類を自分で見分けます: ファットモデルの拡張ベイのアダプター (SCPH-10281、SCPH-10350、それをもとにした IDE と SATA アダプター) とスリムの内蔵ポート、そして初期の日本製コンソール (SCPH-10000 から 18000) の PC CARD アダプター。選ぶべき古いドライバーはありません。HDD は APA でも exFAT でも同じように読まれ、HDPro アダプターには専用のドライバーが使われます。SMB のゲーム、UDPBD、画像のダウンロードはすべて同じアダプターを使います。アダプターが表示されないときは、アダプターとコンソールの型番を送ってください。"
  },
- "bea8ee5528d7": {
-  "en": "bea8ee5528d7",
-  "t": "| [ビルド 55 紹介リール](media/ripps2-b55-reel.mp4) と [ビルド 22 デモ](media/ripps2-b22-demo.mp4) (GitHub 上) | | 初期のアルファ |"
- },
  "c1bc4a56fd54": {
   "en": "c1bc4a56fd54",
   "t": "- **STORAGE** はゲームライブラリーです: すべてのドライブを 1 つの一覧に (All Games は最初のフレームから全部を表示し、まだ応答していないドライブも含みます)、カバー、画像がスクリーンショットにフェードする情報ページ、ゲームごとの設定、そして R3 で Starred Games に星を付けられます (星は行の先頭に付きます。Settings > Game Sources > Starred Games Star で移動や非表示。R3 を 4.2 秒押し続けるとすべての星を隠すか表示)。L2 + R2 でランダムなゲームへ飛び、Recent Games は最近の起動を覚えています。ゲーム上で三角は **Hide Game**、**Delete** (ゲーム全体: イメージのすべての部分、その CFG、カバー、チート。セーブは頼んだときだけ)、**Set Metadata (Rename)**、ISO や ZSO なら **Compress to ZSO** または **Uncompress to ISO** (実験的: ZSO を読み直して確認するまで ISO は残ります) を開きます。各ドライブのゲームは最後の一覧からすぐに表示され、その後ドライブが読み直されます。"
@@ -390,6 +374,10 @@
  "c2409d3b212c": {
   "en": "c2409d3b212c",
   "t": "| ✕ | 決定 | `confirm.adp` | **Menu sound 5** |"
+ },
+ "c6d08cb4a7b2": {
+  "en": "c6d08cb4a7b2",
+  "t": "| [ビルド 55 紹介リール](media/ripps2-b55-reel.mp4) と [ビルド 22 デモ](media/ripps2-b22-demo.mp4) (GitLab 上) | | 初期のアルファ |"
  },
  "c8eb072f3f8f": {
   "en": "c8eb072f3f8f",
@@ -419,10 +407,6 @@
   "en": "d27e9ed90727",
   "t": "PS2 の USB は遅く (USB 1.1、毎秒約 1 MB)、DVD 全体を USB メモリに入れると 1 時間以上かかります。exFAT の内蔵 HDD ならその何分の一かです。目安は最初のリップからコンソールの速度を学習します。"
  },
- "d31f61e4764e": {
-  "en": "d31f61e4764e",
-  "t": "RIPPS2 はウェブのテーマとして始まり、その版は今もここにあります: **ライブデモ** https://ripps2.pages.dev/"
- },
  "d3c6fbcfcabb": {
   "en": "d3c6fbcfcabb",
   "t": "## 1 つのファイルからカバーを (ART Pack)"
@@ -447,21 +431,9 @@
   "en": "d94d1e65b49a",
   "t": "| | 瞬間 | `AUDIO` ファイル | Sony の音、自分の PS2 から (Media Studio > Your BIOS) |"
  },
- "d9545baa32a6": {
-  "en": "d9545baa32a6",
-  "t": "RIPPS2 は単一の `.elf` に収まった PS2 フロントエンドです: [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) (Open PS2 Loader のフォーク) を開いて組み直し、独自の見た目、ランチャー、ファイルブラウザー、ストレージツールを備えています。幅広い互換性のため、rickgaiser の [Neutrino](https://github.com/rickgaiser/neutrino/releases) を 2 つ目のゲームコアとして、krHACKen の [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) と Gageformer の [Ember](https://github.com/Gageformer/Ember/releases) を PS1 ゲーム用にサポートします: それぞれのリンクから入手してドライブに置けば、RIPPS2 が見つけます。`.elf` に入っているのはブートローダーの BIBLE だけです。ガラスの塔がゲームの後ろに立ち、軌道の隊形がファイルの後ろに並び、すべて PS2 がリアルタイムで描きます。"
- },
  "da42e53699c3": {
   "en": "da42e53699c3",
   "t": "- **高速起動。** Settings > Game Sources > Cache > **Fast Boot** は電源投入時に RIPPS2 自身のドライブだけを読みます: `RIPPS2.ELF` の横の設定とサウンド、そして各一覧はキャッシュから。ほかのドライブは、そのページで SELECT を押すかそのゲームを選ぶまで待ちます。RIPPS2 が読み書き中に選んだゲームは、残りを示すパネルの後ろで待ちます (START NOW ですぐ起動)。だから起動が書き込みを途中で止めることはありません。"
- },
- "dbfbc3e82453": {
-  "en": "dbfbc3e82453",
-  "t": "RIPPS2 は RiptOPL legacy、[NathanNeurotic/Open-PS2-Loader](https://github.com/NathanNeurotic/Open-PS2-Loader) の C のツリーに追従しています（RiptOPL 自体は C++ 版として続いています）。そのビルドは upstream からの直接のビルドの流れで RIPPS2 に入るため、OPL コアの互換性はそれとともに進み続けます。各ビルドは RIPPS2 の PCSX2 フォーク [RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2) でテストされます：AI が操作できるラボで、すでにコミュニティのエミュレーターやツールを前進させる助けになってきました。そのツールセットは今も成長を続け、常に水準を引き上げてきた現在の PS2 エミュレーターやファイルマネージャーに目を向けています。今後にご期待ください。"
- },
- "de8f1cb0c1f9": {
-  "en": "de8f1cb0c1f9",
-  "t": "- Planet N Compact by [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`)、そして Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`、ビルド 115 から `builtin:ripps2condensed` として内蔵、Adapt の一覧のフォント)。[RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular、Bold、Bold Case) は RIPPS2 のために描かれました。そのリポジトリが TTF と WOFF2 のフォントを OFL で配布しています。"
  },
  "e1e11a9f5baf": {
   "en": "e1e11a9f5baf",
@@ -478,6 +450,10 @@
  "e7fc7fe8dceb": {
   "en": "e7fc7fe8dceb",
   "t": "- **設定を好きな場所に**: Settings > General & System > Save Settings To で、メモリーカードの RIPPS2 セーブ、内蔵 HDD の RIPPS2 フォルダー (exFAT、または APA HDD の OPL パーティション)、USB、MX4SIO、iLink、MMCE ドライブ (起動時に最初に読まれます)、または自分で入力したフォルダーに保存します。"
+ },
+ "e8561427232a": {
+  "en": "e8561427232a",
+  "t": "RIPPS2 はリビングから出なかった PS2 の音がします: **Sony のコンソール自身の音**、Sony のシステム音楽、そしてブラウズ用の **Nintendo の 1 曲** (RIPPS2 のデザイナー自身の選曲)。どれも RIPPS2 には同梱されていません。**[RIPPS2 Media Studio](tools/media-studio)** が [自分の PS2 の BIOS ダンプ](https://pcsx2.net/docs/setup/bios/) (PCSX2 が使うファイル) と自分で持っている音楽からそこへ連れて行きます。**Start** でそのコンソール音を完全な `AUDIO` フォルダーにリップします。これはその配置図です。または PC を飛ばして: **Settings > Audio > BIOS Sounds > Rip** がコンソール自身の音を直接 `AUDIO` に書きます: メニュー音と (ビルド 89 から) BIOS 自身の楽譜から演奏される起動音とゲーム起動の音楽。その隣の BIOS Music はメニュー音楽、時計の曲 (または赤い画面の曲、または両方: ビルド 112) をリップします。**[v1.1.2 サウンドツアー](https://ripps2.pages.dev/media/b112/ripps2-v112-sounds.mp4)** は起動音からゲームの起動まで、すべてを 1 テイクで再生します。"
  },
  "e9327262f54a": {
   "en": "e9327262f54a",
@@ -502,6 +478,14 @@
  "f55efbafe641": {
   "en": "f55efbafe641",
   "t": "## ディスクをリップする"
+ },
+ "f6b0428baa22": {
+  "en": "f6b0428baa22",
+  "t": "- Planet N Compact by [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`)、そして Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`、ビルド 115 から `builtin:ripps2condensed` として内蔵、Adapt の一覧のフォント)。[RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular、Bold、Bold Case) は RIPPS2 のために描かれました。そのリポジトリが TTF と WOFF2 のフォントを OFL で配布しています。"
+ },
+ "fb2b242c491f": {
+  "en": "fb2b242c491f",
+  "t": "> 1. **[RIPPS2.elf をダウンロード](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2.elf)** (常に最新リリース) (ファイル 1 つ、2,819 KB)、必要なら **[テーマパック](https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/permalink/latest)** (テーマ 6 つ、PS2 の THEMES からもインストール可。RIPGRID と RIPFLOW は内蔵)、そして RIPPS2 を自分の言語で使うための **[RIPPS2-languages.zip](https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest/downloads/RIPPS2-languages.zip)** (33 言語。毎リリースに同梱)。"
  },
  "fbfc328db8db": {
   "en": "fbfc328db8db",
