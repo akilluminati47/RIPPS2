@@ -1,0 +1,34 @@
+psx-place bump for v1.7.0 beta in RIPPS2's thread. Paste from the [CENTER] line. Post it only after the v1.7.0-beta release is published on GitLab and ripps2.pages.dev is redeployed with its feed (the download links point at the release; without the feed, CHECK FOR UPDATES finds nothing).
+
+[CENTER][SPOILER="Moved: build 170"][IMG]https://gitlab.com/akilluminati247/RIPPS2/-/raw/49657c95f0a1e25776e7cc4118f022a699f5fd0d/media/b170/moved-banner.png[/IMG][/SPOILER]
+
+[SIZE=5][B]RIPPS2 v1.7.0 beta: RIPPS2 moved to GitLab, and it still updates itself[/B][/SIZE]
+[URL='https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta/downloads/RIPPS2.elf']RIPPS2.elf[/URL]  |  [URL='https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.0-beta']What's new[/URL]  |  [URL='https://gitlab.com/akilluminati247/RIPPS2-themes/-/releases/rolling']Themes[/URL]  |  [URL='https://ripps2.pages.dev/']Website[/URL][/CENTER]
+
+GitHub hid the akilluminati47 account this month: the RIPPS2 repo, its releases and the website there answer 404 to anyone not signed in, so CHECK FOR UPDATES on every console stopped finding anything. Everything moved:
+[LIST]
+[*][B]Source, releases, issues:[/B] [URL='https://gitlab.com/akilluminati247/RIPPS2']gitlab.com/akilluminati247/RIPPS2[/URL] (every build, every tag, the issues with their numbers)
+[*][B]Themes:[/B] [URL='https://gitlab.com/akilluminati247/RIPPS2-themes']gitlab.com/akilluminati247/RIPPS2-themes[/URL]
+[*][B]BIBLE:[/B] [URL='https://gitlab.com/akilluminati247/BIBLE']gitlab.com/akilluminati247/BIBLE[/URL]
+[*][B]Website:[/B] [URL='https://ripps2.pages.dev/']ripps2.pages.dev[/URL]
+[/LIST]
+[B]One manual update, then never again:[/B] builds 159 to 169 ask GitHub, so put this RIPPS2.elf in place of yours by hand once. From build 170 on, STATUS > NETWORK > CHECK FOR UPDATES asks GitLab (through ripps2.pages.dev, so there is no hourly limit and no redirect for the PS2), and UPDATE RIPPS2 and THEMES check every file against GitLab's SHA-256 before anything is written.
+
+Builds 159 to 170 since 1.5.8:
+[LIST]
+[*][B]Moved to GitLab (170):[/B] the update check, the self-update and THEMES ask GitLab; About names the new homes; a theme's download says what it is downloading.
+[*][B]USB pads (166, 168):[/B] Set Up A USB Pad finds a pad already plugged in, sets up Xbox 360 and wired Xbox One / Series pads by itself, and is a DualShock 2 in your theme's colours.
+[*][B]CONTROLLERS in the in-game menu (165):[/B] with the Pad Emulator on, change what each button sends to the game, live.
+[*][B]Themes from a .tar (164):[/B] a theme can sit in THM as thm_<Name>.tar, no unpacking.
+[*][B]The list keeps your place (167), tar art without re-reading (169).[/B]
+[*][B]It updates itself (160, 161), THEMES one by one (162):[/B] STATUS > NETWORK, Downloads and Updates, safe against a power cut.
+[*][B]Safer for exFAT cards, the save icon, RiptOPL's looks (163):[/B] a launch never takes or frees space on a drive; Triangle on a game shows its 3D save icon; Korium, Korium Coverflow, PSBBN Flow and PSBBN List on RIPPS2-themes.
+[*][B]BIBLE (159, 163):[/B] Other Regions copies it for every region; the AUTO list waits for a slow drive.
+[*][B]Languages:[/B] every changed line is in all 32 translations.
+[/LIST]
+Tested in the PCSX2 lab: the check, a theme installed, and RIPPS2 updating itself on a memory card. Not on a real PS2 yet, so your reports count.
+
+[CENTER][SPOILER="Check for Updates and THEMES on GitLab"][IMG]https://gitlab.com/akilluminati247/RIPPS2/-/raw/49657c95f0a1e25776e7cc4118f022a699f5fd0d/media/b170/check-gitlab.jpg[/IMG] [IMG]https://gitlab.com/akilluminati247/RIPPS2/-/raw/49657c95f0a1e25776e7cc4118f022a699f5fd0d/media/b170/themes-gitlab.jpg[/IMG]
+[IMG]https://gitlab.com/akilluminati247/RIPPS2/-/raw/49657c95f0a1e25776e7cc4118f022a699f5fd0d/media/themes/pages-themes.gif[/IMG][/SPOILER][/CENTER]
+
+Reports welcome here, in #RIPPS2 on Discord, or as an issue on GitLab: your console model and ROM, your drives, and DIAG.TXT (STATUS > SAVE DIAGNOSTICS) for anything odd.
