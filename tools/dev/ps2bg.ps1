@@ -27,7 +27,8 @@ param(
   [switch]$Attach,
   [string]$Title = "",
   [switch]$NoPanel,
-  [switch]$Bios
+  [switch]$Bios,
+  [string]$State = ""   # a PCSX2 savestate (.p2s) to load instead of booting from the start
 )
 
 # PS2BG_LAB, PS2BG_EXE and PS2BG_DESK point a run at another copy of PCSX2, on a desktop of its own, so two runs can go side by side
@@ -414,6 +415,7 @@ if ($Attach) {
   # PS2BG_SLOWBOOT=1: the BIOS intro before the ELF, so buttons held from the start are down when it first reads the pad
   if ($env:PS2BG_SLOWBOOT -and -not $Bios) { $launchArgs = "-slowboot -elf `"$Elf`"" }
   if ($Iso) { $launchArgs += " `"$Iso`"" }
+  if ($State) { $launchArgs += " -statefile `"$State`"" }
   if (-not $NoPanel) { [LabPanel]::Start($(if ($Title) { $Title } else { $(if ($Bios) { "BIOS" } else { Split-Path -Leaf (Split-Path -Parent $Elf) }) }), $exe) }
   $pid2 = [BG]::Launch($exe, $launchArgs, $lab)
   if ($pid2 -le 0) { "could not start PCSX2"; [LabPanel]::Finish(); return }
@@ -490,6 +492,26 @@ for ($n = 0; $n -lt $list.Count; $n++) {
     "shot" + $(if ($shotFile) { " $($shotFile.Name) ($last bytes)" } else { " (no file seen)" }); continue
   }
   if ($s -eq 'sstate') { Press $vk.f1; Start-Sleep -Milliseconds 2500; "save state (F1, lab sstates)"; continue }
+  if ($s -like 'state:*') {
+    # F1 then copy the new slot-1 state aside under the tag, so one run can snapshot every stage
+    $tag = $s.Split(':', 2)[1]
+    $sst = Join-Path $lab "sstates"; $t0 = (Get-Date).AddSeconds(-1)
+    Press $vk.f1
+    $file = $null
+    for ($i = 0; $i -lt 50 -and -not $file; $i++) {
+      Start-Sleep -Milliseconds 200
+      $file = Get-ChildItem -LiteralPath $sst -Filter *.p2s -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 } | Sort-Object LastWriteTime | Select-Object -Last 1
+    }
+    if ($file) { # wait until its size holds still: the state is written in the background
+      $last = -1; for ($i = 0; $i -lt 40; $i++) { $now = (Get-Item -LiteralPath $file.FullName).Length; if ($now -eq $last) { break }; $last = $now; Start-Sleep -Milliseconds 250 }
+      $dir = if ($env:PS2BG_STATES) { $env:PS2BG_STATES } else { Join-Path $sst 'saved' }
+      New-Item -ItemType Directory -Force $dir | Out-Null
+      $dest = Join-Path $dir ("{0}.p2s" -f $tag)
+      Copy-Item -LiteralPath $file.FullName -Destination $dest -Force
+      "state $tag <- $($file.Name) ($last bytes)"
+    } else { "state $tag failed (no new .p2s)" }
+    continue
+  }
   if ($s -like 'kdown:*') { Down $vk[$s.Split(':')[1]]; "kdown $($s.Split(':')[1])"; continue }
   if ($s -like 'kup:*') { Up $vk[$s.Split(':')[1]]; "kup $($s.Split(':')[1])"; continue }
   if ($s -like 'hold:*') { $a = $s.Split(':'); Press $vk[$a[1]] ([int]$a[2]); "hold $($a[1])"; continue }

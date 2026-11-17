@@ -1,0 +1,14 @@
+{
+  "title": "BIBLE 7671a5d: the AUTO list waits for a slow drive, signed by akilluminati47",
+  "url": "https://github.com/akilluminati47/BIBLE/releases/tag/signed",
+  "description": "**BIBLE** is akilluminati47's boot loader, built on PS2BBL by El Isra and PS2BBL Extended by saildot4k (GPL-3). All four builds of `7671a5d` are **signed by akilluminati47**, in the release that rolls: the newest signed build, always at the same links. Everything a BIBLE install needs is attached below.",
+  "fields": [
+    ["New in 7671a5d", "- **The AUTO list moves on when a drive is slow to answer.** With AUTO E1 removed and E2 on an SD2PSX, a console stopped on Retry. Now the first entry on each kind of drive waits for it (MMCE 2 s, USB and the HDD 5 s, MX4SIO 3 s), then BIBLE goes on down the list. Later entries on the same drive do not wait again; Retry and recovery come only after the last entry.\n- Nothing else changed: the one settings file on a card (a060790) stays as it was."],
+    ["Attached here", "`BIBLE-signed.zip`: the four signed builds (memory card, MX4SIO, MMCE, the HDD's boot area), as RIPPS2's Manage installs them, for KELFBinder and other installers.\n`BIBLE-ELF.zip`: the same builds as plain ELFs (BOOT/BOOT.ELF is the MMCE build) for **OpenTuna, FunTuna** or any launcher.\n`SHA256SUMS.txt`: every file's digest."],
+    ["With RIPPS2", "BIBLE 7671a5d rides inside RIPPS2: **Settings > General > Boot Loader > Manage** installs and updates it for you. RIPPS2's newest test build is here: [Test me | Build 166](https://discord.com/channels/1554284908183167087/1554648386903347303/1570289953949351946)."],
+    ["Tested", "**In the lab** (PCSX2, the MMCE build as a plain ELF): AUTO E1 on an MMCE card that never answers there, E2 on the memory card. BIBLE waited, moved on and started RIPPS2. The SD2PSX case itself is for a real console."],
+    ["Please test", "AUTO with E1 gone and E2 on an SD2PSX or a MemCard PRO 2: does it start without Retry? A drive that answers late (USB, MX4SIO, the HDD): does BIBLE wait for it, then move on?"],
+    ["Thanks", "El Isra for PS2BBL and KELFBinder, saildot4k for PS2BBL Extended."]
+  ],
+  "footer": "BIBLE 7671a5d, signed by akilluminati47  |  rides inside RIPPS2 build 166"
+}

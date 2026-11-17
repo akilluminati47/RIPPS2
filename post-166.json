@@ -1,0 +1,79 @@
+{
+ "content": "",
+ "embeds": [
+  {
+   "color": 3960560,
+   "author": {
+    "name": "RIPPS2",
+    "icon_url": "attachment://ripps2-icon.png"
+   },
+   "title": "Rip it | Build 166",
+   "description": "Builds 158 to 166: USB pads set up on screen, CONTROLLERS in the in-game menu, themes from a .tar, safe launches for exFAT cards, and RIPPS2 updates itself.",
+   "image": {
+    "url": "attachment://test-me-166.png"
+   }
+  },
+  {
+   "color": 3960560,
+   "fields": [
+    {
+     "name": "USB pads (166)",
+     "value": "- **Set Up A USB Pad** (Settings > Controllers) finds a pad already plugged in: no unplugging, even with RIPPS2 booted from USB.\n- **Xbox 360 style (XInput) pads** come set up. Anything else is named on the screen (a keyboard says it is a keyboard).\n- The screen is a **DualShock 2 in your theme's colours**: the button it wants lights up, what it finds fills its field, and held buttons light while you try it.",
+     "inline": false
+    },
+    {
+     "name": "CONTROLLERS in the in-game menu (165)",
+     "value": "- Pad Emulator on: L1+L2+R1+R2+SELECT+START, then CONTROLLERS. Each button and what the game gets for it: Left or Right changes it, NONE turns it off, RESET TO NORMAL puts all back. Applies on RESUME (not saved yet).",
+     "inline": false
+    },
+    {
+     "name": "Themes (162 to 164)",
+     "value": "- Downloads and Updates > THEMES installs any theme on RIPPS2-themes, one by one.\n- A theme can sit in THM as `thm_<Name>.tar`, no unpacking. A theme on USB, HDD or MMCE plays its own sounds and music.",
+     "inline": false
+    },
+    {
+     "name": "Safer, and it updates itself (159 to 163)",
+     "value": "- A launch writes nothing that takes or frees space on a drive (issue 7). If CHKDSK found errors on a card used with an older build, run `chkdsk /f` once.\n- STATUS > NETWORK > CHECK FOR UPDATES, then UPDATE RIPPS2 (HTTPS, SHA-256 checked, safe if the power is cut).\n- Triangle on a game: its 3D save icon beside its settings.",
+     "inline": false
+    },
+    {
+     "name": "BIBLE and fixes (158 to 163)",
+     "value": "- Power-on Wait takes any value you type. Other Regions: copies for every region. The AUTO list waits for a slow drive.\n- All Games no longer flashes at boot; colour boxes line up.",
+     "inline": false
+    },
+    {
+     "name": "What to test on your PS2 (1 to 11)",
+     "value": "` 1` **Your USB pad plugged in before** opening Set Up A USB Pad: is it found? What ID does it show?\n` 2` **A keyboard or another USB device** on that screen: is it named?\n` 3` **An Xbox 360 pad**: set up already? In Try it, do the sticks move the right way?\n` 4` **A generic USB pad** set up and saved: does it steer the menu, and play in a game with the Pad Emulator on?\n` 5` **CONTROLLERS** in a game: swap Cross and Circle, RESUME. Does the game follow? RESET TO NORMAL, RESUME: back?\n` 6` **A theme as thm_Korium.tar** in THM: fonts, art and sounds load?\n` 7` **THEMES**: install one. Does it show in Settings > Interface > Theme at once?\n` 8` **Your exFAT card**: launch a game, IGR back, launch another. Read-only `chkdsk` afterwards: any errors?\n` 9` **CHECK FOR UPDATES**: does it say up to date?\n`10` **Save icon**: Triangle on a game with a save. Does the icon show and turn?\n`11` **Power-on Wait** (BIBLE's Settings): type a value. Is it kept?\n",
+     "inline": false
+    },
+    {
+     "name": "What to test on your PS2 (12 to 12)",
+     "value": "`12` **Boot with your drives on Auto**: does All Games ever go blank or jump?\n",
+     "inline": false
+    },
+    {
+     "name": "Tell us",
+     "value": "Post here with your **console model and ROM**, your pads (model, USB or Bluetooth, and the ID the setup screen shows), your drives, and `DIAG.TXT` (STATUS > SAVE DIAGNOSTICS) for anything odd.",
+     "inline": false
+    }
+   ],
+   "footer": {
+    "text": "RIPPS2 build 166  |  beta: keep your usual loader close by",
+    "icon_url": "attachment://ripps2-icon.png"
+   }
+  }
+ ],
+ "allowed_mentions": {
+  "parse": []
+ },
+ "attachments": [
+  {
+   "id": 0,
+   "filename": "test-me-166.png"
+  },
+  {
+   "id": 1,
+   "filename": "ripps2-icon.png"
+  }
+ ]
+}

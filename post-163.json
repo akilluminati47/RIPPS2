@@ -1,0 +1,85 @@
+{
+ "content": "",
+ "embeds": [
+  {
+   "color": 3960560,
+   "author": {
+    "name": "RIPPS2",
+    "icon_url": "attachment://ripps2-icon.png"
+   },
+   "title": "Rip it | Build 163",
+   "description": "v1.6.3 beta: builds 159 to 163. RIPPS2 updates itself, themes install one by one (RiptOPL's looks too), a game's save icon turns on its settings page, and launches are safe for exFAT cards.\n\n**Kill it:** https://github.com/akilluminati47/RIPPS2/releases/tag/v1.6.3-beta\nThe ELF killer, but ELF-sufficient, never ELF-destructive: your other ELFs stay safe on the [shelf](https://akilluminati47.github.io/RIPPS2/).",
+   "image": {
+    "url": "attachment://test-me-163.png"
+   },
+   "url": "https://github.com/akilluminati47/RIPPS2/releases/tag/v1.6.3-beta"
+  },
+  {
+   "color": 3960560,
+   "fields": [
+    {
+     "name": "Safer for your drives (163, issue 7)",
+     "value": "- A launch no longer writes anything that takes or frees space on a drive (up to 162 it rewrote DIAG.TXT and, on MMCE, a 4 MB RIPSHOT roll right before the reset). Nothing goes to an MMCE card after it was asked to switch for Game ID.\n- If CHKDSK found errors on a card you used with an older build, run `chkdsk /f` on it once.",
+     "inline": false
+    },
+    {
+     "name": "The game's save icon (163)",
+     "value": "- Triangle on a game: its 3D save icon beside the settings, turned with the right stick (R3 sets it straight). Move onto it for the card, size and date; after a second, Open in Memory Files.\n- Memory Files > ORBIT SETTINGS > Save Icon in Game Options turns it off.",
+     "inline": false
+    },
+    {
+     "name": "Themes (162, 163)",
+     "value": "- Downloads and Updates > THEMES: every theme on RIPPS2-themes, Current, Update or Not installed, each on its own. New: Korium, Korium Coverflow, PSBBN Flow and PSBBN List, RiptOPL's looks.\n- A theme on USB, the HDD or MMCE plays its own sounds and music now.",
+     "inline": false
+    },
+    {
+     "name": "RIPPS2 updates itself (160, 161)",
+     "value": "- STATUS > NETWORK > CHECK FOR UPDATES, then UPDATE RIPPS2: downloaded over HTTPS, checked against GitHub's SHA-256 digest, swapped in safely (a power cut mid-swap is finished or undone at the next start).",
+     "inline": false
+    },
+    {
+     "name": "BIBLE (159, 163)",
+     "value": "- Other Regions: copies for every region. BIBLE 7671a5d: the AUTO list waits for a slow drive, then moves on (an SD2PSX slow to answer no longer stops on Retry).",
+     "inline": false
+    },
+    {
+     "name": "Fixed (163)",
+     "value": "- All Games no longer flashes at boot: the saved list stays until the drives' list is ready, then swaps in one step, cursor kept.\n- R3 Turn Icon fades in like every other hint; the chosen row's bar ends past its name, clear of a PS1 case.",
+     "inline": false
+    },
+    {
+     "name": "What to test on your PS2 (1 to 9)",
+     "value": "` 1` **Your exFAT card** (MMCE or USB, a spare one that passes `chkdsk`): launch a game, IGR back, launch another, power cycle, launch again. Read-only `chkdsk` afterwards: any errors?\n` 2` **Save icon**: Triangle on a game with a save. Does the icon show and turn? Move onto it: card, size, date, then Open in Memory Files. Does Circle bring you back?\n` 3` **A game with no save**: no icon area?\n` 4` **ORBIT SETTINGS**: turn Save Icon in Game Options off. Gone from the settings page?\n` 5` **PS1 game with a save** and a **game with a VMC**: does the icon show?\n` 6` **THEMES**: install Korium or PSBBN List. Does it show in Settings > Interface > Theme at once?\n` 7` **A theme on USB/HDD/MMCE** with its own sounds: do they play after a power cycle?\n` 8` **Boot with your drives on Auto**: does All Games ever go blank, jump to another order, or move the cursor while the drives come up?\n` 9` **CHECK FOR UPDATES**, then Save Settings: no restart question?\n",
+     "inline": false
+    },
+    {
+     "name": "What to test on your PS2 (10 to 10)",
+     "value": "`10` **BIBLE update** (Settings > General > Boot Loader > Manage): with AUTO E1 gone and E2 on a slow SD2PSX, does it start RIPPS2 without Retry?\n",
+     "inline": false
+    },
+    {
+     "name": "Tell us",
+     "value": "Post here with your **console model and ROM**, your drives (USB, HDD, MMCE, MX4SIO, network), and `DIAG.TXT` (STATUS > SAVE DIAGNOSTICS) for anything odd.",
+     "inline": false
+    }
+   ],
+   "footer": {
+    "text": "RIPPS2 build 163  |  beta: keep your usual loader close by",
+    "icon_url": "attachment://ripps2-icon.png"
+   }
+  }
+ ],
+ "allowed_mentions": {
+  "parse": []
+ },
+ "attachments": [
+  {
+   "id": 0,
+   "filename": "test-me-163.png"
+  },
+  {
+   "id": 1,
+   "filename": "ripps2-icon.png"
+  }
+ ]
+}
