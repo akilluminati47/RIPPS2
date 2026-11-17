@@ -527,13 +527,13 @@ README_PACK = '''RIPPS2 languages
 ================
 
 Copy this LNG folder to the top of a USB drive, the HDD's OPL partition or an MMCE card (or the files in it to
-mc0:/RIPPS2 on a memory card), then pick the language in Settings > Display Settings > Language.
+mc0:/RIPPS2 on a memory card), then pick the language in Settings > Interface > Language.
 
 A language that needs letters RIPPS2's own fonts do not have (Greek, Cyrillic, Arabic, Chinese, Japanese, Korean...)
 has its font_<Language> file here too: keep it beside its lang_<Language>.lng.
 
 These files are keyed by the English, so they keep working with later RIPPS2 builds: a string a later build adds shows
-in English until the next pack. Corrections and new languages: github.com/akilluminati47/RIPPS2 (elf/lang).
+in English until the next pack. Corrections and new languages: gitlab.com/akilluminati247/RIPPS2 (elf/lang).
 '''
 
 

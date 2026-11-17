@@ -2,7 +2,7 @@
 
 From build 134 these files are **BIBLE**, akilluminati47's boot loader built on **PS2BBL (PlayStation 2 Basic
 BootLoader) by El Isra (israpps)** and saildot4k's PS2BBL Extended: its splash, its keys pages and its HD modes, from
-[github.com/akilluminati47/BIBLE](https://github.com/akilluminati47/BIBLE). Every build here was **signed by
+[gitlab.com/akilluminati247/BIBLE](https://gitlab.com/akilluminati247/BIBLE). Every build here was **signed by
 akilluminati47**, with kelftool on their own PC (build 133 and earlier carried El Isra's own PS2BBL 1.2.0 builds,
 unchanged). Build 163 carries BIBLE at commit `7671a5d`, signed 2026-11-09:
 
@@ -35,7 +35,7 @@ unchanged). Build 163 carries BIBLE at commit `7671a5d`, signed 2026-11-09:
   screen at power on: their own memory card driver did not link on the console (an IOP link error). `a1ffb0b` loads
   RIPPS2's memory card and pad drivers instead; its MMCE build, bound to an SD2PSX BOOT card by KELFBinder and by RIPPS2
   1.3.8's Manage, started RIPPS2 on a real PS2 (SCPH-39001) at power on.
-- Source: https://github.com/akilluminati47/BIBLE, built on https://github.com/israpps/PlayStation2-Basic-BootLoader (GPL-3)
+- Source: https://gitlab.com/akilluminati247/BIBLE, built on https://github.com/israpps/PlayStation2-Basic-BootLoader (GPL-3)
 - The signed files are also on BIBLE's releases page.
 - A signature is proven only when a console binds the file. If a bind is refused, RIPPS2 puts the card back as it was.
 
