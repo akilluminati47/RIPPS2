@@ -1,0 +1,837 @@
+diff --git a/Makefile b/Makefile
+index 1aa09c9c..11542c50 100644
+--- a/Makefile
++++ b/Makefile
+@@ -373,6 +373,12 @@ endif
+ ifneq ($(RIPPS2_UPDATE_CUT),)
+   EE_CFLAGS += -DRIPPS2_UPDATE_CUT=$(RIPPS2_UPDATE_CUT)
+ endif
++# RIPPS2 build 170: a lab build that also trusts a lab CA (RIPPS2_FEED_LAB=<its header, from ps2-pillars
++# tools/feed/make_lab_ta.py; a path with no spaces>), so a PC can stand in for ripps2.pages.dev with the feed's own files
++# (PCSX2's DNS hosts list sends the name to it). Never for a release.
++ifneq ($(RIPPS2_FEED_LAB),)
++  EE_CFLAGS += -DRIPPS2_FEED_LAB='"$(RIPPS2_FEED_LAB)"'
++endif
+ # RIPPS2 build 124: a test build (with DEBUG) whose watchdog logs every thread's state every 2 s, to see which thread
+ # runs and which waits in a hang (the full-library freeze of 10/28). Never for a release.
+ ifeq ($(RIPPS2_HANG_WATCH),1)
+diff --git a/include/ripps2art_ta.h b/include/ripps2art_ta.h
+index aece43d9..e63ac4e0 100644
+--- a/include/ripps2art_ta.h
++++ b/include/ripps2art_ta.h
+@@ -1,5 +1,6 @@
+-/* RIPPS2 build 73: the cover art download's TLS trust anchors, made by ps2-pillars
+-   elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names and keys only. */
++/* RIPPS2 build 73: the TLS trust anchors of the PS2's HTTPS (cover art; build 170: the download feed on
++   ripps2.pages.dev), made by ps2-pillars elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names
++   and keys only. */
+ #ifndef __RIPPS2ART_TA_H
+ #define __RIPPS2ART_TA_H
+ 
+@@ -131,50 +132,8 @@ static const unsigned char TA2_RSA_E[] = {
+     0x01, 0x00, 0x01
+ };
+ 
+-/* DigiCert Global Root CA */
+-static const unsigned char TA3_DN[] = {
+-    0x30, 0x61, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
+-    0x02, 0x55, 0x53, 0x31, 0x15, 0x30, 0x13, 0x06, 0x03, 0x55, 0x04, 0x0A,
+-    0x13, 0x0C, 0x44, 0x69, 0x67, 0x69, 0x43, 0x65, 0x72, 0x74, 0x20, 0x49,
+-    0x6E, 0x63, 0x31, 0x19, 0x30, 0x17, 0x06, 0x03, 0x55, 0x04, 0x0B, 0x13,
+-    0x10, 0x77, 0x77, 0x77, 0x2E, 0x64, 0x69, 0x67, 0x69, 0x63, 0x65, 0x72,
+-    0x74, 0x2E, 0x63, 0x6F, 0x6D, 0x31, 0x20, 0x30, 0x1E, 0x06, 0x03, 0x55,
+-    0x04, 0x03, 0x13, 0x17, 0x44, 0x69, 0x67, 0x69, 0x43, 0x65, 0x72, 0x74,
+-    0x20, 0x47, 0x6C, 0x6F, 0x62, 0x61, 0x6C, 0x20, 0x52, 0x6F, 0x6F, 0x74,
+-    0x20, 0x43, 0x41
+-};
+-
+-static const unsigned char TA3_RSA_N[] = {
+-    0xE2, 0x3B, 0xE1, 0x11, 0x72, 0xDE, 0xA8, 0xA4, 0xD3, 0xA3, 0x57, 0xAA,
+-    0x50, 0xA2, 0x8F, 0x0B, 0x77, 0x90, 0xC9, 0xA2, 0xA5, 0xEE, 0x12, 0xCE,
+-    0x96, 0x5B, 0x01, 0x09, 0x20, 0xCC, 0x01, 0x93, 0xA7, 0x4E, 0x30, 0xB7,
+-    0x53, 0xF7, 0x43, 0xC4, 0x69, 0x00, 0x57, 0x9D, 0xE2, 0x8D, 0x22, 0xDD,
+-    0x87, 0x06, 0x40, 0x00, 0x81, 0x09, 0xCE, 0xCE, 0x1B, 0x83, 0xBF, 0xDF,
+-    0xCD, 0x3B, 0x71, 0x46, 0xE2, 0xD6, 0x66, 0xC7, 0x05, 0xB3, 0x76, 0x27,
+-    0x16, 0x8F, 0x7B, 0x9E, 0x1E, 0x95, 0x7D, 0xEE, 0xB7, 0x48, 0xA3, 0x08,
+-    0xDA, 0xD6, 0xAF, 0x7A, 0x0C, 0x39, 0x06, 0x65, 0x7F, 0x4A, 0x5D, 0x1F,
+-    0xBC, 0x17, 0xF8, 0xAB, 0xBE, 0xEE, 0x28, 0xD7, 0x74, 0x7F, 0x7A, 0x78,
+-    0x99, 0x59, 0x85, 0x68, 0x6E, 0x5C, 0x23, 0x32, 0x4B, 0xBF, 0x4E, 0xC0,
+-    0xE8, 0x5A, 0x6D, 0xE3, 0x70, 0xBF, 0x77, 0x10, 0xBF, 0xFC, 0x01, 0xF6,
+-    0x85, 0xD9, 0xA8, 0x44, 0x10, 0x58, 0x32, 0xA9, 0x75, 0x18, 0xD5, 0xD1,
+-    0xA2, 0xBE, 0x47, 0xE2, 0x27, 0x6A, 0xF4, 0x9A, 0x33, 0xF8, 0x49, 0x08,
+-    0x60, 0x8B, 0xD4, 0x5F, 0xB4, 0x3A, 0x84, 0xBF, 0xA1, 0xAA, 0x4A, 0x4C,
+-    0x7D, 0x3E, 0xCF, 0x4F, 0x5F, 0x6C, 0x76, 0x5E, 0xA0, 0x4B, 0x37, 0x91,
+-    0x9E, 0xDC, 0x22, 0xE6, 0x6D, 0xCE, 0x14, 0x1A, 0x8E, 0x6A, 0xCB, 0xFE,
+-    0xCD, 0xB3, 0x14, 0x64, 0x17, 0xC7, 0x5B, 0x29, 0x9E, 0x32, 0xBF, 0xF2,
+-    0xEE, 0xFA, 0xD3, 0x0B, 0x42, 0xD4, 0xAB, 0xB7, 0x41, 0x32, 0xDA, 0x0C,
+-    0xD4, 0xEF, 0xF8, 0x81, 0xD5, 0xBB, 0x8D, 0x58, 0x3F, 0xB5, 0x1B, 0xE8,
+-    0x49, 0x28, 0xA2, 0x70, 0xDA, 0x31, 0x04, 0xDD, 0xF7, 0xB2, 0x16, 0xF2,
+-    0x4C, 0x0A, 0x4E, 0x07, 0xA8, 0xED, 0x4A, 0x3D, 0x5E, 0xB5, 0x7F, 0xA3,
+-    0x90, 0xC3, 0xAF, 0x27
+-};
+-
+-static const unsigned char TA3_RSA_E[] = {
+-    0x01, 0x00, 0x01
+-};
+-
+ /* USERTrust RSA Certification Authority */
+-static const unsigned char TA4_DN[] = {
++static const unsigned char TA3_DN[] = {
+     0x30, 0x81, 0x88, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06,
+     0x13, 0x02, 0x55, 0x53, 0x31, 0x13, 0x30, 0x11, 0x06, 0x03, 0x55, 0x04,
+     0x08, 0x13, 0x0A, 0x4E, 0x65, 0x77, 0x20, 0x4A, 0x65, 0x72, 0x73, 0x65,
+@@ -189,7 +148,7 @@ static const unsigned char TA4_DN[] = {
+     0x74, 0x68, 0x6F, 0x72, 0x69, 0x74, 0x79
+ };
+ 
+-static const unsigned char TA4_RSA_N[] = {
++static const unsigned char TA3_RSA_N[] = {
+     0x80, 0x12, 0x65, 0x17, 0x36, 0x0E, 0xC3, 0xDB, 0x08, 0xB3, 0xD0, 0xAC,
+     0x57, 0x0D, 0x76, 0xED, 0xCD, 0x27, 0xD3, 0x4C, 0xAD, 0x50, 0x83, 0x61,
+     0xE2, 0xAA, 0x20, 0x4D, 0x09, 0x2D, 0x64, 0x09, 0xDC, 0xCE, 0x89, 0x9F,
+@@ -235,12 +194,12 @@ static const unsigned char TA4_RSA_N[] = {
+     0x0D, 0x52, 0xF5, 0xED, 0xEF, 0x2F, 0x82, 0x0F
+ };
+ 
+-static const unsigned char TA4_RSA_E[] = {
++static const unsigned char TA3_RSA_E[] = {
+     0x01, 0x00, 0x01
+ };
+ 
+ /* USERTrust ECC Certification Authority */
+-static const unsigned char TA5_DN[] = {
++static const unsigned char TA4_DN[] = {
+     0x30, 0x81, 0x88, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06,
+     0x13, 0x02, 0x55, 0x53, 0x31, 0x13, 0x30, 0x11, 0x06, 0x03, 0x55, 0x04,
+     0x08, 0x13, 0x0A, 0x4E, 0x65, 0x77, 0x20, 0x4A, 0x65, 0x72, 0x73, 0x65,
+@@ -255,7 +214,7 @@ static const unsigned char TA5_DN[] = {
+     0x74, 0x68, 0x6F, 0x72, 0x69, 0x74, 0x79
+ };
+ 
+-static const unsigned char TA5_EC_Q[] = {
++static const unsigned char TA4_EC_Q[] = {
+     0x04, 0x1A, 0xAC, 0x54, 0x5A, 0xA9, 0xF9, 0x68, 0x23, 0xE7, 0x7A, 0xD5,
+     0x24, 0x6F, 0x53, 0xC6, 0x5A, 0xD8, 0x4B, 0xAB, 0xC6, 0xD5, 0xB6, 0xD1,
+     0xE6, 0x73, 0x71, 0xAE, 0xDD, 0x9C, 0xD6, 0x0C, 0x61, 0xFD, 0xDB, 0xA0,
+@@ -268,7 +227,7 @@ static const unsigned char TA5_EC_Q[] = {
+ };
+ 
+ /* GlobalSign Root R46 */
+-static const unsigned char TA6_DN[] = {
++static const unsigned char TA5_DN[] = {
+     0x30, 0x46, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
+     0x02, 0x42, 0x45, 0x31, 0x19, 0x30, 0x17, 0x06, 0x03, 0x55, 0x04, 0x0A,
+     0x13, 0x10, 0x47, 0x6C, 0x6F, 0x62, 0x61, 0x6C, 0x53, 0x69, 0x67, 0x6E,
+@@ -277,7 +236,7 @@ static const unsigned char TA6_DN[] = {
+     0x69, 0x67, 0x6E, 0x20, 0x52, 0x6F, 0x6F, 0x74, 0x20, 0x52, 0x34, 0x36
+ };
+ 
+-static const unsigned char TA6_RSA_N[] = {
++static const unsigned char TA5_RSA_N[] = {
+     0xAC, 0xAC, 0x74, 0x32, 0xE8, 0xB3, 0x65, 0xE5, 0xBA, 0xED, 0x43, 0x26,
+     0x1D, 0xA6, 0x89, 0x0D, 0x45, 0xBA, 0x29, 0x88, 0xB2, 0xA4, 0x1D, 0x63,
+     0xDD, 0xD3, 0xC1, 0x2C, 0x09, 0x57, 0x89, 0x39, 0xA1, 0x55, 0xE9, 0x67,
+@@ -323,19 +282,190 @@ static const unsigned char TA6_RSA_N[] = {
+     0x83, 0xA0, 0xB7, 0x25, 0x72, 0xA5, 0x02, 0xE3
+ };
+ 
++static const unsigned char TA5_RSA_E[] = {
++    0x01, 0x00, 0x01
++};
++
++/* GTS Root R1 */
++static const unsigned char TA6_DN[] = {
++    0x30, 0x47, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
++    0x02, 0x55, 0x53, 0x31, 0x22, 0x30, 0x20, 0x06, 0x03, 0x55, 0x04, 0x0A,
++    0x13, 0x19, 0x47, 0x6F, 0x6F, 0x67, 0x6C, 0x65, 0x20, 0x54, 0x72, 0x75,
++    0x73, 0x74, 0x20, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x73, 0x20,
++    0x4C, 0x4C, 0x43, 0x31, 0x14, 0x30, 0x12, 0x06, 0x03, 0x55, 0x04, 0x03,
++    0x13, 0x0B, 0x47, 0x54, 0x53, 0x20, 0x52, 0x6F, 0x6F, 0x74, 0x20, 0x52,
++    0x31
++};
++
++static const unsigned char TA6_RSA_N[] = {
++    0xB6, 0x11, 0x02, 0x8B, 0x1E, 0xE3, 0xA1, 0x77, 0x9B, 0x3B, 0xDC, 0xBF,
++    0x94, 0x3E, 0xB7, 0x95, 0xA7, 0x40, 0x3C, 0xA1, 0xFD, 0x82, 0xF9, 0x7D,
++    0x32, 0x06, 0x82, 0x71, 0xF6, 0xF6, 0x8C, 0x7F, 0xFB, 0xE8, 0xDB, 0xBC,
++    0x6A, 0x2E, 0x97, 0x97, 0xA3, 0x8C, 0x4B, 0xF9, 0x2B, 0xF6, 0xB1, 0xF9,
++    0xCE, 0x84, 0x1D, 0xB1, 0xF9, 0xC5, 0x97, 0xDE, 0xEF, 0xB9, 0xF2, 0xA3,
++    0xE9, 0xBC, 0x12, 0x89, 0x5E, 0xA7, 0xAA, 0x52, 0xAB, 0xF8, 0x23, 0x27,
++    0xCB, 0xA4, 0xB1, 0x9C, 0x63, 0xDB, 0xD7, 0x99, 0x7E, 0xF0, 0x0A, 0x5E,
++    0xEB, 0x68, 0xA6, 0xF4, 0xC6, 0x5A, 0x47, 0x0D, 0x4D, 0x10, 0x33, 0xE3,
++    0x4E, 0xB1, 0x13, 0xA3, 0xC8, 0x18, 0x6C, 0x4B, 0xEC, 0xFC, 0x09, 0x90,
++    0xDF, 0x9D, 0x64, 0x29, 0x25, 0x23, 0x07, 0xA1, 0xB4, 0xD2, 0x3D, 0x2E,
++    0x60, 0xE0, 0xCF, 0xD2, 0x09, 0x87, 0xBB, 0xCD, 0x48, 0xF0, 0x4D, 0xC2,
++    0xC2, 0x7A, 0x88, 0x8A, 0xBB, 0xBA, 0xCF, 0x59, 0x19, 0xD6, 0xAF, 0x8F,
++    0xB0, 0x07, 0xB0, 0x9E, 0x31, 0xF1, 0x82, 0xC1, 0xC0, 0xDF, 0x2E, 0xA6,
++    0x6D, 0x6C, 0x19, 0x0E, 0xB5, 0xD8, 0x7E, 0x26, 0x1A, 0x45, 0x03, 0x3D,
++    0xB0, 0x79, 0xA4, 0x94, 0x28, 0xAD, 0x0F, 0x7F, 0x26, 0xE5, 0xA8, 0x08,
++    0xFE, 0x96, 0xE8, 0x3C, 0x68, 0x94, 0x53, 0xEE, 0x83, 0x3A, 0x88, 0x2B,
++    0x15, 0x96, 0x09, 0xB2, 0xE0, 0x7A, 0x8C, 0x2E, 0x75, 0xD6, 0x9C, 0xEB,
++    0xA7, 0x56, 0x64, 0x8F, 0x96, 0x4F, 0x68, 0xAE, 0x3D, 0x97, 0xC2, 0x84,
++    0x8F, 0xC0, 0xBC, 0x40, 0xC0, 0x0B, 0x5C, 0xBD, 0xF6, 0x87, 0xB3, 0x35,
++    0x6C, 0xAC, 0x18, 0x50, 0x7F, 0x84, 0xE0, 0x4C, 0xCD, 0x92, 0xD3, 0x20,
++    0xE9, 0x33, 0xBC, 0x52, 0x99, 0xAF, 0x32, 0xB5, 0x29, 0xB3, 0x25, 0x2A,
++    0xB4, 0x48, 0xF9, 0x72, 0xE1, 0xCA, 0x64, 0xF7, 0xE6, 0x82, 0x10, 0x8D,
++    0xE8, 0x9D, 0xC2, 0x8A, 0x88, 0xFA, 0x38, 0x66, 0x8A, 0xFC, 0x63, 0xF9,
++    0x01, 0xF9, 0x78, 0xFD, 0x7B, 0x5C, 0x77, 0xFA, 0x76, 0x87, 0xFA, 0xEC,
++    0xDF, 0xB1, 0x0E, 0x79, 0x95, 0x57, 0xB4, 0xBD, 0x26, 0xEF, 0xD6, 0x01,
++    0xD1, 0xEB, 0x16, 0x0A, 0xBB, 0x8E, 0x0B, 0xB5, 0xC5, 0xC5, 0x8A, 0x55,
++    0xAB, 0xD3, 0xAC, 0xEA, 0x91, 0x4B, 0x29, 0xCC, 0x19, 0xA4, 0x32, 0x25,
++    0x4E, 0x2A, 0xF1, 0x65, 0x44, 0xD0, 0x02, 0xCE, 0xAA, 0xCE, 0x49, 0xB4,
++    0xEA, 0x9F, 0x7C, 0x83, 0xB0, 0x40, 0x7B, 0xE7, 0x43, 0xAB, 0xA7, 0x6C,
++    0xA3, 0x8F, 0x7D, 0x89, 0x81, 0xFA, 0x4C, 0xA5, 0xFF, 0xD5, 0x8E, 0xC3,
++    0xCE, 0x4B, 0xE0, 0xB5, 0xD8, 0xB3, 0x8E, 0x45, 0xCF, 0x76, 0xC0, 0xED,
++    0x40, 0x2B, 0xFD, 0x53, 0x0F, 0xB0, 0xA7, 0xD5, 0x3B, 0x0D, 0xB1, 0x8A,
++    0xA2, 0x03, 0xDE, 0x31, 0xAD, 0xCC, 0x77, 0xEA, 0x6F, 0x7B, 0x3E, 0xD6,
++    0xDF, 0x91, 0x22, 0x12, 0xE6, 0xBE, 0xFA, 0xD8, 0x32, 0xFC, 0x10, 0x63,
++    0x14, 0x51, 0x72, 0xDE, 0x5D, 0xD6, 0x16, 0x93, 0xBD, 0x29, 0x68, 0x33,
++    0xEF, 0x3A, 0x66, 0xEC, 0x07, 0x8A, 0x26, 0xDF, 0x13, 0xD7, 0x57, 0x65,
++    0x78, 0x27, 0xDE, 0x5E, 0x49, 0x14, 0x00, 0xA2, 0x00, 0x7F, 0x9A, 0xA8,
++    0x21, 0xB6, 0xA9, 0xB1, 0x95, 0xB0, 0xA5, 0xB9, 0x0D, 0x16, 0x11, 0xDA,
++    0xC7, 0x6C, 0x48, 0x3C, 0x40, 0xE0, 0x7E, 0x0D, 0x5A, 0xCD, 0x56, 0x3C,
++    0xD1, 0x97, 0x05, 0xB9, 0xCB, 0x4B, 0xED, 0x39, 0x4B, 0x9C, 0xC4, 0x3F,
++    0xD2, 0x55, 0x13, 0x6E, 0x24, 0xB0, 0xD6, 0x71, 0xFA, 0xF4, 0xC1, 0xBA,
++    0xCC, 0xED, 0x1B, 0xF5, 0xFE, 0x81, 0x41, 0xD8, 0x00, 0x98, 0x3D, 0x3A,
++    0xC8, 0xAE, 0x7A, 0x98, 0x37, 0x18, 0x05, 0x95
++};
++
+ static const unsigned char TA6_RSA_E[] = {
+     0x01, 0x00, 0x01
+ };
+ 
++/* GTS Root R4 */
++static const unsigned char TA7_DN[] = {
++    0x30, 0x47, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
++    0x02, 0x55, 0x53, 0x31, 0x22, 0x30, 0x20, 0x06, 0x03, 0x55, 0x04, 0x0A,
++    0x13, 0x19, 0x47, 0x6F, 0x6F, 0x67, 0x6C, 0x65, 0x20, 0x54, 0x72, 0x75,
++    0x73, 0x74, 0x20, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x73, 0x20,
++    0x4C, 0x4C, 0x43, 0x31, 0x14, 0x30, 0x12, 0x06, 0x03, 0x55, 0x04, 0x03,
++    0x13, 0x0B, 0x47, 0x54, 0x53, 0x20, 0x52, 0x6F, 0x6F, 0x74, 0x20, 0x52,
++    0x34
++};
++
++static const unsigned char TA7_EC_Q[] = {
++    0x04, 0xF3, 0x74, 0x73, 0xA7, 0x68, 0x8B, 0x60, 0xAE, 0x43, 0xB8, 0x35,
++    0xC5, 0x81, 0x30, 0x7B, 0x4B, 0x49, 0x9D, 0xFB, 0xC1, 0x61, 0xCE, 0xE6,
++    0xDE, 0x46, 0xBD, 0x6B, 0xD5, 0x61, 0x18, 0x35, 0xAE, 0x40, 0xDD, 0x73,
++    0xF7, 0x89, 0x91, 0x30, 0x5A, 0xEB, 0x3C, 0xEE, 0x85, 0x7C, 0xA2, 0x40,
++    0x76, 0x3B, 0xA9, 0xC6, 0xB8, 0x47, 0xD8, 0x2A, 0xE7, 0x92, 0x91, 0x6A,
++    0x73, 0xE9, 0xB1, 0x72, 0x39, 0x9F, 0x29, 0x9F, 0xA2, 0x98, 0xD3, 0x5F,
++    0x5E, 0x58, 0x86, 0x65, 0x0F, 0xA1, 0x84, 0x65, 0x06, 0xD1, 0xDC, 0x8B,
++    0xC9, 0xC7, 0x73, 0xC8, 0x8C, 0x6A, 0x2F, 0xE5, 0xC4, 0xAB, 0xD1, 0x1D,
++    0x8A
++};
++
++/* SSL.com TLS RSA Root CA 2022 */
++static const unsigned char TA8_DN[] = {
++    0x30, 0x4E, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
++    0x02, 0x55, 0x53, 0x31, 0x18, 0x30, 0x16, 0x06, 0x03, 0x55, 0x04, 0x0A,
++    0x0C, 0x0F, 0x53, 0x53, 0x4C, 0x20, 0x43, 0x6F, 0x72, 0x70, 0x6F, 0x72,
++    0x61, 0x74, 0x69, 0x6F, 0x6E, 0x31, 0x25, 0x30, 0x23, 0x06, 0x03, 0x55,
++    0x04, 0x03, 0x0C, 0x1C, 0x53, 0x53, 0x4C, 0x2E, 0x63, 0x6F, 0x6D, 0x20,
++    0x54, 0x4C, 0x53, 0x20, 0x52, 0x53, 0x41, 0x20, 0x52, 0x6F, 0x6F, 0x74,
++    0x20, 0x43, 0x41, 0x20, 0x32, 0x30, 0x32, 0x32
++};
++
++static const unsigned char TA8_RSA_N[] = {
++    0xD0, 0xA4, 0x09, 0x72, 0x4F, 0x40, 0x88, 0x12, 0x61, 0x3E, 0x35, 0x23,
++    0x9E, 0xEE, 0xF6, 0x74, 0xCF, 0x2F, 0x7B, 0x58, 0x3D, 0xCE, 0x3C, 0x0D,
++    0x10, 0x28, 0x90, 0x2F, 0x97, 0xF7, 0x8C, 0x48, 0xD8, 0xA0, 0xD8, 0x25,
++    0xB1, 0x4C, 0xB0, 0x11, 0x4C, 0x17, 0x73, 0x50, 0xD0, 0x22, 0x4A, 0x63,
++    0xBB, 0x81, 0xD3, 0x29, 0x6E, 0xD5, 0xB5, 0x09, 0x3E, 0x26, 0x18, 0x7F,
++    0xB2, 0x12, 0x7F, 0x93, 0x98, 0xB7, 0xAF, 0xF0, 0x36, 0xBF, 0xF2, 0xEE,
++    0x18, 0x9E, 0x9C, 0x3B, 0x52, 0xC5, 0x47, 0x19, 0x5D, 0x74, 0xF3, 0x64,
++    0x66, 0xD5, 0x5D, 0xC7, 0x68, 0xB4, 0xBF, 0x1B, 0x1C, 0x06, 0xA3, 0xBC,
++    0x8F, 0x40, 0x23, 0xB6, 0x1E, 0xC6, 0x84, 0xBD, 0x51, 0xC4, 0x1B, 0x39,
++    0xC1, 0x95, 0xD2, 0x29, 0xEC, 0x4B, 0xAE, 0x7B, 0x2D, 0xBF, 0x39, 0xFD,
++    0xB4, 0x62, 0xDE, 0x96, 0x7B, 0x41, 0xC6, 0x9C, 0xA0, 0xE0, 0x06, 0x72,
++    0xFB, 0xF0, 0x07, 0x97, 0x09, 0x39, 0x81, 0x74, 0xAF, 0xF7, 0x34, 0x59,
++    0x11, 0x57, 0x0A, 0xC2, 0x5B, 0xC1, 0x24, 0xF4, 0x31, 0x73, 0x30, 0x82,
++    0xC6, 0x9D, 0xBA, 0x02, 0xF7, 0x3E, 0x7C, 0x44, 0x5F, 0x83, 0x0D, 0xF3,
++    0xF1, 0xDD, 0x20, 0x69, 0x16, 0x09, 0x50, 0xE2, 0xD4, 0x55, 0xB6, 0xE0,
++    0x80, 0x72, 0x76, 0x6E, 0x4C, 0x47, 0xB7, 0x75, 0x55, 0x59, 0xB4, 0x53,
++    0x74, 0xD9, 0x94, 0xC6, 0x41, 0xAD, 0x58, 0x8A, 0x31, 0x66, 0x0F, 0x1E,
++    0xA2, 0x1B, 0x29, 0x40, 0x4E, 0x2F, 0xDF, 0x7B, 0xE6, 0x16, 0x2C, 0x2D,
++    0xFC, 0xBF, 0xEC, 0xF3, 0xB4, 0xFA, 0xBE, 0x18, 0xF6, 0x9B, 0x49, 0xD4,
++    0xEE, 0x05, 0x6E, 0xD9, 0x34, 0xF3, 0x9C, 0xF1, 0xEC, 0x01, 0x8B, 0xD1,
++    0x20, 0xC6, 0x0F, 0xA0, 0xB5, 0xBC, 0x17, 0x4E, 0x48, 0x7B, 0x51, 0xC2,
++    0xFC, 0xE9, 0x5C, 0x69, 0x37, 0x47, 0x66, 0xB3, 0x68, 0xF8, 0x15, 0x28,
++    0xF0, 0xB9, 0xD3, 0xA4, 0x15, 0xCC, 0x5A, 0x4F, 0xBA, 0x52, 0x70, 0xA3,
++    0x12, 0x45, 0xDD, 0xC6, 0xBA, 0x4E, 0xFB, 0xC2, 0xD0, 0xF7, 0xA8, 0x52,
++    0x27, 0x6D, 0x6E, 0x79, 0xB5, 0x8C, 0xFC, 0x7B, 0x8C, 0xC1, 0x16, 0x4C,
++    0xEE, 0x80, 0x7F, 0xBE, 0xF0, 0x76, 0xBE, 0x41, 0x53, 0x12, 0x33, 0xAE,
++    0x5A, 0x38, 0x42, 0xAB, 0xD7, 0x0F, 0x3E, 0x41, 0x8D, 0x76, 0x07, 0x32,
++    0xD5, 0xAB, 0x89, 0xF6, 0x4E, 0x67, 0xD9, 0xB1, 0x42, 0x75, 0x23, 0x6E,
++    0xF3, 0xCD, 0x42, 0xB2, 0xFC, 0x55, 0xF5, 0x53, 0x87, 0x17, 0x3B, 0xC0,
++    0x33, 0x58, 0xF1, 0x52, 0xD2, 0xF9, 0x80, 0xA4, 0xF0, 0xE8, 0xF0, 0x3B,
++    0x8B, 0x38, 0xCC, 0xA4, 0xC6, 0x90, 0x7F, 0x0F, 0x9C, 0xFD, 0x8B, 0xD1,
++    0xA3, 0xCF, 0xDA, 0x83, 0xA7, 0x69, 0xC9, 0x50, 0x36, 0xD5, 0x5C, 0x05,
++    0xD2, 0x0A, 0x41, 0x74, 0xDB, 0x63, 0x11, 0x37, 0xC1, 0xA5, 0xA0, 0x96,
++    0x4B, 0x1E, 0x8C, 0x16, 0x12, 0x77, 0xAE, 0x94, 0x34, 0x7B, 0x1E, 0x7F,
++    0xC2, 0x66, 0x00, 0xE4, 0xAA, 0x83, 0xEA, 0x8A, 0x90, 0xAD, 0xCE, 0x36,
++    0x44, 0x4D, 0xD1, 0x51, 0xE9, 0xBC, 0x1F, 0xF3, 0x6A, 0x05, 0xFD, 0xC0,
++    0x74, 0x1F, 0x25, 0x19, 0x40, 0x51, 0x6E, 0xEA, 0x82, 0x51, 0x40, 0xDF,
++    0x9B, 0xB9, 0x08, 0x2A, 0x06, 0x02, 0xD5, 0x23, 0x1C, 0x13, 0xD6, 0xE9,
++    0xDB, 0xDB, 0xC6, 0xB0, 0x7A, 0xCB, 0x7B, 0x27, 0x9B, 0xFB, 0xE0, 0xD5,
++    0x46, 0x24, 0xED, 0x10, 0x4B, 0x63, 0x4B, 0xA5, 0x05, 0x8F, 0xBA, 0xB8,
++    0x1D, 0x2B, 0xA6, 0xFA, 0x91, 0xE2, 0x92, 0x52, 0xBD, 0xEC, 0xEB, 0x67,
++    0x97, 0x6D, 0x9A, 0x2D, 0x9F, 0x81, 0x32, 0x05, 0x67, 0x32, 0xFB, 0x48,
++    0x08, 0x3F, 0xD9, 0x25, 0xB8, 0x04, 0x25, 0x2F
++};
++
++static const unsigned char TA8_RSA_E[] = {
++    0x01, 0x00, 0x01
++};
++
++/* SSL.com TLS ECC Root CA 2022 */
++static const unsigned char TA9_DN[] = {
++    0x30, 0x4E, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06, 0x13,
++    0x02, 0x55, 0x53, 0x31, 0x18, 0x30, 0x16, 0x06, 0x03, 0x55, 0x04, 0x0A,
++    0x0C, 0x0F, 0x53, 0x53, 0x4C, 0x20, 0x43, 0x6F, 0x72, 0x70, 0x6F, 0x72,
++    0x61, 0x74, 0x69, 0x6F, 0x6E, 0x31, 0x25, 0x30, 0x23, 0x06, 0x03, 0x55,
++    0x04, 0x03, 0x0C, 0x1C, 0x53, 0x53, 0x4C, 0x2E, 0x63, 0x6F, 0x6D, 0x20,
++    0x54, 0x4C, 0x53, 0x20, 0x45, 0x43, 0x43, 0x20, 0x52, 0x6F, 0x6F, 0x74,
++    0x20, 0x43, 0x41, 0x20, 0x32, 0x30, 0x32, 0x32
++};
++
++static const unsigned char TA9_EC_Q[] = {
++    0x04, 0x45, 0x29, 0x35, 0x73, 0xFA, 0xC2, 0xB8, 0x23, 0xCE, 0x14, 0x7D,
++    0xA8, 0xB1, 0x4D, 0xA0, 0x5B, 0x36, 0xEE, 0x2A, 0x2C, 0x53, 0xC3, 0x60,
++    0x09, 0x35, 0xB2, 0x24, 0x66, 0x26, 0x69, 0xC0, 0xB3, 0x95, 0xD6, 0x5D,
++    0x92, 0x40, 0x19, 0x0E, 0xC6, 0xA5, 0x13, 0x70, 0xF4, 0xEF, 0x12, 0x51,
++    0x28, 0x5D, 0xE7, 0xCC, 0xBD, 0xF9, 0x3C, 0x85, 0xC1, 0xCF, 0x94, 0x90,
++    0xC9, 0x2B, 0xCE, 0x92, 0x42, 0x58, 0x59, 0x67, 0xFD, 0x94, 0x27, 0x10,
++    0x64, 0x8C, 0x4F, 0x04, 0xB1, 0x4D, 0x49, 0xE4, 0x7B, 0x4F, 0x9B, 0xF5,
++    0xE7, 0x08, 0xF8, 0x03, 0x88, 0xF7, 0xA7, 0xC3, 0x92, 0x4B, 0x19, 0x54,
++    0x81
++};
++
+ static const br_x509_trust_anchor RIPPS2_TAS[] = {
+     {{(unsigned char *)TA0_DN, sizeof TA0_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA0_RSA_N, sizeof TA0_RSA_N, (unsigned char *)TA0_RSA_E, sizeof TA0_RSA_E}}}},
+     {{(unsigned char *)TA1_DN, sizeof TA1_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA1_EC_Q, sizeof TA1_EC_Q}}}},
+     {{(unsigned char *)TA2_DN, sizeof TA2_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA2_RSA_N, sizeof TA2_RSA_N, (unsigned char *)TA2_RSA_E, sizeof TA2_RSA_E}}}},
+     {{(unsigned char *)TA3_DN, sizeof TA3_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA3_RSA_N, sizeof TA3_RSA_N, (unsigned char *)TA3_RSA_E, sizeof TA3_RSA_E}}}},
+-    {{(unsigned char *)TA4_DN, sizeof TA4_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA4_RSA_N, sizeof TA4_RSA_N, (unsigned char *)TA4_RSA_E, sizeof TA4_RSA_E}}}},
+-    {{(unsigned char *)TA5_DN, sizeof TA5_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA5_EC_Q, sizeof TA5_EC_Q}}}},
++    {{(unsigned char *)TA4_DN, sizeof TA4_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA4_EC_Q, sizeof TA4_EC_Q}}}},
++    {{(unsigned char *)TA5_DN, sizeof TA5_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA5_RSA_N, sizeof TA5_RSA_N, (unsigned char *)TA5_RSA_E, sizeof TA5_RSA_E}}}},
+     {{(unsigned char *)TA6_DN, sizeof TA6_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA6_RSA_N, sizeof TA6_RSA_N, (unsigned char *)TA6_RSA_E, sizeof TA6_RSA_E}}}},
++    {{(unsigned char *)TA7_DN, sizeof TA7_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA7_EC_Q, sizeof TA7_EC_Q}}}},
++    {{(unsigned char *)TA8_DN, sizeof TA8_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA8_RSA_N, sizeof TA8_RSA_N, (unsigned char *)TA8_RSA_E, sizeof TA8_RSA_E}}}},
++    {{(unsigned char *)TA9_DN, sizeof TA9_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA9_EC_Q, sizeof TA9_EC_Q}}}},
+ };
+-#define RIPPS2_TAS_NUM 7
++#define RIPPS2_TAS_NUM 10
+ 
+ #endif
+diff --git a/include/ripps2https.h b/include/ripps2https.h
+index 009a66dc..8e121a0e 100644
+--- a/include/ripps2https.h
++++ b/include/ripps2https.h
+@@ -5,8 +5,8 @@
+ 
+   RIPPS2 build 159: the PS2's own HTTPS, shared (src/ripps2https.c). BearSSL with the trust anchors of
+   include/ripps2art_ta.h, one session at a time, reads that give up after RIPPS2_HTTPS_TIMEOUT_MS of silence.
+-  The cover art download keeps one session for all its covers; the Downloads and Updates page asks GitHub with
+-  ripps2HttpsGet, which follows a release download's redirect to the host that serves it.
++  The cover art download keeps one session for all its covers; the Downloads and Updates page asks with ripps2HttpsGet,
++  which follows a redirect to another host (build 170: the feed on ripps2.pages.dev answers without one).
+ */
+ 
+ #ifndef __RIPPS2HTTPS_H
+diff --git a/include/ripps2update.h b/include/ripps2update.h
+index 3d4192bd..e046824a 100644
+--- a/include/ripps2update.h
++++ b/include/ripps2update.h
+@@ -9,18 +9,25 @@
+ 
+   Build 161: UPDATE RIPPS2 downloads the latest RIPPS2.elf, checks it against GitHub's own SHA-256 digest and puts it in the
+   running copy's place, safe against a power cut at any moment (the swap below, and its recovery at the next start).
++
++  Build 170: GitHub hid the akilluminati47 account in November 2026, so the releases moved to GitLab
++  (gitlab.com/akilluminati247). The PS2 reads them from RIPPS2's site, ripps2.pages.dev/feed: ps2-pillars
++  tools/feed/make_feed.py copies each GitLab release there with the SHA-256 GitLab's package registry holds for each file.
++  One host, no redirects, and no limit of 60 anonymous requests an hour per address (gitlab.com's, which a PC on the same
++  router can use up). The answer keeps GitHub's shape (tag_name; assets: name, size, digest, browser_download_url), so the
++  readers below are unchanged.
+ */
+ 
+ #ifndef __RIPPS2UPDATE_H
+ #define __RIPPS2UPDATE_H
+ 
+-#define RIPPS2_UPDATE_API "https://api.github.com/repos/akilluminati47/RIPPS2/releases/latest"
++#define RIPPS2_UPDATE_API "https://ripps2.pages.dev/feed/ripps2/latest.json" // build 170: GitLab's latest release, copied
+ 
+ typedef struct
+ {
+     char name[48];
+     long long size;  // bytes, -1 unknown
+-    char sha256[65]; // GitHub's digest of the file, 64 lowercase hex digits ("" when the release gives none)
++    char sha256[65]; // the file's SHA-256 (GitLab's package registry's), 64 lowercase hex digits ("" when none is given)
+     char url[320];   // browser_download_url
+ } ripps2_asset_t;
+ 
+@@ -35,7 +42,7 @@ typedef struct
+ // ---- pure (host-tested) ----
+ // The build a tag names, by elf/build.sh's rule (v1.5.8-beta = 158: major * 100 + minor * 10 + patch); 0 when it is not one
+ int ripps2UpdateBuildOfTag(const char *tag);
+-// GitHub's answer for a release (JSON) into *r: its tag, and RIPPS2.elf's and RIPPS2-languages.zip's size, digest and
++// A release answer (JSON in GitHub's shape, as the feed keeps it) into *r: its tag, and RIPPS2.elf's and RIPPS2-languages.zip's size, digest and
+ // download address, read from the "assets" array (never from the notes' text). 1 = a tag was found
+ int ripps2ReleaseParse(const char *json, int len, ripps2_release_t *r);
+ 
+@@ -92,7 +99,7 @@ int ripps2UpdJournalRead(const char *text, int len, ripps2_upd_journal_t *j);
+ //   <asset>\t<folder>\t<name>\t<blurb>        e.g. thm_Adapt.tar  thm_Adapt  Adapt  Big covers, ...
+ // RIPPS2 installs a theme into <drive>THM/<folder>/ with RIPPS2THEME.TXT (the tar's SHA-256) beside its files, which is how the
+ // page tells current from an update; a theme without it was put there by hand.
+-#define RIPPS2_THEMES_API  "https://api.github.com/repos/akilluminati47/RIPPS2-themes/releases/tags/rolling"
++#define RIPPS2_THEMES_API  "https://ripps2.pages.dev/feed/themes/rolling.json" // build 170: RIPPS2-themes' rolling, copied
+ #define RIPPS2_THEMES_LIST "themes.txt"
+ #define RIPPS2_THEME_MARK  "RIPPS2THEME.TXT"
+ #define RIPPS2_THEMES_MAX  24
+@@ -125,7 +132,7 @@ enum { RIPPS2_UPDATE_NONE = 0, RIPPS2_UPDATE_OK = 1, RIPPS2_UPDATE_FAILED = -1 }
+ int ripps2UpdateNicReserved(void);
+ // Start the network if it is not up (as COVER ART does). 1 = up; 0 = err says why
+ int ripps2UpdateNetworkUp(char *err, int errSize);
+-// Ask GitHub now (the network up first), on the screen's "checking" line. The state after it
++// Ask the feed now (the network up first), on the screen's "checking" line. The state after it
+ int ripps2UpdateCheck(void);
+ // The last answer this boot: RIPPS2_UPDATE_*; *rel and *err may be NULL
+ int ripps2UpdateState(const ripps2_release_t **rel, const char **err);
+diff --git a/src/ripps2about.c b/src/ripps2about.c
+index 1ab10b9b..d817cba9 100644
+--- a/src/ripps2about.c
++++ b/src/ripps2about.c
+@@ -76,8 +76,8 @@ static const ab_row_t abRows[] = {
+     {'T', "ffgriever - bucanero - SP193 - pcm720 - xyzz - Okeanos86"},
+     {'T', "CosmicScale - Thomas Pornin - lieff - Ross Ridge - Florian Maerkl"},
+     {'S', N_("and the PCSX2, ps2dev, ps2homebrew and Open PS2 Loader teams.")},
+-    {'S', N_("Thanks to everyone testing on Discord and opening issues on GitHub:")}, // build 119: every tester after
+-    {'S', N_("bug reports are welcome anywhere: GitHub, Discord, psx-place or YouTube.")},
++    {'S', N_("Thanks to everyone testing on Discord and opening issues on GitLab:")}, // build 119: every tester after
++    {'S', N_("bug reports are welcome anywhere: GitLab, Discord, psx-place or YouTube.")},
+     {'S', N_("Special thanks to all the YouTube love as well:")},
+     {'S', N_("questions in the comments help others learn, so ask or suggest there too.")},
+     {'G', NULL},
+@@ -128,7 +128,7 @@ static const ab_row_t abRows[] = {
+     {'T', N_("PS2BBL by El Isra (israpps)")},
+     {'S', N_("the PlayStation 2 Basic BootLoader: BOOT LOCK starts RIPPS2 with it")},
+     {'S', N_("BIBLE: akilluminati47's PS2BBL Extended fork, every build signed by akilluminati47 (GPL-3)")}, // build 139
+-    {'S', N_("source: github.com/akilluminati47/BIBLE")}, // build 139
++    {'S', N_("source: gitlab.com/akilluminati247/BIBLE")}, // build 139
+     {'S', N_("source: github.com/israpps/PlayStation2-Basic-BootLoader")},
+     {'T', N_("PS2BBL Extended by saildot4k")},
+     {'S', N_("BOOT LOCK edits its config too")},
+@@ -195,7 +195,8 @@ static const ab_row_t abRows[] = {
+     {'G', NULL},
+     {'H', N_("SUPPORT")},
+     {'T', "psx-place.com"},
+-    {'T', "github.com/akilluminati47/RIPPS2"},
++    {'T', "gitlab.com/akilluminati247/RIPPS2"}, // build 170: the repo moved from GitHub
++    {'T', "ripps2.pages.dev"},
+ };
+ #define AB_COUNT ((int)(sizeof(abRows) / sizeof(abRows[0])))
+ 
+diff --git a/src/ripps2boot.c b/src/ripps2boot.c
+index 9f8b4057..1820f308 100644
+--- a/src/ripps2boot.c
++++ b/src/ripps2boot.c
+@@ -1322,7 +1322,7 @@ typedef struct
+ static int blBibleConfig(const char *alt, const char *backupKelf)
+ {
+     int n = snprintf(blText, sizeof(blText),
+-                     "# BIBLE: akilluminati47's boot loader (github.com/akilluminati47/BIBLE), built on PS2BBL by El Isra (GPL-3), set up by RIPPS2\r\n"
++                     "# BIBLE: akilluminati47's boot loader (gitlab.com/akilluminati247/BIBLE), built on PS2BBL by El Isra (GPL-3), set up by RIPPS2\r\n"
+                      "# Hold at power on: TRIANGLE the browser, START or CROSS a disc, R1 wLaunchELF, CIRCLE what started here before\r\n"
+                      "KEY_READ_WAIT_TIME = 0\r\nSKIP_PS2LOGO = 0\r\nOSDHISTORY_READ = 1\r\nLOGO_DISPLAY = 0\r\nEJECT_TRAY = 0\r\nDISC_STOP = 0\r\n\r\n"
+                      "LK_AUTO_E1 = $OSDSYS\r\n%s%s%s"
+diff --git a/src/ripps2https.c b/src/ripps2https.c
+index 3efd3d26..dd688237 100644
+--- a/src/ripps2https.c
++++ b/src/ripps2https.c
+@@ -17,6 +17,10 @@
+   checked; the answer's head parsed in one place; and ripps2HttpsGet, which follows a redirect to another host (a GitHub
+   release download is answered by release-assets.githubusercontent.com).
+ 
++  Build 170: the Downloads and Updates page asks ripps2.pages.dev/feed (the GitLab releases, copied; see
++  include/ripps2update.h), whose certificate chains to ISRG Root X2. The anchors add the other CAs Cloudflare issues from
++  (Google Trust Services, SSL.com), and the fixed addresses tried after DNS are the feed host's.
++
+   RIPPS2_HTTPS_HOST_TEST builds only the URL and head parsers, for elf/tests.
+ */
+ 
+@@ -122,6 +126,10 @@ int ripps2HttpParseHead(const char *text, ripps2_http_head_t *h)
+ 
+ #include <bearssl.h>
+ #include "include/ripps2art_ta.h"
++#ifdef RIPPS2_FEED_LAB // build 170, lab builds only (Makefile): RIPPS2's anchors and the lab CA's (RIPPS2_LAB_TAS)
++#include RIPPS2_FEED_LAB
++static br_x509_trust_anchor hsTas[RIPPS2_TAS_NUM + RIPPS2_LAB_TAS_NUM];
++#endif
+ 
+ #define HS_RECV_MAX     960  // the IOP side moves 1024 bytes a call (ranet.c rule 3)
+ #define HS_MSG_DONTWAIT 0x08 // lwIP's own value, forwarded verbatim over SIF RPC (ranet.c: never the EE header's 0x80)
+@@ -316,7 +324,13 @@ int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback
+         return 0;
+     }
+ 
++#ifdef RIPPS2_FEED_LAB
++    memcpy(hsTas, RIPPS2_TAS, sizeof(RIPPS2_TAS));
++    memcpy(hsTas + RIPPS2_TAS_NUM, RIPPS2_LAB_TAS, sizeof(RIPPS2_LAB_TAS));
++    br_ssl_client_init_full(&hsSc, &hsXc, hsTas, RIPPS2_TAS_NUM + RIPPS2_LAB_TAS_NUM);
++#else
+     br_ssl_client_init_full(&hsSc, &hsXc, RIPPS2_TAS, RIPPS2_TAS_NUM);
++#endif
+     hsClock(&days, &secs);
+     br_x509_minimal_set_time(&hsXc, days, secs);
+     br_ssl_engine_set_buffer(&hsSc.eng, hsIo, sizeof(hsIo), 1);
+@@ -385,26 +399,19 @@ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
+     return 1;
+ }
+ 
+-// build 160: GitHub's fixed addresses (its published ranges, each checked to answer for its name), tried after DNS. The lab's
+-// card had a typed DNS that was not there ("No address for api.github.com"); a console like it still gets through. The name
+-// is checked against the certificate as always, so an address that is not GitHub's can never pass
+-static const char *const hsGitHubApi[] = {"140.82.112.6", "140.82.113.6", "140.82.114.6", "140.82.121.6"};
+-static const char *const hsGitHubWeb[] = {"140.82.112.3", "140.82.113.3", "140.82.114.3", "140.82.121.3"};
+-static const char *const hsGitHubCdn[] = {"185.199.108.133", "185.199.109.133", "185.199.110.133", "185.199.111.133"};
++// build 160: fixed addresses, tried after DNS. The lab's card had a typed DNS that was not there ("No address for
++// api.github.com"); a console like it still gets through. Build 170: the feed's host, ripps2.pages.dev, and the two
++// addresses Cloudflare answers for it (11/2026). The name is checked against the certificate as always, so an address
++// that is not the host's can never pass
++static const char *const hsFeedAddr[] = {"172.66.46.252", "172.66.45.4"};
+ 
+ static const char *const *hsFallbacks(const char *host, int *n)
+ {
+-    static const char cdn[] = ".githubusercontent.com";
+-    int l = (int)strlen(host), c = (int)sizeof(cdn) - 1;
+-    *n = 4;
+-    if (!strcmp(host, "api.github.com"))
+-        return hsGitHubApi;
+-    if (!strcmp(host, "github.com"))
+-        return hsGitHubWeb;
+-    if (l > c && !strcmp(host + l - c, cdn))
+-        return hsGitHubCdn;
+     *n = 0;
+-    return NULL;
++    if (strcmp(host, "ripps2.pages.dev"))
++        return NULL;
++    *n = (int)(sizeof(hsFeedAddr) / sizeof(hsFeedAddr[0]));
++    return hsFeedAddr;
+ }
+ 
+ int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int bufSize, int *got,
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index 105dbfc0..ae477a04 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -233,7 +233,7 @@ static void stNetLine(void)
+     r->ok = 0;
+ }
+ 
+-// build 160: RIPPS2's own lines: this copy, then what GitHub said
++// build 160: RIPPS2's own lines: this copy, then what the latest release is (build 170: GitLab's, through the feed)
+ static void stRipps2Lines(void)
+ {
+     char line[224], where[256];
+@@ -254,7 +254,7 @@ static void stRipps2Lines(void)
+         // build 161: it updates itself (the swap in src/ripps2update.c)
+         r = stAdd(ROW_ACTION, ACT_DL_UPDATE, _t("UPDATE RIPPS2"), rel->tag);
+         r->gold = 1;
+-        r->hint = _t("Downloads RIPPS2.elf from GitHub, checks it against GitHub's own digest, and puts it in place of this copy. Nothing on the card changes until the whole file is in and checked.");
++        r->hint = _t("Downloads RIPPS2.elf from GitLab, checks it against GitLab's own digest, and puts it in place of this copy. Nothing on the card changes until the whole file is in and checked.");
+     } else if (st == RIPPS2_UPDATE_OK) {
+         snprintf(line, sizeof(line), _t("Up to date: %s is the latest release"), rel->tag);
+         stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
+@@ -299,8 +299,8 @@ static void stScanDownloads(void)
+ 
+     stAdd(ROW_HEAD, ACT_NONE, "RIPPS2", _t("this front end"));
+     stRipps2Lines();
+-    stAdd(ROW_ACTION, ACT_DL_CHECK, _t("CHECK AGAIN"), _t("asks GitHub once more"))->hint =
+-        _t("Asks GitHub which release is the latest. Nothing is downloaded or written.");
++    stAdd(ROW_ACTION, ACT_DL_CHECK, _t("CHECK AGAIN"), _t("asks GitLab once more"))->hint =
++        _t("Asks GitLab which release is the latest. Nothing is downloaded or written.");
+ 
+     stAdd(ROW_HEAD, ACT_NONE, _t("LANGUAGES"), _t("the LNG folder"));
+     {
+@@ -335,7 +335,7 @@ static void stScanDownloads(void)
+             stAdd(ROW_STATUS, ACT_NONE, line, NULL)->ok = 1;
+         } else
+             stAdd(ROW_STATUS, ACT_NONE, _t("Only the themes RIPPS2 carries."), NULL);
+-        stAdd(ROW_ACTION, ACT_DL_THEMES, _t("THEMES"), _t("from GitHub, one by one"))->hint =
++        stAdd(ROW_ACTION, ACT_DL_THEMES, _t("THEMES"), _t("from GitLab, one by one"))->hint =
+             _t("Every theme on RIPPS2-themes: current, to update or not installed, each installed on its own; and the ones you added by hand.");
+     }
+ 
+@@ -443,7 +443,7 @@ static void stScan(void)
+     }
+     if (!ripps2UpdateNicReserved())
+         stAdd(ROW_ACTION, ACT_DOWNLOADS, _t("CHECK FOR UPDATES"), _t("RIPPS2, languages, themes, launchers"))->hint =
+-            _t("Opens Downloads and Updates: starts the network if it is not up, and asks GitHub which RIPPS2 is the latest.");
++            _t("Opens Downloads and Updates: starts the network if it is not up, and asks GitLab which RIPPS2 is the latest.");
+     stAdd(ROW_ACTION, ACT_NET_SETTINGS, _t("NETWORK SETTINGS"), _t("IP, DHCP, the adapter"))->hint =
+         _t("The console's network: its address by DHCP or typed, and the adapter's link.");
+     stAdd(ROW_ACTION, ACT_COVER_ART, _t("COVER ART"), _t("download missing covers"))->hint =
+diff --git a/src/ripps2update.c b/src/ripps2update.c
+index 27847b48..2654f14c 100644
+--- a/src/ripps2update.c
++++ b/src/ripps2update.c
+@@ -13,6 +13,9 @@
+   The check is refused while a network game source owns the adapter (UDPBD, UDPFS): raising the menu's network then would
+   leave that source unable to load until the next boot (ranet.c's raNetNicReserved, the same rule).
+ 
++  Build 170: GitHub hid the account, so the answer comes from ripps2.pages.dev/feed: GitLab's latest release in GitHub's
++  shape, each file's digest the one GitLab's package registry holds (include/ripps2update.h). The words say GitLab.
++
+   RIPPS2_UPDATE_HOST_TEST builds only the tag rule and the JSON reader, for elf/tests.
+ */
+ 
+@@ -809,7 +812,17 @@ int ripps2UpdateNetworkUp(char *err, int errSize)
+ static void updNote(const char *dialled)
+ {
+     char line[160];
+-    snprintf(line, sizeof(line), _t("Asking GitHub for the latest release (%s)"), dialled);
++    snprintf(line, sizeof(line), _t("Asking GitLab for the latest release (%s)"), dialled);
++    guiRenderTextScreen(line);
++}
++
++// build 170: THEMES' requests say what they fetch, with the address dialled (up to 169 a theme's download said "Asking ...
++// for the latest release"); thmNoteWhat is the line already on the screen, in the chosen language
++static const char *thmNoteWhat = "";
++static void thmNote(const char *dialled)
++{
++    char line[200];
++    snprintf(line, sizeof(line), "%s (%s)", thmNoteWhat, dialled);
+     guiRenderTextScreen(line);
+ }
+ 
+@@ -825,26 +838,24 @@ int ripps2UpdateCheck(void)
+         return updState;
+     }
+     if ((body = malloc(UPD_JSON_MAX + 1)) == NULL) {
+-        snprintf(updErr, sizeof(updErr), _t("Not enough memory to ask GitHub."));
++        snprintf(updErr, sizeof(updErr), _t("Not enough memory to ask GitLab."));
+         updState = RIPPS2_UPDATE_FAILED;
+         return updState;
+     }
+-    guiRenderTextScreen(_t("Asking GitHub for the latest release"));
+-    status = ripps2HttpsGet(RIPPS2_UPDATE_API, "application/vnd.github+json", body, UPD_JSON_MAX, &got, NULL, NULL, updNote, err, sizeof(err));
++    guiRenderTextScreen(_t("Asking GitLab for the latest release"));
++    status = ripps2HttpsGet(RIPPS2_UPDATE_API, "application/json", body, UPD_JSON_MAX, &got, NULL, NULL, updNote, err, sizeof(err));
+     if (status == 200) {
+         body[got] = '\0';
+         if (ripps2ReleaseParse((const char *)body, got, &updRel) && updRel.build > 0) {
+             updState = RIPPS2_UPDATE_OK;
+             updErr[0] = '\0';
+         } else {
+-            snprintf(updErr, sizeof(updErr), _t("GitHub's answer did not name a release RIPPS2 can read."));
++            snprintf(updErr, sizeof(updErr), _t("GitLab's answer did not name a release RIPPS2 can read."));
+             updState = RIPPS2_UPDATE_FAILED;
+         }
+     } else {
+-        if (status == 403 || status == 429)
+-            snprintf(updErr, sizeof(updErr), _t("GitHub said to wait (%d): it answers 60 questions an hour from one address. Try again later."), status);
+-        else if (status > 0)
+-            snprintf(updErr, sizeof(updErr), _t("GitHub said %d."), status);
++        if (status > 0) // build 170: the feed has no hourly limit, so a 403 or 429 is no longer told apart
++            snprintf(updErr, sizeof(updErr), _t("GitLab said %d."), status);
+         else
+             snprintf(updErr, sizeof(updErr), "%s", err);
+         updState = RIPPS2_UPDATE_FAILED;
+@@ -869,10 +880,10 @@ int ripps2UpdateState(const ripps2_release_t **rel, const char **err)
+ 
+ // ---------------------------------------------------------------- build 161: UPDATE RIPPS2
+ //
+-// From the Downloads page's RIPPS2 row, when GitHub's latest release is a later build. Refused, with the reason, before anything is
++// From the Downloads page's RIPPS2 row, when the latest release (GitLab's, through the feed) is a later build. Refused, with the reason, before anything is
+ // written: no running copy RIPPS2 can name, host: (the PC), a KELF or other wrapped copy, a test build, too little room beside it
+ // (Memory Files offered there). A copy with a sound pack built in asks first. Then RIPPS2.elf comes over HTTPS (certificates
+-// checked), into memory when it fits or straight into RIPPS2.NEW, hashed as it arrives; it must be GitHub's size and digest
++// checked), into memory when it fits or straight into RIPPS2.NEW, hashed as it arrives; it must be the release's size and digest
+ // and a MIPS ELF. (Build 161's lab run: a release ELF is packed, so its version string is not in its bytes; GitHub's digest, read over a
+ // checked connection, is the trust.) The swap is ripps2SwapRun above.
+ //
+@@ -1019,7 +1030,7 @@ static int updSink(void *ctx, const unsigned char *d, int n, long long total)
+ {
+     upd_dl_t *dl = ctx;
+     (void)total;
+-    if (dl->got + n > dl->total) { // more than GitHub said the file is
++    if (dl->got + n > dl->total) { // more than the release says the file is
+         dl->failed = 1;
+         return 1;
+     }
+@@ -1073,7 +1084,7 @@ static int updElfOk(const unsigned char *h, long long size)
+            (long long)phoff + (long long)phentsize * phnum <= size;
+ }
+ 
+-// The download, into dl->ram or dl->fd, and its checks. 1 = GitHub's file, whole and RIPPS2's; 0 = u->err says why
++// The download, into dl->ram or dl->fd, and its checks. 1 = the release's file, whole and RIPPS2's; 0 = u->err says why
+ static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
+ {
+     char err[200] = "", want[65], got[65];
+@@ -1086,7 +1097,7 @@ static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
+     dl->total = u->size;
+     br_sha256_init(&dl->sha);
+     updDl = dl;
+-    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitHub for the file"), 0, u->size, 0);
++    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitLab for the file"), 0, u->size, 0);
+     status = ripps2HttpsGet(u->rel->elf.url, "application/octet-stream", NULL, 0, NULL, updSink, dl, updDlNote, err, sizeof(err));
+     updDl = NULL;
+     if (dl->stopped) {
+@@ -1094,12 +1105,12 @@ static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
+         return 0;
+     }
+     if (dl->failed) {
+-        snprintf(u->err, sizeof(u->err), dl->ram != NULL ? _t("GitHub sent more than the file's size.") : _t("RIPPS2.NEW could not be written. Check the drive and its room."));
++        snprintf(u->err, sizeof(u->err), dl->ram != NULL ? _t("GitLab sent more than the file's size.") : _t("RIPPS2.NEW could not be written. Check the drive and its room."));
+         return 0;
+     }
+     if (status != 200) {
+         if (status > 0)
+-            snprintf(u->err, sizeof(u->err), _t("GitHub said %d."), status);
++            snprintf(u->err, sizeof(u->err), _t("GitLab said %d."), status);
+         else
+             snprintf(u->err, sizeof(u->err), "%s", err);
+         return 0;
+@@ -1114,9 +1125,9 @@ static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
+     want[0] = want[0] == '0' ? '1' : '0'; // the lab's digest test: a digest that cannot match
+ #endif
+     updHex(u->sha, got);
+-    ripps2Diag("update: downloaded %d bytes, sha256 %.16s, GitHub's %.16s", (int)dl->got, got, want);
++    ripps2Diag("update: downloaded %d bytes, sha256 %.16s, the release's %.16s", (int)dl->got, got, want);
+     if (strcmp(got, want)) {
+-        snprintf(u->err, sizeof(u->err), _t("The file is not the one GitHub's digest names (it changed on the way). Nothing was written over."));
++        snprintf(u->err, sizeof(u->err), _t("The file is not the one GitLab's digest names (it changed on the way). Nothing was written over."));
+         return 0;
+     }
+     if (!updElfOk(dl->head, dl->got)) {
+@@ -1351,7 +1362,7 @@ int ripps2UpdateInstall(char *filesDir, int filesDirSize)
+ 
+     // what is refused, before anything is asked or written
+     if (!updWhere(u.dir, sizeof(u.dir), u.target, sizeof(u.target))) {
+-        updSay(SFX_ERROR, _t("RIPPS2 cannot tell which file it was started from, so it has nothing to replace. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases."));
++        updSay(SFX_ERROR, _t("RIPPS2 cannot tell which file it was started from, so it has nothing to replace. Get RIPPS2.elf at gitlab.com/akilluminati247/RIPPS2/-/releases."));
+         return RIPPS2_UPDATE_KEPT;
+     }
+     updPath(path, sizeof(path), u.dir, u.target);
+@@ -1369,7 +1380,7 @@ int ripps2UpdateInstall(char *filesDir, int filesDirSize)
+         return RIPPS2_UPDATE_KEPT;
+     }
+     if (u.size <= 0 || u.size > 16 * 1024 * 1024 || strlen(rel->elf.sha256) != 64 || !rel->elf.url[0]) {
+-        updSay(SFX_ERROR, _t("GitHub's answer gives no size or digest for RIPPS2.elf, so the download could not be checked. Nothing was changed."));
++        updSay(SFX_ERROR, _t("GitLab's answer gives no size or digest for RIPPS2.elf, so the download could not be checked. Nothing was changed."));
+         return RIPPS2_UPDATE_KEPT;
+     }
+     if ((fd = open(path, O_RDONLY)) < 0) {
+@@ -1382,7 +1393,7 @@ int ripps2UpdateInstall(char *filesDir, int filesDirSize)
+     u.oldSize = lseek(fd, 0, SEEK_END);
+     close(fd);
+     if (r != 4 || memcmp(magic, "\x7f" "ELF", 4)) {
+-        snprintf(msg, sizeof(msg), _t("%s is not a plain ELF (a KELF, or a packed copy), so it is left to the tool that made it. Get RIPPS2.elf at github.com/akilluminati47/RIPPS2/releases."), path);
++        snprintf(msg, sizeof(msg), _t("%s is not a plain ELF (a KELF, or a packed copy), so it is left to the tool that made it. Get RIPPS2.elf at gitlab.com/akilluminati247/RIPPS2/-/releases."), path);
+         updSay(SFX_ERROR, msg);
+         return RIPPS2_UPDATE_KEPT;
+     }
+@@ -1401,7 +1412,7 @@ int ripps2UpdateInstall(char *filesDir, int filesDirSize)
+             return RIPPS2_UPDATE_KEPT;
+     }
+     ripps2SizeText(u.size, kb, sizeof(kb));
+-    snprintf(msg, sizeof(msg), _t("Update RIPPS2 to %s? It downloads %s from GitHub, checks it against GitHub's digest, and puts it in place of %s. Keep the console on until it says done."), rel->tag, kb, path);
++    snprintf(msg, sizeof(msg), _t("Update RIPPS2 to %s? It downloads %s from GitLab, checks it against GitLab's digest, and puts it in place of %s. Keep the console on until it says done."), rel->tag, kb, path);
+     guiMsgBoxSound(SFX_MESSAGE);
+     if (guiMsgBox(msg, 1, NULL) != 1)
+         return RIPPS2_UPDATE_KEPT;
+@@ -1450,7 +1461,7 @@ int ripps2UpdateInstall(char *filesDir, int filesDirSize)
+ //
+ // The user, 11/09: the themes on RIPPS2-themes' rolling release listed one by one, each current, to update or not installed, and
+ // chosen on its own, instead of the one zip; the themes put in a THM folder by hand in a section of their own. A theme installs into
+-// <drive>THM/RIPPS2NEW_<folder>/ (not a thm_ name, so a leftover is never listed as a theme), checked against GitHub's digest and
++// <drive>THM/RIPPS2NEW_<folder>/ (not a thm_ name, so a leftover is never listed as a theme), checked against the release's digest and
+ // unpacked, then it takes the folder's name, the old copy moved aside and removed. RIPPS2THEME.TXT inside says which tar it came from.
+ 
+ static ripps2_asset_t thmAssets[RIPPS2_ASSETS_MAX];
+@@ -1481,26 +1492,25 @@ static int thmFetch(void)
+     if (!ripps2UpdateNetworkUp(thmErr, sizeof(thmErr)))
+         return 0;
+     if ((body = malloc(THM_JSON_MAX + 1)) == NULL) {
+-        snprintf(thmErr, sizeof(thmErr), _t("Not enough memory to ask GitHub."));
++        snprintf(thmErr, sizeof(thmErr), _t("Not enough memory to ask GitLab."));
+         return 0;
+     }
+-    guiRenderTextScreen(_t("Asking GitHub for the themes"));
+-    status = ripps2HttpsGet(RIPPS2_THEMES_API, "application/vnd.github+json", body, THM_JSON_MAX, &got, NULL, NULL, updNote, err, sizeof(err));
++    thmNoteWhat = _t("Asking GitLab for the themes");
++    guiRenderTextScreen(thmNoteWhat);
++    status = ripps2HttpsGet(RIPPS2_THEMES_API, "application/json", body, THM_JSON_MAX, &got, NULL, NULL, thmNote, err, sizeof(err));
+     if (status == 200)
+         thmAssetCount = ripps2ReleaseAssets((const char *)body, got, thmAssets, RIPPS2_ASSETS_MAX);
+     for (i = 0; thmAssetCount > 0 && i < thmAssetCount && strcmp(thmAssets[i].name, RIPPS2_THEMES_LIST); i++)
+         ;
+     if (thmAssetCount > 0 && i < thmAssetCount) {
+-        status = ripps2HttpsGet(thmAssets[i].url, "application/octet-stream", body, THM_JSON_MAX, &got, NULL, NULL, updNote, err, sizeof(err));
++        status = ripps2HttpsGet(thmAssets[i].url, "application/octet-stream", body, THM_JSON_MAX, &got, NULL, NULL, thmNote, err, sizeof(err));
+         if (status == 200)
+             thmListCount = ripps2ThemeListParse((const char *)body, got, thmList, RIPPS2_THEMES_MAX);
+     }
+     free(body);
+     if (thmListCount < 0) {
+-        if (status == 403 || status == 429)
+-            snprintf(thmErr, sizeof(thmErr), _t("GitHub said to wait (%d): it answers 60 questions an hour from one address. Try again later."), status);
+-        else if (status > 0 && status != 200)
+-            snprintf(thmErr, sizeof(thmErr), _t("GitHub said %d."), status);
++        if (status > 0 && status != 200)
++            snprintf(thmErr, sizeof(thmErr), _t("GitLab said %d."), status);
+         else if (err[0])
+             snprintf(thmErr, sizeof(thmErr), "%s", err);
+         else
+@@ -1658,7 +1668,7 @@ static int thmInstall(const ripps2_theme_t *t, const ripps2_asset_t *a, int id)
+     int n = 0, status, files, fd, had, i;
+ 
+     if (a == NULL || a->size <= 0 || a->size > 4 * 1024 * 1024 || strlen(a->sha256) != 64) {
+-        updSay(SFX_ERROR, _t("GitHub gives no size or digest for this theme, so RIPPS2 will not install it."));
++        updSay(SFX_ERROR, _t("GitLab gives no size or digest for this theme, so RIPPS2 will not install it."));
+         return 0;
+     }
+     if (id > 0) { // an update goes where the theme is
+@@ -1675,7 +1685,9 @@ static int thmInstall(const ripps2_theme_t *t, const ripps2_asset_t *a, int id)
+     }
+     snprintf(msg, sizeof(msg), _t("Downloading %s"), t->name);
+     guiRenderTextScreen(msg);
+-    status = ripps2HttpsGet(a->url, "application/octet-stream", buf, (int)a->size, &n, NULL, NULL, updNote, err, sizeof(err));
++    thmNoteWhat = msg;
++    status = ripps2HttpsGet(a->url, "application/octet-stream", buf, (int)a->size, &n, NULL, NULL, thmNote, err, sizeof(err));
++    thmNoteWhat = "";
+     br_sha256_init(&c);
+     br_sha256_update(&c, buf, n > 0 ? n : 0);
+     br_sha256_out(&c, sha);
+@@ -1685,7 +1697,7 @@ static int thmInstall(const ripps2_theme_t *t, const ripps2_asset_t *a, int id)
+         if (status != 200 && err[0])
+             snprintf(msg, sizeof(msg), _t("%s was not installed: %s"), t->name, err);
+         else
+-            snprintf(msg, sizeof(msg), _t("%s was not installed: the download is not the file GitHub's digest names."), t->name);
++            snprintf(msg, sizeof(msg), _t("%s was not installed: the download is not the file GitLab's digest names."), t->name);
+         updSay(SFX_ERROR, msg);
+         return 0;
+     }
+@@ -1762,9 +1774,9 @@ void ripps2ThemesPage(void)
+         memset(rows, 0, sizeof(rows));
+         n = 0;
+         // ON GITHUB: each theme of the release
+-        snprintf(heads[0], sizeof(heads[0]), "%s", _t("ON GITHUB"));
++        snprintf(heads[0], sizeof(heads[0]), "%s", _t("ON GITLAB"));
+         rows[n].label = heads[0];
+-        rows[n].tip = thmListCount >= 0 ? _t("RIPPS2-themes on GitHub: each theme installs on its own, checked against GitHub's digest.") : thmErr;
++        rows[n].tip = thmListCount >= 0 ? _t("RIPPS2-themes on GitLab: each theme installs on its own, checked against GitLab's digest.") : thmErr;
+         rowTheme[n++] = -1;
+         for (i = 0; thmListCount > 0 && i < thmListCount && n < RIPPS2_THEMES_MAX + 1; i++) {
+             const ripps2_asset_t *a = thmAssetOf(&thmList[i]);
+@@ -1827,7 +1839,7 @@ void ripps2ThemesPage(void)
+         }
+         snprintf(heads[2], sizeof(heads[2]), "%s", _t("CHECK AGAIN"));
+         rows[n].label = heads[2];
+-        rows[n].tip = _t("Asks GitHub for the themes once more.");
++        rows[n].tip = _t("Asks GitLab for the themes once more.");
+         rows[n].confirm = _t("CHECK");
+         rowTheme[n++] = -2;
+ 

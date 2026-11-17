@@ -34,8 +34,8 @@ for want, why in (('HS_MSG_DONTWAIT', 'reads poll'), ('RIPPS2_HTTPS_TIMEOUT_MS',
         fail.append('ripps2https.c: ' + why)
 if 'ripps2HttpsOpen(ART_HOST, artFallback, 4, artNote, err, errSize)' not in art or 'br_sslio_read' in art:
     fail.append('ripps2art.c: the covers use the shared session')
-if 'RIPPS2_UPDATE_API' not in upd or '"application/vnd.github+json"' not in upd:
-    fail.append("ripps2update.c: asks GitHub's API for the latest release")
+if 'RIPPS2_UPDATE_API' not in upd or '"application/json"' not in upd:  # build 170: the feed, not GitHub's API
+    fail.append("ripps2update.c: asks for the latest release's JSON")
 if 'gNetworkProtocol == NET_PROTO_UDPFS' not in upd:
     fail.append('ripps2update.c: refused while a network game source owns the adapter')
 for want, why in (('_t("NETWORK"), _t("the internet, for RIPPS2")', 'NETWORK in STATUS'),

@@ -21,7 +21,9 @@ if grep -E "src/ripps2[a-z0-9]*\.c:[0-9]+:[0-9]+: warning" build.log; then
   echo "a RIPPS2 source file builds with a warning (CI would fail)"; exit 1
 fi
 OUT="/mnt/b/WSL/ripps2-build/out/$SHA"
+[ -n "${RIPPS2_MAKE_FLAGS:-}" ] && OUT="$OUT-lab"  # a lab build never lands where the release build of the commit is
 mkdir -p "$OUT"
 cp out/RIPPS2.elf out/RIPPS2-languages.zip build.log "$OUT/"
+[ -n "${RIPPS2_MAKE_FLAGS:-}" ] && echo "$RIPPS2_MAKE_FLAGS" > "$OUT/flags.txt"
 sha256sum out/RIPPS2.elf | tee "$OUT/RIPPS2.elf.sha256"
-echo "built $SHA -> B:\\WSL\\ripps2-build\\out\\$SHA"
+echo "built $SHA -> B:\\WSL\\ripps2-build\\out\\$(basename "$OUT")"

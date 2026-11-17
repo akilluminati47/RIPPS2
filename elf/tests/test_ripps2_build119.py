@@ -108,7 +108,7 @@ need(th2, (('elem->wideCrop = -1;', 'widecrop unset means on its own'),
 # ---- the About page: every tester, a line for the ones to come, the music's decoders
 about = rd('src/ripps2about.c')
 need(about, (('"lukeatmynose - ahavasi - DarkNerdShawny"', 'the newest testers by name'),
-             ('"Thanks to everyone testing on Discord and opening issues on GitHub:"', 'and everyone after them'),
+             ('"Thanks to everyone testing on Discord and opening issues on GitLab:"', 'and everyone after them (build 170: GitLab)'),
              ('"Special thanks to all the YouTube love as well:"', 'the YouTube thanks kept'),
              ('"Ogg Vorbis by Xiph.Org (BSD), minimp3 by lieff (CC0)"', 'the music decoders credited')), 'ripps2about.c')
 

@@ -1,25 +1,31 @@
-"""Makes RIPPS2's TLS trust anchors (include/ripps2art_ta.h in the RiptOPL tree) for the cover art
-download: BearSSL br_x509_trust_anchor entries for the root CAs GitHub's content host
-(raw.githubusercontent.com) has been seen to chain to, so a change of CA does not break downloads.
+"""Makes RIPPS2's TLS trust anchors (include/ripps2art_ta.h in the RiptOPL tree) for the PS2's HTTPS: the cover
+art download (raw.githubusercontent.com) and, from build 170, the download feed on ripps2.pages.dev. BearSSL
+br_x509_trust_anchor entries for the root CAs those hosts chain to or may move to, so a change of CA does not
+break downloads.
 
     python elf/art/make_trust_anchors.py <cacert.pem> <out.h>
 
-cacert.pem is any Mozilla-derived bundle (certifi's works). Only the public parts of each root go in:
-its subject name and public key, as BearSSL wants them (what `brssl ta` prints). Nothing secret.
+cacert.pem is any Mozilla-derived bundle: certifi's ("# Label:" lines) or curl's (https://curl.se/ca/cacert.pem,
+a title line over a line of '='). Only the public parts of each root go in: its subject name and public key, as
+BearSSL wants them (what `brssl ta` prints). Nothing secret.
 """
 import base64
 import re
 import sys
 
 ROOTS = [
-    'ISRG Root X1',                             # Let's Encrypt (the chain served in October 2026)
-    'ISRG Root X2',                             # Let's Encrypt, ECDSA
+    'ISRG Root X1',                             # Let's Encrypt: raw.githubusercontent.com (Root YR, cross-signed by X1)
+    'ISRG Root X2',                             # Let's Encrypt, ECDSA: ripps2.pages.dev (Root YE, cross-signed by X2)
     'DigiCert Global Root G2',                  # GitHub's earlier certificates
-    'DigiCert Global Root CA',
     'USERTrust RSA Certification Authority',    # Sectigo, also used by GitHub
     'USERTrust ECC Certification Authority',
     'GlobalSign Root R46',
+    'GTS Root R1',                              # build 170: Google Trust Services, another CA Cloudflare issues from
+    'GTS Root R4',
+    'SSL.com TLS RSA Root CA 2022',             # build 170: SSL.com, Cloudflare's third
+    'SSL.com TLS ECC Root CA 2022',
 ]
+# Build 73 also had 'DigiCert Global Root CA': it left Mozilla's store in 2026, and nothing RIPPS2 asks chains to it.
 
 CURVES = {  # named curve OIDs -> BearSSL curve ids
     '1.2.840.10045.3.1.7': 23,  # secp256r1
@@ -94,9 +100,12 @@ def main():
     pem, out = sys.argv[1], sys.argv[2]
     text = open(pem, encoding='utf-8').read()
     blocks = re.findall(r'# Label: "([^"]+)"\n.*?-----BEGIN CERTIFICATE-----\n(.*?)-----END CERTIFICATE-----', text, re.S)
+    if not blocks:  # curl's bundle: the name, a line of '=', maybe comment lines, the certificate
+        blocks = re.findall(r'\n([^\n#=][^\n]*)\n=+\n(?:#[^\n]*\n)*-----BEGIN CERTIFICATE-----\n(.*?)-----END CERTIFICATE-----', text, re.S)
     certs = {label: base64.b64decode(''.join(body.split())) for label, body in blocks}
-    lines = ['/* RIPPS2 build 73: the cover art download\'s TLS trust anchors, made by ps2-pillars',
-             '   elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names and keys only. */',
+    lines = ['/* RIPPS2 build 73: the TLS trust anchors of the PS2\'s HTTPS (cover art; build 170: the download feed on',
+             '   ripps2.pages.dev), made by ps2-pillars elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names',
+             '   and keys only. */',
              '#ifndef __RIPPS2ART_TA_H', '#define __RIPPS2ART_TA_H', '', '#include <bearssl.h>', '']
     entries = []
     for i, label in enumerate(ROOTS):

@@ -590,8 +590,13 @@ ps = body(mixs, 'void mixPublishStaged(item_list_t *itemList)')
 if 'mixPublish(set, set->staged, set->stagedCount);' not in ps or ps.find('set->hasStaged = 0;') > ps.find('mixPublish('):
     fail.append('mixPublishStaged: the staged rows are not published (or mixFreeArray could free them twice)')
 umg = body(opl, 'static void updateMenuFromGameList(opl_io_module_t *mdl)')
-i_stage, i_forget, i_lock = umg.find('preCount = mixStageUpdate(mdl->support);'), umg.find('cfgTitleForget(mdl->support); // it takes'), umg.find('guiLock();\n        clearMenuGameListLocked(mdl);\n        mixPublishStaged(mdl->support);')
-if min(i_stage, i_forget, i_lock) < 0 or not (i_stage < i_forget < i_lock):
+i_stage, i_forget = umg.find('preCount = mixStageUpdate(mdl->support);'), umg.find('cfgTitleForget(mdl->support); // it takes')
+# build 167 reads the cursor's game again between the lock and the clear (test 167), so the step is checked as: the lock, then
+# the clear and the publish, with no unlock between them
+i_lock = umg.find('guiLock();', max(i_forget, 0))
+i_clear, i_pub = umg.find('clearMenuGameListLocked(mdl);', max(i_lock, 0)), umg.find('mixPublishStaged(mdl->support);', max(i_lock, 0))
+if min(i_stage, i_forget, i_lock, i_clear, i_pub) < 0 or not (i_stage < i_forget < i_lock < i_clear < i_pub) \
+        or 'guiUnlock();' in umg[i_lock:i_pub]:
     fail.append('updateMenuFromGameList: All Games is not built, then cleared and published in one locked step')
 i_sort, i_drain, i_unlock, i_titles = umg.find('if (gAutosort && (gup = guiOpCreate(GUI_OP_SORT)) != NULL) {'), umg.find('guiExecDeferredOps();\n        guiUnlock();'), umg.find('guiUnlock();\n    }\n\n    // Optional CFG Titles'), umg.find('cfgTitleRefresh(mdl->support, count);')
 if min(i_sort, i_drain, i_unlock, i_titles) < 0 or not (i_lock < i_sort < i_drain < i_titles) or i_unlock > i_titles:
