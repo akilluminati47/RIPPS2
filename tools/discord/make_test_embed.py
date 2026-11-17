@@ -245,12 +245,16 @@ def main():
     ap.add_argument('--attach', action='append', default=[])
     ap.add_argument('--video', action='append', default=[], help='a video link for the message text (Discord plays it), one per --video')
     ap.add_argument('--readme', action='store_true', help="also write the banner to media/ripps2-test-me.png (the README's header)")
+    ap.add_argument('--banner', default='', help='a ready banner image instead of the drawn one')
     ap.add_argument('--mention', action='append', default=[],
                     help='an environment variable holding a Discord user id to tag (read only when posting, never written to a file)')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     bn, ic = os.path.join(a.out, 'test-me-%d.png' % a.build), os.path.join(a.out, 'ripps2-icon.png')
-    banner(a.build).save(bn, optimize=True)
+    if a.banner:  # a banner made already (media/b170/moved-banner.png), sent under the card's own name
+        Image.open(a.banner).convert('RGB').save(bn, optimize=True)
+    else:
+        banner(a.build).save(bn, optimize=True)
     if a.readme:
         banner(a.build).save(os.path.join(HERE, '..', '..', 'media', 'ripps2-test-me.png'), optimize=True)
     icon().save(ic, optimize=True)
