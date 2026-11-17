@@ -9,6 +9,8 @@
 - **A .tar is a blue folder**: open it, paste art in (big pictures shrunk, BMPs made PNGs), copy it out, delete from it.
 - **Cover Art Download in HD**: 280 x 400, or Standard as before.
 - **Recent games' info shows at once** when you come back to them.
+
+## Also new
 - **RIPFLOW's info page** keeps the source with RUN and BACK beside it; **OPL themes** hide the sidebar until Circle; the default theme's disc **spins** again.
 - **RIPFLOW shows five covers in HD** (720p, 1080i, Widescreen) and three in 4:3, until you pick a count.
 - **No flash of the default look at boot** when your theme lives on a drive: the sky holds until it is in.
