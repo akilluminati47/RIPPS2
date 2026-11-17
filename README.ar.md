@@ -278,7 +278,7 @@ python -m http.server 8000
 - [minimp3](https://github.com/lieff/minimp3) من lieff (CC0 1.0، ملكية عامة): تشغيل MP3 في Memory Files وAUDIO، منذ الإصدار 115، دون تغيير في `thirdparty/minimp3` الخاص بـ RiptOPL.
 - Planet N Compact من [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`)، وPlanet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`، مدمج منذ الإصدار 115 باسم `builtin:ripps2condensed`، خط القوائم في Adapt). خط [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular وBold وBold Case) مرسوم لـ RIPPS2؛ ومستودعه الخاص يضم الخطوط بصيغتي TTF وWOFF2 بموجب OFL.
 - نسخة الويب: [three.js](https://threejs.org) r160، MIT (انظر `vendor/LICENSE`)؛ [Albert Sans](https://github.com/usted/Albert-Sans)، SIL Open Font License (انظر `vendor/fonts/OFL.txt`).
-- رف الأقزام في نموذج الويب (Storage، [akilluminati47.github.io/RIPPS2](https://ripps2.pages.dev/)) يقف على لوح الخشب من [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`، AFL-3.0).
+- رف الأقزام في نموذج الويب (Storage، [ripps2.pages.dev](https://ripps2.pages.dev/)) يقف على لوح الخشب من [uOPL](https://github.com/SlimPugGamer/uOPL) (`gfx/plank.png`، AFL-3.0).
 - علامة RIPPS2، القزم الميت بقبعته الزرقاء، أصلية: مُصيّرة في three.js (MIT) من `media/deadelf/scene.html` (كل زاوية ولون في `media/deadelf`)، مع نسخة متجهية في `assets/ripps2-deadelf.svg`.
 - عرض الإصدار 83 ومقطعه القصير (على YouTube) على أنغام Details (x-Radar Portable، موسيقى نظام PSP، Sony)، وSlideshow (Daytime) لكازومي توتاكا من News Channel على Wii (Nintendo، 2006)، وسمة Menu الخاصة بـ PS2 نفسه (Sony)؛ وعرض الإصدار 66 على أنغام Slideshow (Daytime)؛ وموسيقى عرض الإصدار 55 أصلية. صور الألعاب التي ظهرت أثناء الاختبار مأخوذة من قاعدة صور OPL المجتمعية وليست جزءًا من RIPPS2.
 

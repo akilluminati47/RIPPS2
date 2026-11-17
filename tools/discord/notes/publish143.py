@@ -91,16 +91,16 @@ post = edit(D / 'psxplace-post.bbcode', [
     ('Current release: v1.4.1 beta (build 141)', 'Current release: v1.4.3 beta (build 143)'),
     ('in a single .elf (2,775 KB)', 'in a single .elf (2,750 KB)'),
 ])
-card_old = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://github.com/akilluminati47/BIBLE/releases/latest/download/BIBLE-SD2PSX-BootCard-3282396.zip']BIBLE-SD2PSX-BootCard-3282396.zip[/URL] is a ready BOOT card with BIBLE already bound."
+card_old = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest/downloads/BIBLE-SD2PSX-BootCard-3282396.zip']BIBLE-SD2PSX-BootCard-3282396.zip[/URL] is a ready BOOT card with BIBLE already bound."
 if BOOTCARD:
-    card_new = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://github.com/akilluminati47/BIBLE/releases/latest/download/BIBLE-SD2PSX-BootCard-f5705eb.zip']BIBLE-SD2PSX-BootCard-f5705eb.zip[/URL] is a ready BOOT card with BIBLE already bound."
+    card_new = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest/downloads/BIBLE-SD2PSX-BootCard-f5705eb.zip']BIBLE-SD2PSX-BootCard-f5705eb.zip[/URL] is a ready BOOT card with BIBLE already bound."
 else:
-    card_new = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://github.com/akilluminati47/BIBLE/releases/download/signed-3282396/BIBLE-SD2PSX-BootCard-3282396.zip']BIBLE-SD2PSX-BootCard-3282396.zip[/URL] is a ready BOOT card with the older BIBLE already bound, and that build's AUTO hang: update it from Manage."
+    card_new = "[*][LEFT][B]SD2PSX owners[/B]: [URL='https://gitlab.com/akilluminati247/BIBLE/-/tags/signed-3282396']BIBLE-SD2PSX-BootCard-3282396.zip[/URL] is a ready BOOT card with the older BIBLE already bound, and that build's AUTO hang: update it from Manage."
 bible = edit(D / 'psxplace-bible-post.bbcode', [
     ('Current: BIBLE 3282396, carried by RIPPS2 v1.4.1 beta', 'Current: BIBLE f5705eb, carried by RIPPS2 v1.4.3 beta'),
     (card_old, card_new),
-    ("[URL='https://github.com/akilluminati47/BIBLE/releases/latest/download/BIBLE-signed-3282396.zip']BIBLE-signed-3282396.zip[/URL]",
-     "[URL='https://github.com/akilluminati47/BIBLE/releases/latest/download/BIBLE-signed-f5705eb.zip']BIBLE-signed-f5705eb.zip[/URL]"),
+    ("[URL='https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest/downloads/BIBLE-signed-3282396.zip']BIBLE-signed-3282396.zip[/URL]",
+     "[URL='https://gitlab.com/akilluminati247/BIBLE/-/releases/permalink/latest/downloads/BIBLE-signed-f5705eb.zip']BIBLE-signed-f5705eb.zip[/URL]"),
     ('[SPOILER="Changes"]\n[B]3282396[/B]',
      '[SPOILER="Changes"]\n[B]f5705eb[/B] (with RIPPS2 1.4.3): a missing file on an AUTO path, on a drive BIBLE has to load a driver for, no longer stops the boot on the splash. BIBLE no longer reads boot.adp into memory, it only tells RIPPS2 the folder. The stage 2 loader is out of the MMCE, MX4SIO and HDD builds. Its own card icon. A plain ELF for consoles with no system update, started by OpenTuna or FunTuna. Lab only so far.\n[B]3282396[/B]'),
 ])

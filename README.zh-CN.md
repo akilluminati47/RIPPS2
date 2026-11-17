@@ -276,7 +276,7 @@ RIPPS2 由 akilluminati47 设计和主导，与 Claude (Anthropic) 一起打造�
 - [minimp3](https://github.com/lieff/minimp3)，由 lieff 开发（CC0 1.0，公有领域）：Memory Files 和 AUDIO 中的 MP3 播放，从构建 115 起，原样放在 RiptOPL 的 `thirdparty/minimp3` 中。
 - Planet N Compact，由 [Iconian Fonts](https://www.iconian.com) 制作（`assets/master.ttf`），以及 Planet N Condensed（`elf/theme/fonts/ripps2_condensed.ttf`，从构建 115 起以 `builtin:ripps2condensed` 内置，Adapt 列表的字体）。[RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts)（Regular、Bold、Bold Case）为 RIPPS2 绘制；它自己的仓库以 OFL 提供 TTF 和 WOFF2 格式的字体。
 - 网页版：[three.js](https://threejs.org) r160，MIT（见 `vendor/LICENSE`）；[Albert Sans](https://github.com/usted/Albert-Sans)，SIL Open Font License（见 `vendor/fonts/OFL.txt`）。
-- 网页模型的精灵架（Storage，[akilluminati47.github.io/RIPPS2](https://ripps2.pages.dev/)）立在 [uOPL](https://github.com/SlimPugGamer/uOPL) 的木板上（`gfx/plank.png`，AFL-3.0）。
+- 网页模型的精灵架（Storage，[ripps2.pages.dev](https://ripps2.pages.dev/)）立在 [uOPL](https://github.com/SlimPugGamer/uOPL) 的木板上（`gfx/plank.png`，AFL-3.0）。
 - RIPPS2 标志，戴着蓝帽子的死精灵，是原创的：用 three.js (MIT) 从 `media/deadelf/scene.html` 渲染（所有角度和颜色在 `media/deadelf` 中），矢量版本在 `assets/ripps2-deadelf.svg`。
 - 构建 83 的介绍短片和短片（YouTube 上）配合 Details（x-Radar Portable，PSP 系统音乐，Sony）、户高一生为 Wii 新闻频道创作的 Slideshow (Daytime)（Nintendo，2006）以及 PS2 自己的 Menu 主题（Sony）剪辑；构建 66 的介绍短片配合 Slideshow (Daytime)；构建 55 介绍短片的音乐是原创的。测试中出现的游戏图片来自社区的 OPL 图片数据库，不属于 RIPPS2。
 

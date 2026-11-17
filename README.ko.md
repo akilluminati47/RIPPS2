@@ -276,7 +276,7 @@ RIPPS2가 기반으로 삼은 작업을 한 분들, 함께 테스트한 분들, 
 - [minimp3](https://github.com/lieff/minimp3), lieff (CC0 1.0, 퍼블릭 도메인): Memory Files와 AUDIO의 MP3 재생, 빌드 115부터, RiptOPL의 `thirdparty/minimp3`에 수정 없이.
 - Planet N Compact, [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`), 그리고 Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`, 빌드 115부터 `builtin:ripps2condensed`로 내장, Adapt 목록의 글꼴). [RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular, Bold, Bold Case)은 RIPPS2를 위해 그렸습니다. 그 저장소가 TTF와 WOFF2 글꼴을 OFL로 제공합니다.
 - 웹 버전: [three.js](https://threejs.org) r160, MIT (`vendor/LICENSE` 참고). [Albert Sans](https://github.com/usted/Albert-Sans), SIL Open Font License (`vendor/fonts/OFL.txt` 참고).
-- 웹 목업의 엘프 선반 (Storage, [akilluminati47.github.io/RIPPS2](https://ripps2.pages.dev/))은 [uOPL](https://github.com/SlimPugGamer/uOPL)의 나무판 위에 서 있습니다 (`gfx/plank.png`, AFL-3.0).
+- 웹 목업의 엘프 선반 (Storage, [ripps2.pages.dev](https://ripps2.pages.dev/))은 [uOPL](https://github.com/SlimPugGamer/uOPL)의 나무판 위에 서 있습니다 (`gfx/plank.png`, AFL-3.0).
 - RIPPS2 마크, 파란 모자를 쓴 죽은 엘프는 오리지널입니다: three.js (MIT)로 `media/deadelf/scene.html`에서 렌더링했으며 (모든 각도와 색은 `media/deadelf`에), 벡터 버전은 `assets/ripps2-deadelf.svg`에 있습니다.
 - 빌드 83 소개 릴과 쇼츠 (YouTube)는 Details (x-Radar Portable, PSP 시스템 음악, Sony), Wii 뉴스 채널의 토타카 카즈미가 만든 Slideshow (Daytime) (Nintendo, 2006), PS2 자신의 Menu 테마 (Sony)에 맞춰 만들었습니다. 빌드 66 소개 릴은 Slideshow (Daytime)에 맞췄습니다. 빌드 55 소개 릴의 음악은 오리지널입니다. 테스트에 보이는 게임 이미지는 커뮤니티의 OPL 이미지 데이터베이스에서 온 것으로 RIPPS2의 일부가 아닙니다.
 

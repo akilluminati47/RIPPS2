@@ -276,7 +276,7 @@ RIPPS2 の土台となった仕事をした人、ともにテストした人、�
 - [minimp3](https://github.com/lieff/minimp3) by lieff (CC0 1.0、パブリックドメイン): Memory Files と AUDIO での MP3 再生、ビルド 115 から、RiptOPL の `thirdparty/minimp3` に無改変で。
 - Planet N Compact by [Iconian Fonts](https://www.iconian.com) (`assets/master.ttf`)、そして Planet N Condensed (`elf/theme/fonts/ripps2_condensed.ttf`、ビルド 115 から `builtin:ripps2condensed` として内蔵、Adapt の一覧のフォント)。[RIPPS2 Sleek](https://gitlab.com/akilluminati247/RIPPS2-fonts) (Regular、Bold、Bold Case) は RIPPS2 のために描かれました。そのリポジトリが TTF と WOFF2 のフォントを OFL で配布しています。
 - ウェブ版: [three.js](https://threejs.org) r160、MIT (`vendor/LICENSE` を参照)。[Albert Sans](https://github.com/usted/Albert-Sans)、SIL Open Font License (`vendor/fonts/OFL.txt` を参照)。
-- ウェブモックアップのエルフの棚 (Storage、[akilluminati47.github.io/RIPPS2](https://ripps2.pages.dev/)) は [uOPL](https://github.com/SlimPugGamer/uOPL) の木の板の上に立っています (`gfx/plank.png`、AFL-3.0)。
+- ウェブモックアップのエルフの棚 (Storage、[ripps2.pages.dev](https://ripps2.pages.dev/)) は [uOPL](https://github.com/SlimPugGamer/uOPL) の木の板の上に立っています (`gfx/plank.png`、AFL-3.0)。
 - RIPPS2 のマーク、青い帽子の死んだエルフはオリジナルです: three.js (MIT) で `media/deadelf/scene.html` からレンダリング (すべての角度と色は `media/deadelf` に)、ベクター版は `assets/ripps2-deadelf.svg` にあります。
 - ビルド 83 の紹介リールとショート (YouTube) は、Details (x-Radar Portable、PSP のシステム音楽、Sony)、Wii のニュースチャンネルの戸高一生による Slideshow (Daytime) (Nintendo、2006)、PS2 自身の Menu テーマ (Sony) に合わせて作られています。ビルド 66 の紹介リールは Slideshow (Daytime) に合わせて。ビルド 55 の紹介リールの音楽はオリジナルです。テストに映るゲームの画像はコミュニティの OPL 画像データベースのもので、RIPPS2 の一部ではありません。
 

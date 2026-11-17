@@ -187,7 +187,7 @@ def payload(build, notes, release, videos=()):
         'color': BLUE,
         'author': {'name': 'RIPPS2', 'icon_url': 'attachment://ripps2-icon.png'},
         'title': '%s | Build %d' % (slogan(build), build),
-        'description': pitch + ('\n\n**Kill it:** %s\nThe ELF killer, but ELF-sufficient, never ELF-destructive: your other ELFs stay safe on the [shelf](https://akilluminati47.github.io/RIPPS2/).' % release
+        'description': pitch + ('\n\n**Kill it:** %s\nThe ELF killer, but ELF-sufficient, never ELF-destructive: your other ELFs stay safe on the [shelf](https://ripps2.pages.dev/).' % release
                                 if release else ''),
         'image': {'url': 'attachment://test-me-%d.png' % build},
     }

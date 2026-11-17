@@ -8,15 +8,15 @@ import shutil
 from make_test_embed import HERE
 
 GIF_NAME = 'ripps2-boot-empty-games.gif'
-GIF_URL = 'https://akilluminati47.github.io/RIPPS2/media/b114/ripps2-boot-empty-games.gif?v=20261025'
-ICON_URL = 'https://akilluminati47.github.io/RIPPS2/media/deadelf/ripps2-deadelf-bluehat.png'
+GIF_URL = 'https://ripps2.pages.dev/media/b114/ripps2-boot-empty-games.gif?v=20261025'
+ICON_URL = 'https://ripps2.pages.dev/media/deadelf/ripps2-deadelf-bluehat.png'
 WEBSITE_TITLE = 'Here lies an idea . . .'
 WEBSITE_DESCRIPTION = ('RIPPS2 | rest in pieces. Launch physical media, rip it into your library to enjoy, '
                        'and manage files with ease. Homebrew Game Loader for Sony PlayStation 2')
 LANGUAGES_NOTE = '(Supports 33 World Languages)'
-WEBSITE = 'https://akilluminati47.github.io/RIPPS2/'
+WEBSITE = 'https://ripps2.pages.dev/'
 PSX_PLACE = 'https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/'
-GITHUB = 'https://github.com/akilluminati47/RIPPS2'
+GITHUB = 'https://gitlab.com/akilluminati247/RIPPS2'
 GUNS_LOL = 'https://guns.lol/akilluminati47'
 INTRO = [
     'A PlayStation 2 front end that brings games, discs, memory cards, files and themes together.',

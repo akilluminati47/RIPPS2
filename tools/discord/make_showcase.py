@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw
 from make_test_embed import BLUE, HERE, banner, font, icon, post
 
 BETA = os.path.join(HERE, '..', '..', 'media', 'beta')
-LATEST = 'https://github.com/akilluminati47/RIPPS2/releases/latest'
+LATEST = 'https://gitlab.com/akilluminati247/RIPPS2/-/releases/permalink/latest'
 
 # the grid, in the order the reel tells it: your games, then your files, then what rides along
 TILES = [('06-launch-disc', 'Launch Disc'), ('01-adapt', 'Storage'), ('02-ripgrid-flip', 'RIPGRID'),

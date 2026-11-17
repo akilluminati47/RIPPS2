@@ -43,7 +43,7 @@ Queen for the montage; Money Longer for the colours and the finale. Every cut on
 - The reel's colours go Moonlight's ghostly white from here (a grade), back to colour under the hat.
 - The player, then beside it the type: what RIPPS2 has done from build 1 to 114, a page every four bars (a kicker, a
   title, short points one beat apart), glowing on the beat; "114 builds" and a thank you at the song's break.
-- The end card when the beat comes back: v1.1.4, github.com/akilluminati47/RIPPS2, psx-place, the testers, the
+- The end card when the beat comes back: v1.1.4, gitlab.com/akilluminati247/RIPPS2, psx-place, the testers, the
   credits and music lines, then the dead elf's hat. No lyric lines on screen.
 
 ## Takes needed on the final ELF (takes114v.ps1)

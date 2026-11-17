@@ -34,7 +34,7 @@ GONE_FILES = ('/BIEXEC-SYSTEM/xosdmain.elf',)  # the old PS2BBL for the PSX DESR
 INI = """# BIBLE settings: mc?:/SYS-CONF/PS2BBL.INI on the BOOT card. BIBLE reads this file first (then PS2BBL/CONFIG.INI
 # on a card, USB, MMCE or the HDD). Edit it in RIPPS2's Memory Files, or on a PC with any memory card tool. Lines that
 # start with # are notes; every key is optional.
-# BIBLE: akilluminati47's boot loader built on PS2BBL by El Isra (GPL-3), github.com/akilluminati47/BIBLE
+# BIBLE: akilluminati47's boot loader built on PS2BBL by El Isra (GPL-3), gitlab.com/akilluminati247/BIBLE
 
 # Hold a button this long (ms) at power on to pick its entry instead of AUTO
 KEY_READ_WAIT_TIME = 1000
