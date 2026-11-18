@@ -14,7 +14,7 @@ import tempfile
 from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
-width = int(sys.argv[3]) if len(sys.argv) > 3 else 640
+width = int(sys.argv[3]) if len(sys.argv) > 3 else 560  # RIPPS2's own preview GIF is 560 x 315
 meta = json.load(open(os.path.join(src, 'frames.json')))
 L, fps = meta['loop'], meta['fps']
 events = [f['at'] + 0.025 for f in meta['flashes']]  # each event is drawn one step (25 ms) after the time it was set off
@@ -33,8 +33,8 @@ try:
             im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), a)
         im.save(os.path.join(tmp, '%04d.png' % i))
     ff = shutil.which('ffmpeg')
-    graph = ('split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];'
-             '[b][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle')
+    graph = ('split[a][b];[a]palettegen=max_colors=192:stats_mode=full[p];'
+             '[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle')
     subprocess.run([ff, '-hide_banner', '-loglevel', 'error', '-y', '-framerate', str(fps), '-i', os.path.join(tmp, '%04d.png'),
                     '-filter_complex', graph, '-loop', '0', '-gifflags', '+transdiff', out], check=True, stdin=subprocess.DEVNULL)
 finally:

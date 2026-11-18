@@ -38,14 +38,13 @@ MAX_FILES = 10
 
 
 def icon(project, size=256):
-    """The mark on a dark rounded tile, as RIPPS2's author icon is, so it reads on Discord's light and dark themes."""
+    """The bare mark (the user, 11/17: "i like the bare icons branding"): trimmed to what it draws, fitted into a
+    size x size square, transparent round it, scaled premultiplied so its edges keep their colour."""
     m = Image.open(os.path.join(HERE, 'marks', PROJECTS[project]['mark'])).convert('RGBA')
     m = m.crop(m.getchannel('A').getbbox())
-    inner = int(size * 0.86)
-    k = inner / max(m.size)
+    k = size / max(m.size)
     m = m.convert('RGBa').resize((max(1, round(m.width * k)), max(1, round(m.height * k))), Image.LANCZOS).convert('RGBA')
     im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(im).rounded_rectangle((0, 0, size - 1, size - 1), radius=int(size * 0.18), fill=(10, 6, 12, 255))
     im.alpha_composite(m, ((size - m.width) // 2, (size - m.height) // 2))
     return im
 
@@ -87,7 +86,9 @@ def payload(project, notes_text, gif_name, release, footer):
             report = '\n'.join(lines)
         else:
             news.append((title, lines))
-    head = {'color': p['color'], 'author': {'name': p['name'], 'icon_url': 'attachment://%s-icon.png' % project, 'url': p['site']},
+    # the bare mark at the card's top right, as the sites' own Discord cards have it (ripps2.pages.dev)
+    head = {'color': p['color'], 'author': {'name': p['name'], 'url': p['site']},
+            'thumbnail': {'url': 'attachment://%s-icon.png' % project},
             'title': pitch, 'url': release, 'image': {'url': 'attachment://' + os.path.basename(gif_name)},
             'description': '**[Release page](%s)**  |  **[Website](%s)**  |  **[Source](https://gitlab.com/akilluminati247/%s)**'
                            % (release, p['site'], p['name'])}
