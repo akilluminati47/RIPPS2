@@ -44,7 +44,7 @@
 
 # RIPPS2
 
-> ### Öld meg: RIPPS2 build 171, v1.7.1 béta
+> ### Öld meg: RIPPS2 build 172, v1.7.2 béta
 > **RIP PS2, az ELF-gyilkos.** Önellátó, de sosem pusztító: a többi ELF-ed biztonságban marad a [polcon](https://ripps2.pages.dev/) (semmi sem törlődik, hacsak nem kéred), csak megérdemelt pihenőt kapnak.
 >
 > **Átköltözött a GitLabra (170-es build).** A 159 és 169 közötti buildek még a GitHubtól kérnek frissítést, és semmit sem találnak: egyszer tedd fel kézzel a 170-es buildet, és utána újra magától frissül.
@@ -52,7 +52,7 @@
 > 2. Másold USB-kulcsra vagy memóriakártyára, és indítsd a FreeMcBootból, a PS2BBL-ből, a wLaunchELF-ből vagy abból, amivel eddig homebrew-t indítottál. PCSX2-ben: **System > Start File**, és válaszd a `RIPPS2.elf` fájlt.
 > 3. Mondd el, hogy ment: [a psx-place téma](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [egy issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues), vagy **#RIPPS2** a fejlesztők Discordján, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (a meghívó 2026. december 1-jéig érvényes).
 >
-> [Újdonságok a 171-ös buildben](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.1-beta) | [Changelog](CHANGELOG.md) | **[Videók](#videos)** | [Minden kiadás](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Beszélgess róla a psx-place-en](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [Újdonságok a 172-ös buildben](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.2-beta) | [Changelog](CHANGELOG.md) | **[Videók](#videos)** | [Minden kiadás](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Beszélgess róla a psx-place-en](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [Készíts témát a RIPPS2-höz](https://gitlab.com/akilluminati247/RIPPS2-themes) (újrafordítás nélkül, ágensbarát) | [Töltsd fel az AUDIO és MEDIA mappáidat](#the-sound-ripps2-was-made-with) a [RIPPS2 Media Studióval](tools/media-studio) (hangok, zene és videó; [letöltés Windowsra](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Nézz meg egy témát valódi 720p-ben és 1080i-ben: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 HDTV-kimenettel)
 
 RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.

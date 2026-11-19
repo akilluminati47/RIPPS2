@@ -1,0 +1,115 @@
+diff --git a/include/ripps2https.h b/include/ripps2https.h
+index 7a861c7a..1cc83d27 100644
+--- a/include/ripps2https.h
++++ b/include/ripps2https.h
+@@ -35,6 +35,21 @@ int ripps2UrlSplit(const char *url, char *host, int hostSize, char *path, int pa
+ // an answer's status line and headers (the text before the blank line) into *h. 1 = it was HTTP
+ int ripps2HttpParseHead(const char *text, ripps2_http_head_t *h);
+ 
++// build 172: a head of any length, fed a byte at a time (archive.org's main servers send a 1.6 KB Content-Security-Policy
++// and heads past 2 KB, which build 171's 2 KB head cut short, so the rest of it was read as the picture). The status line
++// and the headers RIPPS2 reads (Content-Length, Transfer-Encoding, Location) are kept for ripps2HttpParseHead; every
++// other line is let go, however long
++#define RIPPS2_HTTPS_HEAD_MAX (64 * 1024) // a head longer than this is no answer RIPPS2 wants
++typedef struct
++{
++    char kept[RIPPS2_HTTPS_URL_MAX + 512]; // the lines kept, each with its \r\n, then the blank line
++    int keptLen;
++    char line[RIPPS2_HTTPS_URL_MAX + 64]; // the line being read (a Location may be RIPPS2_HTTPS_URL_MAX long)
++    int lineLen, overflow, lines, total;
++} ripps2_head_rd_t;
++void ripps2HttpHeadStart(ripps2_head_rd_t *r);
++int ripps2HttpHeadByte(ripps2_head_rd_t *r, int c); // 1: the head ended (r->kept is whole); 0: more; -1: too long
++
+ #ifndef RIPPS2_HTTPS_HOST_TEST
+ // One TLS session to host:443. fallback: dotted IPv4 addresses tried after DNS (NULL, 0 for none). 1 = open; 0 = err says why
+ int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback, ripps2_https_note_t note, char *err, int errSize);
+diff --git a/src/ripps2https.c b/src/ripps2https.c
+index 5d6fee0e..e3f93a21 100644
+--- a/src/ripps2https.c
++++ b/src/ripps2https.c
+@@ -109,6 +109,55 @@ int ripps2HttpParseHead(const char *text, ripps2_http_head_t *h)
+     return 1;
+ }
+ 
++void ripps2HttpHeadStart(ripps2_head_rd_t *r)
++{
++    memset(r, 0, sizeof(*r));
++}
++
++static int hsHeadWanted(const char *line)
++{
++    static const char *const keep[] = {"Content-Length:", "Transfer-Encoding:", "Location:"};
++    unsigned int i;
++    for (i = 0; i < sizeof(keep) / sizeof(keep[0]); i++)
++        if (!strncasecmp(line, keep[i], strlen(keep[i])))
++            return 1;
++    return 0;
++}
++
++int ripps2HttpHeadByte(ripps2_head_rd_t *r, int c)
++{
++    if (++r->total > RIPPS2_HTTPS_HEAD_MAX)
++        return -1;
++    if (c != '\n') {
++        if (r->lineLen < (int)sizeof(r->line) - 1)
++            r->line[r->lineLen++] = (char)c;
++        else
++            r->overflow = 1; // longer than any line RIPPS2 reads: let go
++        return 0;
++    }
++    if (r->lineLen > 0 && r->line[r->lineLen - 1] == '\r')
++        r->lineLen--;
++    r->line[r->lineLen] = '\0';
++    if (r->lineLen == 0) {
++        if (r->lines == 0)
++            return 0; // a blank line before the status line is no end
++        r->kept[r->keptLen++] = '\r'; // room kept for it below
++        r->kept[r->keptLen++] = '\n';
++        r->kept[r->keptLen] = '\0';
++        return 1;
++    }
++    if (!r->overflow && (r->lines == 0 || hsHeadWanted(r->line)) && r->keptLen + r->lineLen + 4 < (int)sizeof(r->kept)) {
++        memcpy(r->kept + r->keptLen, r->line, r->lineLen);
++        r->keptLen += r->lineLen;
++        r->kept[r->keptLen++] = '\r';
++        r->kept[r->keptLen++] = '\n';
++    }
++    r->lines++;
++    r->lineLen = 0;
++    r->overflow = 0;
++    return 0;
++}
++
+ #ifndef RIPPS2_HTTPS_HOST_TEST
+ 
+ #include <fcntl.h>
+@@ -443,20 +492,19 @@ void ripps2HttpsWhy(char *err, int errSize)
+ 
+ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
+ {
+-    static char head[2048];
+-    int hl = 0;
++    static ripps2_head_rd_t r; // build 172: any length, the lines RIPPS2 reads kept (ripps2HttpHeadByte)
++    int k = 0;
+ 
+-    while (hl < (int)sizeof(head) - 1) {
+-        if (ripps2HttpsRead(head + hl, 1) <= 0) {
++    ripps2HttpHeadStart(&r);
++    while (k == 0) {
++        unsigned char c;
++        if (ripps2HttpsRead(&c, 1) <= 0) {
+             ripps2HttpsWhy(err, errSize);
+             return 0;
+         }
+-        hl++;
+-        if (hl >= 4 && !memcmp(head + hl - 4, "\r\n\r\n", 4))
+-            break;
++        k = ripps2HttpHeadByte(&r, c);
+     }
+-    head[hl] = '\0';
+-    if (!ripps2HttpParseHead(head, h)) {
++    if (k < 0 || !ripps2HttpParseHead(r.kept, h)) {
+         snprintf(err, errSize, _t("Not an HTTP answer."));
+         return 0;
+     }

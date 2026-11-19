@@ -44,7 +44,7 @@
 
 # RIPPS2
 
-> ### 해치우세요: RIPPS2 빌드 171, v1.7.1 베타
+> ### 해치우세요: RIPPS2 빌드 172, v1.7.2 베타
 > **RIP PS2, ELF 킬러.** 혼자서 동작하고 절대 망가뜨리지 않습니다: 다른 ELF는 [선반](https://ripps2.pages.dev/)에 무사히 남아 있고 (요청하지 않으면 아무것도 지우지 않습니다), 그저 마땅한 휴식을 취할 뿐입니다.
 >
 > **GitLab으로 이전 (빌드 170).** 빌드 159~169는 여전히 GitHub에 업데이트를 묻고 아무것도 찾지 못합니다: 빌드 170을 한 번만 직접 넣으면 다시 스스로 업데이트합니다.
@@ -52,7 +52,7 @@
 > 2. USB 메모리나 메모리 카드에 복사하고 FreeMcBoot, PS2BBL, wLaunchELF 등 homebrew를 실행할 때 쓰는 것으로 실행합니다. PCSX2에서는 **System > Start File**에서 `RIPPS2.elf`를 고릅니다.
 > 3. 어땠는지 알려 주세요: [psx-place 스레드](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues), 또는 개발자 Discord의 **#RIPPS2**, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (초대는 2026년 12월 1일까지 유효).
 >
-> [빌드 171의 새 기능](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.1-beta) | [Changelog](CHANGELOG.md) | **[영상](#videos)** | [모든 릴리스](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [psx-place에서 이야기하기](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [빌드 172의 새 기능](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.2-beta) | [Changelog](CHANGELOG.md) | **[영상](#videos)** | [모든 릴리스](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [psx-place에서 이야기하기](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [RIPPS2 테마 만들기](https://gitlab.com/akilluminati247/RIPPS2-themes) (다시 빌드할 필요 없음, 에이전트 친화적) | [AUDIO와 MEDIA 폴더 채우기](#the-sound-ripps2-was-made-with) [RIPPS2 Media Studio](tools/media-studio)로 (사운드, 음악, 영상. [Windows용 다운로드](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [테마를 진짜 720p와 1080i로 보기: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (HDTV 출력이 있는 PCSX2)
 
 RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.

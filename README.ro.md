@@ -44,7 +44,7 @@
 
 # RIPPS2
 
-> ### Omoară-l: RIPPS2 build 171, v1.7.1 beta
+> ### Omoară-l: RIPPS2 build 172, v1.7.2 beta
 > **RIP PS2, ucigașul de ELF-uri.** Autosuficient, niciodată distructiv: celelalte ELF-uri ale tale rămân în siguranță pe [raft](https://ripps2.pages.dev/) (nimic nu se șterge decât dacă ceri), doar primesc o odihnă binemeritată.
 >
 > **Mutat pe GitLab (build 170).** Build-urile 159 până la 169 încă cer actualizări de la GitHub și nu găsesc nimic: pune build-ul 170 manual o dată, și se va actualiza din nou singur.
@@ -52,7 +52,7 @@
 > 2. Copiază-l pe un stick USB sau pe un card de memorie și pornește-l din FreeMcBoot, PS2BBL, wLaunchELF sau ce folosești deja ca să pornești homebrew. În PCSX2: **System > Start File** și alege `RIPPS2.elf`.
 > 3. Spune-ne cum a mers: [firul de pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [un issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues) sau **#RIPPS2** pe Discordul dezvoltatorilor, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (invitația e valabilă până la 1 decembrie 2026).
 >
-> [Ce e nou în build-ul 171](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.1-beta) | [Changelog](CHANGELOG.md) | **[Videoclipuri](#videos)** | [Toate versiunile](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Discută despre el pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [Ce e nou în build-ul 172](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.2-beta) | [Changelog](CHANGELOG.md) | **[Videoclipuri](#videos)** | [Toate versiunile](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Discută despre el pe psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [Fă teme pentru RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (fără recompilare, prietenos cu agenții) | [Umple-ți folderele AUDIO și MEDIA](#the-sound-ripps2-was-made-with) cu [RIPPS2 Media Studio](tools/media-studio) (sunete, muzică și video; [descarcă-l pentru Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Vezi o temă în 720p și 1080i adevărate: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 cu ieșire HDTV)
 
 RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.

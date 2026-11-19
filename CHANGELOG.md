@@ -1,5 +1,14 @@
 # RIPPS2 changelog
 
+## Build 172 (beta, v1.7.2-beta): GAME ART on every archive.org server
+
+- **OPL Manager's art from archive.org's main servers.** archive.org sends a console to one of the servers holding the
+  backup. Its main ones (ia600701, ia800701) answer with a 2 KB head (a long Content-Security-Policy line), and build 171
+  read at most 2 KB of a head, so the head's end was read as the picture: every piece "would not decode". A head of any
+  length is now read a line at a time and only the lines RIPPS2 uses are kept.
+- Tested in the PCSX2 lab against the real ripps2.pages.dev and archive.org: 44 of 44 pieces, none failed; and on the PC,
+  the head reader fed those servers' real heads (test_ripps2_build172.py).
+
 ## Build 171 (beta, v1.7.1-beta): GAME ART
 
 - **COVER ART is GAME ART**: in STATUS, in a game's options (**Game ART**, for that game), and on the Network and Artwork
