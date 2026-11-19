@@ -230,7 +230,8 @@ for lang, via in ripps2lang.STRINGS_FROM.items():
         empty = {'gui_strings': [{'label': 'SETTINGS', 'string': 'Settings'}]}
         text, _, (_, n_mine, n_tmpl) = ripps2lang.build_language(t, lang, empty, ripps2lang.template_load(), [])
         via_mine, _ = ripps2lang.ripps2_translations(via)
-        want = sum(1 for en, tr in via_mine.items() if tr and en in set(ripps2lang.template_load()))
+        tmpl_set = set(ripps2lang.template_load())  # build 171: once, not a YAML load for every string (the run passed 600 s)
+        want = sum(1 for en, tr in via_mine.items() if tr and en in tmpl_set)
         if n_mine != want:
             fail.append('%s: %d of RIPPS2\'s strings from %s, expected %d' % (lang, n_mine, via, want))
 

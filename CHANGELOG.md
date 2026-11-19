@@ -1,6 +1,32 @@
 # RIPPS2 changelog
 
-## Build 170 (beta, v1.7.0-beta): RIPPS2 moves to GitLab
+## Build 171 (beta, v1.7.1-beta): GAME ART
+
+- **COVER ART is GAME ART**: in STATUS, in a game's options (**Game ART**, for that game), and on the Network and Artwork
+  settings pages. A page of toggles in the Settings look: **Front Cover** (HD, Standard, Off), **Back Cover**, **Spine**,
+  **Disc Icon**, **Logo**, **Screenshots** and **Background**, all on at first. What you turn off stays off for the next game
+  and the next run.
+- **The whole OPL Manager set.** Everything but the HD front comes from OPL Manager's art database (danielb7390's September
+  2024 backup on archive.org: about 10,350 PS2 and 5,960 PS1 games), already at OPL's sizes and mostly 8-bit, saved as it
+  comes. RIPPS2 finds each piece through a small index on ripps2.pages.dev and asks archive.org for just those bytes.
+- **HD fronts** still come from xlenore's ps2-covers (280 x 400); a front xlenore lacks comes from OPL Manager (140 x 200).
+  **PS1 games** get art too.
+- **SELECT on the page fetches for the whole library**, at any point: the hold panel over the pillars, SELECT held until the
+  ring fills (as RIPDISC's). Nothing a game has is replaced, art in the ART Pack included.
+- **STOP works at any moment** (ahavasi's report on 1.7: the download could not be stopped, the console had to be reset). It
+  is read while the network waits and while a picture is being made, and kept once seen; a run with no connection ends at
+  once, and three failures in a row end it (or, for archive.org, ask it for another server first). The RIPPS2.elf download
+  in Downloads and Updates has the same STOP.
+- A piece is written as `.part` and renamed once whole, so a reset mid-run never leaves a cut picture.
+- **Xbox One and PowerA pads that lit up but sent nothing** (freergam3r's report): the One S and Elite 2 get a second power
+  message, PDP's wired pads their LED and auth messages, some PowerA pads a short rumble, as they need before they report.
+- The PS2 trusts archive.org's certificate authority (Go Daddy G2).
+- Every new and changed line is in all 32 translations.
+- Tested in the PCSX2 lab: the page and its kept choices, HD fronts, 168 of OPL Manager's pieces with none failed, the whole
+  library with SELECT held, STOP mid-run, a poisoned DNS answer (one backup address still tried), and the art on a game's
+  info page. Not yet on a real PS2.
+
+## Build 170 (beta, released in v1.7.0-beta): RIPPS2 moves to GitLab
 
 GitHub hid the akilluminati47 account in November 2026: its repos and release pages answer 404 to everyone who is not
 signed in, so every console's CHECK FOR UPDATES failed. RIPPS2, its themes and BIBLE now live at

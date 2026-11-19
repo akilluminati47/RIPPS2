@@ -36,8 +36,11 @@ for name, src, h in (('menu', menu, 'modules/ds34usb/iop/ds34usb.h'), ('pademu',
         fail.append(name + ': connect does not note a GIP pad')
     cs = body(src, 'static void usb_config_set(int result, int count, void *arg)\n{')
     gen = cs[cs.index('== GENERIC) {'):]
+    # build 171: gip_start sends the power-on packet first, then what some pads want more (PAD_GIP_NEEDS_*)
+    start = body(src, 'static void gip_start(')
     if 'if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0)' not in gen or \
-            'UsbInterruptTransfer(ds34pad[pad].outEndp, gip_power_on, sizeof(gip_power_on), NULL, NULL);' not in gen[:gen.index('return;')]:
+            'gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);' not in gen[:gen.index('return;')] or \
+            not start.split('{', 1)[-1].lstrip().startswith('UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);'):
         fail.append(name + ': a GIP pad is not sent the power-on packet')
 if 'PAD_IS_GIP(intf)' not in body(menu, 'static int padProbe(int devId, int learning)\n{'):
     fail.append('menu: the setup screen is not offered GIP pads')

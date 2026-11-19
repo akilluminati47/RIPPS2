@@ -45,8 +45,10 @@ for src in sorted((root / 'src').glob('ripps2*.c')) + [root / 'include/ripps2upd
         for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code):
             if re.search(r'github\.com/akilluminati47|akilluminati47\.github\.io|api\.github\.com|repos/akilluminati47', s):
                 fail.append('%s:%d still names the GitHub account: %s' % (src.name, n, s[:80]))
-            # the name in any case ("ON GITHUB"), not other people's addresses (github.com/rickgaiser, sd2psxtd.github.io)
-            if re.search(r'\bgithub\b(?!\.(?:com|io))', s, re.I) and 'xlenore' not in s and s != 'Connecting to GitHub...':
+            # the name in any case ("ON GITHUB"), not other people's addresses (github.com/rickgaiser, sd2psxtd.github.io);
+            # the cover art's own lines name GitHub, where xlenore's covers are (build 171: its answer when it refuses)
+            art = src.name == 'ripps2art.c' and s in ('Connecting to GitHub...', 'GitHub said %d. Try again later.')
+            if re.search(r'\bgithub\b(?!\.(?:com|io))', s, re.I) and 'xlenore' not in s and not art:
                 fail.append('%s:%d says GitHub: %s' % (src.name, n, s[:80]))
 
 about = raw('src/ripps2about.c')

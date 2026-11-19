@@ -1,0 +1,1770 @@
+diff --git a/include/ripps2.h b/include/ripps2.h
+index 05c890cc..a352ffa9 100644
+--- a/include/ripps2.h
++++ b/include/ripps2.h
+@@ -316,7 +316,18 @@ void ripps2HddManager(void); // ripps2hdd.c
+ void ripps2StatusFromCache(void); // build 115: STATUS from Cache, whose CACHE SETTINGS goes back (they never stack)
+ void ripps2Status(void);                    // ripps2status.c (build 80): the main menu's STATUS page, RIPPS2's homebrew
+ void ripps2NeutrinoMissing(void); // ripps2ember.c (build 135): no Neutrino found, where to put one (build 77-134 installed the carried one)
+-void ripps2ArtDownload(void); // ripps2art.c (build 73): covers for the games without one, over HTTPS
++void ripps2ArtDownload(void); // ripps2art.c (build 73): covers for the games without one, over HTTPS; build 171: GAME ART
++// build 171: GAME ART for one game (a game's options), SELECT for the whole library; the pieces chosen are kept (opl.c)
++void ripps2ArtGame(struct _item_list_t *list, int id);
++extern int gRipps2ArtFront;  // 0 HD (xlenore's 280x400, else OPL Manager's), 1 Standard (OPL Manager's 140x200), 2 Off
++extern int gRipps2ArtPieces; // RIPPS2_ART_* bits: the other pieces GAME ART fetches
++#define RIPPS2_ART_COV2 0x01
++#define RIPPS2_ART_ICO  0x02
++#define RIPPS2_ART_LAB  0x04
++#define RIPPS2_ART_LGO  0x08
++#define RIPPS2_ART_SCR  0x10
++#define RIPPS2_ART_BG   0x20
++#define RIPPS2_ART_ALL  0x3F
+ void ripps2Achievements(void); // ripps2ra.c: SpiritofRA, the main menu's ACHIEVEMENTS page
+ void ripps2ShowAbout(const char *version, const char *build); // ripps2about.c: the scrolling credits
+ 
+@@ -357,6 +368,8 @@ typedef struct
+ #define RIPPS2_PAGE_CHOOSE 0
+ #define RIPPS2_PAGE_NEXT   1
+ #define RIPPS2_PAGE_CLEAR  2
++#define RIPPS2_PAGE_SELECT 3                    // build 171: SELECT, on a page given a word for it
++void ripps2PageSetSelect(const char *word); // ripps2edit.c: SELECT's hint on ripps2Page (NULL: none, the default)
+ // ripps2color.c (build 144): a colour picker: count colours (1, or BIBLE's sky's 3 with their names), 0xRR 0xGG 0xBB each; 1 = OK
+ int ripps2ColorPick(const char *title, unsigned char (*rgb)[3], int count, const char *const *partNames);
+ int ripps2BootLoaderIsBible(void); // ripps2boot.c (build 144)
+diff --git a/include/ripps2art_ta.h b/include/ripps2art_ta.h
+index e63ac4e0..2cecf5a8 100644
+--- a/include/ripps2art_ta.h
++++ b/include/ripps2art_ta.h
+@@ -1,6 +1,6 @@
+ /* RIPPS2 build 73: the TLS trust anchors of the PS2's HTTPS (cover art; build 170: the download feed on
+-   ripps2.pages.dev), made by ps2-pillars elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names
+-   and keys only. */
++   ripps2.pages.dev; build 171: archive.org, for OPL Manager's art), made by ps2-pillars
++   elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names and keys only. */
+ #ifndef __RIPPS2ART_TA_H
+ #define __RIPPS2ART_TA_H
+ 
+@@ -454,6 +454,51 @@ static const unsigned char TA9_EC_Q[] = {
+     0x81
+ };
+ 
++/* Go Daddy Root Certificate Authority - G2 */
++static const unsigned char TA10_DN[] = {
++    0x30, 0x81, 0x83, 0x31, 0x0B, 0x30, 0x09, 0x06, 0x03, 0x55, 0x04, 0x06,
++    0x13, 0x02, 0x55, 0x53, 0x31, 0x10, 0x30, 0x0E, 0x06, 0x03, 0x55, 0x04,
++    0x08, 0x13, 0x07, 0x41, 0x72, 0x69, 0x7A, 0x6F, 0x6E, 0x61, 0x31, 0x13,
++    0x30, 0x11, 0x06, 0x03, 0x55, 0x04, 0x07, 0x13, 0x0A, 0x53, 0x63, 0x6F,
++    0x74, 0x74, 0x73, 0x64, 0x61, 0x6C, 0x65, 0x31, 0x1A, 0x30, 0x18, 0x06,
++    0x03, 0x55, 0x04, 0x0A, 0x13, 0x11, 0x47, 0x6F, 0x44, 0x61, 0x64, 0x64,
++    0x79, 0x2E, 0x63, 0x6F, 0x6D, 0x2C, 0x20, 0x49, 0x6E, 0x63, 0x2E, 0x31,
++    0x31, 0x30, 0x2F, 0x06, 0x03, 0x55, 0x04, 0x03, 0x13, 0x28, 0x47, 0x6F,
++    0x20, 0x44, 0x61, 0x64, 0x64, 0x79, 0x20, 0x52, 0x6F, 0x6F, 0x74, 0x20,
++    0x43, 0x65, 0x72, 0x74, 0x69, 0x66, 0x69, 0x63, 0x61, 0x74, 0x65, 0x20,
++    0x41, 0x75, 0x74, 0x68, 0x6F, 0x72, 0x69, 0x74, 0x79, 0x20, 0x2D, 0x20,
++    0x47, 0x32
++};
++
++static const unsigned char TA10_RSA_N[] = {
++    0xBF, 0x71, 0x62, 0x08, 0xF1, 0xFA, 0x59, 0x34, 0xF7, 0x1B, 0xC9, 0x18,
++    0xA3, 0xF7, 0x80, 0x49, 0x58, 0xE9, 0x22, 0x83, 0x13, 0xA6, 0xC5, 0x20,
++    0x43, 0x01, 0x3B, 0x84, 0xF1, 0xE6, 0x85, 0x49, 0x9F, 0x27, 0xEA, 0xF6,
++    0x84, 0x1B, 0x4E, 0xA0, 0xB4, 0xDB, 0x70, 0x98, 0xC7, 0x32, 0x01, 0xB1,
++    0x05, 0x3E, 0x07, 0x4E, 0xEE, 0xF4, 0xFA, 0x4F, 0x2F, 0x59, 0x30, 0x22,
++    0xE7, 0xAB, 0x19, 0x56, 0x6B, 0xE2, 0x80, 0x07, 0xFC, 0xF3, 0x16, 0x75,
++    0x80, 0x39, 0x51, 0x7B, 0xE5, 0xF9, 0x35, 0xB6, 0x74, 0x4E, 0xA9, 0x8D,
++    0x82, 0x13, 0xE4, 0xB6, 0x3F, 0xA9, 0x03, 0x83, 0xFA, 0xA2, 0xBE, 0x8A,
++    0x15, 0x6A, 0x7F, 0xDE, 0x0B, 0xC3, 0xB6, 0x19, 0x14, 0x05, 0xCA, 0xEA,
++    0xC3, 0xA8, 0x04, 0x94, 0x3B, 0x46, 0x7C, 0x32, 0x0D, 0xF3, 0x00, 0x66,
++    0x22, 0xC8, 0x8D, 0x69, 0x6D, 0x36, 0x8C, 0x11, 0x18, 0xB7, 0xD3, 0xB2,
++    0x1C, 0x60, 0xB4, 0x38, 0xFA, 0x02, 0x8C, 0xCE, 0xD3, 0xDD, 0x46, 0x07,
++    0xDE, 0x0A, 0x3E, 0xEB, 0x5D, 0x7C, 0xC8, 0x7C, 0xFB, 0xB0, 0x2B, 0x53,
++    0xA4, 0x92, 0x62, 0x69, 0x51, 0x25, 0x05, 0x61, 0x1A, 0x44, 0x81, 0x8C,
++    0x2C, 0xA9, 0x43, 0x96, 0x23, 0xDF, 0xAC, 0x3A, 0x81, 0x9A, 0x0E, 0x29,
++    0xC5, 0x1C, 0xA9, 0xE9, 0x5D, 0x1E, 0xB6, 0x9E, 0x9E, 0x30, 0x0A, 0x39,
++    0xCE, 0xF1, 0x88, 0x80, 0xFB, 0x4B, 0x5D, 0xCC, 0x32, 0xEC, 0x85, 0x62,
++    0x43, 0x25, 0x34, 0x02, 0x56, 0x27, 0x01, 0x91, 0xB4, 0x3B, 0x70, 0x2A,
++    0x3F, 0x6E, 0xB1, 0xE8, 0x9C, 0x88, 0x01, 0x7D, 0x9F, 0xD4, 0xF9, 0xDB,
++    0x53, 0x6D, 0x60, 0x9D, 0xBF, 0x2C, 0xE7, 0x58, 0xAB, 0xB8, 0x5F, 0x46,
++    0xFC, 0xCE, 0xC4, 0x1B, 0x03, 0x3C, 0x09, 0xEB, 0x49, 0x31, 0x5C, 0x69,
++    0x46, 0xB3, 0xE0, 0x47
++};
++
++static const unsigned char TA10_RSA_E[] = {
++    0x01, 0x00, 0x01
++};
++
+ static const br_x509_trust_anchor RIPPS2_TAS[] = {
+     {{(unsigned char *)TA0_DN, sizeof TA0_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA0_RSA_N, sizeof TA0_RSA_N, (unsigned char *)TA0_RSA_E, sizeof TA0_RSA_E}}}},
+     {{(unsigned char *)TA1_DN, sizeof TA1_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA1_EC_Q, sizeof TA1_EC_Q}}}},
+@@ -465,7 +510,8 @@ static const br_x509_trust_anchor RIPPS2_TAS[] = {
+     {{(unsigned char *)TA7_DN, sizeof TA7_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA7_EC_Q, sizeof TA7_EC_Q}}}},
+     {{(unsigned char *)TA8_DN, sizeof TA8_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA8_RSA_N, sizeof TA8_RSA_N, (unsigned char *)TA8_RSA_E, sizeof TA8_RSA_E}}}},
+     {{(unsigned char *)TA9_DN, sizeof TA9_DN}, BR_X509_TA_CA, {BR_KEYTYPE_EC, {.ec = {24, (unsigned char *)TA9_EC_Q, sizeof TA9_EC_Q}}}},
++    {{(unsigned char *)TA10_DN, sizeof TA10_DN}, BR_X509_TA_CA, {BR_KEYTYPE_RSA, {.rsa = {(unsigned char *)TA10_RSA_N, sizeof TA10_RSA_N, (unsigned char *)TA10_RSA_E, sizeof TA10_RSA_E}}}},
+ };
+-#define RIPPS2_TAS_NUM 10
++#define RIPPS2_TAS_NUM 11
+ 
+ #endif
+diff --git a/include/ripps2https.h b/include/ripps2https.h
+index 8e121a0e..7a861c7a 100644
+--- a/include/ripps2https.h
++++ b/include/ripps2https.h
+@@ -43,6 +43,13 @@ int ripps2HttpsWrite(const void *data, int len); // 0 sent, -1 the session is lo
+ int ripps2HttpsRead(void *buf, int len);         // bytes (> 0); 0 the server closed; -1 lost, or nothing for 8 s
+ int ripps2HttpsLastError(void);                  // BearSSL's code for the last failure (0 none)
+ int ripps2HttpsTimedOut(void);                   // the last failure was the silence, not the session
++// build 171: a page's STOP. fn is asked between connection tries and every few frames while a read waits; once it says 1,
++// every call fails with "Stopped." until the next ripps2HttpsSetStop (NULL: none). A connect in progress still finishes.
++void ripps2HttpsSetStop(int (*fn)(void));
++int ripps2HttpsStopped(void);
++void ripps2HttpsWhy(char *err, int errSize); // why the last read or write failed: stopped, the silence, or the session
++// the fixed addresses tried after DNS for a host (ripps2.pages.dev's), *n of them; NULL for none
++const char *const *ripps2HttpsFallbacks(const char *host, int *n);
+ // the answer's head on the open session, a byte at a time out of BearSSL's buffer. 1 = read, 0 = err says why
+ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize);
+ 
+diff --git a/lng_tmpl/_base.yml b/lng_tmpl/_base.yml
+index a8585d8b..588e9fd0 100644
+--- a/lng_tmpl/_base.yml
++++ b/lng_tmpl/_base.yml
+@@ -1490,9 +1490,9 @@ gui_strings:
+ - label: RIPPS2_START
+   string: Start
+ - label: RIPPS2_COVER_ART
+-  string: Cover Art
++  string: Game ART
+ - label: HINT_RIPPS2_COVER_ART
+-  string: "Downloads a cover for every PS2 game in your started lists that has none, into that drive's ART folder, from xlenore's ps2-covers on GitHub. Needs the network cable and the internet."
++  string: "Opens GAME ART: the pieces to fetch for the games that miss them (covers, backs, spines, icons, logos, screenshots, backgrounds), from OPL Manager's art and xlenore's covers. Needs the network cable and the internet."
+ - label: RIPPS2_DOWNLOAD
+   string: Download
+ - label: RIPPS2_GLYPHS
+diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
+index 32d3c751..ac4db551 100644
+--- a/modules/ds34usb/iop/ds34usb.c
++++ b/modules/ds34usb/iop/ds34usb.c
+@@ -63,6 +63,33 @@ static u8 link_key[] = // for ds4 authorisation
+ static u8 usb_buf[MAX_BUFFER_SIZE + 32] __attribute((aligned(4))) = {0};
+ static u8 gen_buf[MAX_PADS][MAX_BUFFER_SIZE] __attribute((aligned(4))); // build 129: GENERIC's own, never usb_buf's
+ static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON;    // build 168: its own, nothing waits for it
++// build 171: what some GIP pads want after power-on before they report (padprofile.h), each its own buffer, as nothing waits
++static u8 gip_s_init[] __attribute((aligned(4))) = PAD_GIP_S_INIT;
++static u8 gip_pdp_led[] __attribute((aligned(4))) = PAD_GIP_PDP_LED;
++static u8 gip_pdp_auth[] __attribute((aligned(4))) = PAD_GIP_PDP_AUTH;
++static u8 gip_rumble_on[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_ON;
++static u8 gip_rumble_off[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_OFF;
++
++static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (build 171)
++{
++    UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);
++    if (PAD_GIP_NEEDS_S(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_s_init, sizeof(gip_s_init), NULL, NULL);
++    }
++    if (PAD_GIP_NEEDS_PDP(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_pdp_led, sizeof(gip_pdp_led), NULL, NULL);
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_pdp_auth, sizeof(gip_pdp_auth), NULL, NULL);
++    }
++    if (PAD_GIP_NEEDS_RUMBLE(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_rumble_on, sizeof(gip_rumble_on), NULL, NULL);
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_rumble_off, sizeof(gip_rumble_off), NULL, NULL);
++    }
++}
+ static int pads_learn = 0; // build 129: Set Up A USB Pad is open, so a HID pad with no profile is taken too
+ 
+ int usb_probe(int devId);
+@@ -395,8 +422,8 @@ static void usb_config_set(int result, int count, void *arg)
+         // many copies hang on a packet they do not know
+         if (ds34pad[pad].profile >= 0 && (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3))
+             DS3USB_init(pad);
+-        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting
+-            UsbInterruptTransfer(ds34pad[pad].outEndp, gip_power_on, sizeof(gip_power_on), NULL, NULL);
++        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
++            gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+diff --git a/modules/pademu/ds34usb.c b/modules/pademu/ds34usb.c
+index e075e89b..17ec2c31 100644
+--- a/modules/pademu/ds34usb.c
++++ b/modules/pademu/ds34usb.c
+@@ -58,6 +58,33 @@ static u8 rgbled_patterns[][2][3] =
+ static u8 usb_buf[MAX_BUFFER_SIZE + 32] __attribute((aligned(4))) = {0};
+ static u8 data_buf[MAX_PADS][MAX_BUFFER_SIZE + 32] __attribute((aligned(4)));
+ static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON; // RIPPS2 build 168: its own, nothing waits for it
++// build 171: what some GIP pads want after power-on before they report (padprofile.h), each its own buffer, as nothing waits
++static u8 gip_s_init[] __attribute((aligned(4))) = PAD_GIP_S_INIT;
++static u8 gip_pdp_led[] __attribute((aligned(4))) = PAD_GIP_PDP_LED;
++static u8 gip_pdp_auth[] __attribute((aligned(4))) = PAD_GIP_PDP_AUTH;
++static u8 gip_rumble_on[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_ON;
++static u8 gip_rumble_off[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_OFF;
++
++static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (build 171)
++{
++    UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);
++    if (PAD_GIP_NEEDS_S(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_s_init, sizeof(gip_s_init), NULL, NULL);
++    }
++    if (PAD_GIP_NEEDS_PDP(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_pdp_led, sizeof(gip_pdp_led), NULL, NULL);
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_pdp_auth, sizeof(gip_pdp_auth), NULL, NULL);
++    }
++    if (PAD_GIP_NEEDS_RUMBLE(vid, pid)) {
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_rumble_on, sizeof(gip_rumble_on), NULL, NULL);
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, gip_rumble_off, sizeof(gip_rumble_off), NULL, NULL);
++    }
++}
+ 
+ int usb_probe(int devId);
+ int usb_connect(int devId);
+@@ -279,8 +306,8 @@ static void usb_config_set(int result, int count, void *arg)
+         // as many copies hang on a packet they do not know
+         if (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3)
+             DS3USB_init(pad);
+-        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting
+-            UsbInterruptTransfer(ds34pad[pad].outEndp, gip_power_on, sizeof(gip_power_on), NULL, NULL);
++        if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
++            gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+diff --git a/modules/pademu/padprofile.h b/modules/pademu/padprofile.h
+index b1962117..fbeac7eb 100644
+--- a/modules/pademu/padprofile.h
++++ b/modules/pademu/padprofile.h
+@@ -13,6 +13,18 @@
+ #define PAD_IS_GIP(i)     ((i)->bInterfaceClass == 0xFF && (i)->bInterfaceSubClass == 0x47 && (i)->bInterfaceProtocol == 0xD0)
+ #define PAD_GIP_INPUT     0x20
+ #define PAD_GIP_POWER_ON  {0x05, 0x20, 0x00, 0x01, 0x00}
++// build 171 (freergam3r, 11/18: an Xbox One pad lit up but gave no input): some pads want more after power-on before they
++// report. The One S and Elite 2 (045E:02EA, 0B00, after being used over Bluetooth) a second power packet; PDP's wired pads
++// (VID 0E6F) their LED and auth packets; some PowerA pads (24C6:541A, 542A, 543A) a rumble start and stop. The protocol's
++// bytes (command, 0x20 internal or 0x00, a sequence number, the payload's length, the payload), each sent once
++#define PAD_GIP_S_INIT     {0x05, 0x20, 0x01, 0x0F, 0x06}
++#define PAD_GIP_PDP_LED    {0x0A, 0x20, 0x01, 0x03, 0x00, 0x01, 0x14}
++#define PAD_GIP_PDP_AUTH   {0x06, 0x20, 0x02, 0x02, 0x01, 0x00}
++#define PAD_GIP_RUMBLE_ON  {0x09, 0x00, 0x01, 0x09, 0x00, 0x0F, 0x00, 0x00, 0x1D, 0x1D, 0xFF, 0x00, 0x00}
++#define PAD_GIP_RUMBLE_OFF {0x09, 0x00, 0x02, 0x09, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
++#define PAD_GIP_NEEDS_S(v, p)      ((v) == 0x045E && ((p) == 0x02EA || (p) == 0x0B00))
++#define PAD_GIP_NEEDS_PDP(v, p)    ((v) == 0x0E6F)
++#define PAD_GIP_NEEDS_RUMBLE(v, p) ((v) == 0x24C6 && ((p) == 0x541A || (p) == 0x542A || (p) == 0x543A))
+ 
+ extern pad_def_t padProfiles[PAD_DEFS_MAX];
+ extern int padProfileCount;
+diff --git a/src/dialogs.c b/src/dialogs.c
+index 30f0ee7a..dae6ddbd 100644
+--- a/src/dialogs.c
++++ b/src/dialogs.c
+@@ -958,7 +958,7 @@ struct UIItem diaArtworkConfig[] = {
+     {UI_BREAK},
+ 
+     // build 114 (the user: Cover Art in both places): the Network page's download, here beside the art rows too
+-    {UI_LABEL, 0, 1, 1, -1, -40, 0, {.label = {"Missing Covers", -1}}},
++    {UI_LABEL, 0, 1, 1, -1, -40, 0, {.label = {NULL, _STR_RIPPS2_COVER_ART}}}, // build 171: "Game ART", as the Network page's
+     {UI_SPACER},
+     {UI_BUTTON, UICFG_ARTWORK_COVERS_BUTTON, 1, 1, _STR_HINT_RIPPS2_COVER_ART, 0, 0, {.label = {NULL, _STR_RIPPS2_DOWNLOAD}}},
+     {UI_BREAK},
+diff --git a/src/menusys.c b/src/menusys.c
+index 1ab9bf37..6fa5659a 100644
+--- a/src/menusys.c
++++ b/src/menusys.c
+@@ -82,6 +82,7 @@ enum GAME_MENU_IDs {
+     GAME_RENAME_GAME,
+     GAME_DELETE_GAME,
+     GAME_HIDE_GAME, // RIPPS2 build 114
++    GAME_ART,       // build 171: GAME ART, this game's (appended, as the spacing keys on the positions above)
+ #ifdef RETROACHIEVEMENTS
+     // Appended last, and only in the RA flavour: menuRenderGameMenu's extra-spacing arithmetic keys
+     // on these enum positions, so RA entries must not shift the existing ones.
+@@ -929,6 +930,7 @@ void menuInitGameMenu(item_list_t *support)
+     // build 140 (the user, 11/04: "I need them to all read the same"): the one name everywhere; the page says when the file itself cannot be renamed
+     gameMenuCanRename = gameCanRename(support);
+     submenuAppendItem(&gameMenu, -1, NULL, GAME_SET_METADATA, _STR_RIPPS2_SET_METADATA_RENAME);
++    submenuAppendItem(&gameMenu, -1, NULL, GAME_ART, _STR_RIPPS2_COVER_ART); // build 171: "Game ART", the art page for this game
+     if (gEnableWrite) {
+         // RIPPS2 build 114: LAST RITES deletes on every source but Apps (the APA HDD by its partition), and Hide Game
+         if (support != NULL && support->mode != APP_MODE) {
+@@ -3191,6 +3193,8 @@ void menuHandleInputGameMenu()
+                     menuSaveConfig();
+                 menuRenameGame(&gameMenu);
+             }
++        } else if (menuID == GAME_ART) { // build 171: this game's art, SELECT on the page for the whole library
++            ripps2ArtGame(selected_item->item->userdata, selected_item->item->current->item.id);
+         } else if (menuID == GAME_COMPAT_SETTINGS) {
+             guiGameShowCompatConfig(selected_item->item->current->item.id, selected_item->item->userdata, itemConfig);
+         } else if (menuID == GAME_CHEAT_SETTINGS) {
+diff --git a/src/opl.c b/src/opl.c
+index 7bb585bb..1eea878e 100644
+--- a/src/opl.c
++++ b/src/opl.c
+@@ -4560,6 +4560,11 @@ static void _loadConfig()
+             configGetInt(configOPL, "ripps2_select_hold", &gRipps2SelectHold); // build 114: Hold SELECT
+             if (gRipps2SelectHold < RIPPS2_HOLD_LIST || gRipps2SelectHold > RIPPS2_HOLD_OFF)
+                 gRipps2SelectHold = RIPPS2_HOLD_LIST;
++            configGetInt(configOPL, "ripps2_art_front", &gRipps2ArtFront); // build 171: GAME ART's choices, kept
++            if (gRipps2ArtFront < 0 || gRipps2ArtFront > 2)
++                gRipps2ArtFront = 0;
++            configGetInt(configOPL, "ripps2_art_pieces", &gRipps2ArtPieces);
++            gRipps2ArtPieces &= RIPPS2_ART_ALL;
+             configGetInt(configOPL, "ripps2_list_cfg_text", &gRipps2ListCfgText); // build 126
+             configGetInt(configOPL, "ripps2_ps1_prefer", &gRipps2Ps1Prefer); // build 126: PS1 Duplicates
+             if (gRipps2Ps1Prefer < 0 || gRipps2Ps1Prefer > 2)
+@@ -5101,6 +5106,8 @@ static void _saveConfig()
+         configSetInt(configOPL, "ripps2_star_side", gRipps2StarSide); // build 106
+         configSetInt(configOPL, "ripps2_star_side_last", gRipps2StarSideLast); // build 115
+         configSetInt(configOPL, "ripps2_select_hold", gRipps2SelectHold); // build 114: Hold SELECT
++        configSetInt(configOPL, "ripps2_art_front", gRipps2ArtFront);   // build 171: GAME ART's choices
++        configSetInt(configOPL, "ripps2_art_pieces", gRipps2ArtPieces);
+         configSetInt(configOPL, "ripps2_list_cfg_text", gRipps2ListCfgText); // build 126: List Title and Description
+         configSetInt(configOPL, "ripps2_ps1_prefer", gRipps2Ps1Prefer); // build 126: PS1 Duplicates
+         configSetInt(configOPL, CONFIG_OPL_XSENSITIVITY, gXSensitivity);
+diff --git a/src/ripps2art.c b/src/ripps2art.c
+index 6944eb0b..f99dc964 100644
+--- a/src/ripps2art.c
++++ b/src/ripps2art.c
+@@ -19,6 +19,19 @@
+   The certificate's dates are checked against the console's clock, or this build's date when the
+   clock is behind it (a dead clock battery reads 2000).
+ 
++  Build 171: STOP works while the run waits, a run with no connection ends at once, and three failures in a row end it.
++
++  Build 171, GAME ART (the user, 11/18: "it should be like the oplmanager set"): COVER ART became GAME ART, a page of
++  toggles in the Settings look, as the OPL menus are: Front Cover (HD, Standard, Off), Back Cover, Spine, Disc Icon, Logo,
++  Screenshots, Background, all on at first and kept between runs (opl.c ripps2_art_front, ripps2_art_pieces), so a piece
++  turned off stays off for the next game. A game's options open it for that game; STATUS and the settings pages for every
++  started list; SELECT on it asks the hold panel (ripps2AskHold) for the whole library, at any point.
++  The pieces come from OPL Manager's art database, danielb7390's September 2024 backup on archive.org: one uncompressed zip,
++  so a picture is a byte range of it, already at OPL's sizes and mostly 8-bit, saved as it comes (no decoding). Where each
++  game's pieces are: ripps2.pages.dev/art/oplm/<the ID's first 7 characters>.txt (ps2-pillars tools/feed/make_oplm_index.py
++  from the zip's directory). HD fronts still come from xlenore (decoded as above); a front xlenore lacks, and a PS1 game's,
++  comes from OPL Manager. Files are named as OPL Manager names them (SCR_00, SCR_01, BG_00), which the art loader reads.
++
+   Receiving: libps2ips forwards recv over SIF RPC, and its short or unaligned pieces travel a second
+   path that misbehaved on hardware for the achievements client (ranet.c). Every recv here lands in a
+   64-byte-aligned bounce buffer and asks for a multiple of 64 bytes, and a failure is reported with
+@@ -42,6 +55,7 @@
+ #include <ps2ips.h>
+ #include <ps2ip_rpc.h>
+ #include <setjmp.h>
++#include <dirent.h>
+ #include <jpeglib.h>
+ #include <png.h>
+ 
+@@ -65,22 +79,47 @@
+ #include "include/ripps2tint.h" // RIPPSettings Color Theme: last, so every colour below goes through it
+ #include "include/ripps2tr.h" // build 104: _t, RIPPS2's words in the chosen language
+ #include "include/ripps2artpack.h" // build 118: a fetched cover is new to the ART Pack
++#include "include/vcdsupport.h"    // build 171: a PS1 game's ID, from its VCD's name
+ 
+ #define ART_HOST      "raw.githubusercontent.com"
+ #define ART_URI       "/xlenore/ps2-covers/main/covers/default/%s.jpg"
+-#define ART_MAX_BYTES (1024 * 1024) // a cover is ~200 KB
+-#define ART_MAX_GAMES 512
++#define ART_MAX_BYTES (1024 * 1024) // a cover is ~200 KB, OPL Manager's largest background under 1 MB
++#define ART_MAX_GAMES 1024
++
++// build 171: OPL Manager's art database, danielb7390's September 2024 backup (an uncompressed zip, 5.5 GB), and where its
++// directory is, made small for the PS2 (ps2-pillars tools/feed/make_oplm_index.py)
++#define OPLM_HOST   "archive.org"
++#define OPLM_PATH   "/download/OPLM_ART_2024_09/OPLM_ART_2024_09.zip"
++#define OPLM_MARK   "#OPLM_ART_2024_09"
++#define OPLM_INDEX  "ripps2.pages.dev"
++#define OPLM_SHARD  "/art/oplm/%.7s.txt"
++#define OPLM_EXTRA  64 // a local header's extra field (24 bytes in this zip, 32 past 4 GB) is asked for with the picture
+ 
+ #define AR_LIT  GS_SETREG_RGBA(0x80, 0x80, 0x80, 0x80)
+ #define AR_SOFT GS_SETREG_RGBA(0x67, 0x6C, 0x7A, 0x80)
+ #define AR_DIM  GS_SETREG_RGBA(0x4C, 0x52, 0x64, 0x80)
+ #define AR_PRIM(r, g, b, a) GS_SETREG_RGBAQ((r), (g), (b), (a), 0x00)
+ 
++// the pieces, as OPL Manager names them; OPL's own name beside three of them (texArtAliases reads either)
++enum { AK_COV, AK_COV2, AK_ICO, AK_LAB, AK_LGO, AK_SCR0, AK_SCR1, AK_BG, AK_N };
++static const char *const akName[AK_N] = {"COV", "COV2", "ICO", "LAB", "LGO", "SCR_00", "SCR_01", "BG_00"};
++static const char *const akAlt[AK_N] = {NULL, NULL, NULL, NULL, NULL, "SCR", "SCR2", "BG"};
++static const int akBit[AK_N] = {0, RIPPS2_ART_COV2, RIPPS2_ART_ICO, RIPPS2_ART_LAB, RIPPS2_ART_LGO, RIPPS2_ART_SCR, RIPPS2_ART_SCR, RIPPS2_ART_BG};
++
++int gRipps2ArtFront = 0;                // build 171: HD
++int gRipps2ArtPieces = RIPPS2_ART_ALL; // every piece, at first
++
+ typedef struct
+ {
+-    char serial[16]; // SLUS-20398, the collection's name
+-    char path[256];  // <prefix>ART/SLUS_203.98_COV, without the extension
+-    char title[64];
++    char id[16];       // SLUS_203.98: OPL Manager's name for the game, and the ART folder's
++    char key[128];     // the list's own key for its art when that is not the ID (a PS1 game's VCD name), else ""
++    char serial[16];   // SLUS-20398, xlenore's name; "" for a PS1 game (xlenore's are PS2 covers)
++    char dir[200];     // the ART folder this game's source reads, with no '/' at the end
++    char title[48];
++    unsigned short want;      // AK_* bits: missing, and asked for
++    unsigned char shard;      // its index file asked for already (artIndex)
++    long long off[AK_N];      // in OPL Manager's zip: the piece's local header (0: not there)
++    unsigned int size[AK_N];
+ } art_target_t;
+ 
+ static art_target_t *artTargets = NULL;
+@@ -89,24 +128,24 @@ static int artCount = 0;
+ // ---------------------------------------------------------------- the page
+ static const char *artStage = "";
+ static char artLine[96] = "", artLine2[96] = "";
+-static int artDone = 0, artGot = 0, artMissing = 0, artFailed = 0;
++static int artDone = 0, artGot = 0, artMissing = 0, artFailed = 0, artTotal = 0; // artTotal: what the bar counts to
+ 
+ static void artDraw(void)
+ {
+     rmStartFrame();
+     ripps2DrawBackground();
+     ripps2DrawPagePanel();
+-    fntRenderString(gTheme->fonts[4], 60, 66, ALIGN_VCENTER, 0, 0, _t("COVER ART"), AR_LIT);
++    fntRenderString(gTheme->fonts[4], 60, 66, ALIGN_VCENTER, 0, 0, _t("GAME ART"), AR_LIT);
+     rmDrawLine(60, 82, 580, 82, AR_PRIM(0x4A, 0x72, 0xDC, 0x60));
+     fntRenderString(RIPPS2_CASE_FONT, 60, 110, ALIGN_VCENTER, 0, 0, artStage, AR_SOFT);
+-    if (artCount > 0) {
+-        char n[64];
+-        snprintf(n, sizeof(n), "%d / %d", artDone, artCount);
++    if (artTotal > 0) {
++        char n[96];
++        snprintf(n, sizeof(n), "%d / %d", artDone, artTotal);
+         fntRenderString(gTheme->fonts[4], 60, 150, ALIGN_VCENTER, 0, 0, n, AR_LIT);
+-        int w = 520 * artDone / artCount;
++        int w = 520 * (artDone < artTotal ? artDone : artTotal) / artTotal;
+         rmDrawRect(60, 170, 520, 6, AR_PRIM(0x10, 0x1C, 0x40, 0x80));
+         rmDrawRect(60, 170, w, 6, AR_PRIM(0x5C, 0x98, 0xFF, 0x80));
+-        snprintf(n, sizeof(n), _t("%d new, %d not in the collection, %d failed"), artGot, artMissing, artFailed);
++        snprintf(n, sizeof(n), _t("%d new, %d not in the collections, %d failed"), artGot, artMissing, artFailed);
+         fntRenderString(RIPPS2_CASE_FONT, 60, 196, ALIGN_VCENTER, 0, 0, n, AR_DIM);
+     }
+     fntRenderString(RIPPS2_CASE_FONT, 60, 240, ALIGN_VCENTER, 520, 0, artLine, AR_SOFT);
+@@ -116,10 +155,37 @@ static void artDraw(void)
+     rmEndFrame();
+ }
+ 
+-static int artCancelled(void)
++// build 171 (ahavasi, 11/18: STOP did nothing, the console had to be reset): STOP was read once a cover, and only a press
++// on that very frame counted. Now it is read wherever the run waits (ripps2HttpsSetStop) and kept once seen; it counts
++// only after the button has been seen up, so a press still held from the page before is not a STOP
++static int artArmed = 0, artStopping = 0;
++
++static int artStop(void)
+ {
++    int key = gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE;
++    if (artStopping)
++        return 1;
+     readPads();
+-    return getKeyOn(gSelectButton == KEY_CIRCLE ? KEY_CROSS : KEY_CIRCLE);
++    if (!getKeyPressed(key))
++        artArmed = 1;
++    else if (artArmed) {
++        artStopping = 1;
++        artStage = _t("Stopping...");
++        artDraw();
++    }
++    return artStopping;
++}
++
++// STOP read during a cover's own work too: decoding, the palette and the PNG take most of a cover's time (about 2 of 3
++// seconds in the lab), and a short tap there was missed. Kept, not acted on: the cover in hand is finished first
++static void artPoll(void)
++{
++    static double at = 0;
++    double now = ripps2Seconds();
++    if (!artStopping && now - at >= 0.04) {
++        at = now;
++        artStop();
++    }
+ }
+ 
+ // ---------------------------------------------------------------- what to fetch
+@@ -139,27 +205,209 @@ static int artSerial(const char *startup, char *out, int size)
+     return 1;
+ }
+ 
+-static int artHasCover(const char *base)
++// build 171: what is there already. An ART folder's names are read once a run (a look per piece per game would ask the
++// drive thousands of times) and sorted; the ART Pack's (art.tar) pictures count as there too
++#define ART_DIRS 8
++typedef struct
++{
++    char dir[200];
++    char **names;
++    char *blob;
++    int n;
++} art_dir_t;
++static art_dir_t artDirs[ART_DIRS];
++static int artDirCount = 0;
++static ripps2_tar_entry_t *artPackEnt = NULL;
++static char **artPackNames = NULL;
++static int artPackN = 0;
++
++static int artCmp(const void *a, const void *b)
++{
++    return strcasecmp(*(char *const *)a, *(char *const *)b);
++}
++
++static int artFind(char **names, int n, const char *name)
+ {
+-    static const char *const ext[] = {"png", NULL}; // what texDiscoverLoad reads: a lone .jpg shows nothing
++    const char *key = name;
++    return n > 0 && bsearch(&key, names, n, sizeof(char *), artCmp) != NULL;
++}
++
++static art_dir_t *artDirOf(const char *dir)
++{
++    int i, cap = 0, room = 0, used = 0, *at = NULL;
++    char *blob = NULL;
++    struct dirent *e;
++    DIR *d;
++    art_dir_t *a;
++
++    for (i = 0; i < artDirCount; i++)
++        if (!strcmp(artDirs[i].dir, dir))
++            return &artDirs[i];
++    if (artDirCount >= ART_DIRS)
++        return NULL;
++    a = &artDirs[artDirCount++];
++    memset(a, 0, sizeof(*a));
++    snprintf(a->dir, sizeof(a->dir), "%s", dir);
++    if ((d = opendir(dir)) == NULL)
++        return a; // no ART folder yet: nothing is there
++    while ((e = readdir(d)) != NULL) {
++        int l = (int)strlen(e->d_name) + 1;
++        if (a->n >= cap) {
++            int *t = (int *)realloc(at, (cap ? cap * 2 : 512) * sizeof(int));
++            if (t == NULL)
++                break;
++            at = t;
++            cap = cap ? cap * 2 : 512;
++        }
++        if (used + l > room) {
++            int r = room ? room * 2 : 16384;
++            while (used + l > r)
++                r *= 2;
++            char *t = (char *)realloc(blob, r);
++            if (t == NULL)
++                break;
++            blob = t;
++            room = r;
++        }
++        memcpy(blob + used, e->d_name, l);
++        at[a->n++] = used;
++        used += l;
++    }
++    closedir(d);
++    a->blob = blob;
++    if (a->n > 0 && (a->names = (char **)malloc(a->n * sizeof(char *))) != NULL) {
++        for (i = 0; i < a->n; i++)
++            a->names[i] = blob + at[i];
++        qsort(a->names, a->n, sizeof(char *), artCmp);
++    } else
++        a->n = 0;
++    free(at);
++    return a;
++}
++
++static void artPackLoad(void)
++{
++    int cap, n, i;
++    artPackN = 0;
++    if (!gRipps2ArtPack[0])
++        return;
++    cap = gRipps2ArtPackCount + 64;
++    if (cap > 16384)
++        cap = 16384;
++    if ((artPackEnt = (ripps2_tar_entry_t *)malloc(cap * sizeof(ripps2_tar_entry_t))) == NULL)
++        return;
++    if ((n = ripps2TarList(gRipps2ArtPack, artPackEnt, cap)) <= 0 || (artPackNames = (char **)malloc(n * sizeof(char *))) == NULL)
++        return;
++    for (i = 0; i < n; i++)
++        artPackNames[i] = artPackEnt[i].name;
++    qsort(artPackNames, n, sizeof(char *), artCmp);
++    artPackN = n;
++}
++
++static void artListsFree(void)
++{
++    int i;
++    for (i = 0; i < artDirCount; i++) {
++        free(artDirs[i].names);
++        free(artDirs[i].blob);
++    }
++    artDirCount = 0;
++    free(artPackNames);
++    free(artPackEnt);
++    artPackNames = NULL;
++    artPackEnt = NULL;
++    artPackN = 0;
++}
++
++// is <dir>/<name> there (the folder as read at the start, else asked)
++static int artThere(const char *dir, const char *name)
++{
++    art_dir_t *a = artDirOf(dir);
+     char p[272];
+-    int i, fd;
+-    for (i = 0; ext[i] != NULL; i++) {
+-        snprintf(p, sizeof(p), "%s.%s", base, ext[i]);
+-        if ((fd = open(p, O_RDONLY)) >= 0) {
+-            close(fd);
+-            return 1;
++    int fd;
++    if (a != NULL)
++        return artFind(a->names, a->n, name);
++    snprintf(p, sizeof(p), "%s/%s", dir, name);
++    if ((fd = open(p, O_RDONLY)) < 0)
++        return 0;
++    close(fd);
++    return 1;
++}
++
++// a piece of the game's art, under any name the art loader reads it by: its ID's or the list's own key, OPL Manager's
++// kind or OPL's (texArtAliases); .png only, what texDiscoverLoad reads (a lone .jpg shows nothing)
++static int artHas(const art_target_t *t, int k)
++{
++    const char *keys[2] = {t->id, t->key};
++    char name[160];
++    int i, j;
++    for (i = 0; i < 2; i++) {
++        if (!keys[i][0])
++            continue;
++        for (j = 0; j < 2; j++) {
++            const char *kind = j ? akAlt[k] : akName[k];
++            if (kind == NULL)
++                continue;
++            snprintf(name, sizeof(name), "%s_%s.png", keys[i], kind);
++            if (artThere(t->dir, name) || artFind(artPackNames, artPackN, name))
++                return 1;
+         }
+     }
+     return 0;
+ }
+ 
+-static void artCollect(void)
++// one row of a list: a target when it lacks a piece asked for
++static void artAddRow(item_list_t *list, int id)
+ {
+-    int mode, id;
+     GSTEXTURE probeTex;
++    char path[256], *slash;
++    char *startup = list->itemGetStartup(list, id);
++    art_target_t *t = &artTargets[artCount];
++    int k;
++
++    if (startup == NULL || artCount >= ART_MAX_GAMES)
++        return;
++    memset(t, 0, sizeof(*t));
++    if (libListRowView(list, id) == LIB_VIEW_PS1) { // a VCD: its art goes by the ID at the front of its name too
++        if (!vcdExtractGameId(startup, t->id, sizeof(t->id)))
++            return;
++        snprintf(t->key, sizeof(t->key), "%s", startup);
++    } else {
++        if (!artSerial(startup, t->serial, sizeof(t->serial)))
++            return;
++        snprintf(t->id, sizeof(t->id), "%s", startup);
++    }
++    path[0] = '\0';
++    memset(&probeTex, 0, sizeof(probeTex));
++    texSetProbe(path, sizeof(path)); // where this source reads covers from
++    list->itemGetImage(list, "ART", 1, startup, "COV", &probeTex, GS_PSM_CT24);
++    texSetProbe(NULL, 0);
++    if (path[0] == '\0' || (slash = strrchr(path, '/')) == NULL)
++        return;
++    snprintf(t->dir, sizeof(t->dir), "%.*s", (int)(slash - path), path);
++    for (k = 0; k < AK_N; k++) {
++        int asked = k == AK_COV ? gRipps2ArtFront != 2 : (gRipps2ArtPieces & akBit[k]) != 0;
++        if (asked && !artHas(t, k))
++            t->want |= 1 << k;
++    }
++    if (!t->want)
++        return;
++    snprintf(t->title, sizeof(t->title), "%s", list->itemGetName != NULL ? list->itemGetName(list, id) : startup);
++    artCount++;
++}
++
++// the games to fetch for: one (a game's options), or every game in the started lists
++static void artCollect(item_list_t *one, int oneId)
++{
++    int mode, id;
+ 
+     artCount = 0;
++    artPackLoad();
++    if (one != NULL) {
++        if (one->itemGetStartup != NULL && one->itemGetImage != NULL)
++            artAddRow(one, oneId);
++        return;
++    }
+     for (mode = 0; mode < MODE_COUNT && artCount < ART_MAX_GAMES; mode++) {
+         if (mode == APP_MODE || mode == FAV_MODE || MODE_IS_MIX(mode))
+             continue; // apps have no covers here; Favorites and All Games repeat other lists
+@@ -168,23 +416,8 @@ static void artCollect(void)
+         if (list == NULL || !list->enabled || list->itemGetCount == NULL || list->itemGetStartup == NULL || list->itemGetImage == NULL)
+             continue;
+         int count = list->itemGetCount(list);
+-        for (id = 0; id < count && artCount < ART_MAX_GAMES; id++) {
+-            if (libListRowView(list, id) == LIB_VIEW_PS1)
+-                continue; // the collection is PS2 covers
+-            char *startup = list->itemGetStartup(list, id);
+-            art_target_t *t = &artTargets[artCount];
+-            if (!artSerial(startup, t->serial, sizeof(t->serial)))
+-                continue;
+-            t->path[0] = '\0';
+-            memset(&probeTex, 0, sizeof(probeTex));
+-            texSetProbe(t->path, sizeof(t->path)); // where this source reads covers from
+-            list->itemGetImage(list, "ART", 1, startup, "COV", &probeTex, GS_PSM_CT24);
+-            texSetProbe(NULL, 0);
+-            if (t->path[0] == '\0' || artHasCover(t->path))
+-                continue;
+-            snprintf(t->title, sizeof(t->title), "%s", list->itemGetName != NULL ? list->itemGetName(list, id) : startup);
+-            artCount++;
+-        }
++        for (id = 0; id < count && artCount < ART_MAX_GAMES; id++)
++            artAddRow(list, id);
+     }
+ }
+ 
+@@ -209,15 +442,35 @@ static int artOpen(char *err, int errSize)
+     return ripps2HttpsOpen(ART_HOST, artFallback, 4, artNote, err, errSize);
+ }
+ 
+-// GET one cover on the open session. Returns the HTTP status (200 with *len bytes in buf), or -1
+-// with err set when the session failed (the caller reopens it once).
+-static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len, char *err, int errSize)
++static void artU64(char *out, unsigned long long v) // v in decimal, out at least 21 bytes
+ {
+-    char req[256];
++    char t[24];
++    int n = 0;
++    do {
++        t[n++] = (char)('0' + v % 10);
++        v /= 10;
++    } while (v);
++    while (n)
++        *out++ = t[--n];
++    *out = '\0';
++}
++
++// GET path on the open session, HTTP/1.1 kept alive; from >= 0 asks for bytes from..to (206). Returns the HTTP status (200
++// or 206 with *len bytes in buf), or -1 with err set when the session failed (the caller opens it again).
++static int artKeep(const char *host, const char *path, long long from, long long to, unsigned char *buf, int bufSize, int *len,
++                   char *err, int errSize)
++{
++    char req[512], range[64] = "";
+     ripps2_http_head_t h;
+     int status, clen, got = 0;
+ 
+-    snprintf(req, sizeof(req), "GET " ART_URI " HTTP/1.1\r\nHost: " ART_HOST "\r\nUser-Agent: RIPPS2\r\nAccept: image/jpeg\r\nConnection: keep-alive\r\n\r\n", serial);
++    if (from >= 0) { // build 171: a piece of OPL Manager's zip (past 4 GB: written out here, the EE's printf has no %lld)
++        char a[24], b[24];
++        artU64(a, (unsigned long long)from);
++        artU64(b, (unsigned long long)to);
++        snprintf(range, sizeof(range), "Range: bytes=%s-%s\r\n", a, b);
++    }
++    snprintf(req, sizeof(req), "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: RIPPS2\r\n%sConnection: keep-alive\r\n\r\n", path, host, range);
+     if (ripps2HttpsWrite(req, strlen(req)) < 0)
+         goto tls;
+     // the header, a byte at a time out of BearSSL's buffer (no extra copies off the wire), parsed in ripps2https.c
+@@ -233,11 +486,16 @@ static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len,
+         snprintf(err, errSize, _t("No length in the answer (status %d)."), status);
+         return -1;
+     }
+-    // the body: kept for a 200 that fits, read and dropped otherwise (the session goes on)
++    // build 171: a server that ignored the range would send the whole 5.5 GB zip: never read through that
++    if (clen > bufSize * 4) {
++        snprintf(err, errSize, _t("The answer is too big (%d bytes)."), clen);
++        return -1;
++    }
++    // the body: kept for a 200 or 206 that fits, read and dropped otherwise (the session goes on)
+     while (got < clen) {
+         unsigned char sink[512];
+         int want = clen - got, n;
+-        if (status == 200 && clen <= bufSize)
++        if ((status == 200 || status == 206) && clen <= bufSize)
+             n = ripps2HttpsRead(buf + got, want);
+         else
+             n = ripps2HttpsRead(sink, want < (int)sizeof(sink) ? want : (int)sizeof(sink));
+@@ -246,18 +504,23 @@ static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len,
+         got += n;
+     }
+     *len = clen;
+-    if (status == 200 && clen > bufSize)
++    if ((status == 200 || status == 206) && clen > bufSize)
+         status = 413;
+     return status;
+ 
+ tls:
+-    if (ripps2HttpsTimedOut()) // build 159: a read that waited eight seconds for nothing
+-        snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
+-    else
+-        snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++    ripps2HttpsWhy(err, errSize); // build 171: stopped, eight seconds of nothing (159), or the session
+     return -1;
+ }
+ 
++// one of xlenore's covers on the open session (200 with *len bytes in buf), or -1 with err set
++static int artGet(const char *serial, unsigned char *buf, int bufSize, int *len, char *err, int errSize)
++{
++    char path[96];
++    snprintf(path, sizeof(path), ART_URI, serial);
++    return artKeep(ART_HOST, path, -1, -1, buf, bufSize, len, err, errSize);
++}
++
+ // ---------------------------------------------------------------- JPEG in, PNG out
+ // build 125: Standard is OPL's cover size (themes.c THM_COVER_W), HD twice it each way; the run's choice in artCovW / H
+ #define ART_STD_W 140
+@@ -310,6 +573,7 @@ static int artDecode(const unsigned char *jpg, int len, unsigned char *out)
+     while (d.output_scanline < sh) {
+         JSAMPROW row = src + d.output_scanline * sw * 3;
+         jpeg_read_scanlines(&d, &row, 1);
++        artPoll();
+     }
+     jpeg_finish_decompress(&d);
+     jpeg_destroy_decompress(&d);
+@@ -317,6 +581,7 @@ static int artDecode(const unsigned char *jpg, int len, unsigned char *out)
+     // the rest of the way by averaging boxes (256x368 to 140x200, or 512x736 to 280x400, for the collection's covers)
+     for (y = 0; y < ART_COV_H; y++) {
+         unsigned int y0 = y * sh / ART_COV_H, y1 = (y + 1) * sh / ART_COV_H;
++        artPoll();
+         if (y1 <= y0)
+             y1 = y0 + 1;
+         for (x = 0; x < ART_COV_W; x++) {
+@@ -401,6 +666,7 @@ static int artQuantize(const unsigned char *rgb, unsigned int *order, unsigned i
+         int best = -1, cnt[256], acc = 0, v, total, cut, pos[256];
+         unsigned int score = 0;
+         art_box_t *b;
++        artPoll();
+         for (i = 0; i < nb; i++) { // the widest of the busiest
+             unsigned int s = (unsigned int)box[i].range * (unsigned int)(box[i].hi - box[i].lo);
+             if (box[i].range > 0 && s > score) {
+@@ -448,6 +714,7 @@ static int artQuantize(const unsigned char *rgb, unsigned int *order, unsigned i
+     // each pixel to its nearest colour, the miss carried on to the neighbours (errors in 16ths)
+     memset(errA, 0, sizeof(errA));
+     for (y = 0; y < ART_COV_H; y++) {
++        artPoll();
+         memset(nxt, 0, sizeof(errA));
+         for (x = 0; x < ART_COV_W; x++) {
+             const unsigned char *p = rgb + (y * ART_COV_W + x) * 3;
+@@ -516,120 +783,80 @@ static int artEncode(const unsigned char *rgb, unsigned char *out, int cap)
+     png_set_PLTE(png, info, pal, n);
+     png_set_compression_level(png, 9); // 28 KB of indexes: the best squeeze costs nothing
+     png_write_info(png, info);
+-    for (y = 0; y < ART_COV_H; y++)
++    for (y = 0; y < ART_COV_H; y++) {
+         png_write_row(png, (png_bytep)(idx + y * ART_COV_W));
++        artPoll();
++    }
+     png_write_end(png, info);
+     png_destroy_write_struct(&png, &info);
+     free(work);
+     return m.n;
+ }
+ 
+-static int artSave(const art_target_t *t, const unsigned char *buf, int len)
++// a piece into the game's ART folder, named as OPL Manager names it (the art loader reads those names, OPL's beside them).
++// Written as <name>.part and renamed once whole (the lab, 11/18: a reset mid-run left empty and cut pictures, and a picture
++// that is there is never fetched again)
++static int artWrite(const art_target_t *t, const char *kind, const unsigned char *buf, int len)
+ {
+-    char dir[256], file[272];
+-    const char *slash = strrchr(t->path, '/');
++    char file[272], part[280];
+     int fd, w;
+-    if (slash != NULL) {
+-        snprintf(dir, sizeof(dir), "%.*s", (int)(slash - t->path), t->path);
+-        mkdir(dir, 0777); // ART: there already on most drives
+-    }
+-    snprintf(file, sizeof(file), "%s.png", t->path);
++    mkdir(t->dir, 0777); // ART: there already on most drives
++    snprintf(file, sizeof(file), "%s/%s_%s.png", t->dir, t->id, kind);
++    snprintf(part, sizeof(part), "%s.part", file);
+     if (!ioWriteBegin()) // build 114: never once a launch has begun
+         return 0;
+-    if ((fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0666)) < 0) {
++    if ((fd = open(part, O_WRONLY | O_CREAT | O_TRUNC, 0666)) < 0) {
+         ioWriteEnd();
+         return 0;
+     }
+     w = write(fd, buf, len);
+     close(fd);
+-    if (w != len)
+-        remove(file);
++    if (w != len || rename(part, file) != 0) {
++        remove(part);
++        w = -1;
++    }
+     ioWriteEnd();
+     if (w == len)
+         ripps2ArtPackNoteNew(file); // build 118: the ART Pack does not hold it: the game's folder is asked again
+     return w == len;
+ }
+ 
+-// ---------------------------------------------------------------- the run
+-void ripps2ArtDownload(void)
++// ---------------------------------------------------------------- HD fronts, from xlenore (build 73)
++// Each game that wants a front, in HD: xlenore's 512x736 JPEG made a 280x400 8-bit PNG. A front xlenore lacks, or one that
++// fails, stays wanted for OPL Manager's 140x200 (artOplm). Build 171: no connection at all ends this part, as every cover
++// after it would fail the same way and as slowly; three failures in a row end it too (a 429 is GitHub limiting this address)
++static void artFronts(unsigned char *body, unsigned char *rgb)
+ {
+-    unsigned char *body = NULL, *rgb = NULL;
+     char err[96];
+-    int i, len, status, connected = 0, saved;
+-
+-    artDone = artGot = artMissing = artFailed = 0;
+-    artLine[0] = artLine2[0] = '\0';
+-    artCount = 0;
+-    artTargets = (art_target_t *)malloc(sizeof(art_target_t) * ART_MAX_GAMES);
+-    body = (unsigned char *)malloc(ART_MAX_BYTES);
+-    rgb = (unsigned char *)malloc(ART_HD_W * ART_HD_H * 3); // either size
+-    if (artTargets == NULL || body == NULL || rgb == NULL) {
+-        free(artTargets);
+-        free(body);
+-        free(rgb);
+-        artTargets = NULL;
+-        guiMsgBox(_t("Not enough memory for the cover download."), 0, NULL);
+-        return;
+-    }
+-
+-    artStage = _t("Looking for games without a cover...");
+-    artDraw();
+-    ioBlockOps(1); // the lists hold still while they are read
+-    artCollect();
+-    ioBlockOps(0);
+-    if (artCount == 0) {
+-        free(artTargets);
+-        free(body);
+-        free(rgb);
+-        artTargets = NULL;
+-        guiMsgBox(_t("Every game in your started lists already has a cover. Start a drive's list first to look at its games."), 0, NULL);
+-        return;
+-    }
+-
+-    // build 125: the size, HD first; a game with a cover keeps it either way
+-    {
+-        int pick;
+-        guiMsgBoxStartOption(_t("STANDARD"));
+-        pick = guiMsgBox(_t("Download the covers in HD (280 x 400)? Sharper on an HD screen, about 70 KB each. START: Standard (140 x 200, as Open PS2 Loader's), about 20 KB each. A game that already has a cover keeps it."),
+-                         1, NULL);
+-        if (pick == 0) {
+-            free(artTargets);
+-            free(body);
+-            free(rgb);
+-            artTargets = NULL;
+-            return;
+-        }
+-        artCovW = pick == 2 ? ART_STD_W : ART_HD_W;
+-        artCovH = pick == 2 ? ART_STD_H : ART_HD_H;
+-    }
+-
+-    artStage = _t("Starting the network...");
+-    artDraw();
+-    if (netLoadInitModules(NET_PROTO_SMB) != 0) {
+-        free(artTargets);
+-        free(body);
+-        free(rgb);
+-        artTargets = NULL;
+-        guiMsgBox(_t("The network did not start. Check the cable, and the IP settings on this page."), 0, NULL);
+-        return;
+-    }
++    int i, len, status, connected = 0, saved, bad = 0;
+ 
+-    for (i = 0; i < artCount; i++) {
++    artCovW = ART_HD_W;
++    artCovH = ART_HD_H;
++    artDone = artTotal = 0;
++    for (i = 0; i < artCount; i++)
++        if ((artTargets[i].want & 1 << AK_COV) && artTargets[i].serial[0])
++            artTotal++;
++    for (i = 0; i < artCount && artTotal > 0; i++) {
+         art_target_t *t = &artTargets[i];
++        int opened = 1;
++        if (!(t->want & 1 << AK_COV) || !t->serial[0])
++            continue;
+         snprintf(artLine, sizeof(artLine), "%s", t->title);
+         snprintf(artLine2, sizeof(artLine2), "%s", t->serial);
+         artStage = _t("Downloading covers from xlenore's ps2-covers on GitHub");
+         artDraw();
+-        if (artCancelled())
++        if (artStop())
+             break;
+         status = -1;
+-        for (int attempt = 0; attempt < 2 && status < 0; attempt++) {
++        for (int attempt = 0; attempt < 2 && status < 0 && !artStopping; attempt++) {
+             if (!connected) {
+                 artStage = _t("Connecting to GitHub...");
+                 artDraw();
+                 connected = artOpen(err, sizeof(err));
+-                if (!connected)
++                if (!connected) {
++                    opened = 0;
+                     break;
++                }
+             }
+             status = artGet(t->serial, body, ART_MAX_BYTES, &len, err, sizeof(err));
+             if (status < 0) {
+@@ -637,48 +864,431 @@ void ripps2ArtDownload(void)
+                 connected = 0;
+             }
+         }
++        if (artStopping) // this cover is not counted either way
++            break;
+         saved = 0;
+         if (status == 200 && len > 4 && body[0] == 0xFF && body[1] == 0xD8) {
+-            // the JPEG becomes an 8-bit PNG of the chosen size in the same buffer (the JPEG is done with by then)
++            // the JPEG becomes an 8-bit PNG in the same buffer (the JPEG is done with by then)
+             if (!artDecode(body, len, rgb))
+                 snprintf(err, sizeof(err), _t("%s: the picture would not decode."), t->serial);
+             else if ((len = artEncode(rgb, body, ART_MAX_BYTES)) <= 0)
+                 snprintf(err, sizeof(err), _t("%s: the PNG would not encode."), t->serial);
+-            else if (!(saved = artSave(t, body, len)))
++            else if (!(saved = artWrite(t, akName[AK_COV], body, len)))
+                 snprintf(err, sizeof(err), _t("%s: the drive would not take the file."), t->serial);
+             status = saved ? 200 : 0;
+         }
+-        if (saved)
++        artDone++;
++        if (saved) {
+             artGot++;
+-        else if (status == 404)
+-            artMissing++;
++            t->want &= ~(1 << AK_COV);
++            bad = 0;
++        } else if (status == 404) // not xlenore's: OPL Manager's, next
++            bad = 0;
+         else {
+-            artFailed++;
+             if (status > 0)
+                 snprintf(err, sizeof(err), _t("%s: the server said %d."), t->serial, status);
+             snprintf(artLine2, sizeof(artLine2), "%s", err);
+-            if (status < 0 && artFailed >= 3 && artGot == 0) { // three in a row and nothing worked: say why
+-                artDone = i + 1;
++            if (!opened)
++                break;
++            if (++bad >= 3) {
++                if (status >= 400)
++                    snprintf(artLine2, sizeof(artLine2), _t("GitHub said %d. Try again later."), status);
++                break;
++            }
++        }
++    }
++    artClose();
++}
++
++// ---------------------------------------------------------------- OPL Manager's art (build 171)
++// one index file: a line a game, "ID KIND=offset,size ...": the games it names get where their pieces are
++static void artShard(char *s)
++{
++    char *line, *next;
++    int i, k;
++    for (line = s; line != NULL && *line; line = next) {
++        if ((next = strchr(line, '\n')) != NULL)
++            *next++ = '\0';
++        if (line[0] == '#' || strlen(line) < 12 || line[11] != ' ')
++            continue;
++        for (i = 0; i < artCount; i++) {
++            art_target_t *t = &artTargets[i];
++            const char *p = line + 12;
++            if (!t->want || strncmp(t->id, line, 11))
++                continue;
++            while (*p) {
++                const char *eq = strchr(p, '=');
++                unsigned long long off = 0;
++                unsigned int size = 0;
++                if (eq == NULL)
++                    break;
++                const char *q = eq + 1;
++                while (*q >= '0' && *q <= '9')
++                    off = off * 10 + (unsigned)(*q++ - '0');
++                if (*q++ != ',')
++                    break;
++                while (*q >= '0' && *q <= '9')
++                    size = size * 10 + (unsigned)(*q++ - '0');
++                for (k = 0; k < AK_N; k++)
++                    if ((int)strlen(akName[k]) == (int)(eq - p) && !strncmp(p, akName[k], eq - p)) {
++                        t->off[k] = (long long)off;
++                        t->size[k] = size;
++                    }
++                p = q;
++                while (*p == ' ')
++                    p++;
++            }
++        }
++    }
++}
++
++// where each game's pieces are in OPL Manager's zip: ripps2.pages.dev/art/oplm/<the ID's first 7 characters>.txt, each
++// asked once, on one session kept open. 0 when it could not be read (err says why)
++static int artIndex(unsigned char *buf, char *err, int errSize)
++{
++    char path[64];
++    int i, j, len, status, connected = 0, nfb;
++    const char *const *fb = ripps2HttpsFallbacks(OPLM_INDEX, &nfb);
++
++    for (i = 0; i < artCount && !artStopping; i++) {
++        art_target_t *t = &artTargets[i];
++        if (!t->want || t->shard)
++            continue;
++        for (j = i; j < artCount; j++)
++            if (!strncmp(artTargets[j].id, t->id, 7))
++                artTargets[j].shard = 1;
++        snprintf(path, sizeof(path), OPLM_SHARD, t->id);
++        status = -1;
++        for (int attempt = 0; attempt < 2 && status < 0 && !artStopping; attempt++) {
++            if (!connected && !(connected = ripps2HttpsOpen(OPLM_INDEX, fb, nfb, artNote, err, errSize)))
++                return 0;
++            if ((status = artKeep(OPLM_INDEX, path, -1, -1, buf, ART_MAX_BYTES - 1, &len, err, errSize)) < 0) {
++                artClose();
++                connected = 0;
++            }
++        }
++        if (artStopping)
++            break;
++        if (status < 0)
++            return 0;
++        // a game whose prefix the backup has no file for is answered with the site's own page: no mark, nothing there
++        if (status == 200 && len >= (int)strlen(OPLM_MARK) && !memcmp(buf, OPLM_MARK, strlen(OPLM_MARK))) {
++            buf[len] = '\0';
++            artShard((char *)buf);
++        } else if (status != 200 && status != 404) {
++            snprintf(err, errSize, _t("%s: the server said %d."), OPLM_INDEX, status);
++            artClose();
++            return 0;
++        }
++    }
++    artClose();
++    return 1;
++}
++
++// archive.org answers the zip's address with a redirect to the server holding it, which is asked for every piece
++static int artNode(char *host, int hostSize, char *path, int pathSize, char *err, int errSize)
++{
++    static ripps2_http_head_t h; // its redirect's address is 1 KB
++    char req[256];
++
++    artStage = _t("Connecting to archive.org...");
++    artDraw();
++    if (!ripps2HttpsOpen(OPLM_HOST, NULL, 0, artNote, err, errSize))
++        return 0;
++    snprintf(req, sizeof(req), "GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: RIPPS2\r\nRange: bytes=0-0\r\nConnection: close\r\n\r\n", OPLM_PATH,
++             OPLM_HOST);
++    if (ripps2HttpsWrite(req, strlen(req)) < 0) {
++        ripps2HttpsWhy(err, errSize);
++        artClose();
++        return 0;
++    }
++    if (!ripps2HttpsReadHead(&h, err, errSize)) {
++        artClose();
++        return 0;
++    }
++    artClose();
++    if (h.status >= 300 && h.status < 400 && h.location[0] != '\0' && ripps2UrlSplit(h.location, host, hostSize, path, pathSize))
++        return 1;
++    if (h.status == 206) { // served here, without a redirect
++        snprintf(host, hostSize, "%s", OPLM_HOST);
++        snprintf(path, pathSize, "%s", OPLM_PATH);
++        return 1;
++    }
++    snprintf(err, errSize, _t("%s: the server said %d."), OPLM_HOST, h.status);
++    return 0;
++}
++
++// one piece out of the zip on the open session: its local header read (its extra field's length is its own), the picture
++// checked and saved. 1 saved, 0 not (err), -1 the session was lost (err)
++static int artPiece(const char *host, const char *path, art_target_t *t, int k, unsigned char *buf, char *err, int errSize)
++{
++    static const unsigned char pngSig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
++    int nl = 4 + 11 + 1 + 11 + 1 + (int)strlen(akName[k]) + 4, len = 0, status, start; // "PS2/<ID>/<ID>_<KIND>.png"
++    long long from = t->off[k], to = from + 30 + nl + OPLM_EXTRA + t->size[k] - 1;
++
++    if (to - from + 1 > ART_MAX_BYTES) {
++        snprintf(err, errSize, _t("The answer is too big (%d bytes)."), (int)(to - from + 1));
++        return 0;
++    }
++    if ((status = artKeep(host, path, from, to, buf, ART_MAX_BYTES, &len, err, errSize)) < 0)
++        return -1;
++    if (status != 206) {
++        snprintf(err, errSize, _t("%s: the server said %d."), t->id, status);
++        return 0;
++    }
++    start = len >= 30 ? 30 + (buf[26] | buf[27] << 8) + (buf[28] | buf[29] << 8) : len;
++    if (len < 30 || buf[0] != 'P' || buf[1] != 'K' || buf[2] != 3 || buf[3] != 4 || (buf[8] | buf[9] << 8) != 0 ||
++        start + (int)t->size[k] > len || memcmp(buf + start, pngSig, 8)) {
++        // what came, after the words, so a tester's photo says why: its length, where the picture would start, its first
++        // four bytes and the zip's method
++        int n = snprintf(err, errSize, _t("%s: the picture would not decode."), t->id);
++        if (n > 0 && n < errSize)
++            snprintf(err + n, errSize - n, " [%d %d %02X%02X%02X%02X %d]", len, start, len > 0 ? buf[0] : 0, len > 1 ? buf[1] : 0,
++                     len > 2 ? buf[2] : 0, len > 3 ? buf[3] : 0, len >= 10 ? buf[8] | buf[9] << 8 : -1);
++        return 0;
++    }
++    if (!artWrite(t, akName[k], buf + start, (int)t->size[k])) {
++        snprintf(err, errSize, _t("%s: the drive would not take the file."), t->id);
++        return 0;
++    }
++    return 1;
++}
++
++// every piece still wanted, from OPL Manager's zip on archive.org; what its backup has not got is counted as not there
++static void artOplm(unsigned char *buf)
++{
++    static char host[128], path[RIPPS2_HTTPS_URL_MAX];
++    char err[128];
++    int i, k, r, connected = 0, bad = 0, asked = 0;
++
++    artStage = _t("Finding OPL Manager's art...");
++    artDone = artTotal = 0;
++    artLine[0] = artLine2[0] = '\0';
++    artDraw();
++    if (!artIndex(buf, err, sizeof(err))) {
++        artFailed++;
++        snprintf(artLine2, sizeof(artLine2), "%s", err);
++        return;
++    }
++    if (artStopping)
++        return;
++    for (i = 0; i < artCount; i++)
++        for (k = 0; k < AK_N; k++)
++            if (artTargets[i].want & 1 << k) {
++                if (artTargets[i].off[k] > 0)
++                    artTotal++;
++                else {
++                    artMissing++;
++                    artTargets[i].want &= ~(1 << k);
++                }
++            }
++    if (artTotal == 0)
++        return;
++    if (!artNode(host, sizeof(host), path, sizeof(path), err, sizeof(err))) {
++        artFailed++;
++        snprintf(artLine2, sizeof(artLine2), "%s", err);
++        return;
++    }
++    for (i = 0; i < artCount && !artStopping; i++) {
++        art_target_t *t = &artTargets[i];
++        for (k = 0; k < AK_N && !artStopping; k++) {
++            if (!(t->want & 1 << k))
++                continue;
++            artStage = _t("Downloading OPL Manager's art from archive.org");
++            snprintf(artLine, sizeof(artLine), "%s", t->title);
++            snprintf(artLine2, sizeof(artLine2), "%s_%s", t->id, akName[k]);
++            artDraw();
++            if (artStop())
+                 break;
++            r = -1;
++            for (int attempt = 0; attempt < 2 && r < 0 && !artStopping; attempt++) {
++                if (!connected && !(connected = ripps2HttpsOpen(host, NULL, 0, artNote, err, sizeof(err))))
++                    break;
++                if ((r = artPiece(host, path, t, k, buf, err, sizeof(err))) < 0) {
++                    artClose();
++                    connected = 0;
++                }
++            }
++            if (artStopping) // this piece is not counted either way
++                break;
++            artDone++;
++            if (r == 1) {
++                artGot++;
++                t->want &= ~(1 << k);
++                bad = 0;
++                continue;
++            }
++            artFailed++;
++            snprintf(artLine2, sizeof(artLine2), "%s", err);
++            if (!connected) // no connection: the rest would go the same way
++                goto end;
++            if (++bad >= 3) { // three failures in a row: archive.org is asked once more for a server (the lab, 11/18: one
++                              // run's server failed every piece the next run's served whole), then the run ends
++                artClose();
++                connected = 0;
++                if (asked || !artNode(host, sizeof(host), path, sizeof(path), err, sizeof(err)))
++                    goto end;
++                asked = 1;
++                bad = 0;
+             }
+         }
+-        artDone = i + 1;
+     }
++end:
++    artClose();
++}
++
++// ---------------------------------------------------------------- the run
++static void artRun(item_list_t *one, int oneId)
++{
++    unsigned char *body = NULL, *rgb = NULL;
++    char msg[256];
++
++    artDone = artTotal = artGot = artMissing = artFailed = 0;
++    artLine[0] = artLine2[0] = '\0';
++    artCount = 0;
++    artTargets = (art_target_t *)malloc(sizeof(art_target_t) * (one != NULL ? 1 : ART_MAX_GAMES));
++    body = (unsigned char *)malloc(ART_MAX_BYTES + 1);
++    if (gRipps2ArtFront == 0)
++        rgb = (unsigned char *)malloc(ART_HD_W * ART_HD_H * 3);
++    if (artTargets == NULL || body == NULL || (gRipps2ArtFront == 0 && rgb == NULL)) {
++        free(artTargets);
++        free(body);
++        free(rgb);
++        artTargets = NULL;
++        guiMsgBox(_t("Not enough memory for the cover download."), 0, NULL);
++        return;
++    }
++
++    artStage = _t("Looking for games without the art you chose...");
++    artDraw();
++    ioBlockOps(1); // the lists hold still while they are read
++    artCollect(one, oneId);
++    ioBlockOps(0);
++    if (artCount == 0) {
++        free(artTargets);
++        free(body);
++        free(rgb);
++        artTargets = NULL;
++        artListsFree();
++        guiMsgBox(one != NULL ? _t("This game has the art you chose.") : _t("Every game in your started lists has the art you chose."), 0, NULL);
++        return;
++    }
++
++    artStage = _t("Starting the network...");
++    artDraw();
++    if (netLoadInitModules(NET_PROTO_SMB) != 0) {
++        free(artTargets);
++        free(body);
++        free(rgb);
++        artTargets = NULL;
++        artListsFree();
++        guiMsgBox(_t("The network did not start. Check the cable, and the IP settings on this page."), 0, NULL);
++        return;
++    }
++
++    artArmed = artStopping = 0;
++    ripps2HttpsSetStop(artStop);
++    if (gRipps2ArtFront == 0)
++        artFronts(body, rgb);
++    if (!artStopping)
++        artOplm(body);
++    ripps2HttpsSetStop(NULL);
+     artClose();
+     free(body);
+     free(rgb);
+     free(artTargets);
+     artTargets = NULL;
++    artListsFree();
+ 
+-    // the new covers: let the menu look again
++    // the new art: let the menu look again
+     cacheInvalidateFailMemo();
+     artIndexInvalidate();
+ 
+-    char msg[256];
+-    if (artGot == 0 && artFailed > 0 && artMissing == 0)
+-        snprintf(msg, sizeof(msg), _t("No cover could be downloaded. %s"), artLine2);
++    if (artStopping)
++        snprintf(msg, sizeof(msg), _t("Stopped: %d new pictures."), artGot);
++    else if (artGot == 0 && artFailed > 0)
++        snprintf(msg, sizeof(msg), _t("No art could be downloaded. %s"), artLine2);
+     else
+-        snprintf(msg, sizeof(msg), _t("%d new covers. %d of your games are not in the collection%s%s."), artGot, artMissing,
++        snprintf(msg, sizeof(msg), _t("%d new pictures. %d were in neither collection%s%s."), artGot, artMissing,
+                  artFailed ? _t("; failed: ") : "", artFailed ? artLine2 : "");
+     guiMsgBox(msg, 0, NULL);
+ }
++
++// ---------------------------------------------------------------- GAME ART, the page (build 171)
++// The user (11/18): "make it its submenu ... similar to the existing opl menus ... the checkboxes would be toggles, if user
++// disables one keep that onto the next game, and allow the user to fetch for entire library at any point by holding
++// select ... like our other modal confirm flows". SELECT asks the hold panel (ripps2AskHold, RIPDISC's and compression's)
++static int artAskLibrary(void)
++{
++    return ripps2AskHold(_t("GAME ART"), _t("Every game in your started lists"), _t("What each game is missing of the art chosen."),
++                         _t("Nothing a game has is replaced. STOP stops it."), NULL);
++}
++
++static void artPage(item_list_t *one, int oneId)
++{
++    static const char *const frontWord[3] = {N_("HD"), N_("Standard"), N_("Off")};
++    static const char *const pieceLabel[6] = {N_("Back Cover"), N_("Spine"), N_("Disc Icon"), N_("Logo"), N_("Screenshots"), N_("Background")};
++    static const int pieceBit[6] = {RIPPS2_ART_COV2, RIPPS2_ART_LAB, RIPPS2_ART_ICO, RIPPS2_ART_LGO, RIPPS2_ART_SCR, RIPPS2_ART_BG};
++    ripps2_page_row_t rows[8];
++    char name[64] = "";
++    int cursor = 0, action, pick, i, changed = 0;
++
++    if (one != NULL && one->itemGetName != NULL)
++        snprintf(name, sizeof(name), "%s", one->itemGetName(one, oneId));
++    for (;;) {
++        memset(rows, 0, sizeof(rows));
++        rows[0].label = one != NULL ? _t("This Game") : _t("Every Game");
++        rows[0].value = one != NULL ? name : NULL;
++        rows[0].tip = one != NULL ? _t("Downloads what this game is missing of the art below. Nothing it has is replaced.")
++                                  : _t("Downloads what every game in your started lists is missing of the art below. Nothing a game has is replaced.");
++        rows[0].confirm = _t("DOWNLOAD");
++        rows[1].label = _t("Front Cover");
++        rows[1].value = _t(frontWord[gRipps2ArtFront]);
++        rows[1].tip = _t("HD: xlenore's 280 x 400 covers, else OPL Manager's. Standard: OPL Manager's 140 x 200, as Open PS2 Loader shows.");
++        rows[1].confirm = _t("NEXT VALUE");
++        rows[1].steps = 1;
++        for (i = 0; i < 6; i++) {
++            rows[2 + i].label = _t(pieceLabel[i]);
++            rows[2 + i].value = (gRipps2ArtPieces & pieceBit[i]) ? _t("On") : _t("Off");
++            rows[2 + i].tip = _t("From OPL Manager's art, on archive.org. Kept for the next game.");
++            rows[2 + i].confirm = _t("NEXT VALUE");
++            rows[2 + i].steps = 1;
++        }
++        ripps2PageSetSelect(_t("WHOLE LIBRARY"));
++        pick = ripps2Page(_t("GAME ART"), rows, 8, &cursor, &action);
++        ripps2PageSetSelect(NULL);
++        if (pick < 0)
++            break;
++        if (action == RIPPS2_PAGE_SELECT || pick == 0) {
++            if (changed) { // what is asked for is kept before it runs
++                saveConfig(CONFIG_OPL, 0);
++                changed = 0;
++            }
++            if (action != RIPPS2_PAGE_SELECT)
++                artRun(one, oneId);
++            else if (artAskLibrary()) {
++                if (!ripps2DrivesStarted()) // the whole library: every drive's list, as START EVERY DRIVE
++                    ripps2StartDrives();
++                artRun(NULL, 0);
++            }
++        } else if (pick == 1) {
++            gRipps2ArtFront = (gRipps2ArtFront + (action == RIPPS2_PAGE_PREV ? 2 : 1)) % 3;
++            changed = 1;
++        } else {
++            gRipps2ArtPieces ^= pieceBit[pick - 2];
++            changed = 1;
++        }
++    }
++    if (changed)
++        saveConfig(CONFIG_OPL, 0);
++}
++
++void ripps2ArtDownload(void) // STATUS, and the Network and Artwork settings pages: every started list
++{
++    artPage(NULL, 0);
++}
++
++void ripps2ArtGame(item_list_t *list, int id) // a game's options
++{
++    artPage(list, id);
++}
+diff --git a/src/ripps2edit.c b/src/ripps2edit.c
+index 33f5c5db..563e61d6 100644
+--- a/src/ripps2edit.c
++++ b/src/ripps2edit.c
+@@ -841,6 +841,12 @@ static u64 pgRaw(unsigned int c) // as it is: what BIBLE will draw, not turned b
+ static int pgTipRow = -1, pgNoTip = 0;
+ static const ripps2_page_row_t *pgTipRows;
+ static double pgTipSince;
++static const char *pgSelect = NULL; // build 171: SELECT's hint word, and SELECT comes back as RIPPS2_PAGE_SELECT (GAME ART)
++
++void ripps2PageSetSelect(const char *word)
++{
++    pgSelect = word;
++}
+ 
+ static u64 pgFade(u64 c, float f) // the colour with its alpha scaled, as the tip fades in
+ {
+@@ -947,12 +953,16 @@ static void pgDraw(void)
+         hw += 24 + ripps2HintWidth(cur->confirm) + 18;
+     if (cur->clears)
+         hw += 24 + ripps2HintWidth(_t("CLEAR")) + 18;
++    if (pgSelect != NULL)
++        hw += 24 + ripps2HintWidth(pgSelect) + 18;
+     hw += 24 + ripps2HintWidth(_t("BACK"));
+     hx = (640 - hw) / 2;
+     if (cur->confirm != NULL)
+         edHint(gSelectButton == KEY_CIRCLE ? CIRCLE_ICON : CROSS_ICON, cur->confirm, &hx, hintY + 10);
+     if (cur->clears)
+         edHint(SQUARE_ICON, _t("CLEAR"), &hx, hintY + 10);
++    if (pgSelect != NULL)
++        edHint(SELECT_ICON, pgSelect, &hx, hintY + 10);
+     edHint(gSelectButton == KEY_CIRCLE ? CROSS_ICON : CIRCLE_ICON, _t("BACK"), &hx, hintY + 10);
+ }
+ 
+@@ -1002,6 +1012,10 @@ int ripps2Page(const char *title, const ripps2_page_row_t *rows, int count, int
+             sfxPlay(SFX_CANCEL);
+             *action = RIPPS2_PAGE_CLEAR;
+             break;
++        } else if (pgSelect != NULL && getKeyOn(KEY_SELECT)) { // build 171: the page's whole-library step (GAME ART)
++            sfxPlay(SFX_CONFIRM);
++            *action = RIPPS2_PAGE_SELECT;
++            break;
+         } else if (getKeyOn(backKey)) {
+             sfxPlay(SFX_CANCEL);
+             *cursor = c;
+diff --git a/src/ripps2https.c b/src/ripps2https.c
+index dd688237..5d6fee0e 100644
+--- a/src/ripps2https.c
++++ b/src/ripps2https.c
+@@ -21,6 +21,9 @@
+   include/ripps2update.h), whose certificate chains to ISRG Root X2. The anchors add the other CAs Cloudflare issues from
+   (Google Trust Services, SSL.com), and the fixed addresses tried after DNS are the feed host's.
+ 
++  Build 171: a page's STOP is asked between connection tries and while a read waits (ripps2HttpsSetStop), and a second
++  connect that waits out lwIP's retries ends the open instead of trying every other address.
++
+   RIPPS2_HTTPS_HOST_TEST builds only the URL and head parsers, for elf/tests.
+ */
+ 
+@@ -142,12 +145,46 @@ static br_sslio_context hsIoc;
+ static int hsSock = -1, hsTimeout = 0;
+ static unsigned char hsBounce[HS_RECV_MAX] __attribute__((aligned(64)));
+ 
++// build 171: the page's STOP (ahavasi, 11/18: Cover Art Download could not be stopped, the console had to be reset). Asked
++// at most every HS_STOP_EVERY seconds, so a pad poll does not run for every piece of a fast download
++#define HS_STOP_EVERY 0.04
++static int (*hsStopFn)(void);
++static int hsStopped = 0;
++static double hsStopAt = 0;
++
++void ripps2HttpsSetStop(int (*fn)(void))
++{
++    hsStopFn = fn;
++    hsStopped = 0;
++    hsStopAt = 0;
++}
++
++int ripps2HttpsStopped(void)
++{
++    return hsStopped;
++}
++
++static int hsStop(int now_)
++{
++    double now;
++    if (hsStopped || hsStopFn == NULL)
++        return hsStopped;
++    now = ripps2Seconds();
++    if (now_ || now - hsStopAt >= HS_STOP_EVERY) {
++        hsStopAt = now;
++        hsStopped = hsStopFn() ? 1 : 0;
++    }
++    return hsStopped;
++}
++
+ static int hsSockRead(void *ctx, unsigned char *buf, size_t len)
+ {
+     int ask = (int)(len < HS_RECV_MAX ? len : HS_RECV_MAX), waited = 0;
+     if (ask >= 64)
+         ask &= ~63; // whole 64-byte blocks: the DMA path, not the side path
+     for (;;) {
++        if (hsStop(0))
++            return -1;
+         int n = recv(*(int *)ctx, hsBounce, ask, HS_MSG_DONTWAIT);
+         if (n > 0) {
+             memcpy(buf, hsBounce, n);
+@@ -282,10 +319,14 @@ int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback
+     unsigned char seed[32];
+     unsigned int days, secs, addr[9];
+     char dialled[64] = "";
+-    int n = 0, k, ok = 0;
++    int n = 0, k, ok = 0, slow = 0;
+ 
+     ripps2HttpsClose();
+     hsTimeout = 0;
++    if (hsStop(1)) {
++        snprintf(err, errSize, _t("Stopped."));
++        return 0;
++    }
+     // the addresses to try: what DNS says, then the caller's fallbacks (rotated, so a dead one is not always first), each
+     // shown as it is dialled, so a photo of a failure says where it went
+     if ((addr[0] = hsLookup(host)) != 0)
+@@ -301,6 +342,11 @@ int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback
+     }
+     for (k = 0; k < n && !ok; k++) {
+         unsigned int h = ntohl(addr[k]);
++        double began;
++        if (hsStop(1)) {
++            snprintf(err, errSize, _t("Stopped."));
++            return 0;
++        }
+         memset(&a, 0, sizeof(a));
+         a.sin_family = AF_INET;
+         a.sin_port = htons(443);
+@@ -314,11 +360,22 @@ int ripps2HttpsOpen(const char *host, const char *const *fallback, int nFallback
+             snprintf(err, errSize, _t("No socket (%d)."), hsSock);
+             return 0;
+         }
+-        if (connect(hsSock, (struct sockaddr *)&a, sizeof(a)) < 0)
++        began = ripps2Seconds();
++        if (connect(hsSock, (struct sockaddr *)&a, sizeof(a)) < 0) {
+             ripps2HttpsClose();
+-        else
++            // build 171: a refusal is quick; a try that waits out lwIP's SYN retries means nothing gets through (a dead
++            // gateway, a cable), and every other address would cost as long again with STOP unread. The second such try
++            // ends the open: the first may be a DNS answer an ISP poisoned, so one fixed address still gets its turn
++            if (ripps2Seconds() - began >= RIPPS2_HTTPS_TIMEOUT_MS / 1000.0 && ++slow >= 2)
++                break;
++        } else
+             ok = 1;
+     }
++    if (ok && hsStop(1)) {
++        ripps2HttpsClose();
++        snprintf(err, errSize, _t("Stopped."));
++        return 0;
++    }
+     if (!ok) {
+         snprintf(err, errSize, _t("Could not connect to %s (last tried %s)."), host, dialled);
+         return 0;
+@@ -374,6 +431,16 @@ int ripps2HttpsTimedOut(void)
+     return hsTimeout;
+ }
+ 
++void ripps2HttpsWhy(char *err, int errSize)
++{
++    if (hsStopped)
++        snprintf(err, errSize, _t("Stopped."));
++    else if (hsTimeout)
++        snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
++    else
++        snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++}
++
+ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
+ {
+     static char head[2048];
+@@ -381,10 +448,7 @@ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
+ 
+     while (hl < (int)sizeof(head) - 1) {
+         if (ripps2HttpsRead(head + hl, 1) <= 0) {
+-            if (hsTimeout)
+-                snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
+-            else
+-                snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            ripps2HttpsWhy(err, errSize);
+             return 0;
+         }
+         hl++;
+@@ -405,7 +469,7 @@ int ripps2HttpsReadHead(ripps2_http_head_t *h, char *err, int errSize)
+ // that is not the host's can never pass
+ static const char *const hsFeedAddr[] = {"172.66.46.252", "172.66.45.4"};
+ 
+-static const char *const *hsFallbacks(const char *host, int *n)
++const char *const *ripps2HttpsFallbacks(const char *host, int *n) // build 171: GAME ART's index asks the feed's host too
+ {
+     *n = 0;
+     if (strcmp(host, "ripps2.pages.dev"))
+@@ -434,14 +498,14 @@ int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int
+         }
+         {
+             int nf;
+-            const char *const *fb = hsFallbacks(host, &nf);
++            const char *const *fb = ripps2HttpsFallbacks(host, &nf);
+             if (!ripps2HttpsOpen(host, fb, nf, note, err, errSize))
+                 return -1;
+         }
+         n = snprintf(req, sizeof(req), "GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: RIPPS2/%s\r\nAccept: %s\r\nConnection: close\r\n\r\n",
+                      path, host, RIPPS2_VERSION, accept != NULL ? accept : "*/*");
+         if (n >= (int)sizeof(req) || ripps2HttpsWrite(req, n) < 0) {
+-            snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            ripps2HttpsWhy(err, errSize); // build 171: the handshake reads here, so a STOP can land here too
+             ripps2HttpsClose();
+             return -1;
+         }
+@@ -493,13 +557,10 @@ int ripps2HttpsGet(const char *url, const char *accept, unsigned char *buf, int
+         }
+         n = ripps2HttpsRead(sink != NULL ? piece : buf + have, want);
+         // no length: the close is the end, with the server's close_notify or (as many servers do) a plain close
+-        if (h.length < 0 && (n == 0 || (n < 0 && !hsTimeout && ripps2HttpsLastError() == BR_ERR_IO)))
++        if (h.length < 0 && (n == 0 || (n < 0 && !hsTimeout && !hsStopped && ripps2HttpsLastError() == BR_ERR_IO)))
+             break;
+         if (n <= 0) {
+-            if (hsTimeout)
+-                snprintf(err, errSize, _t("No answer for %d seconds."), RIPPS2_HTTPS_TIMEOUT_MS / 1000);
+-            else
+-                snprintf(err, errSize, _t("Connection lost (TLS error %d)."), ripps2HttpsLastError());
++            ripps2HttpsWhy(err, errSize);
+             ripps2HttpsClose();
+             return -1;
+         }
+diff --git a/src/ripps2status.c b/src/ripps2status.c
+index ae477a04..1a36eca0 100644
+--- a/src/ripps2status.c
++++ b/src/ripps2status.c
+@@ -446,8 +446,9 @@ static void stScan(void)
+             _t("Opens Downloads and Updates: starts the network if it is not up, and asks GitLab which RIPPS2 is the latest.");
+     stAdd(ROW_ACTION, ACT_NET_SETTINGS, _t("NETWORK SETTINGS"), _t("IP, DHCP, the adapter"))->hint =
+         _t("The console's network: its address by DHCP or typed, and the adapter's link.");
+-    stAdd(ROW_ACTION, ACT_COVER_ART, _t("COVER ART"), _t("download missing covers"))->hint =
+-        _t("Fetches a cover for every game in your started lists that has none, from xlenore's ps2-covers on GitHub.");
++    // build 171 (the user, 11/18): COVER ART became GAME ART, its page of pieces (ripps2art.c)
++    stAdd(ROW_ACTION, ACT_COVER_ART, _t("GAME ART"), _t("download missing art"))->hint =
++        _t("Covers, backs, spines, icons, logos, screenshots and backgrounds for the games that miss them, from OPL Manager's art and xlenore's covers.");
+     stAdd(ROW_ACTION, ACT_ACHIEVEMENTS, _t("ACHIEVEMENTS"), "SpiritofRA")->hint =
+         _t("RetroAchievements: what the console knows about your games' achievements, and its settings.");
+ 
+diff --git a/src/ripps2update.c b/src/ripps2update.c
+index 2654f14c..16b730a0 100644
+--- a/src/ripps2update.c
++++ b/src/ripps2update.c
+@@ -932,12 +932,26 @@ typedef struct
+     int fd;
+     long long got, total;
+     unsigned char head[64];
+-    int failed, stopped;
++    int failed, stopped, armed;
+     double drawnAt;
+ } upd_dl_t;
+ 
+ static upd_dl_t *updDl;
+ 
++// build 171: STOP while the download connects or waits too (ripps2HttpsSetStop), kept once seen, and only after the button
++// was seen up (a press held from the question before is not a STOP)
++static int updStop(void)
++{
++    if (updDl == NULL || updDl->stopped)
++        return updDl != NULL;
++    readPads();
++    if (!getKeyPressed(updDl->u->backKey))
++        updDl->armed = 1;
++    else if (updDl->armed)
++        updDl->stopped = 1;
++    return updDl->stopped;
++}
++
+ static void updPath(char *out, int size, const char *dir, const char *name)
+ {
+     int n = (int)strlen(dir);
+@@ -1049,11 +1063,8 @@ static int updSink(void *ctx, const unsigned char *d, int n, long long total)
+         dl->drawnAt = ripps2Seconds();
+         snprintf(line, sizeof(line), _t("Downloading %s"), dl->u->rel->tag);
+         updDraw(_t("UPDATING RIPPS2"), line, dl->got, dl->total, 1);
+-        readPads();
+-        if (getKeyOn(dl->u->backKey)) {
+-            dl->stopped = 1;
++        if (updStop())
+             return 1;
+-        }
+     }
+     return 0;
+ }
+@@ -1061,7 +1072,7 @@ static int updSink(void *ctx, const unsigned char *d, int n, long long total)
+ static void updDlNote(const char *dialled)
+ {
+     if (updDl != NULL)
+-        updDraw(_t("UPDATING RIPPS2"), dialled, updDl->got, updDl->total, 0);
++        updDraw(_t("UPDATING RIPPS2"), dialled, updDl->got, updDl->total, 1); // build 171: STOP works here too
+ }
+ 
+ static void updHex(const unsigned char *b, char *out)
+@@ -1097,8 +1108,10 @@ static int updDownload(upd_t *u, upd_dl_t *dl, int fd)
+     dl->total = u->size;
+     br_sha256_init(&dl->sha);
+     updDl = dl;
+-    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitLab for the file"), 0, u->size, 0);
++    updDraw(_t("UPDATING RIPPS2"), _t("Asking GitLab for the file"), 0, u->size, 1);
++    ripps2HttpsSetStop(updStop);
+     status = ripps2HttpsGet(u->rel->elf.url, "application/octet-stream", NULL, 0, NULL, updSink, dl, updDlNote, err, sizeof(err));
++    ripps2HttpsSetStop(NULL);
+     updDl = NULL;
+     if (dl->stopped) {
+         snprintf(u->err, sizeof(u->err), _t("Stopped."));

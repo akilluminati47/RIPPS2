@@ -294,7 +294,7 @@ need(dia, (('struct UIItem diaBdmDevicesConfig[]', 'BDM Devices has its page'), 
            ('{.label = {"Colors and Text", -1}}', 'Colors and Text'), ('UICFG_RIPPS2_TEXTWEIGHT', 'Text Weight'),
            ('{.label = {"Screen", -1}}', 'the Screen page'), ('{.label = {"Neutrino Advanced Arguments", -1}}', "the Neutrino page has its row's name"),
            ('{.label = {"POPSTARTER Network", -1}}', 'POPSTARTER Network'), ('{.label = {"HDD POPS partitions", -1}}', 'the short VCD label'),
-           ('{.label = {"Missing Covers", -1}}', 'Artwork has Missing Covers'), ('_STR_GENERAL_SYSTEM}}}, // build 114', "General & System's title")), 'dialogs.c')
+           ('{.label = {NULL, _STR_RIPPS2_COVER_ART}}}, // build 171', 'Artwork has Game ART (build 171; Missing Covers before)'), ('_STR_GENERAL_SYSTEM}}}, // build 114', "General & System's title")), 'dialogs.c')
 dev = dtab(dia, 'struct UIItem diaDeviceConfig[]')
 for gone in ('CFG_NETPROTOCOL', 'CFG_ENABLEUSB', 'CFG_ENABLEILK'):
     if gone in dev:

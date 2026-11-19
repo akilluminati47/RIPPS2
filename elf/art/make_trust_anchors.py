@@ -24,6 +24,7 @@ ROOTS = [
     'GTS Root R4',
     'SSL.com TLS RSA Root CA 2022',             # build 170: SSL.com, Cloudflare's third
     'SSL.com TLS ECC Root CA 2022',
+    'Go Daddy Root Certificate Authority - G2', # build 171: archive.org, whose redirect leads to OPL Manager's art backup
 ]
 # Build 73 also had 'DigiCert Global Root CA': it left Mozilla's store in 2026, and nothing RIPPS2 asks chains to it.
 
@@ -104,8 +105,8 @@ def main():
         blocks = re.findall(r'\n([^\n#=][^\n]*)\n=+\n(?:#[^\n]*\n)*-----BEGIN CERTIFICATE-----\n(.*?)-----END CERTIFICATE-----', text, re.S)
     certs = {label: base64.b64decode(''.join(body.split())) for label, body in blocks}
     lines = ['/* RIPPS2 build 73: the TLS trust anchors of the PS2\'s HTTPS (cover art; build 170: the download feed on',
-             '   ripps2.pages.dev), made by ps2-pillars elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names',
-             '   and keys only. */',
+             '   ripps2.pages.dev; build 171: archive.org, for OPL Manager\'s art), made by ps2-pillars',
+             '   elf/art/make_trust_anchors.py from a Mozilla CA bundle. Public names and keys only. */',
              '#ifndef __RIPPS2ART_TA_H', '#define __RIPPS2ART_TA_H', '', '#include <bearssl.h>', '']
     entries = []
     for i, label in enumerate(ROOTS):

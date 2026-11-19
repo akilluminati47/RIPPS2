@@ -116,9 +116,6 @@ strings:
 - en: MX4SIO
   in:
   - dialogs.c
-- en: Missing Covers
-  in:
-  - dialogs.c
 - en: Name
   in:
   - dialogs.c
@@ -422,6 +419,7 @@ strings:
 - en: NEXT VALUE
   in:
   - gui.c
+  - ripps2art.c
   - ripps2boot.c
   - ripps2edit.c
 - en: 'No'
@@ -459,11 +457,13 @@ strings:
 - en: 'Off'
   in:
   - gui.c
+  - ripps2art.c
   - ripps2boot.c
   - ripps2shot.c
 - en: 'On'
   in:
   - gui.c
+  - ripps2art.c
   - ripps2boot.c
   - ripps2shot.c
 - en: On (L2+R2)
@@ -1087,10 +1087,10 @@ strings:
 - en: 'your own, found and launched: github.com/Gageformer/Ember/releases'
   in:
   - ripps2about.c
-- en: '%d new covers. %d of your games are not in the collection%s%s.'
+- en: '%d new pictures. %d were in neither collection%s%s.'
   in:
   - ripps2art.c
-- en: '%d new, %d not in the collection, %d failed'
+- en: '%d new, %d not in the collections, %d failed'
   in:
   - ripps2art.c
 - en: '%s: the PNG would not encode.'
@@ -1108,34 +1108,76 @@ strings:
 - en: '; failed: '
   in:
   - ripps2art.c
-- en: COVER ART
+- en: Back Cover
   in:
   - ripps2art.c
-  - ripps2status.c
+- en: Background
+  in:
+  - ripps2art.c
+  - ripps2boot.c
 - en: Connecting to GitHub...
   in:
   - ripps2art.c
-- en: Connection lost (TLS error %d).
+- en: Connecting to archive.org...
   in:
   - ripps2art.c
-  - ripps2https.c
-- en: 'Download the covers in HD (280 x 400)? Sharper on an HD screen, about 70 KB each. START: Standard (140 x 200, as Open PS2 Loader''s), about 20 KB each. A game that already has a cover keeps it.'
+- en: DOWNLOAD
+  in:
+  - ripps2art.c
+- en: Disc Icon
+  in:
+  - ripps2art.c
+- en: Downloading OPL Manager's art from archive.org
   in:
   - ripps2art.c
 - en: Downloading covers from xlenore's ps2-covers on GitHub
   in:
   - ripps2art.c
-- en: Every game in your started lists already has a cover. Start a drive's list first to look at its games.
+- en: Downloads what every game in your started lists is missing of the art below. Nothing a game has is replaced.
   in:
   - ripps2art.c
-- en: Looking for games without a cover...
+- en: Downloads what this game is missing of the art below. Nothing it has is replaced.
   in:
   - ripps2art.c
-- en: No answer for %d seconds.
+- en: Every Game
   in:
   - ripps2art.c
-  - ripps2https.c
-- en: No cover could be downloaded. %s
+- en: Every game in your started lists
+  in:
+  - ripps2art.c
+- en: Every game in your started lists has the art you chose.
+  in:
+  - ripps2art.c
+- en: Finding OPL Manager's art...
+  in:
+  - ripps2art.c
+- en: From OPL Manager's art, on archive.org. Kept for the next game.
+  in:
+  - ripps2art.c
+- en: Front Cover
+  in:
+  - ripps2art.c
+- en: GAME ART
+  in:
+  - ripps2art.c
+  - ripps2status.c
+- en: GitHub said %d. Try again later.
+  in:
+  - ripps2art.c
+- en: HD
+  in:
+  - ripps2art.c
+- en: 'HD: xlenore''s 280 x 400 covers, else OPL Manager''s. Standard: OPL Manager''s 140 x 200, as Open PS2 Loader shows.'
+  in:
+  - ripps2art.c
+- en: Logo
+  in:
+  - ripps2art.c
+  - ripps2boot.c
+- en: Looking for games without the art you chose...
+  in:
+  - ripps2art.c
+- en: No art could be downloaded. %s
   in:
   - ripps2art.c
 - en: No length in the answer (status %d).
@@ -1144,7 +1186,7 @@ strings:
 - en: Not enough memory for the cover download.
   in:
   - ripps2art.c
-- en: STANDARD
+- en: Nothing a game has is replaced. STOP stops it.
   in:
   - ripps2art.c
 - en: STOP
@@ -1154,10 +1196,30 @@ strings:
   - ripps2files.c
   - ripps2media.c
   - ripps2seance.c
+- en: Screenshots
+  in:
+  - ripps2art.c
+- en: Spine
+  in:
+  - ripps2art.c
+- en: Standard
+  in:
+  - ripps2art.c
+  - ripps2hints.c
 - en: Starting the network...
   in:
   - ripps2art.c
   - ripps2update.c
+- en: 'Stopped: %d new pictures.'
+  in:
+  - ripps2art.c
+- en: Stopping...
+  in:
+  - ripps2art.c
+- en: The answer is too big (%d bytes).
+  in:
+  - ripps2art.c
+  - ripps2https.c
 - en: The network did not start. Check the cable, and the IP settings on this page.
   in:
   - ripps2art.c
@@ -1165,6 +1227,18 @@ strings:
   in:
   - ripps2art.c
   - ripps2https.c
+- en: This Game
+  in:
+  - ripps2art.c
+- en: This game has the art you chose.
+  in:
+  - ripps2art.c
+- en: WHOLE LIBRARY
+  in:
+  - ripps2art.c
+- en: What each game is missing of the art chosen.
+  in:
+  - ripps2art.c
 - en: '%d IN'
   in:
   - ripps2artpack.c
@@ -1708,9 +1782,6 @@ strings:
 - en: BOOT LOCK works through a boot loader on a memory card (PS2BBL, FMCB or OSDMenu), and there is none here.
   in:
   - ripps2boot.c
-- en: Background
-  in:
-  - ripps2boot.c
 - en: Binds the BIBLE RIPPS2 carries to a memory card, writes it over the one there, or puts back what it replaced.
   in:
   - ripps2boot.c
@@ -1819,9 +1890,6 @@ strings:
   in:
   - ripps2boot.c
 - en: Leave without writing the changes marked *?
-  in:
-  - ripps2boot.c
-- en: Logo
   in:
   - ripps2boot.c
 - en: Logo and Names
@@ -3650,9 +3718,6 @@ strings:
 - en: Source
   in:
   - ripps2hints.c
-- en: Standard
-  in:
-  - ripps2hints.c
 - en: Star
   in:
   - ripps2hints.c
@@ -3668,10 +3733,16 @@ strings:
 - en: ' (no DNS answer)'
   in:
   - ripps2https.c
+- en: Connection lost (TLS error %d).
+  in:
+  - ripps2https.c
 - en: Could not connect to %s (last tried %s).
   in:
   - ripps2https.c
 - en: No address for %s (DNS did not answer).
+  in:
+  - ripps2https.c
+- en: No answer for %d seconds.
   in:
   - ripps2https.c
 - en: No socket (%d).
@@ -3688,9 +3759,6 @@ strings:
   - ripps2https.c
   - ripps2update.c
 - en: TLS would not start (error %d).
-  in:
-  - ripps2https.c
-- en: The answer is too big (%d bytes).
   in:
   - ripps2https.c
 - en: Too many redirects (the last to %s).
@@ -4221,6 +4289,9 @@ strings:
 - en: Copies boot.adp beside RIPPS2 on the memory card it starts from, where the boot reads it before any drive is up.
   in:
   - ripps2status.c
+- en: Covers, backs, spines, icons, logos, screenshots and backgrounds for the games that miss them, from OPL Manager's art and xlenore's covers.
+  in:
+  - ripps2status.c
 - en: DIAG.TXT, for a bug report
   in:
   - ripps2status.c
@@ -4249,9 +4320,6 @@ strings:
   in:
   - ripps2status.c
 - en: Fast Cache, Trust Cache
-  in:
-  - ripps2status.c
-- en: Fetches a cover for every game in your started lists that has none, from xlenore's ps2-covers on GitHub.
   in:
   - ripps2status.c
 - en: 'Game lists: Fast Cache off, so each one is read from its drive at boot'
@@ -4469,7 +4537,7 @@ strings:
 - en: done
   in:
   - ripps2status.c
-- en: download missing covers
+- en: download missing art
   in:
   - ripps2status.c
 - en: every started drive
