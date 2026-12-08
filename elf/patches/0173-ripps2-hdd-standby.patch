@@ -1,0 +1,53 @@
+diff --git a/modules/iopcore/cdvdman/atad.c b/modules/iopcore/cdvdman/atad.c
+index 1572d5db..09025199 100644
+--- a/modules/iopcore/cdvdman/atad.c
++++ b/modules/iopcore/cdvdman/atad.c
+@@ -73,6 +73,10 @@ int ata_io_sema = -1;
+ /* Local device info.  */
+ static ata_devinfo_t atad_devinfo;
+ 
++/* RIPPS2 build 173: the drive answered atad_start(). atad_devinfo.exists is never set here (games read it through
++   sceAtaInit(), so it is left as it was), which kept ata_shutdown_cb from ever parking the drive. */
++static u8 ata_drive_ready = 0;
++
+ #ifdef USE_BDM_ATA
+ static struct block_device g_ata_bd;
+ static int ata_bd_read(struct block_device *bd, u64 sector, void *buffer, u16 count);
+@@ -254,6 +258,7 @@ int atad_start(void)
+     if (res < 0)
+         goto out;
+ 
++    ata_drive_ready = 1;
+     res = 0;
+     M_PRINTF("Driver loaded.\n");
+ out:
+@@ -756,9 +761,11 @@ static int ata_device_standby_immediate(int device)
+     return res;
+ }
+ 
++/* RIPPS2 build 173: DEV9's last power-off callback. Without STANDBY IMMEDIATE the drive lost power with its heads
++   loaded (an emergency park) whenever the in-game menu or the power button turned the console off. */
+ static void ata_shutdown_cb(void)
+ {
+-    if (atad_devinfo.exists)
++    if (ata_drive_ready)
+         ata_device_standby_immediate(0);
+ }
+ 
+diff --git a/modules/iopcore/cdvdman/device-bdm.c b/modules/iopcore/cdvdman/device-bdm.c
+index 9395e501..047dd74f 100644
+--- a/modules/iopcore/cdvdman/device-bdm.c
++++ b/modules/iopcore/cdvdman/device-bdm.c
+@@ -210,6 +210,12 @@ void DeviceLock(void)
+ void DeviceUnmount(void)
+ {
+     DPRINTF("%s\n", __func__);
++#ifdef USE_BDM_ATA
++    // RIPPS2 build 173: the internal HDD's write cache goes to the disk at shutdown, as on the APA path
++    // (device-hdd.c), before DeviceStop() and DEV9's power-off callback park the drive
++    if (g_bd != NULL && bdm_is_ata_driver_name(g_bd->name) && g_bd->flush != NULL)
++        g_bd->flush(g_bd);
++#endif
+ }
+ 
+ int DeviceReadSectors(u64 lsn, void *buffer, unsigned int sectors)

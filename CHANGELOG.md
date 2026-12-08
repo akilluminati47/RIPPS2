@@ -1,5 +1,16 @@
 # RIPPS2 changelog
 
+## Build 173 (beta, v1.7.3-beta): the internal HDD is parked at power off
+
+- **The internal HDD is parked before a game turns the console off** (GabrielEleres's report: the in-game menu's power
+  off made the drive's emergency-park sound). With a game on an APA HDD, the in-game menu's POWER and the power button
+  wrote the drive's cache out and then cut its power with the heads still loaded: the STANDBY IMMEDIATE meant to come
+  between was only sent for a drive marked as found, and nothing marked it. It is sent now, once the drive has come up,
+  as the RIPPS2 menu's own power off always did. Saves were not at risk (the cache was written out first).
+- **exFAT internal HDDs** were already parked; their write cache is now written out first too, as on APA.
+- Checked on the PC: both IOP drivers (APA and exFAT) compile clean, and test_ripps2_build173.py holds the order (flush,
+  park, then power off).
+
 ## Build 172 (beta, v1.7.2-beta): GAME ART on every archive.org server
 
 - **OPL Manager's art from archive.org's main servers.** archive.org sends a console to one of the servers holding the
