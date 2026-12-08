@@ -44,7 +44,7 @@
 
 # RIPPS2
 
-> ### Mata-o: RIPPS2 build 172, v1.7.2 beta
+> ### Mata-o: RIPPS2 build 173, v1.7.3 beta
 > **RIP PS2, o assassino de ELF.** Autossuficiente, nunca destrutivo: os teus outros ELF continuam a salvo na [prateleira](https://ripps2.pages.dev/) (nada é apagado a não ser que peças), só ganham um descanso merecido.
 >
 > **Mudou-se para o GitLab (build 170).** As builds 159 a 169 continuam a procurar atualizações no GitHub e não encontram nada: coloque a build 170 à mão uma vez, e ela volta a atualizar-se sozinha.
@@ -52,7 +52,7 @@
 > 2. Copia-o para uma pen USB ou um cartão de memória e abre-o a partir do FreeMcBoot, PS2BBL, wLaunchELF ou do que já usas para iniciar homebrew. No PCSX2: **System > Start File** e escolhe `RIPPS2.elf`.
 > 3. Diz-nos como correu: [o tópico no psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [uma issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues), ou **#RIPPS2** no Discord dos programadores, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (convite válido até 1 de dezembro de 2026).
 >
-> [Novidades da build 172](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.2-beta) | [Changelog](CHANGELOG.md) | **[Vídeos](#videos)** | [Todas as versões](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Fala sobre ele no psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [Novidades da build 173](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.3-beta) | [Changelog](CHANGELOG.md) | **[Vídeos](#videos)** | [Todas as versões](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [Fala sobre ele no psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [Cria temas para o RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (sem recompilar, pensado para agentes) | [Enche as tuas pastas AUDIO e MEDIA](#the-sound-ripps2-was-made-with) com o [RIPPS2 Media Studio](tools/media-studio) (sons, música e vídeo; [transfere-o para Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [Vê um tema em 720p e 1080i a sério: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 com saída HDTV)
 
 RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.

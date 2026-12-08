@@ -44,7 +44,7 @@
 
 # RIPPS2
 
-> ### ຂ້າມັນເລີຍ: RIPPS2 ບິວ 172, v1.7.2 ເບຕ້າ
+> ### ຂ້າມັນເລີຍ: RIPPS2 ບິວ 173, v1.7.3 ເບຕ້າ
 > **RIP PS2, ນັກລ່າ ELF.** ເຮັດວຽກໄດ້ດ້ວຍຕົວເອງ ແລະ ບໍ່ເຄີຍທຳລາຍ: ELF ອື່ນຂອງເຈົ້າຍັງຢູ່ຢ່າງປອດໄພເທິງ[ຊັ້ນວາງ](https://ripps2.pages.dev/) (ບໍ່ມີຫຍັງຖືກລຶບ ເວັ້ນແຕ່ເຈົ້າຂໍ), ພວກມັນພຽງແຕ່ໄດ້ພັກຜ່ອນຕາມທີ່ສົມຄວນ.
 >
 > **ຍ້າຍໄປ GitLab ແລ້ວ (ບິວ 170).** ບິວ 159 ຫາ 169 ຍັງຖາມ GitHub ຫາການອັບເດດ ແລະ ບໍ່ພົບຫຍັງ: ໃສ່ບິວ 170 ດ້ວຍມືເທື່ອດຽວ, ແລ້ວມັນຈະອັບເດດຕົວເອງອີກ.
@@ -52,7 +52,7 @@
 > 2. ສຳເນົາໃສ່ແຟລດ USB ຫຼື ບັດຄວາມຈຳ ແລ້ວເປີດຈາກ FreeMcBoot, PS2BBL, wLaunchELF ຫຼື ສິ່ງທີ່ເຈົ້າໃຊ້ເປີດ homebrew. ໃນ PCSX2: **System > Start File** ແລ້ວເລືອກ `RIPPS2.elf`.
 > 3. ບອກພວກເຮົາວ່າເປັນແນວໃດ: [ກະທູ້ psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/), [issue](https://gitlab.com/akilluminati247/RIPPS2/-/issues), ຫຼື **#RIPPS2** ໃນ Discord ຂອງນັກພັດທະນາ, [discord.gg/Z7m9u5kby](https://discord.gg/Z7m9u5kby) (ຄຳເຊີນໃຊ້ໄດ້ຮອດວັນທີ 1 ທັນວາ 2026).
 >
-> [ມີຫຍັງໃໝ່ໃນບິວ 172](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.2-beta) | [Changelog](CHANGELOG.md) | **[ວິດີໂອ](#videos)** | [ທຸກລຸ້ນ](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [ສົນທະນາໃນ psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
+> [ມີຫຍັງໃໝ່ໃນບິວ 173](https://gitlab.com/akilluminati247/RIPPS2/-/releases/v1.7.3-beta) | [Changelog](CHANGELOG.md) | **[ວິດີໂອ](#videos)** | [ທຸກລຸ້ນ](https://gitlab.com/akilluminati247/RIPPS2/-/releases) | [ສົນທະນາໃນ psx-place](https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/)<br>
 > [ສ້າງທີມສຳລັບ RIPPS2](https://gitlab.com/akilluminati247/RIPPS2-themes) (ບໍ່ຕ້ອງບິວໃໝ່, ເປັນມິດກັບເອເຈັນ) | [ເຕີມໂຟນເດີ AUDIO ແລະ MEDIA](#the-sound-ripps2-was-made-with) ດ້ວຍ [RIPPS2 Media Studio](tools/media-studio) (ສຽງ, ດົນຕີ ແລະ ວິດີໂອ; [ດາວໂຫຼດສຳລັບ Windows](https://gitlab.com/akilluminati247/RIPPS2/-/releases/media-studio/downloads/RIPPS2-Media-Studio.zip)) | [ເບິ່ງທີມໃນ 720p ແລະ 1080i ແທ້: RIPPCSX2](https://gitlab.com/akilluminati247/RIPPCSX2/-/releases/permalink/latest) (PCSX2 ທີ່ມີຂາອອກ HDTV)
 
 RIPPS2 is a PS2 front end in a single `.elf`: a teardown and rebuild of [RiptOPL](https://github.com/NathanNeurotic/Open-PS2-Loader) legacy (the Open PS2 Loader fork's C tree, whose upstream fixes RIPPS2 keeps merging while RiptOPL's development continues in C++), with its own look, launchers, file browser and save tools. For the widest compatibility it supports rickgaiser's [Neutrino](https://github.com/rickgaiser/neutrino/releases) as a second game core, and krHACKen's [POPSTARTER](https://www.psx-place.com/resources/popstarter.683/) and Gageformer's [Ember](https://github.com/Gageformer/Ember/releases) for PS1 games: get them from those links, put them on your drive, and RIPPS2 finds them. Only BIBLE, the boot loader, rides inside the `.elf`. Glass towers stand behind your games and orbit formations behind your files, all drawn live by the PS2.
