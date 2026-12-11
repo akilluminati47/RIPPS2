@@ -19,7 +19,7 @@ import urllib.request
 
 REPO = 'ps2dev/ps2dev'
 DIGEST = 'sha256:c64ae69c9817865ed98ff054e4ae5360b9e280ed952c97946bca95d9d35be995'  # build-elf.yml's container
-UA = 'RIPPS2-research/1.0 (guns.lol/akilluminati47)'
+UA = 'RIPPS2-research/1.0 (links.akilluminati47.pages.dev)'
 ACCEPT = ', '.join(['application/vnd.oci.image.index.v1+json', 'application/vnd.docker.distribution.manifest.list.v2+json',
                     'application/vnd.oci.image.manifest.v1+json', 'application/vnd.docker.distribution.manifest.v2+json'])
 

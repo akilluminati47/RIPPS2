@@ -14,7 +14,7 @@ import make_feed  # noqa: E402  (its token reader)
 
 API = "https://gitlab.com/api/v4"
 PROJECT = "akilluminati247/RIPPS2"
-UA = "RIPPS2-release/1.0 (guns.lol/akilluminati47)"
+UA = "RIPPS2-release/1.0 (links.akilluminati47.pages.dev)"
 
 
 def call(method, path, token, data=None, raw=None, ok404=False):

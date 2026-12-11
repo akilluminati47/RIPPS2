@@ -17,13 +17,13 @@ LANGUAGES_NOTE = '(Supports 33 World Languages)'
 WEBSITE = 'https://ripps2.pages.dev/'
 PSX_PLACE = 'https://www.psx-place.com/threads/ripps2-a-ps2-front-end-in-one-elf-launch-disc-storage-memory-files.51316/'
 GITHUB = 'https://gitlab.com/akilluminati247/RIPPS2'
-GUNS_LOL = 'https://guns.lol/akilluminati47'
+LINKS_PAGE = 'https://links.akilluminati47.pages.dev'
 INTRO = [
     'A PlayStation 2 front end that brings games, discs, memory cards, files and themes together.',
     'Built for real PS2 hardware, with live animated towers and a clean, easy-to-navigate interface.',
     'Explore the project, get the latest release, or join the community using the links below.',
 ]
-LINKS = [('Website', WEBSITE), ('PSX-Place', PSX_PLACE), ('GitHub', GITHUB), ('guns.lol', GUNS_LOL)]
+LINKS = [('Website', WEBSITE), ('PSX-Place', PSX_PLACE), ('GitHub', GITHUB), ('Links', LINKS_PAGE)]
 GIF_ALT = ('The RIPPS2 towers rise into an empty All Games list, pause on the Start menu, '
            'then return to the list')
 

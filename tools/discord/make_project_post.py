@@ -132,7 +132,7 @@ def post(project, data, files):
     parts.append(('--%s--\r\n' % b).encode())
     req = urllib.request.Request(url + '?wait=true', data=b''.join(parts), method='POST',
                                  headers={'Content-Type': 'multipart/form-data; boundary=%s' % b,
-                                          'User-Agent': 'RIPPS2-research/1.0 (guns.lol/akilluminati47)'})
+                                          'User-Agent': 'RIPPS2-research/1.0 (links.akilluminati47.pages.dev)'})
     with urllib.request.urlopen(req, timeout=1800) as r:
         msg = json.loads(r.read().decode())
     print('posted, message id', msg.get('id'), 'with', len(msg.get('attachments', [])), 'files')

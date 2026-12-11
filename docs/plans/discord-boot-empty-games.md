@@ -1,6 +1,6 @@
 # Discord website embed: boot to empty games
 
-This is a local preview of the website's existing Discord rich embed. It keeps the original title and description, uses the RIPPS2 brand icon, adds a general project introduction below the GIF, and provides Website, PSX-Place, GitHub, and guns.lol buttons. Nothing has been posted.
+This is a local preview of the website's existing Discord rich embed. It keeps the original title and description, uses the RIPPS2 brand icon, adds a general project introduction below the GIF, and provides Website, PSX-Place, GitHub, and Links buttons. Nothing has been posted.
 
 ## GIF sequence
 

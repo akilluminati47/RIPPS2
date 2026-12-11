@@ -19,7 +19,7 @@ import collections, os, re, shutil, struct, sys, tempfile, urllib.request
 
 ITEM = 'OPLM_ART_2024_09'
 URL = 'https://archive.org/download/%s/%s.zip' % (ITEM, ITEM)
-UA = 'RIPPS2-feed/1.0 (guns.lol/akilluminati47)'
+UA = 'RIPPS2-feed/1.0 (links.akilluminati47.pages.dev)'
 RIPART_CACHE = r'B:\Emulation\PlayStation\PCSX2\rippcsx2-opltest\ripart\%s.dir' % ITEM
 KINDS = ('COV', 'COV2', 'ICO', 'LAB', 'LGO', 'SCR_00', 'SCR_01', 'BG_00')
 ID = re.compile(r'^[A-Z]{4}_\d{3}\.\d{2}$')

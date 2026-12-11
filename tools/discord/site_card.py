@@ -25,7 +25,7 @@ CARDS = {
             'Built on PS2BBL for real PS2 hardware, with signed builds and every setting kept in one file.',
             'Explore the project, get the latest build, or join the community using the links below.'],
         'buttons': [('Website', 'https://bible-ps2.pages.dev/'), ('PSX-Place', 'https://www.psx-place.com/threads/bible.51524/'),
-                    ('GitLab', 'https://gitlab.com/akilluminati247/BIBLE'), ('guns.lol', 'https://guns.lol/akilluminati47')],
+                    ('GitLab', 'https://gitlab.com/akilluminati247/BIBLE'), ('Links', 'https://links.akilluminati47.pages.dev')],
     },
     'rippcsx2': {
         'site': 'https://rippcsx2.pages.dev/', 'name': 'RIPPCSX2', 'color': 0x3C82F0,
@@ -41,7 +41,7 @@ CARDS = {
             'Built on PCSX2, with HD modes shown as an HDTV shows them and the EE\'s breakpoint for menus.',
             'Explore the project, get the latest build, or join the community using the links below.'],
         'buttons': [('Website', 'https://rippcsx2.pages.dev/'), ('PSX-Place', 'https://www.psx-place.com/threads/rippcsx2.51549/'),
-                    ('GitLab', 'https://gitlab.com/akilluminati247/RIPPCSX2'), ('guns.lol', 'https://guns.lol/akilluminati47')],
+                    ('GitLab', 'https://gitlab.com/akilluminati247/RIPPCSX2'), ('Links', 'https://links.akilluminati47.pages.dev')],
     },
 }
 EMBED = re.compile(r'(<script id="discord:component-embed" type="application/json">)(.*?)(</script>)', re.S)

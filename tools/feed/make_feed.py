@@ -19,7 +19,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, urllib.parse, urllib.requ
 API = "https://gitlab.com/api/v4"
 OWNER = "akilluminati247"
 SITE = "https://ripps2.pages.dev"
-UA = "RIPPS2-feed/1.0 (guns.lol/akilluminati47)"
+UA = "RIPPS2-feed/1.0 (links.akilluminati47.pages.dev)"
 TAG = re.compile(r"^v\d+\.\d\.\d(-[a-z]+)?$")
 
 
