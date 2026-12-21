@@ -1,5 +1,17 @@
 # RIPPS2 changelog
 
+## Build 175 (test build): a pad behind a headset jack is asked what a PC asks it
+
+- **A PS4 or PS5 fight stick found behind its headset audio is asked what a PC asks it before reading it** (Davor000's
+  report on build 174: the HORI Fighting Stick Alpha in PS4 mode, 0F0D:01FA, and PS5 mode, 0F0D:01F9, was found, but Set
+  Up A USB Pad stayed at "press a button on it" and no press came; PC mode works in the menu and in games). Windows and
+  Linux send every HID pad SET_IDLE and read its report descriptor before using it, and RIPPS2 sent neither. Such a pad
+  now gets both, in Set Up A USB Pad and in games, the report descriptor only once SET_IDLE is answered (a pad may refuse
+  SET_IDLE). Pads that worked before are sent nothing new.
+- Checked on the PC: test_ripps2_build175.py runs the check over the stick's three modes, a DualSense, a pad with no HID
+  descriptor, a long report descriptor, and pads that worked before, with SET_IDLE taken, refused, and the pad unplugged
+  before the answer. Not on a real PS2 with the stick yet.
+
 ## Build 174 (beta, v1.7.4-beta): fight sticks, Xbox pads of every generation, and Sony's other devices
 
 - **A pad with a headset jack is found** (Davor000's report: a HORI Fighting Stick Alpha in PS4 or PS5 mode was "not a

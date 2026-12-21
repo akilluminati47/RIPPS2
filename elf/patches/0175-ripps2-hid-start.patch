@@ -1,0 +1,182 @@
+diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
+index 06cc8c0f..6872535d 100644
+--- a/modules/ds34usb/iop/ds34usb.c
++++ b/modules/ds34usb/iop/ds34usb.c
+@@ -189,6 +189,47 @@ static void x360_start(int pad) // build 174: what an Xbox 360 pad or the wirele
+     }
+ }
+ 
++/* RIPPS2 build 175 (Davor000, 12/20: the HORI Fighting Stick Alpha in PS4 and PS5 mode was found past its headset's audio,
++   but no press came): what a PC asks a HID pad before it reads it (padprofile.h). Connect notes a HID pad found past other
++   interfaces, and its report descriptor's length from the HID descriptor right after its interface; the pads read before 174
++   (a HID pad first of all, a Sony pad, an Xbox one) are noted as none and asked nothing, as before */
++static void hidStartOf(int pad, UsbConfigDescriptor *config, UsbInterfaceDescriptor *intf)
++{
++    const u8 *h = (const u8 *)intf + intf->bLength;
++    const u8 *end = (const u8 *)config + (((u8 *)config)[2] | ((u8 *)config)[3] << 8); // wTotalLength
++
++    ds34pad[pad].hid_intf = PAD_HID_NONE;
++    ds34pad[pad].hid_len = 0;
++    if (intf == (UsbInterfaceDescriptor *)((char *)config + config->bLength) || intf->bInterfaceClass != 0x03)
++        return;
++    ds34pad[pad].hid_intf = intf->bInterfaceNumber;
++    if (h + 9 <= end && h[0] >= 9 && h[1] == PAD_HID_DT && h[6] == PAD_HID_DT_REPORT)
++        ds34pad[pad].hid_len = h[7] | h[8] << 8;
++}
++
++static u8 hid_desc[PAD_HID_DESC_MAX] __attribute((aligned(4))); // build 175: where a report descriptor lands, never read
++
++// build 175: once SET_IDLE is answered, taken or refused, the report descriptor (asked only then: a refusal halts the pad's
++// control pipe, and usbd drops what was queued behind it)
++static void hid_desc_ask(int result, int count, void *arg)
++{
++    int pad = (int)arg, len = ds34pad[pad].hid_len;
++
++    (void)result;
++    (void)count;
++    if (ds34pad[pad].controlEndp < 0 || ds34pad[pad].hid_intf == PAD_HID_NONE || len == 0)
++        return;
++    UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_IN | USB_TYPE_STANDARD | USB_RECIP_INTERFACE, USB_REQ_GET_DESCRIPTOR, PAD_HID_DT_REPORT << 8,
++                       ds34pad[pad].hid_intf, len < PAD_HID_DESC_MAX ? len : PAD_HID_DESC_MAX, hid_desc, NULL, NULL);
++}
++
++static void hid_start(int pad) // build 175: SET_IDLE 0 on the pad's own interface, then (hid_desc_ask) its report descriptor
++{
++    if (ds34pad[pad].hid_intf != PAD_HID_NONE)
++        UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE, USB_REQ_SET_IDLE, 0, ds34pad[pad].hid_intf, 0, NULL,
++                           hid_desc_ask, (void *)pad);
++}
++
+ static int padFreePort(void)
+ {
+     int pad;
+@@ -330,6 +371,7 @@ int usb_connect(int devId)
+     ds34pad[pad].pid = device->idProduct;
+     ds34pad[pad].gip = PAD_IS_GIP(interface);
+     ds34pad[pad].xkind = PAD_XKIND(interface); // build 174
++    hidStartOf(pad, config, interface);        // build 175
+     ds34pad[pad].raw_len = 0;
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN;
+@@ -493,6 +535,7 @@ static void usb_config_set(int result, int count, void *arg)
+         // many copies hang on a packet they do not know
+         if (ds34pad[pad].profile >= 0 && (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3))
+             DS3USB_init(pad);
++        hid_start(pad); // build 175: a HID pad found past other interfaces is asked what a PC asks it first
+         if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
+             gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
+         x360_start(pad); // build 174: an Xbox 360 pad or the wireless receiver (nothing for the others)
+diff --git a/modules/ds34usb/iop/ds34usb.h b/modules/ds34usb/iop/ds34usb.h
+index 67e3c3da..03308804 100644
+--- a/modules/ds34usb/iop/ds34usb.h
++++ b/modules/ds34usb/iop/ds34usb.h
+@@ -42,6 +42,8 @@ typedef struct _usb_ds34
+     u16 vid, pid;
+     u8 gip; // build 168: an Xbox One / Series pad (PAD_IS_GIP)
+     u8 xkind; // build 174: an Xbox 360 pad, the 360 wireless receiver, an original Xbox pad (PAD_X_*), or none
++    u8 hid_intf; // build 175: a HID pad found past other interfaces, its interface's number (hid_start), or PAD_HID_NONE
++    u16 hid_len; // build 175: its report descriptor's length, 0 when its HID descriptor does not say
+     u8 raw_len;
+     u8 raw_seq;
+     u8 raw[MAX_BUFFER_SIZE];
+diff --git a/modules/pademu/ds34usb.c b/modules/pademu/ds34usb.c
+index e0b3922f..c09cd960 100644
+--- a/modules/pademu/ds34usb.c
++++ b/modules/pademu/ds34usb.c
+@@ -160,6 +160,47 @@ static void x360_start(int pad) // build 174: what an Xbox 360 pad or the wirele
+     }
+ }
+ 
++/* RIPPS2 build 175 (Davor000, 12/20: the HORI Fighting Stick Alpha in PS4 and PS5 mode was found past its headset's audio,
++   but no press came): what a PC asks a HID pad before it reads it (padprofile.h). Connect notes a HID pad found past other
++   interfaces, and its report descriptor's length from the HID descriptor right after its interface; the pads read before 174
++   (a HID pad first of all, a Sony pad, an Xbox one) are noted as none and asked nothing, as before */
++static void hidStartOf(int pad, UsbConfigDescriptor *config, UsbInterfaceDescriptor *intf)
++{
++    const u8 *h = (const u8 *)intf + intf->bLength;
++    const u8 *end = (const u8 *)config + (((u8 *)config)[2] | ((u8 *)config)[3] << 8); // wTotalLength
++
++    ds34pad[pad].hid_intf = PAD_HID_NONE;
++    ds34pad[pad].hid_len = 0;
++    if (intf == (UsbInterfaceDescriptor *)((char *)config + config->bLength) || intf->bInterfaceClass != 0x03)
++        return;
++    ds34pad[pad].hid_intf = intf->bInterfaceNumber;
++    if (h + 9 <= end && h[0] >= 9 && h[1] == PAD_HID_DT && h[6] == PAD_HID_DT_REPORT)
++        ds34pad[pad].hid_len = h[7] | h[8] << 8;
++}
++
++static u8 hid_desc[PAD_HID_DESC_MAX] __attribute((aligned(4))); // build 175: where a report descriptor lands, never read
++
++// build 175: once SET_IDLE is answered, taken or refused, the report descriptor (asked only then: a refusal halts the pad's
++// control pipe, and usbd drops what was queued behind it)
++static void hid_desc_ask(int result, int count, void *arg)
++{
++    int pad = (int)arg, len = ds34pad[pad].hid_len;
++
++    (void)result;
++    (void)count;
++    if (ds34pad[pad].controlEndp < 0 || ds34pad[pad].hid_intf == PAD_HID_NONE || len == 0)
++        return;
++    UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_IN | USB_TYPE_STANDARD | USB_RECIP_INTERFACE, USB_REQ_GET_DESCRIPTOR, PAD_HID_DT_REPORT << 8,
++                       ds34pad[pad].hid_intf, len < PAD_HID_DESC_MAX ? len : PAD_HID_DESC_MAX, hid_desc, NULL, NULL);
++}
++
++static void hid_start(int pad) // build 175: SET_IDLE 0 on the pad's own interface, then (hid_desc_ask) its report descriptor
++{
++    if (ds34pad[pad].hid_intf != PAD_HID_NONE)
++        UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_OUT | USB_TYPE_CLASS | USB_RECIP_INTERFACE, USB_REQ_SET_IDLE, 0, ds34pad[pad].hid_intf, 0, NULL,
++                           hid_desc_ask, (void *)pad);
++}
++
+ /* RIPPS2 build 174: the pads PADEMU reads with its own decoders. Every other device a profile names is a generic one, Sony's
+    too: a DualSense, the PS3 Guitar Hero and Rock Band drums, the DJ Hero turntable, the PlayStation Classic pad (until 174 a
+    profile for one of those was read as a DualShock 4). */
+@@ -234,6 +275,7 @@ int usb_connect(int devId)
+     ds34pad[pad].pid = device->idProduct;
+     ds34pad[pad].gip = PAD_IS_GIP(interface);   // build 168
+     ds34pad[pad].xkind = PAD_XKIND(interface); // build 174
++    hidStartOf(pad, config, interface);        // build 175
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN; // checked first: its PID would otherwise fall through to DS4
+         epCount = interface->bNumEndpoints - 1;
+@@ -380,6 +422,7 @@ static void usb_config_set(int result, int count, void *arg)
+         // as many copies hang on a packet they do not know
+         if (padProfiles[ds34pad[pad].profile].flags & PAD_F_INIT_DS3)
+             DS3USB_init(pad);
++        hid_start(pad); // build 175: a HID pad found past other interfaces is asked what a PC asks it first
+         if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
+             gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
+         x360_start(pad); // build 174: an Xbox 360 pad or the wireless receiver (nothing for the others)
+diff --git a/modules/pademu/ds34usb.h b/modules/pademu/ds34usb.h
+index 330e787c..c0f4a2e1 100644
+--- a/modules/pademu/ds34usb.h
++++ b/modules/pademu/ds34usb.h
+@@ -39,6 +39,8 @@ typedef struct _usb_ds34
+     u16 vid, pid;    // RIPPS2 build 165: as the device said at connect (the in-game menu's CONTROLLERS page)
+     u8 gip;          // RIPPS2 build 168: an Xbox One / Series pad (PAD_IS_GIP)
+     u8 xkind;        // RIPPS2 build 174: an Xbox 360 pad, the 360 wireless receiver, an original Xbox pad (PAD_X_*)
++    u8 hid_intf;     // RIPPS2 build 175: a HID pad found past other interfaces, its interface's number, or PAD_HID_NONE
++    u16 hid_len;     // RIPPS2 build 175: its report descriptor's length, 0 when its HID descriptor does not say
+     union
+     {
+         struct ds2report ds2;
+diff --git a/modules/pademu/padprofile.h b/modules/pademu/padprofile.h
+index 3f4a2821..32fc00bc 100644
+--- a/modules/pademu/padprofile.h
++++ b/modules/pademu/padprofile.h
+@@ -57,6 +57,15 @@ enum { PAD_X_NONE = 0, PAD_X_360, PAD_X_360W, PAD_X_OG };
+ #define PAD_IS_BOOT(i)  ((i)->bInterfaceClass == 0x03 && (i)->bInterfaceSubClass == 1 && ((i)->bInterfaceProtocol == 1 || (i)->bInterfaceProtocol == 2))
+ #define PAD_IS_INPUT(i) ((i)->bNumEndpoints > 0 && ((i)->bInterfaceClass == 0x03 || PAD_XKIND(i) != PAD_X_NONE || PAD_IS_GIP(i)))
+ 
++// build 175 (Davor000, 12/20: the HORI Fighting Stick Alpha in PS4 and PS5 mode was found past its headset's audio, but sent
++// nothing): what a PC asks a HID pad before it reads it, on the pad's own interface: SET_IDLE 0, then its report descriptor
++// (GET_DESCRIPTOR, type 0x22, as long as the HID descriptor right after the interface, type 0x21, says). Windows and Linux ask
++// every HID pad; RIPPS2 asks a HID pad found past other interfaces, as no build before 174 read one. The answer is not used
++#define PAD_HID_DT        0x21
++#define PAD_HID_DT_REPORT 0x22
++#define PAD_HID_DESC_MAX  512 // a DualShock 4's is 507 bytes, a DualSense's 273; a longer one is asked for its first 512
++#define PAD_HID_NONE      0xFF
++
+ extern pad_def_t padProfiles[PAD_DEFS_MAX];
+ extern int padProfileCount;
+ extern unsigned char padGameMap[PAD_B_COUNT]; // build 165: the in-game menu changes them (pademu_control)
