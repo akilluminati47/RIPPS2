@@ -1,5 +1,31 @@
 # RIPPS2 changelog
 
+## Build 174 (beta, v1.7.4-beta): fight sticks, Xbox pads of every generation, and Sony's other devices
+
+- **A pad with a headset jack is found** (Davor000's report: a HORI Fighting Stick Alpha in PS4 or PS5 mode was "not a
+  pad (USB class 01)"). Such a pad puts its audio first and the pad after it, and RIPPS2 looked only at the first part.
+  It now reads a pad through its first HID or Xbox part, in Set Up A USB Pad and in games. Keyboards, mice and the pads
+  that worked before are judged as they were. The DualSense and most PS4 and PS5 fight sticks and wheels are built the
+  same way.
+- **Some XInput pads report only once they are asked** (the same stick in PC mode, 0F0D:01FB, was found but never sent
+  a button). An Xbox 360 style pad is now asked what a PC asks first, as Linux has done for every such pad since 2023,
+  and its ring lights at its port's player. Its LED and rumble reports no longer read as the d-pad held.
+- **The Xbox 360 wireless receiver and original Xbox pads** (through an adapter: pads, arcade sticks, dance pads, a
+  GP2040-CE board in that mode) are pads now, each set up on the screen by itself like an XInput pad. The receiver's
+  first pad plays.
+- **Xbox One and Series pads are started as Linux starts them now**: every one is sent its LED and "auth done" packets
+  (build 171 sent them to PDP's alone), HORI's HORIPAD ONE and PDP's Titanfall 2 pad an acknowledgement first, each
+  packet numbered in order.
+- **Sony's other devices can be set up like any pad**: a DualSense (in a build without DualSense support), the DualSense
+  Edge, PS3 drums, the DJ Hero turntable, the PlayStation Classic pad. Set Up A USB Pad said "a Sony device this screen
+  cannot set up", and in games a profile for one was read as a DualShock 4.
+- Behind it: a look across fight sticks, wheels, pedals, flight sticks, guitars, drums and dance pads, and how each
+  shows itself over USB (docs/plans/usb-controllers.md), with what is left for later.
+- Checked on the PC: built as CI builds it (no new warnings), and the host tests pass (269). test_ripps2_build174.py runs
+  the pad finder over the stick's three modes, a DualSense, an original Xbox pad, the receiver, a keyboard, a mouse, a
+  headset and the pads that worked before; the packets each Xbox pad is sent, in order; the report filter; and the two
+  new layouts. Not on a real PS2 with these pads yet.
+
 ## Build 173 (beta, v1.7.3-beta): the internal HDD is parked at power off
 
 - **The internal HDD is parked before a game turns the console off** (GabrielEleres's report: the in-game menu's power

@@ -1,0 +1,566 @@
+diff --git a/modules/ds34usb/iop/ds34usb.c b/modules/ds34usb/iop/ds34usb.c
+index ac4db551..06cc8c0f 100644
+--- a/modules/ds34usb/iop/ds34usb.c
++++ b/modules/ds34usb/iop/ds34usb.c
+@@ -65,31 +65,65 @@ static u8 gen_buf[MAX_PADS][MAX_BUFFER_SIZE] __attribute((aligned(4))); // build
+ static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON;    // build 168: its own, nothing waits for it
+ // build 171: what some GIP pads want after power-on before they report (padprofile.h), each its own buffer, as nothing waits
+ static u8 gip_s_init[] __attribute((aligned(4))) = PAD_GIP_S_INIT;
+-static u8 gip_pdp_led[] __attribute((aligned(4))) = PAD_GIP_PDP_LED;
+-static u8 gip_pdp_auth[] __attribute((aligned(4))) = PAD_GIP_PDP_AUTH;
++static u8 gip_led[] __attribute((aligned(4))) = PAD_GIP_LED;
++static u8 gip_auth[] __attribute((aligned(4))) = PAD_GIP_AUTH;
++static u8 gip_hori_ack[] __attribute((aligned(4))) = PAD_GIP_HORI_ACK; // build 174
+ static u8 gip_rumble_on[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_ON;
+ static u8 gip_rumble_off[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_OFF;
+ 
+-static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (build 171)
++static void gip_send(int ep, u8 *packet, int size, u8 *seq) // build 174: with the next sequence number, as xpad numbers them
+ {
+-    UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);
+-    if (PAD_GIP_NEEDS_S(vid, pid)) {
++    packet[2] = (*seq)++;
++    UsbInterruptTransfer(ep, packet, size, NULL, NULL);
++}
++
++static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (builds 171, 174)
++{
++    u8 seq = 0;
++
++    if (PAD_GIP_NEEDS_HORI_ACK(vid, pid)) { // build 174: before anything else, as xpad sends it
++        gip_send(ep, gip_hori_ack, sizeof(gip_hori_ack), &seq);
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_s_init, sizeof(gip_s_init), NULL, NULL);
+     }
+-    if (PAD_GIP_NEEDS_PDP(vid, pid)) {
+-        DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_pdp_led, sizeof(gip_pdp_led), NULL, NULL);
++    gip_send(ep, gip_power_on, sizeof(gip_power_on), &seq);
++    if (PAD_GIP_NEEDS_S(vid, pid)) {
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_pdp_auth, sizeof(gip_pdp_auth), NULL, NULL);
++        gip_send(ep, gip_s_init, sizeof(gip_s_init), &seq);
+     }
++    DelayThread(10000); // build 174: every pad its LED and "auth done" (171: PDP's alone)
++    gip_send(ep, gip_led, sizeof(gip_led), &seq);
++    DelayThread(10000);
++    gip_send(ep, gip_auth, sizeof(gip_auth), &seq);
+     if (PAD_GIP_NEEDS_RUMBLE(vid, pid)) {
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_rumble_on, sizeof(gip_rumble_on), NULL, NULL);
++        gip_send(ep, gip_rumble_on, sizeof(gip_rumble_on), &seq);
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_rumble_off, sizeof(gip_rumble_off), NULL, NULL);
++        gip_send(ep, gip_rumble_off, sizeof(gip_rumble_off), &seq);
+     }
+ }
++
++// build 174: an Xbox 360 pad's and the wireless receiver's start (padprofile.h), each port its own LED packet
++static u8 x360_ask[PAD_X360_LEN] __attribute((aligned(4))); // where the XInput pad's answer lands, never read
++static u8 x360_led[MAX_PADS][4] __attribute((aligned(4)));
++static u8 x360w_ask[] __attribute((aligned(4))) = PAD_X360W_ASK;
++static u8 x360w_led[MAX_PADS][12] __attribute((aligned(4)));
++
++/* RIPPS2 build 174 (Davor000, 12/20: a HORI Fighting Stick Alpha in PS4 or PS5 mode was "not a pad (USB class 01)"): the
++   interface a pad is read through. A pad with a headset jack puts its audio first, so the first interface (alternate 0) that
++   is HID, XInput or GIP with endpoints is the pad's. A device whose first is a boot keyboard or mouse stays that, and one with
++   none of them is judged by its first, as before. */
++static UsbInterfaceDescriptor *padInterface(int devId, UsbConfigDescriptor *config)
++{
++    UsbInterfaceDescriptor *first = (UsbInterfaceDescriptor *)((char *)config + config->bLength), *i;
++    const char *end = (const char *)config + (((u8 *)config)[2] | ((u8 *)config)[3] << 8); // wTotalLength
++
++    if (first->bDescriptorType == USB_DT_INTERFACE && PAD_IS_BOOT(first))
++        return first;
++    for (i = first; i != NULL && (const char *)i < end; i = (UsbInterfaceDescriptor *)UsbGetDeviceStaticDescriptor(devId, i, USB_DT_INTERFACE))
++        if (i->bDescriptorType == USB_DT_INTERFACE && i->bAlternateSetting == 0 && !PAD_IS_BOOT(i) && PAD_IS_INPUT(i))
++            return i;
++    return first;
++}
+ static int pads_learn = 0; // build 129: Set Up A USB Pad is open, so a HID pad with no profile is taken too
+ 
+ int usb_probe(int devId);
+@@ -130,6 +164,31 @@ static int Rumble(u8 lrum, u8 rrum, int pad);
+ 
+ ds34usb_device ds34pad[MAX_PADS];
+ 
++static void x360_start(int pad) // build 174: what an Xbox 360 pad or the wireless receiver is sent as it starts (padprofile.h)
++{
++    static const u8 led[] = PAD_X360_LED, wled[] = PAD_X360W_LED;
++    int i, ep = ds34pad[pad].outEndp;
++
++    if (ds34pad[pad].xkind == PAD_X_360) { // the question some third-party pads wait for, then the ring lit at the port's player
++        UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_IN | USB_TYPE_VENDOR | USB_RECIP_INTERFACE, PAD_X360_ASK, PAD_X360_VALUE, 0,
++                           PAD_X360_LEN, x360_ask, NULL, NULL);
++        if (ep >= 0) {
++            for (i = 0; i < (int)sizeof(led); i++)
++                x360_led[pad][i] = led[i];
++            x360_led[pad][2] += pad;
++            DelayThread(10000);
++            UsbInterruptTransfer(ep, x360_led[pad], sizeof(led), NULL, NULL);
++        }
++    } else if (ds34pad[pad].xkind == PAD_X_360W && ep >= 0) { // each pad asked to say it is there, then the same LED
++        UsbInterruptTransfer(ep, x360w_ask, sizeof(x360w_ask), NULL, NULL);
++        for (i = 0; i < (int)sizeof(wled); i++)
++            x360w_led[pad][i] = wled[i];
++        x360w_led[pad][3] += pad;
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, x360w_led[pad], sizeof(wled), NULL, NULL);
++    }
++}
++
+ static int padFreePort(void)
+ {
+     int pad;
+@@ -173,6 +232,18 @@ static int learn_connect(int devId)
+     return r;
+ }
+ 
++/* RIPPS2 build 174: the pads ds34usb reads with its own decoders. Every other device is a generic one, Sony's too: a
++   DualSense in a build without DUALSENSE, the PS3 Guitar Hero and Rock Band drums, the DJ Hero turntable, the PlayStation
++   Classic pad. Until 174 those were "a Sony device this screen cannot set up". */
++static int padNative(unsigned vid, unsigned pid)
++{
++    return vid == DS34_VID && (pid == DS3_PID || pid == DS4_PID || pid == DS4_PID_SLIM
++#ifdef DS5_ENABLE
++                               || pid == DS5_PID
++#endif
++                              );
++}
++
+ static int padProbe(int devId, int learning)
+ {
+     UsbDeviceDescriptor *device = NULL;
+@@ -185,11 +256,7 @@ static int padProbe(int devId, int learning)
+         return 0;
+     }
+ 
+-    if (device->idVendor == DS34_VID && (device->idProduct == DS3_PID || device->idProduct == DS4_PID || device->idProduct == DS4_PID_SLIM
+-#ifdef DS5_ENABLE
+-                                         || device->idProduct == DS5_PID
+-#endif
+-                                         ))
++    if (padNative(device->idVendor, device->idProduct))
+         return 1;
+ 
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID)
+@@ -198,8 +265,8 @@ static int padProbe(int devId, int learning)
+     // RIPPS2 build 129: a pad the user's .pad profiles describe, or, while Set Up A USB Pad is open, any HID device that is
+     // not a boot keyboard or mouse (the Sony pads above keep their own decoders). Build 166: an Xbox-style (XInput) pad too;
+     // a pad with no profile only through the setup screen's own registration (learn_driver), and what that one is offered
+-    // is noted for the screen (seenNote)
+-    if (device->idVendor != DS34_VID && device->idVendor != SONY_VID) {
++    // is noted for the screen (seenNote). Build 174: Sony's other devices too (padNative)
++    {
+         UsbConfigDescriptor *config;
+         UsbInterfaceDescriptor *intf;
+         int profiled = padProfileFind(device->idVendor, device->idProduct) >= 0, verdict;
+@@ -207,12 +274,10 @@ static int padProbe(int devId, int learning)
+         config = (UsbConfigDescriptor *)UsbGetDeviceStaticDescriptor(devId, device, USB_DT_CONFIG);
+         if (config == NULL)
+             return 0;
+-        intf = (UsbInterfaceDescriptor *)((char *)config + config->bLength);
+-        if (intf->bInterfaceClass == 0x03 && intf->bInterfaceSubClass == 1 && (intf->bInterfaceProtocol == 1 || intf->bInterfaceProtocol == 2))
++        intf = padInterface(devId, config); // build 174: the pad's own interface, past a headset's audio
++        if (PAD_IS_BOOT(intf))
+             verdict = intf->bInterfaceProtocol == 1 ? SEEN_KEYBOARD : SEEN_MOUSE;
+-        else if (intf->bNumEndpoints > 0 && (intf->bInterfaceClass == 0x03 || // HID
+-                                             (intf->bInterfaceClass == 0xFF && intf->bInterfaceSubClass == 0x5D && intf->bInterfaceProtocol == 0x01) || // XInput
+-                                             PAD_IS_GIP(intf))) // build 168: Xbox One / Series
++        else if (PAD_IS_INPUT(intf)) // HID, Xbox 360 (174: its wireless receiver, the original Xbox's), (168) Xbox One / Series
+             verdict = SEEN_PAD;
+         else
+             verdict = SEEN_OTHER;
+@@ -224,10 +289,6 @@ static int padProbe(int devId, int learning)
+             seenNote(device, intf, verdict);
+         return verdict == SEEN_PAD && (profiled || (learning && pads_learn));
+     }
+-
+-    if (learning && pads_learn)
+-        seenNote(device, NULL, SEEN_SONY);
+-    return 0;
+ }
+ 
+ int usb_connect(int devId)
+@@ -261,16 +322,19 @@ int usb_connect(int devId)
+     device = (UsbDeviceDescriptor *)UsbGetDeviceStaticDescriptor(devId, NULL, USB_DT_DEVICE);
+     config = (UsbConfigDescriptor *)UsbGetDeviceStaticDescriptor(devId, device, USB_DT_CONFIG);
+     interface = (UsbInterfaceDescriptor *)((char *)config + config->bLength);
++    if (!padNative(device->idVendor, device->idProduct))
++        interface = padInterface(devId, config); // build 174: as probe took it (the first, unless audio comes before it)
+ 
+     ds34pad[pad].profile = -1;
+     ds34pad[pad].vid = device->idVendor;
+     ds34pad[pad].pid = device->idProduct;
+     ds34pad[pad].gip = PAD_IS_GIP(interface);
++    ds34pad[pad].xkind = PAD_XKIND(interface); // build 174
+     ds34pad[pad].raw_len = 0;
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN;
+         epCount = interface->bNumEndpoints - 1;
+-    } else if (device->idVendor != DS34_VID && device->idVendor != SONY_VID) {
++    } else if (!padNative(device->idVendor, device->idProduct)) { // build 174: Sony's other devices too
+         ds34pad[pad].type = GENERIC; // build 129: probe took it, so it has a profile or the setup screen is open
+         ds34pad[pad].profile = padProfileFind(device->idVendor, device->idProduct);
+         epCount = interface->bNumEndpoints - 1;
+@@ -294,7 +358,14 @@ int usb_connect(int devId)
+         return 1;
+     }
+ 
+-    endpoint = (UsbEndpointDescriptor *)UsbGetDeviceStaticDescriptor(devId, NULL, USB_DT_ENDPOINT);
++    // build 174: a pad's endpoints follow its own interface (the same first endpoint as before when that is the first); the
++    // DualShock 4 and DualSense, whose interface counts none, are walked from the first endpoint of all as before
++    endpoint = (UsbEndpointDescriptor *)UsbGetDeviceStaticDescriptor(devId, ds34pad[pad].type == DS4 || ds34pad[pad].type == DS5 ? NULL : interface,
++                                                                      USB_DT_ENDPOINT);
++    if (endpoint == NULL) {
++        usb_release(pad);
++        return 1;
++    }
+ 
+     do {
+         if (endpoint->bmAttributes == USB_ENDPOINT_XFER_INT) {
+@@ -424,6 +495,7 @@ static void usb_config_set(int result, int count, void *arg)
+             DS3USB_init(pad);
+         if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
+             gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
++        x360_start(pad); // build 174: an Xbox 360 pad or the wireless receiver (nothing for the others)
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+@@ -467,6 +539,8 @@ static void genericReport(int pad) // build 129
+         n = MAX_BUFFER_SIZE;
+     if (ds34pad[pad].gip && gen_buf[pad][0] != PAD_GIP_INPUT) // build 168: a keep-alive or the guide button, not input
+         return;
++    if (!PAD_X_IS_INPUT(ds34pad[pad].xkind, gen_buf[pad])) // build 174: an Xbox 360 pad's LED or rumble state, a receiver's news
++        return;
+     mips_memcpy(ds34pad[pad].raw, gen_buf[pad], n);
+     ds34pad[pad].raw_len = (u8)n;
+     ds34pad[pad].raw_seq++;
+diff --git a/modules/ds34usb/iop/ds34usb.h b/modules/ds34usb/iop/ds34usb.h
+index 19847558..67e3c3da 100644
+--- a/modules/ds34usb/iop/ds34usb.h
++++ b/modules/ds34usb/iop/ds34usb.h
+@@ -41,6 +41,7 @@ typedef struct _usb_ds34
+     int data_sema;
+     u16 vid, pid;
+     u8 gip; // build 168: an Xbox One / Series pad (PAD_IS_GIP)
++    u8 xkind; // build 174: an Xbox 360 pad, the 360 wireless receiver, an original Xbox pad (PAD_X_*), or none
+     u8 raw_len;
+     u8 raw_seq;
+     u8 raw[MAX_BUFFER_SIZE];
+diff --git a/modules/pademu/ds34usb.c b/modules/pademu/ds34usb.c
+index 17ec2c31..e0b3922f 100644
+--- a/modules/pademu/ds34usb.c
++++ b/modules/pademu/ds34usb.c
+@@ -60,32 +60,66 @@ static u8 data_buf[MAX_PADS][MAX_BUFFER_SIZE + 32] __attribute((aligned(4)));
+ static u8 gip_power_on[] __attribute((aligned(4))) = PAD_GIP_POWER_ON; // RIPPS2 build 168: its own, nothing waits for it
+ // build 171: what some GIP pads want after power-on before they report (padprofile.h), each its own buffer, as nothing waits
+ static u8 gip_s_init[] __attribute((aligned(4))) = PAD_GIP_S_INIT;
+-static u8 gip_pdp_led[] __attribute((aligned(4))) = PAD_GIP_PDP_LED;
+-static u8 gip_pdp_auth[] __attribute((aligned(4))) = PAD_GIP_PDP_AUTH;
++static u8 gip_led[] __attribute((aligned(4))) = PAD_GIP_LED;
++static u8 gip_auth[] __attribute((aligned(4))) = PAD_GIP_AUTH;
++static u8 gip_hori_ack[] __attribute((aligned(4))) = PAD_GIP_HORI_ACK; // build 174
+ static u8 gip_rumble_on[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_ON;
+ static u8 gip_rumble_off[] __attribute((aligned(4))) = PAD_GIP_RUMBLE_OFF;
+ 
+-static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (build 171)
++static void gip_send(int ep, u8 *packet, int size, u8 *seq) // build 174: with the next sequence number, as xpad numbers them
+ {
+-    UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);
+-    if (PAD_GIP_NEEDS_S(vid, pid)) {
++    packet[2] = (*seq)++;
++    UsbInterruptTransfer(ep, packet, size, NULL, NULL);
++}
++
++static void gip_start(int ep, u16 vid, u16 pid) // build 168's power-on, then what this pad wants more (builds 171, 174)
++{
++    u8 seq = 0;
++
++    if (PAD_GIP_NEEDS_HORI_ACK(vid, pid)) { // build 174: before anything else, as xpad sends it
++        gip_send(ep, gip_hori_ack, sizeof(gip_hori_ack), &seq);
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_s_init, sizeof(gip_s_init), NULL, NULL);
+     }
+-    if (PAD_GIP_NEEDS_PDP(vid, pid)) {
+-        DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_pdp_led, sizeof(gip_pdp_led), NULL, NULL);
++    gip_send(ep, gip_power_on, sizeof(gip_power_on), &seq);
++    if (PAD_GIP_NEEDS_S(vid, pid)) {
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_pdp_auth, sizeof(gip_pdp_auth), NULL, NULL);
++        gip_send(ep, gip_s_init, sizeof(gip_s_init), &seq);
+     }
++    DelayThread(10000); // build 174: every pad its LED and "auth done" (171: PDP's alone)
++    gip_send(ep, gip_led, sizeof(gip_led), &seq);
++    DelayThread(10000);
++    gip_send(ep, gip_auth, sizeof(gip_auth), &seq);
+     if (PAD_GIP_NEEDS_RUMBLE(vid, pid)) {
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_rumble_on, sizeof(gip_rumble_on), NULL, NULL);
++        gip_send(ep, gip_rumble_on, sizeof(gip_rumble_on), &seq);
+         DelayThread(10000);
+-        UsbInterruptTransfer(ep, gip_rumble_off, sizeof(gip_rumble_off), NULL, NULL);
++        gip_send(ep, gip_rumble_off, sizeof(gip_rumble_off), &seq);
+     }
+ }
+ 
++// build 174: an Xbox 360 pad's and the wireless receiver's start (padprofile.h), each port its own LED packet
++static u8 x360_ask[PAD_X360_LEN] __attribute((aligned(4))); // where the XInput pad's answer lands, never read
++static u8 x360_led[MAX_PADS][4] __attribute((aligned(4)));
++static u8 x360w_ask[] __attribute((aligned(4))) = PAD_X360W_ASK;
++static u8 x360w_led[MAX_PADS][12] __attribute((aligned(4)));
++
++/* RIPPS2 build 174 (Davor000, 12/20: a HORI Fighting Stick Alpha in PS4 or PS5 mode was "not a pad (USB class 01)"): the
++   interface a profiled pad is read through. A pad with a headset jack puts its audio first, so the first interface (alternate
++   0) that is HID, XInput or GIP with endpoints is the pad's; a device with none of them is read through its first, as before.
++   The menu's ds34usb takes the same one. */
++static UsbInterfaceDescriptor *padInterface(int devId, UsbConfigDescriptor *config)
++{
++    UsbInterfaceDescriptor *first = (UsbInterfaceDescriptor *)((char *)config + config->bLength), *i;
++    const char *end = (const char *)config + (((u8 *)config)[2] | ((u8 *)config)[3] << 8); // wTotalLength
++
++    if (first->bDescriptorType == USB_DT_INTERFACE && PAD_IS_BOOT(first))
++        return first;
++    for (i = first; i != NULL && (const char *)i < end; i = (UsbInterfaceDescriptor *)UsbGetDeviceStaticDescriptor(devId, i, USB_DT_INTERFACE))
++        if (i->bDescriptorType == USB_DT_INTERFACE && i->bAlternateSetting == 0 && !PAD_IS_BOOT(i) && PAD_IS_INPUT(i))
++            return i;
++    return first;
++}
++
+ int usb_probe(int devId);
+ int usb_connect(int devId);
+ int usb_disconnect(int devId);
+@@ -101,6 +135,41 @@ static int LEDRumble(u8 *led, u8 lrum, u8 rrum, int pad);
+ 
+ ds34usb_device ds34pad[MAX_PADS];
+ 
++static void x360_start(int pad) // build 174: what an Xbox 360 pad or the wireless receiver is sent as it starts (padprofile.h)
++{
++    static const u8 led[] = PAD_X360_LED, wled[] = PAD_X360W_LED;
++    int i, ep = ds34pad[pad].outEndp;
++
++    if (ds34pad[pad].xkind == PAD_X_360) { // the question some third-party pads wait for, then the ring lit at the port's player
++        UsbControlTransfer(ds34pad[pad].controlEndp, USB_DIR_IN | USB_TYPE_VENDOR | USB_RECIP_INTERFACE, PAD_X360_ASK, PAD_X360_VALUE, 0,
++                           PAD_X360_LEN, x360_ask, NULL, NULL);
++        if (ep >= 0) {
++            for (i = 0; i < (int)sizeof(led); i++)
++                x360_led[pad][i] = led[i];
++            x360_led[pad][2] += pad;
++            DelayThread(10000);
++            UsbInterruptTransfer(ep, x360_led[pad], sizeof(led), NULL, NULL);
++        }
++    } else if (ds34pad[pad].xkind == PAD_X_360W && ep >= 0) { // each pad asked to say it is there, then the same LED
++        UsbInterruptTransfer(ep, x360w_ask, sizeof(x360w_ask), NULL, NULL);
++        for (i = 0; i < (int)sizeof(wled); i++)
++            x360w_led[pad][i] = wled[i];
++        x360w_led[pad][3] += pad;
++        DelayThread(10000);
++        UsbInterruptTransfer(ep, x360w_led[pad], sizeof(wled), NULL, NULL);
++    }
++}
++
++/* RIPPS2 build 174: the pads PADEMU reads with its own decoders. Every other device a profile names is a generic one, Sony's
++   too: a DualSense, the PS3 Guitar Hero and Rock Band drums, the DJ Hero turntable, the PlayStation Classic pad (until 174 a
++   profile for one of those was read as a DualShock 4). */
++static int padNative(unsigned vid, unsigned pid)
++{
++    return (vid == DS34_VID && (pid == DS3_PID || pid == DS4_PID || pid == DS4_PID_SLIM)) ||
++           (vid == SONY_VID && (pid == GUITAR_HERO_PS3_PID || pid == ROCK_BAND_PS3_PID));
++}
++
++
+ int usb_probe(int devId)
+ {
+     UsbDeviceDescriptor *device = NULL;
+@@ -113,11 +182,7 @@ int usb_probe(int devId)
+         return 0;
+     }
+ 
+-    if (device->idVendor == SONY_VID && (device->idProduct == GUITAR_HERO_PS3_PID || device->idProduct == ROCK_BAND_PS3_PID)) {
+-        return 1;
+-    }
+-
+-    if (device->idVendor == DS34_VID && (device->idProduct == DS3_PID || device->idProduct == DS4_PID || device->idProduct == DS4_PID_SLIM))
++    if (padNative(device->idVendor, device->idProduct)) // build 174: the DualShock 3 and 4, the PS3 guitars
+         return 1;
+ 
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID)
+@@ -161,15 +226,18 @@ int usb_connect(int devId)
+     device = (UsbDeviceDescriptor *)UsbGetDeviceStaticDescriptor(devId, NULL, USB_DT_DEVICE);
+     config = (UsbConfigDescriptor *)UsbGetDeviceStaticDescriptor(devId, device, USB_DT_CONFIG);
+     interface = (UsbInterfaceDescriptor *)((char *)config + config->bLength);
++    if (!padNative(device->idVendor, device->idProduct))
++        interface = padInterface(devId, config); // build 174: the first, unless audio comes before it
+ 
+     ds34pad[pad].profile = -1;
+     ds34pad[pad].vid = device->idVendor; // build 165
+     ds34pad[pad].pid = device->idProduct;
+-    ds34pad[pad].gip = PAD_IS_GIP(interface); // build 168
++    ds34pad[pad].gip = PAD_IS_GIP(interface);   // build 168
++    ds34pad[pad].xkind = PAD_XKIND(interface); // build 174
+     if (device->idVendor == SHANWAN_VID && device->idProduct == SHANWAN_PS3_PID) {
+         ds34pad[pad].type = SHANWAN; // checked first: its PID would otherwise fall through to DS4
+         epCount = interface->bNumEndpoints - 1;
+-    } else if ((device->idVendor != DS34_VID && device->idVendor != SONY_VID) &&
++    } else if (!padNative(device->idVendor, device->idProduct) && // build 174: Sony's other devices too
+                (ds34pad[pad].profile = padProfileFind(device->idVendor, device->idProduct)) >= 0) {
+         ds34pad[pad].type = GENERIC; // RIPPS2 build 129: a profiled pad, read as its .pad says
+         epCount = interface->bNumEndpoints - 1;
+@@ -194,7 +262,13 @@ int usb_connect(int devId)
+         return 1;
+     }
+ 
+-    endpoint = (UsbEndpointDescriptor *)UsbGetDeviceStaticDescriptor(devId, NULL, USB_DT_ENDPOINT);
++    // build 174: a pad's endpoints follow its own interface (the same first endpoint as before when that is the first); the
++    // DualShock 4, whose interface counts none, is walked from the first endpoint of all as before
++    endpoint = (UsbEndpointDescriptor *)UsbGetDeviceStaticDescriptor(devId, ds34pad[pad].type == DS4 ? NULL : interface, USB_DT_ENDPOINT);
++    if (endpoint == NULL) {
++        usb_release(pad);
++        return 1;
++    }
+ 
+     do {
+         if (endpoint->bmAttributes == USB_ENDPOINT_XFER_INT) {
+@@ -308,6 +382,7 @@ static void usb_config_set(int result, int count, void *arg)
+             DS3USB_init(pad);
+         if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0) // build 168: lights it, and it starts reporting (171: gip_start)
+             gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);
++        x360_start(pad); // build 174: an Xbox 360 pad or the wireless receiver (nothing for the others)
+         ds34pad[pad].status |= DS34USB_STATE_RUNNING;
+         SignalSema(ds34pad[pad].sema);
+         return;
+@@ -362,6 +437,8 @@ static void readReport(u8 *data, int pad_idx)
+     if (pad->type == GENERIC) { // RIPPS2 build 129: its .pad profile reads the report (any byte can be 0)
+         if (pad->gip && data[0] != PAD_GIP_INPUT) // build 168: a keep-alive or the guide button, not input
+             return;
++        if (!PAD_X_IS_INPUT(pad->xkind, data)) // build 174: an Xbox 360 pad's LED or rumble state, a receiver's news
++            return;
+         padProfileDecode(pad->profile, data, MAX_BUFFER_SIZE, &pad->ds2);
+         padGameMapApply(&pad->ds2);
+         padMacroPerform(&pad->ds2, 0);
+diff --git a/modules/pademu/ds34usb.h b/modules/pademu/ds34usb.h
+index 47bc9e00..330e787c 100644
+--- a/modules/pademu/ds34usb.h
++++ b/modules/pademu/ds34usb.h
+@@ -38,6 +38,7 @@ typedef struct _usb_ds34
+     s8 profile;      // RIPPS2 build 129: GENERIC's .pad profile
+     u16 vid, pid;    // RIPPS2 build 165: as the device said at connect (the in-game menu's CONTROLLERS page)
+     u8 gip;          // RIPPS2 build 168: an Xbox One / Series pad (PAD_IS_GIP)
++    u8 xkind;        // RIPPS2 build 174: an Xbox 360 pad, the 360 wireless receiver, an original Xbox pad (PAD_X_*)
+     union
+     {
+         struct ds2report ds2;
+diff --git a/modules/pademu/padprofile.h b/modules/pademu/padprofile.h
+index fbeac7eb..3f4a2821 100644
+--- a/modules/pademu/padprofile.h
++++ b/modules/pademu/padprofile.h
+@@ -14,17 +14,48 @@
+ #define PAD_GIP_INPUT     0x20
+ #define PAD_GIP_POWER_ON  {0x05, 0x20, 0x00, 0x01, 0x00}
+ // build 171 (freergam3r, 11/18: an Xbox One pad lit up but gave no input): some pads want more after power-on before they
+-// report. The One S and Elite 2 (045E:02EA, 0B00, after being used over Bluetooth) a second power packet; PDP's wired pads
+-// (VID 0E6F) their LED and auth packets; some PowerA pads (24C6:541A, 542A, 543A) a rumble start and stop. The protocol's
+-// bytes (command, 0x20 internal or 0x00, a sequence number, the payload's length, the payload), each sent once
++// report. The One S and Elite 2 (045E:02EA, 0B00, after being used over Bluetooth) a second power packet; some PowerA pads
++// (24C6:541A, 542A, 543A) a rumble start and stop. The protocol's bytes (command, 0x20 internal or 0x00, a sequence number,
++// the payload's length, the payload), each sent once. Build 174, as Linux's xpad sends them now: every pad its LED and
++// "auth done" packets (171 sent them to PDP's alone), and HORI's HORIPAD ONE (0F0D:0067) and PDP's Titanfall 2 pad
++// (0E6F:0165) an acknowledgement of their identity before anything else. Each goes with the next sequence number (gip_send)
+ #define PAD_GIP_S_INIT     {0x05, 0x20, 0x01, 0x0F, 0x06}
+-#define PAD_GIP_PDP_LED    {0x0A, 0x20, 0x01, 0x03, 0x00, 0x01, 0x14}
+-#define PAD_GIP_PDP_AUTH   {0x06, 0x20, 0x02, 0x02, 0x01, 0x00}
++#define PAD_GIP_LED        {0x0A, 0x20, 0x01, 0x03, 0x00, 0x01, 0x14}
++#define PAD_GIP_AUTH       {0x06, 0x20, 0x02, 0x02, 0x01, 0x00}
++#define PAD_GIP_HORI_ACK   {0x01, 0x20, 0x00, 0x09, 0x00, 0x04, 0x20, 0x3A, 0x00, 0x00, 0x00, 0x80, 0x00}
+ #define PAD_GIP_RUMBLE_ON  {0x09, 0x00, 0x01, 0x09, 0x00, 0x0F, 0x00, 0x00, 0x1D, 0x1D, 0xFF, 0x00, 0x00}
+ #define PAD_GIP_RUMBLE_OFF {0x09, 0x00, 0x02, 0x09, 0x00, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+-#define PAD_GIP_NEEDS_S(v, p)      ((v) == 0x045E && ((p) == 0x02EA || (p) == 0x0B00))
+-#define PAD_GIP_NEEDS_PDP(v, p)    ((v) == 0x0E6F)
+-#define PAD_GIP_NEEDS_RUMBLE(v, p) ((v) == 0x24C6 && ((p) == 0x541A || (p) == 0x542A || (p) == 0x543A))
++#define PAD_GIP_NEEDS_S(v, p)        ((v) == 0x045E && ((p) == 0x02EA || (p) == 0x0B00))
++#define PAD_GIP_NEEDS_RUMBLE(v, p)   ((v) == 0x24C6 && ((p) == 0x541A || (p) == 0x542A || (p) == 0x543A))
++#define PAD_GIP_NEEDS_HORI_ACK(v, p) (((v) == 0x0F0D && (p) == 0x0067) || ((v) == 0x0E6F && (p) == 0x0165))
++
++// build 174 (Davor000, 12/20: a HORI Fighting Stick Alpha): an Xbox 360 style (XInput) pad is interface class FF, sub 5D,
++// protocol 01. Some third-party ones (HORI's among them, Linux's xpad found) send no input until they are asked what the
++// PC's own XInput driver asks first: a vendor read of 20 bytes (C1 01, value 0100, index 0). What it answers is not used
++#define PAD_IS_X360(i)  ((i)->bInterfaceClass == 0xFF && (i)->bInterfaceSubClass == 0x5D && (i)->bInterfaceProtocol == 0x01)
++#define PAD_X360_ASK    0x01
++#define PAD_X360_VALUE  0x0100
++#define PAD_X360_LEN    20
++// build 174: the Xbox 360 wireless receiver (an interface per pad, FF/5D/81: wireless pads, the Wireless Racing Wheel,
++// guitars and drums), and an original Xbox pad (XID, class 58 sub 42: OG pads through an adapter, its arcade sticks and dance
++// pads, a GP2040-CE board in that mode)
++#define PAD_IS_X360W(i) ((i)->bInterfaceClass == 0xFF && (i)->bInterfaceSubClass == 0x5D && (i)->bInterfaceProtocol == 0x81)
++#define PAD_IS_XID(i)   ((i)->bInterfaceClass == 0x58 && (i)->bInterfaceSubClass == 0x42)
++enum { PAD_X_NONE = 0, PAD_X_360, PAD_X_360W, PAD_X_OG };
++#define PAD_XKIND(i) (PAD_IS_X360(i) ? PAD_X_360 : PAD_IS_X360W(i) ? PAD_X_360W : PAD_IS_XID(i) ? PAD_X_OG : PAD_X_NONE)
++// what xpad sends them as they start: a wired 360 pad its ring's LED (01 03, then 2 + the player: that quadrant flashes,
++// then stays lit); the receiver a call for each pad to say it is there, then the same LED in its own packet
++#define PAD_X360_LED     {0x01, 0x03, 0x02}
++#define PAD_X360W_ASK    {0x08, 0x00, 0x0F, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
++#define PAD_X360W_LED    {0x00, 0x00, 0x08, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
++// which of their reports are input, as xpad reads them (any other leaves the last input as it was, as a GIP pad's not of
++// kind 0x20): a wired 360 pad's of type 0 (it also says its LED and rumble state, 01 03 0E and the like, which would read as
++// the d-pad held); the receiver's with byte 1 = 1 (a pad's state, its 360 report from byte 4, of type 0 there). An original
++// Xbox pad sends nothing but its input
++#define PAD_X_IS_INPUT(xk, r) ((xk) == PAD_X_360W ? (r)[1] == 0x01 && (r)[4] == 0x00 : (xk) == PAD_X_360 ? (r)[0] == 0x00 : 1)
++// a boot keyboard or mouse, and an interface a pad could be read through (HID, Xbox 360, OG Xbox or GIP, with endpoints)
++#define PAD_IS_BOOT(i)  ((i)->bInterfaceClass == 0x03 && (i)->bInterfaceSubClass == 1 && ((i)->bInterfaceProtocol == 1 || (i)->bInterfaceProtocol == 2))
++#define PAD_IS_INPUT(i) ((i)->bNumEndpoints > 0 && ((i)->bInterfaceClass == 0x03 || PAD_XKIND(i) != PAD_X_NONE || PAD_IS_GIP(i)))
+ 
+ extern pad_def_t padProfiles[PAD_DEFS_MAX];
+ extern int padProfileCount;
+diff --git a/src/gui.c b/src/gui.c
+index bf05c9ad..ef6131e7 100644
+--- a/src/gui.c
++++ b/src/gui.c
+@@ -6864,15 +6864,36 @@ static int padSetupSeen(char *note, int size, unsigned *padVid, unsigned *padPid
+     }
+     *padVid = b[10] | b[11] << 8;
+     *padPid = b[12] | b[13] << 8;
+-    *xinput = b[8] != 1 || b[9] != 0xFF ? 0 : b[14] == 0x5D && b[15] == 0x01 ? 1 : b[14] == 0x47 && b[15] == 0xD0 ? 2 : 0;
++    // build 174: 3 the Xbox 360 wireless receiver, 4 an original Xbox pad (XID)
++    *xinput = b[8] != 1 ? 0 : b[9] == 0x58 && b[14] == 0x42 ? 4 : b[9] != 0xFF ? 0 : b[14] == 0x5D && b[15] == 0x01 ? 1 :
++              b[14] == 0x47 && b[15] == 0xD0 ? 2 : b[14] == 0x5D && b[15] == 0x81 ? 3 : 0;
+     return b[16];
+ }
+ 
+ // an Xbox-style (XInput) pad's report is the same on every one, so it comes set up: the face buttons where the DualShock's
+ // are, the sticks signed and up inverted. Build 168: an Xbox One / Series pad (kind 2) too, from its input packet (0x20):
+-// buttons in bytes 4 and 5, each trigger 10 bits (byte 7 / 9 bit 1 = past half), sticks 16 bits from byte 10
++// buttons in bytes 4 and 5, each trigger 10 bits (byte 7 / 9 bit 1 = past half), sticks 16 bits from byte 10. Build 174:
++// the Xbox 360 wireless receiver (kind 3), whose pad's report is a wired one's from byte 4; an original Xbox pad (kind 4):
++// the d-pad, START, BACK and the stick presses in byte 2, A B X Y black white and the triggers a byte each from byte 4 (white
++// is L1, black R1), sticks 16 bits from byte 12
+ static int padSetupXInputText(char *text, int size, unsigned vid, unsigned pid, int kind)
+ {
++    if (kind == 4)
++        return snprintf(text, size,
++                        "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an original Xbox pad\n[Device]\nformat=%d\n"
++                        "name=Xbox pad %04X:%04X\ndecoder=generic\n[Buttons]\nselect=b2.5\nl3=b2.6\nr3=b2.7\nstart=b2.4\nup=b2.0\n"
++                        "right=b2.3\ndown=b2.1\nleft=b2.2\nl2=a10\nr2=a11\nl1=a9\nr1=a8\ntriangle=a7\ncircle=a5\ncross=a4\nsquare=a6\n"
++                        "[Axes]\ndpad=buttons\nlx=a13\nly=a15-\nrx=a17\nry=a19-\nsticks=signed\ndeadzone=12\n[Rumble]\nrumble=off\n"
++                        "led=off\ninit=off\n",
++                        PAD_FORMAT, vid, pid);
++    if (kind == 3)
++        return snprintf(text, size,
++                        "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an Xbox 360 wireless pad, through the "
++                        "receiver\n[Device]\nformat=%d\nname=Xbox 360 wireless %04X:%04X\ndecoder=generic\noffset=4\n[Buttons]\n"
++                        "select=b2.5\nl3=b2.6\nr3=b2.7\nstart=b2.4\nup=b2.0\nright=b2.3\ndown=b2.1\nleft=b2.2\nl2=a4\nr2=a5\nl1=b3.0\n"
++                        "r1=b3.1\ntriangle=b3.7\ncircle=b3.5\ncross=b3.4\nsquare=b3.6\n[Axes]\ndpad=buttons\nlx=a7\nly=a9-\nrx=a11\n"
++                        "ry=a13-\nsticks=signed\ndeadzone=12\n[Rumble]\nrumble=off\nled=off\ninit=off\n",
++                        PAD_FORMAT, vid, pid);
+     if (kind == 2)
+         return snprintf(text, size,
+                         "# Set up on the PS2 by RIPPS2 (Controllers > Set Up A USB Pad): an Xbox One / Series pad\n[Device]\nformat=%d\n"
+@@ -6993,7 +7014,7 @@ static void guiSetUpUsbPad(void)
+             if (p.len > 0) {
+                 vid = p.vid;
+                 pid = p.pid;
+-                xinput = seenVid == vid && seenPid == pid ? seenX : 0; // build 168: 1 XInput, 2 Xbox One / Series
++                xinput = seenVid == vid && seenPid == pid ? seenX : 0; // build 168: 1 XInput, 2 Xbox One / Series (174: 3, 4)
+                 break;
+             }
+             // taken, but many pads send nothing until something on them changes

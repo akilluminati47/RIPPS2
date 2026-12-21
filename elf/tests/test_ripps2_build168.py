@@ -36,13 +36,18 @@ for name, src, h in (('menu', menu, 'modules/ds34usb/iop/ds34usb.h'), ('pademu',
         fail.append(name + ': connect does not note a GIP pad')
     cs = body(src, 'static void usb_config_set(int result, int count, void *arg)\n{')
     gen = cs[cs.index('== GENERIC) {'):]
-    # build 171: gip_start sends the power-on packet first, then what some pads want more (PAD_GIP_NEEDS_*)
+    # build 171: gip_start sends the power-on packet first, then what some pads want more (PAD_GIP_NEEDS_*). Build 174: with
+    # a sequence number (gip_send), and before it only the identity acknowledgement the pads that need it are sent (test 174)
     start = body(src, 'static void gip_start(')
+    power = start.find('gip_send(ep, gip_power_on, sizeof(gip_power_on), &seq);')
     if 'if (ds34pad[pad].gip && ds34pad[pad].outEndp >= 0)' not in gen or \
             'gip_start(ds34pad[pad].outEndp, ds34pad[pad].vid, ds34pad[pad].pid);' not in gen[:gen.index('return;')] or \
-            not start.split('{', 1)[-1].lstrip().startswith('UsbInterruptTransfer(ep, gip_power_on, sizeof(gip_power_on), NULL, NULL);'):
+            power < 0 or re.sub(r'gip_send\(ep, gip_hori_ack, sizeof\(gip_hori_ack\), &seq\);', '', start[:power]).count('gip_send(') or \
+            'UsbInterruptTransfer(' in start[:power]:
         fail.append(name + ': a GIP pad is not sent the power-on packet')
-if 'PAD_IS_GIP(intf)' not in body(menu, 'static int padProbe(int devId, int learning)\n{'):
+# build 174: the probe asks PAD_IS_INPUT (HID, XInput or GIP) of the pad's own interface
+if 'PAD_IS_INPUT(intf)' not in body(menu, 'static int padProbe(int devId, int learning)\n{') or \
+        not re.search(r'#define PAD_IS_INPUT\(i\) .*PAD_IS_GIP\(i\)', ph):
     fail.append('menu: the setup screen is not offered GIP pads')
 gr = body(menu, 'static void genericReport(int pad)')
 if gr.find('if (ds34pad[pad].gip && gen_buf[pad][0] != PAD_GIP_INPUT)') < 0 or \

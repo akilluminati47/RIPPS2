@@ -42,7 +42,13 @@ if 'relearn();' not in sp:
 if 'I_sceUsbdUnregisterLdd' not in imp:
     fail.append('ds34usb: sceUsbdUnregisterLdd is not imported')
 pr = body(usb, 'static int padProbe(int devId, int learning)\n{')
-for want, why in (('intf->bInterfaceClass == 0xFF && intf->bInterfaceSubClass == 0x5D && intf->bInterfaceProtocol == 0x01', 'XInput pads'),
+# build 174: the interface tests moved to padprofile.h (PAD_IS_INPUT: HID, an Xbox kind (PAD_XKIND) or GIP), shared with PADEMU
+ph = (root / 'modules/pademu/padprofile.h').read_text(encoding='utf-8', errors='replace')
+if '#define PAD_IS_X360(i)  ((i)->bInterfaceClass == 0xFF && (i)->bInterfaceSubClass == 0x5D && (i)->bInterfaceProtocol == 0x01)' not in ph \
+        or not re.search(r'#define PAD_IS_INPUT\(i\) .*PAD_XKIND\(i\) != PAD_X_NONE', ph) \
+        or not re.search(r'#define PAD_XKIND\(i\) \(PAD_IS_X360\(i\) \? PAD_X_360', ph):
+    fail.append('padprofile.h: XInput pads are not pads')
+for want, why in (('else if (PAD_IS_INPUT(intf))', 'XInput pads'),
                   ('verdict = SEEN_FULL;', 'no pad taken without a free port'),
                   ("return verdict == SEEN_PAD && (profiled || (learning && pads_learn));", 'a pad with no profile only through the screen'),
                   ('seenNote(device, intf, verdict);', 'what it was offered noted')):
